@@ -315,11 +315,11 @@ export const boardUI = {
         let btnClasses = 'min-h-[48px] py-1.5 px-2 rounded-2xl border font-black text-base transition-all flex flex-col items-center justify-center relative shadow-sm select-none ';
 
         if (isCompleted) {
-          btnClasses += 'opacity-30 pointer-events-none cursor-not-allowed bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-secondary)]';
+          btnClasses += 'opacity-30 pointer-events-none cursor-not-allowed spatial-inner-panel text-[var(--text-secondary)]';
         } else if (isSelected) {
-          btnClasses += 'bg-[var(--accent-gold)]/20 text-[var(--accent-gold-bright)] border-2 border-[var(--accent-gold)] ring-2 ring-[var(--accent-gold)]/50 shadow-md z-10 active:scale-95 cursor-pointer';
+          btnClasses += 'bg-[var(--accent-gold)]/25 backdrop-blur-md text-[var(--accent-gold-bright)] border-2 border-[var(--accent-gold)] ring-2 ring-[var(--accent-gold)]/50 shadow-lg z-10 active:scale-95 cursor-pointer';
         } else {
-          btnClasses += 'bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] border-[var(--border-subtle)] text-[var(--text-primary)] active:scale-95 cursor-pointer';
+          btnClasses += 'spatial-glass-card text-[var(--text-primary)] active:scale-95 cursor-pointer';
         }
 
         btn.className = btnClasses;

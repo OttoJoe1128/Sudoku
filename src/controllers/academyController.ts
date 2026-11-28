@@ -155,23 +155,23 @@ export function openAcademyBooklet(maxUnlockedLevel?: number): void {
       const card = document.createElement('div');
 
       if (unlocked) {
-        card.className = 'w-full bg-[var(--bg-elevated)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-strong)] rounded-2xl p-3 flex justify-between items-center cursor-pointer active:scale-[0.98] transition-all shadow-sm';
+        card.className = 'w-full spatial-glass-card rounded-2xl p-3 flex justify-between items-center cursor-pointer active:scale-[0.98] transition-all';
         card.setAttribute('data-academy-region', lesson.regionId.toString());
         card.setAttribute('data-unlocked', 'true');
         card.innerHTML = `
           <div class="text-left">
-            <span class="text-[9px] font-black uppercase text-[var(--accent-gold)] tracking-wider block">${t('map_region_label', { id: lesson.regionId })}</span>
+            <span class="text-[9px] font-black uppercase text-[var(--accent-gold-bright)] tracking-wider block">${t('map_region_label', { id: lesson.regionId })}</span>
             <h5 class="text-xs font-black text-[var(--text-primary)] mb-0.5">${t(region.key)}</h5>
             <p class="text-[10px] text-[var(--text-secondary)] font-bold">${t('tech_' + lesson.techniqueId)}</p>
           </div>
-          <span class="text-xs font-black text-[var(--accent-gold)] shrink-0">📖 ➔</span>
+          <span class="text-xs font-black text-[var(--accent-gold-bright)] shrink-0">📖 ➔</span>
         `;
         card.onclick = () => {
           SoundManager.playNumber();
           openAcademyLesson(lesson.regionId, false);
         };
       } else {
-        card.className = 'w-full bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-2xl p-3 flex justify-between items-center opacity-50 cursor-not-allowed select-none';
+        card.className = 'w-full spatial-inner-panel rounded-2xl p-3 flex justify-between items-center opacity-50 cursor-not-allowed select-none';
         card.setAttribute('data-academy-region', lesson.regionId.toString());
         card.setAttribute('data-unlocked', 'false');
         card.innerHTML = `

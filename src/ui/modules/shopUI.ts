@@ -59,28 +59,28 @@ export const shopUI = {
       const name = isEn && item.nameEn ? item.nameEn : item.name;
 
       let btnText = `${item.price} ${t('label_gold')}`;
-      let btnClass = "bg-[var(--accent-gold)] text-[var(--text-on-gold)] hover:brightness-110";
+      let btnClass = "btn-3d-gold cursor-pointer";
 
       if (isActive) {
         btnText = t('btn_active');
-        btnClass = "bg-[var(--accent-cyan)] text-[var(--text-on-gold)] cursor-default";
+        btnClass = "btn-3d-cyan cursor-default";
       } else if (isPurchased) {
         btnText = t('btn_use');
-        btnClass = "bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-strong)] hover:bg-[var(--bg-card-hover)]";
+        btnClass = "spatial-inner-panel text-[var(--text-primary)] border-[var(--border-strong)] hover:border-[var(--accent-gold)] cursor-pointer";
       }
 
       return `
-        <div class="p-3.5 border border-[var(--border-subtle)] rounded-2xl flex justify-between items-center bg-[var(--bg-card)] shadow-sm">
+        <div class="p-3.5 spatial-glass-card rounded-2xl flex justify-between items-center">
           <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-xl border border-[var(--border-strong)] flex items-center justify-center p-1 shadow-inner" style="background-color: ${item.previewColor}">
-              <div class="w-3.5 h-3.5 rounded-full" style="background-color: ${item.accentColor}"></div>
+            <div class="w-9 h-9 rounded-xl border border-[var(--border-strong)] flex items-center justify-center p-1 shadow-inner" style="background-color: ${item.previewColor}">
+              <div class="w-4 h-4 rounded-full shadow" style="background-color: ${item.accentColor}"></div>
             </div>
             <div>
               <p class="font-black text-[var(--text-primary)] text-sm">${name}</p>
               <p class="text-[10px] text-[var(--text-secondary)] font-bold">${isPurchased ? t('shop_owned') : t('shop_item')}</p>
             </div>
           </div>
-          <button data-shop-id="${item.id}" class="shop-action-btn ${btnClass} px-4 py-2 rounded-xl font-black text-xs shadow-sm transition-all active:scale-95 shrink-0 whitespace-nowrap">
+          <button data-shop-id="${item.id}" class="shop-action-btn ${btnClass} px-4 py-2 rounded-xl font-black text-xs transition-all active:scale-95 shrink-0 whitespace-nowrap">
             ${btnText}
           </button>
         </div>
@@ -113,20 +113,20 @@ export const shopUI = {
       const desc = isEn && b.descEn ? b.descEn : b.desc;
       const svgIcon = Icons[b.icon as keyof typeof Icons] || Icons.target;
 
-      let statusBtn = `<span class="text-xs font-bold text-[var(--text-secondary)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-3 py-1.5 rounded-xl shrink-0 whitespace-nowrap">${t('label_locked')}</span>`;
+      let statusBtn = `<span class="text-xs font-bold text-[var(--text-secondary)] spatial-inner-panel px-3 py-1.5 rounded-xl shrink-0 whitespace-nowrap">${t('label_locked')}</span>`;
 
       if (b.isClaimed) {
-        statusBtn = `<span class="text-xs font-bold text-[var(--accent-cyan)] bg-[var(--bg-elevated)] px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] shrink-0 whitespace-nowrap">${t('label_claimed')}</span>`;
+        statusBtn = `<span class="text-xs font-bold text-[var(--accent-cyan)] spatial-inner-panel px-3 py-1.5 rounded-xl shrink-0 whitespace-nowrap">${t('label_claimed')}</span>`;
       } else if (b.isUnlocked) {
-        statusBtn = `<button data-badge-id="${b.id}" class="claim-badge-btn bg-[var(--accent-gold)] text-[var(--text-on-gold)] hover:brightness-110 font-black text-xs px-3.5 py-1.5 rounded-xl shadow active:scale-95 transition-transform animate-pulse shrink-0 whitespace-nowrap">+${b.rewardGold} ${t('label_gold')}</button>`;
+        statusBtn = `<button data-badge-id="${b.id}" class="claim-badge-btn btn-3d-gold font-black text-xs px-3.5 py-1.5 rounded-xl active:scale-95 transition-transform animate-pulse shrink-0 whitespace-nowrap cursor-pointer">+${b.rewardGold} ${t('label_gold')}</button>`;
       }
 
       const iconContainerClass = b.isUnlocked
-        ? "w-11 h-11 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--accent-gold)] text-[var(--accent-gold)] flex items-center justify-center shrink-0 shadow-inner"
-        : "w-11 h-11 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)] flex items-center justify-center shrink-0 opacity-60";
+        ? "w-11 h-11 rounded-2xl spatial-inner-panel border-2 border-[var(--accent-gold)] text-[var(--accent-gold-bright)] flex items-center justify-center shrink-0 shadow-lg"
+        : "w-11 h-11 rounded-2xl spatial-inner-panel text-[var(--text-secondary)] flex items-center justify-center shrink-0 opacity-60";
 
       return `
-        <div class="p-3 border border-[var(--border-subtle)] rounded-2xl flex justify-between items-center bg-[var(--bg-card)] ${b.isUnlocked ? 'shadow-sm' : 'opacity-60'}">
+        <div class="p-3 spatial-glass-card rounded-2xl flex justify-between items-center ${b.isUnlocked ? 'shadow-md' : 'opacity-65'}">
           <div class="flex items-center gap-3">
             <div class="${iconContainerClass}">${svgIcon}</div>
             <div class="text-left">
@@ -196,9 +196,9 @@ export const shopUI = {
       }
 
       return `
-        <div class="p-3 border border-[var(--border-subtle)] rounded-2xl bg-[var(--bg-card)] shadow-sm flex items-center justify-between transition-all">
+        <div class="p-3 spatial-glass-card rounded-2xl flex items-center justify-between transition-all">
           <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0">
+            <div class="w-9 h-9 rounded-xl spatial-inner-panel flex items-center justify-center shrink-0">
               ${emblem}
             </div>
             <div class="text-left">
@@ -210,7 +210,7 @@ export const shopUI = {
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button data-record-id="${r.id}" class="play-saved-game-btn bg-[var(--accent-gold)] text-[var(--text-on-gold)] font-black text-xs px-3 py-1.5 rounded-xl shadow-sm active:scale-95 transition-transform flex items-center gap-1 hover:brightness-110">
+            <button data-record-id="${r.id}" class="play-saved-game-btn btn-3d-gold font-black text-xs px-3 py-1.5 rounded-xl active:scale-95 transition-transform flex items-center gap-1 cursor-pointer">
               <span>▶</span><span>${t('btn_continue')}</span>
             </button>
             ${deleteBtnHTML}

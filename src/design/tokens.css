@@ -4,6 +4,11 @@
   --bg-card: #111C31;
   --bg-card-hover: #172540;
 
+  --glass-bg: rgba(17, 28, 49, 0.78);
+  --glass-elevated: rgba(14, 23, 41, 0.80);
+  --glass-vignette-start: rgba(7, 13, 25, 0.92);
+  --glass-vignette-mid: rgba(7, 13, 25, 0.76);
+
   --border-subtle: rgba(200, 155, 60, 0.22);
   --border-strong: rgba(200, 155, 60, 0.58);
 
@@ -49,6 +54,11 @@
   --bg-elevated: #FFFFFF;
   --bg-card: #FFFFFF;
   --bg-card-hover: #EFE9DC;
+
+  --glass-bg: rgba(255, 255, 255, 0.84);
+  --glass-elevated: rgba(247, 243, 234, 0.88);
+  --glass-vignette-start: rgba(247, 243, 234, 0.94);
+  --glass-vignette-mid: rgba(247, 243, 234, 0.82);
 
   --border-subtle: rgba(166, 124, 46, 0.25);
   --border-strong: rgba(166, 124, 46, 0.65);
@@ -96,6 +106,11 @@
   --bg-card: #1B1015;
   --bg-card-hover: #291720;
 
+  --glass-bg: rgba(27, 16, 21, 0.80);
+  --glass-elevated: rgba(24, 13, 19, 0.82);
+  --glass-vignette-start: rgba(15, 9, 12, 0.92);
+  --glass-vignette-mid: rgba(15, 9, 12, 0.78);
+
   --border-subtle: rgba(212, 168, 83, 0.28);
   --border-strong: rgba(225, 29, 72, 0.65);
 
@@ -141,6 +156,11 @@
   --bg-elevated: #120C24;
   --bg-card: #150F2B;
   --bg-card-hover: #211842;
+
+  --glass-bg: rgba(21, 15, 43, 0.80);
+  --glass-elevated: rgba(18, 12, 36, 0.82);
+  --glass-vignette-start: rgba(11, 7, 24, 0.92);
+  --glass-vignette-mid: rgba(11, 7, 24, 0.78);
 
   --border-subtle: rgba(34, 211, 238, 0.28);
   --border-strong: rgba(232, 121, 249, 0.60);
@@ -188,6 +208,11 @@
   --bg-card: #0B241F;
   --bg-card-hover: #123831;
 
+  --glass-bg: rgba(11, 36, 31, 0.80);
+  --glass-elevated: rgba(8, 32, 28, 0.82);
+  --glass-vignette-start: rgba(5, 22, 19, 0.92);
+  --glass-vignette-mid: rgba(5, 22, 19, 0.78);
+
   --border-subtle: rgba(212, 180, 117, 0.28);
   --border-strong: rgba(16, 185, 129, 0.60);
 
@@ -233,6 +258,11 @@
   --bg-elevated: #111E33;
   --bg-card: #15243C;
   --bg-card-hover: #1E3150;
+
+  --glass-bg: rgba(21, 36, 60, 0.80);
+  --glass-elevated: rgba(17, 30, 51, 0.82);
+  --glass-vignette-start: rgba(10, 19, 34, 0.92);
+  --glass-vignette-mid: rgba(10, 19, 34, 0.78);
 
   --border-subtle: rgba(56, 189, 248, 0.32);
   --border-strong: rgba(14, 165, 233, 0.70);
@@ -364,19 +394,130 @@
   clip-path: polygon(3% 0, 97% 0, 100% 50%, 97% 100%, 3% 100%, 0 50%);
 }
 
+.theme-egypt {
+  --bg-app: #1A1408;
+  --bg-elevated: #261D0B;
+  --bg-card: #2E230E;
+  --bg-card-hover: #3D2F13;
+
+  --glass-bg: rgba(46, 35, 14, 0.80);
+  --glass-elevated: rgba(38, 29, 11, 0.82);
+  --glass-vignette-start: rgba(26, 20, 8, 0.92);
+  --glass-vignette-mid: rgba(26, 20, 8, 0.78);
+
+  --border-subtle: rgba(234, 179, 8, 0.30);
+  --border-strong: rgba(234, 179, 8, 0.70);
+
+  --accent-gold: #EAB308;
+  --accent-gold-bright: #FDE047;
+  --accent-cyan: #14B8A6;
+
+  --text-primary: #FEF9C3;
+  --text-secondary: #D4B475;
+  --text-on-gold: #1A1408;
+
+  --board-bg: #1A1408;
+  --cell-bg: #2E230E;
+  --cell-initial-bg: #2E230E;
+  --cell-initial-text: #FEF9C3;
+  --cell-user-text: #34D399;
+  --cell-related-bg: #453516;
+  --cell-match-bg: #5C461B;
+  --cell-selected-bg: #EAB308;
+
+  --hero-bg: linear-gradient(135deg, #3D2E10 0%, #261D0B 60%, #1A1408 100%);
+  --hero-text: #FEF9C3;
+  --hero-subtext: #FDE047;
+
+  --diff-easy-bg: rgba(6, 78, 59, 0.35);
+  --diff-easy-border: rgba(16, 185, 129, 0.40);
+  --diff-easy-text: #6EE7B7;
+  --diff-easy-sub: #A7F3D0;
+
+  --diff-med-bg: rgba(120, 53, 15, 0.35);
+  --diff-med-border: rgba(245, 158, 11, 0.40);
+  --diff-med-text: #FCD34D;
+  --diff-med-sub: #FDE68A;
+
+  --diff-hard-bg: rgba(136, 19, 55, 0.35);
+  --diff-hard-border: rgba(244, 63, 94, 0.40);
+  --diff-hard-text: #FDA4AF;
+  --diff-hard-sub: #FECDD3;
+}
+
 .spatial-glass-card {
-  background: rgba(17, 28, 49, 0.75);
+  background: var(--glass-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border-strong);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.15);
   transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .spatial-glass-card:hover {
   transform: translateY(-2px) scale(1.01);
   border-color: var(--accent-gold-bright);
-  box-shadow: 0 12px 40px 0 rgba(200, 155, 60, 0.25), inset 0 1px 2px rgba(255, 255, 255, 0.25);
+  box-shadow: 0 12px 40px 0 rgba(200, 155, 60, 0.22), inset 0 1px 2px rgba(255, 255, 255, 0.25);
+}
+
+.spatial-hud-bar {
+  background: var(--glass-elevated);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+}
+
+.spatial-modal-backdrop {
+  background: rgba(4, 9, 20, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.spatial-modal-shell {
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.18);
+}
+
+.spatial-inner-panel {
+  background: var(--glass-elevated);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.spatial-pill-group {
+  background: var(--glass-elevated);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.20);
+}
+
+.spatial-vignette-overlay {
+  background: linear-gradient(90deg, var(--glass-vignette-start) 0%, var(--glass-vignette-mid) 62%, transparent 100%);
+}
+
+.spatial-vignette-vertical {
+  background: linear-gradient(180deg, transparent 0%, var(--glass-vignette-mid) 60%, var(--glass-vignette-start) 100%);
+}
+
+.spatial-close-btn {
+  background: var(--glass-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  transition: all 0.15s ease;
+}
+
+.spatial-close-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--accent-gold-bright);
+  transform: scale(1.05);
 }
 
 .rune-portal-ring {

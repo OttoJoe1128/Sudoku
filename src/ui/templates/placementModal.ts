@@ -1,17 +1,21 @@
 import { Icons } from '../../design/icons';
 
 export const placementModalTemplate = `
-<div id="placement-modal" class="absolute inset-0 bg-slate-900/80 hidden flex-col items-center justify-center z-[85] p-4 backdrop-blur-md">
-    <div class="bg-[var(--bg-card)] text-[var(--text-primary)] rounded-3xl p-6 w-full max-w-sm flex flex-col shadow-2xl relative max-h-[90vh] overflow-y-auto hidden-scrollbar border border-[var(--border-strong)]">
-        <button id="close-placement-modal" class="absolute top-4 right-4 text-[var(--text-secondary)] hover:text-[var(--text-primary)] p-1 text-sm">✕</button>
+<div id="placement-modal" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[85] p-4">
+    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-3xl p-6 w-full max-w-sm flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
+        <div class="relative -mx-6 -mt-6 px-6 pt-6 pb-3.5 mb-3 overflow-hidden rounded-t-3xl border-b border-[var(--border-subtle)]">
+            <img src="/assets/menu/bg_map.png" alt="Placement Exam Background" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none" onerror="this.src='/assets/menu/bg_map.svg'">
+            <div class="absolute inset-0 spatial-vignette-vertical pointer-events-none"></div>
+            <button id="close-placement-modal" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold z-20 cursor-pointer">✕</button>
 
-        <div class="text-center mb-3">
-            <div class="w-12 h-12 bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-[var(--accent-gold)] rounded-2xl flex items-center justify-center text-xl mx-auto mb-2 shadow-inner">
-                ${Icons.target}
+            <div class="text-center relative z-10">
+                <div class="w-12 h-12 spatial-inner-panel border-[var(--border-strong)] text-[var(--accent-gold-bright)] rounded-2xl flex items-center justify-center text-xl mx-auto mb-2 shadow-lg">
+                    ${Icons.target}
+                </div>
+                <h3 class="text-2xl font-black text-[var(--accent-gold-bright)] drop-shadow mb-1" data-i18n="placement_exam_title">Placement Exam</h3>
+                <span id="placement-variant-badge" class="inline-block text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full spatial-inner-panel border-[var(--border-strong)] text-[var(--accent-gold)] mb-1.5" data-i18n="var_classic_full">Classic Sudoku</span>
+                <p class="text-xs text-[var(--text-secondary)] font-medium leading-relaxed" data-i18n="placement_exam_modal_desc">Select your target difficulty and solve a single exam puzzle to skip ahead!</p>
             </div>
-            <h3 class="text-2xl font-black text-[var(--text-primary)] mb-1" data-i18n="placement_exam_title">Placement Exam</h3>
-            <span id="placement-variant-badge" class="inline-block text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-[var(--accent-gold)] mb-1.5" data-i18n="var_classic_full">Classic Sudoku</span>
-            <p class="text-xs text-[var(--text-secondary)] font-medium leading-relaxed" data-i18n="placement_exam_modal_desc">Select your target difficulty and solve a single exam puzzle to skip ahead!</p>
         </div>
 
         <div class="flex flex-col gap-3 w-full mb-4">
@@ -68,13 +72,14 @@ export const placementModalTemplate = `
 </div>
 
 <!-- Seviye Belirleme Sonuç Modalı -->
-<div id="placement-result-modal" class="absolute inset-0 bg-slate-900/80 hidden flex-col items-center justify-center z-[86] p-4 backdrop-blur-md">
-    <div class="bg-[var(--bg-card)] text-[var(--text-primary)] rounded-3xl p-6 w-full max-w-sm flex flex-col items-center text-center shadow-2xl relative border border-[var(--border-strong)]">
-        <div id="placement-result-icon" class="text-4xl mb-2 text-[var(--accent-gold)]">${Icons.crown}</div>
-        <h3 id="placement-result-title" class="text-2xl font-black text-[var(--text-primary)] mb-1" data-i18n="exam_success_title">Exam Passed!</h3>
-        <p id="placement-result-subtitle" class="text-xs font-bold text-[var(--text-secondary)] mb-4">Target Level 301 successfully unlocked!</p>
+<div id="placement-result-modal" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[86] p-4">
+    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-3xl p-6 w-full max-w-sm flex flex-col items-center text-center relative overflow-hidden">
+        <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-[var(--accent-gold)]/25 blur-xl pointer-events-none"></div>
+        <div id="placement-result-icon" class="text-4xl mb-2 text-[var(--accent-gold-bright)] relative z-10">${Icons.crown}</div>
+        <h3 id="placement-result-title" class="text-2xl font-black text-[var(--accent-gold-bright)] drop-shadow mb-1 relative z-10" data-i18n="exam_success_title">Exam Passed!</h3>
+        <p id="placement-result-subtitle" class="text-xs font-bold text-[var(--text-secondary)] mb-4 relative z-10">Target Level 301 successfully unlocked!</p>
 
-        <div class="w-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-2xl p-4 flex justify-around items-center mb-4">
+        <div class="w-full spatial-inner-panel rounded-2xl p-4 flex justify-around items-center mb-4 relative z-10">
             <div>
                 <p class="text-[10px] text-[var(--text-secondary)] font-bold uppercase" data-i18n="label_time">Time</p>
                 <p id="placement-result-time" class="text-sm font-black text-[var(--text-primary)]">03:45</p>
@@ -87,15 +92,15 @@ export const placementModalTemplate = `
             <div class="w-[1px] h-8 bg-[var(--border-subtle)]"></div>
             <div>
                 <p class="text-[10px] text-[var(--text-secondary)] font-bold uppercase" data-i18n="label_reward">Reward</p>
-                <p id="placement-result-reward" class="text-sm font-black text-[var(--accent-gold)]">+150 🪙</p>
+                <p id="placement-result-reward" class="text-sm font-black text-[var(--accent-gold-bright)]">+150 🪙</p>
             </div>
         </div>
 
-        <div class="flex flex-col gap-2.5 w-full">
-            <button id="btn-placement-action-primary" class="w-full bg-[var(--accent-gold)] text-[var(--text-on-gold)] font-black py-3.5 rounded-xl shadow-lg active:scale-95 transition-all text-sm hover:brightness-110" data-i18n="btn_view_on_map">
+        <div class="flex flex-col gap-2.5 w-full relative z-10">
+            <button id="btn-placement-action-primary" class="w-full btn-3d-gold font-black py-3.5 rounded-2xl active:scale-95 transition-all text-sm cursor-pointer" data-i18n="btn_view_on_map">
                 View on Map ➔
             </button>
-            <button id="btn-placement-action-secondary" class="w-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-bold py-3 rounded-xl active:scale-95 transition-all text-sm" data-i18n="btn_back_main_menu">
+            <button id="btn-placement-action-secondary" class="w-full spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-primary)] font-bold py-3 rounded-2xl active:scale-95 transition-all text-sm cursor-pointer" data-i18n="btn_back_main_menu">
                 Back to Main Menu
             </button>
         </div>

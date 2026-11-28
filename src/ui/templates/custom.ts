@@ -1,29 +1,31 @@
 import { Icons } from '../../design/icons';
 
 export const customModeTemplate = `
-<div id="view-custom" class="hidden flex-1 flex flex-col p-3.5 sm:p-5 gap-2 sm:gap-3 relative bg-[var(--bg-app)] text-[var(--text-primary)] overflow-y-auto hidden-scrollbar">
-    <!-- Üst Başlık ve Geri Butonu + Bilgilendirme (i) -->
-    <div class="flex justify-between items-center w-full mb-1 shrink-0">
-        <button id="btn-back-custom" class="bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-subtle)] px-4 py-2 rounded-xl font-bold text-xs text-[var(--text-primary)] transition-colors flex items-center gap-1 shadow">
+<div id="view-custom" class="hidden flex-1 flex flex-col p-3 sm:p-4 gap-2.5 sm:gap-3 relative text-[var(--text-primary)] overflow-y-auto hidden-scrollbar z-10">
+    <!-- 3 Katmanlı Sinematik Üst HUD Başlık Kartı -->
+    <div class="w-full spatial-glass-card rounded-2xl p-3 flex justify-between items-center mb-0.5 shrink-0 relative overflow-hidden">
+        <img src="/assets/menu/bg_new_game.png" alt="Free Mode Background" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none" onerror="this.src='/assets/menu/bg_new_game.svg'">
+        <div class="absolute inset-0 spatial-vignette-overlay pointer-events-none"></div>
+        <button id="btn-back-custom" class="spatial-inner-panel hover:border-[var(--border-strong)] px-3.5 py-1.5 rounded-xl font-black text-xs text-[var(--text-primary)] active:scale-95 transition-all flex items-center gap-1 shadow-sm z-10 cursor-pointer">
             <svg class="w-4 h-4 text-[var(--accent-gold)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
             <span data-i18n="btn_menu">Menü</span>
         </button>
-        <div class="flex items-center gap-1.5">
-            <h2 class="text-base font-black text-[var(--text-primary)]" data-i18n="menu_custom_mode_tag">Serbest Mod</h2>
-            <button id="btn-custom-info" title="Puan & Ödül Bilgisi" data-i18n-title="tooltip_info_rewards" class="text-[var(--accent-gold)] bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] p-1.5 rounded-xl border border-[var(--border-strong)] text-xs font-black transition-colors">
+        <div class="flex items-center gap-2 z-10">
+            <h2 class="text-base font-black text-[var(--accent-gold-bright)] tracking-wide drop-shadow" data-i18n="menu_custom_mode_tag">Serbest Mod</h2>
+            <button id="btn-custom-info" title="Puan & Ödül Bilgisi" data-i18n-title="tooltip_info_rewards" class="text-[var(--accent-gold)] spatial-inner-panel border-[var(--border-strong)] p-1.5 rounded-xl text-xs font-black transition-transform active:scale-95 cursor-pointer">
                 ${Icons.info}
             </button>
         </div>
-        <div class="w-12"></div>
+        <div class="w-10 z-10"></div>
     </div>
 
-    <!-- 5 Sudoku Disiplini Stil Seçici Bar -->
-    <div class="w-full">
-        <p class="text-[10px] font-black text-[var(--text-secondary)] uppercase tracking-wider text-left mb-1.5 flex justify-between items-center">
+    <!-- 5 Sudoku Disiplini Stil Seçici Bar (Spatial Glass) -->
+    <div class="w-full spatial-glass-card rounded-2xl p-3">
+        <p class="text-[10px] font-black text-[var(--text-secondary)] uppercase tracking-widest text-left mb-1.5 flex justify-between items-center">
             <span data-i18n="select_discipline">Oyun Disiplini Seç</span>
-            <span id="custom-variant-multiplier-badge" class="text-[var(--accent-gold)] font-bold">1.0x Pts</span>
+            <span id="custom-variant-multiplier-badge" class="text-[var(--accent-gold-bright)] spatial-inner-panel px-2 py-0.5 rounded-full font-black border-[var(--border-strong)]">1.0x Pts</span>
         </p>
-        <div class="grid grid-cols-5 gap-1.5 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-1.5 rounded-2xl mb-2 shadow-inner">
+        <div class="grid grid-cols-5 gap-1.5 spatial-pill-group p-1.5 rounded-2xl mb-2">
             <button id="btn-variant-classic" data-variant="classic" class="custom-variant-btn p-2 rounded-xl bg-[var(--bg-card)] text-[var(--accent-gold)] border border-[var(--border-strong)] shadow-sm flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform" title="Klasik Sudoku" data-i18n-title="var_classic_full">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
                 <span class="text-[9px] font-black leading-none" data-i18n="var_classic">Klasik</span>
@@ -46,72 +48,75 @@ export const customModeTemplate = `
             </button>
         </div>
         <!-- Sade Kural Açıklama Kutusu -->
-        <div id="custom-variant-rule-desc" class="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl p-2.5 text-left text-[11px] font-medium text-[var(--text-primary)] leading-snug" data-i18n="rule_classic">
+        <div id="custom-variant-rule-desc" class="spatial-inner-panel rounded-xl p-2.5 text-left text-[11px] font-medium text-[var(--text-primary)] leading-snug" data-i18n="rule_classic">
             Her satır, sütun ve 3x3 karede 1-9 rakamları birer kez yer almalıdır.
         </div>
     </div>
 
     <!-- Süre Modu Seçici Bar -->
-    <div class="w-full">
-        <p class="text-[10px] font-black text-[var(--text-secondary)] uppercase tracking-wider text-left mb-1" data-i18n="select_time_mode">Süre Modu Seç</p>
-        <div class="flex gap-1 p-1 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-2xl">
-            <button id="btn-custom-time-no-limit" data-time="0" class="custom-time-btn flex-1 py-1.5 rounded-xl font-black text-[10px] transition-all bg-[var(--bg-card)] text-[var(--accent-gold)] border border-[var(--border-strong)] shadow-sm flex items-center justify-center gap-1">
+    <div class="w-full spatial-glass-card rounded-2xl p-2.5">
+        <p class="text-[10px] font-black text-[var(--text-secondary)] uppercase tracking-widest text-left mb-1.5" data-i18n="select_time_mode">Süre Modu Seç</p>
+        <div class="flex gap-1 p-1 spatial-pill-group rounded-xl">
+            <button id="btn-custom-time-no-limit" data-time="0" class="custom-time-btn flex-1 py-1.5 rounded-xl font-black text-[10px] transition-all bg-[var(--bg-card)] text-[var(--accent-gold)] border border-[var(--border-strong)] shadow-sm flex items-center justify-center gap-1 cursor-pointer">
                 <span>${Icons.infinity}</span>
                 <span data-i18n="time_unlimited">Süresiz</span>
             </button>
-            <button id="btn-custom-time-7m" data-time="420" class="custom-time-btn flex-1 py-1.5 rounded-xl font-bold text-[10px] transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center gap-1">
+            <button id="btn-custom-time-7m" data-time="420" class="custom-time-btn flex-1 py-1.5 rounded-xl font-bold text-[10px] transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center gap-1 cursor-pointer">
                 <span>${Icons.timer}</span>
                 <span data-i18n="time_7m">7 Dk</span>
             </button>
-            <button id="btn-custom-time-3m" data-time="180" class="custom-time-btn flex-1 py-1.5 rounded-xl font-bold text-[10px] transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center gap-1">
+            <button id="btn-custom-time-3m" data-time="180" class="custom-time-btn flex-1 py-1.5 rounded-xl font-bold text-[10px] transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center gap-1 cursor-pointer">
                 <span>${Icons.zap}</span>
                 <span data-i18n="time_3m_bonus">3 Dk (+%50)</span>
             </button>
         </div>
     </div>
 
-    <!-- Zorluk Kartları -->
-    <div class="flex flex-col gap-2 sm:gap-2.5 w-full">
+    <!-- Bento Cam Zorluk Kartları -->
+    <div class="flex flex-col gap-2.5 w-full pb-4">
         <!-- Basit -->
-        <button id="btn-custom-basit" class="w-full bg-[var(--diff-easy-bg)] border border-[var(--diff-easy-border)] rounded-2xl p-3 sm:p-3.5 text-left active:scale-[0.98] transition-all shadow-sm group">
-            <div class="flex justify-between items-center mb-0.5">
+        <button id="btn-custom-basit" class="w-full bg-[var(--diff-easy-bg)] backdrop-blur-md border-2 border-[var(--diff-easy-border)] hover:border-emerald-400 rounded-2xl p-3.5 text-left active:scale-[0.98] transition-all shadow-lg group relative overflow-hidden cursor-pointer">
+            <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-emerald-500/15 blur-xl pointer-events-none group-hover:bg-emerald-500/25 transition-all"></div>
+            <div class="flex justify-between items-center mb-1 relative z-10">
                 <span class="text-sm sm:text-base font-black text-[var(--diff-easy-text)] flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 shadow-sm inline-block"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow inline-block"></span>
                     <span data-i18n="diff_basit">Basit</span>
                 </span>
-                <span id="badge-custom-basit-reward" class="bg-[var(--bg-card)] text-[var(--diff-easy-text)] border border-[var(--diff-easy-border)] text-[11px] sm:text-xs font-black px-2 py-0.5 rounded-full">
+                <span id="badge-custom-basit-reward" class="spatial-inner-panel text-[var(--diff-easy-text)] border-[var(--diff-easy-border)] text-[11px] sm:text-xs font-mono font-black px-2.5 py-0.5 rounded-full">
                     +10 Gold
                 </span>
             </div>
-            <p class="text-[11px] sm:text-xs text-[var(--diff-easy-sub)] font-medium" data-i18n="diff_basit_desc">Yeni başlayanlar için rahat ve dinlendirici bir bulmaca.</p>
+            <p class="text-[11px] sm:text-xs text-[var(--diff-easy-sub)] font-medium relative z-10" data-i18n="diff_basit_desc">Yeni başlayanlar için rahat ve dinlendirici bir bulmaca.</p>
         </button>
 
         <!-- Orta -->
-        <button id="btn-custom-orta" class="w-full bg-[var(--diff-med-bg)] border border-[var(--diff-med-border)] rounded-2xl p-3 sm:p-3.5 text-left active:scale-[0.98] transition-all shadow-sm group">
-            <div class="flex justify-between items-center mb-0.5">
+        <button id="btn-custom-orta" class="w-full bg-[var(--diff-med-bg)] backdrop-blur-md border-2 border-[var(--diff-med-border)] hover:border-amber-400 rounded-2xl p-3.5 text-left active:scale-[0.98] transition-all shadow-lg group relative overflow-hidden cursor-pointer">
+            <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-amber-500/15 blur-xl pointer-events-none group-hover:bg-amber-500/25 transition-all"></div>
+            <div class="flex justify-between items-center mb-1 relative z-10">
                 <span class="text-sm sm:text-base font-black text-[var(--diff-med-text)] flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-amber-500 shadow-sm inline-block"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow inline-block"></span>
                     <span data-i18n="diff_orta">Orta</span>
                 </span>
-                <span id="badge-custom-orta-reward" class="bg-[var(--bg-card)] text-[var(--diff-med-text)] border border-[var(--diff-med-border)] text-[11px] sm:text-xs font-black px-2 py-0.5 rounded-full">
+                <span id="badge-custom-orta-reward" class="spatial-inner-panel text-[var(--diff-med-text)] border-[var(--diff-med-border)] text-[11px] sm:text-xs font-mono font-black px-2.5 py-0.5 rounded-full">
                     +20 Gold
                 </span>
             </div>
-            <p class="text-[11px] sm:text-xs text-[var(--diff-med-sub)] font-medium" data-i18n="diff_orta_desc">Biraz dikkat ve mantık yürütme gerektiren dengeli bir zorluk.</p>
+            <p class="text-[11px] sm:text-xs text-[var(--diff-med-sub)] font-medium relative z-10" data-i18n="diff_orta_desc">Biraz dikkat ve mantık yürütme gerektiren dengeli bir zorluk.</p>
         </button>
 
         <!-- Zor -->
-        <button id="btn-custom-zor" class="w-full bg-[var(--diff-hard-bg)] border border-[var(--diff-hard-border)] rounded-2xl p-3 sm:p-3.5 text-left active:scale-[0.98] transition-all shadow-sm group">
-            <div class="flex justify-between items-center mb-0.5">
+        <button id="btn-custom-zor" class="w-full bg-[var(--diff-hard-bg)] backdrop-blur-md border-2 border-[var(--diff-hard-border)] hover:border-rose-400 rounded-2xl p-3.5 text-left active:scale-[0.98] transition-all shadow-lg group relative overflow-hidden cursor-pointer">
+            <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-rose-500/15 blur-xl pointer-events-none group-hover:bg-rose-500/25 transition-all"></div>
+            <div class="flex justify-between items-center mb-1 relative z-10">
                 <span class="text-sm sm:text-base font-black text-[var(--diff-hard-text)] flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-rose-500 shadow-sm inline-block"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400 shadow inline-block"></span>
                     <span data-i18n="diff_zor">Zor</span>
                 </span>
-                <span id="badge-custom-zor-reward" class="bg-[var(--bg-card)] text-[var(--diff-hard-text)] border border-[var(--diff-hard-border)] text-[11px] sm:text-xs font-black px-2 py-0.5 rounded-full">
+                <span id="badge-custom-zor-reward" class="spatial-inner-panel text-[var(--diff-hard-text)] border-[var(--diff-hard-border)] text-[11px] sm:text-xs font-mono font-black px-2.5 py-0.5 rounded-full">
                     +35 Gold
                 </span>
             </div>
-            <p class="text-[11px] sm:text-xs text-[var(--diff-hard-sub)] font-medium" data-i18n="diff_zor_desc">Sudoku ustaları için derin eleme ve kombinasyon mücadelesi.</p>
+            <p class="text-[11px] sm:text-xs text-[var(--diff-hard-sub)] font-medium relative z-10" data-i18n="diff_zor_desc">Sudoku ustaları için derin eleme ve kombinasyon mücadelesi.</p>
         </button>
     </div>
 </div>

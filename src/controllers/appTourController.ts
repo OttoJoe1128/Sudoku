@@ -138,19 +138,19 @@ export function renderTourStep(index: number): void {
       <!-- Spotlight Altın Kutusu -->
       <div id="tour-spotlight-box" class="fixed z-[99] rounded-2xl border-2 border-[var(--accent-gold)] ring-4 ring-[var(--accent-gold)]/30 shadow-[0_0_0_9999px_rgba(7,13,25,0.82)] pointer-events-none transition-all duration-300"></div>
 
-      <!-- Açıklama Kartı (Tooltip) -->
-      <div id="tour-tooltip-card" class="fixed z-[100] bg-[var(--bg-card)] border border-[var(--border-strong)] text-[var(--text-primary)] rounded-3xl p-4 shadow-2xl flex flex-col transition-all duration-300">
+      <!-- Açıklama Kartı (Tooltip - Spatial Glass) -->
+      <div id="tour-tooltip-card" class="fixed z-[100] spatial-modal-shell text-[var(--text-primary)] rounded-3xl p-4 flex flex-col transition-all duration-300">
         <div class="flex justify-between items-center mb-2 border-b border-[var(--border-subtle)] pb-1.5">
-          <span id="tour-step-counter" class="text-xs font-black text-[var(--accent-gold)] tracking-wider">1 / 16</span>
+          <span id="tour-step-counter" class="text-xs font-black text-[var(--accent-gold-bright)] tracking-wider">1 / 16</span>
           <button id="btn-tour-skip" class="text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer">${t('tour_btn_skip')}</button>
         </div>
         <h4 id="tour-step-title" class="text-sm font-black text-[var(--text-primary)] mb-1"></h4>
         <p id="tour-step-desc" class="text-xs text-[var(--text-secondary)] font-medium leading-relaxed mb-4"></p>
         <div class="flex justify-between items-center pt-1 border-t border-[var(--border-subtle)]">
-          <button id="btn-tour-prev" class="bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-subtle)] px-3 py-1.5 rounded-xl font-bold text-xs active:scale-95 transition-transform hover:bg-[var(--bg-card-hover)] cursor-pointer">
+          <button id="btn-tour-prev" class="spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-primary)] px-3 py-1.5 rounded-xl font-bold text-xs active:scale-95 transition-all cursor-pointer">
             ← ${t('btn_prev')}
           </button>
-          <button id="btn-tour-next" class="bg-[var(--accent-gold)] text-[var(--text-on-gold)] font-black px-4 py-1.5 rounded-xl text-xs active:scale-95 transition-transform shadow hover:brightness-110 cursor-pointer">
+          <button id="btn-tour-next" class="btn-3d-gold font-black px-4 py-1.5 rounded-xl text-xs active:scale-95 transition-all cursor-pointer">
             ${t('btn_next')} ➔
           </button>
         </div>

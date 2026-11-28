@@ -250,18 +250,19 @@ export const modalsUI = {
 
     const modal = document.createElement('div');
     modal.id = 'rules-scoring-modal';
-    modal.className = "fixed inset-0 bg-slate-900/80 z-[96] flex items-center justify-center p-4 backdrop-blur-md";
+    modal.className = "fixed inset-0 spatial-modal-backdrop z-[96] flex items-center justify-center p-4";
 
     modal.innerHTML = `
-      <div class="bg-[var(--bg-card)] text-[var(--text-primary)] rounded-3xl p-6 w-full max-w-sm text-center shadow-2xl relative border border-[var(--border-strong)] max-h-[85vh] flex flex-col">
-        <button id="close-rules-scoring-modal" class="absolute top-4 right-4 text-[var(--text-secondary)] hover:text-[var(--text-primary)] p-1 text-sm">✕</button>
-        <h3 class="text-lg font-black text-[var(--accent-gold)] mb-3 text-left border-b border-[var(--border-subtle)] pb-2.5 shrink-0 flex items-center gap-1.5">
+      <div class="spatial-modal-shell text-[var(--text-primary)] rounded-3xl p-6 w-full max-w-sm text-center relative max-h-[85vh] flex flex-col overflow-hidden">
+        <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-44 h-12 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
+        <button id="close-rules-scoring-modal" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold z-20 cursor-pointer">✕</button>
+        <h3 class="text-lg font-black text-[var(--accent-gold-bright)] mb-3 text-left border-b border-[var(--border-subtle)] pb-2.5 shrink-0 flex items-center gap-1.5 relative z-10 pr-8">
           ${title}
         </h3>
-        <div class="flex-1 overflow-y-auto hidden-scrollbar pr-0.5">
+        <div class="flex-1 overflow-y-auto hidden-scrollbar pr-0.5 relative z-10">
           ${contentHTML}
         </div>
-        <button id="btn-confirm-rules-modal" class="w-full bg-[var(--accent-gold)] text-[var(--text-on-gold)] font-black py-3 rounded-2xl shadow-md active:scale-95 transition-transform text-xs mt-3 shrink-0 hover:brightness-110">
+        <button id="btn-confirm-rules-modal" class="w-full btn-3d-gold font-black py-3 rounded-2xl active:scale-95 transition-all text-xs mt-3 shrink-0 relative z-10 cursor-pointer">
           ${t('btn_got_it')}
         </button>
       </div>

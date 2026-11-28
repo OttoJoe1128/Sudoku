@@ -1,24 +1,25 @@
 import { Icons } from '../../design/icons';
 
 export const mapTemplate = `
-<div id="view-map" class="hidden flex-1 flex-col items-center p-3 sm:p-4 bg-[var(--bg-app)] text-[var(--text-primary)] relative overflow-hidden font-sans">
-    <!-- Sabit Üst Bölüm -->
+<div id="view-map" class="hidden flex-1 flex-col items-center p-2.5 sm:p-4 text-[var(--text-primary)] relative overflow-hidden font-sans z-10">
+    <!-- Sabit Üst Bölüm (Spatial Glass HUD & Bento Kartları) -->
     <div class="w-full flex flex-col items-center shrink-0 z-20">
-        <!-- Üst Bar -->
-        <div class="flex justify-between items-center w-full mb-2 shrink-0">
-            <button id="btn-back-map" class="bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-subtle)] px-3.5 py-1.5 rounded-xl font-bold text-xs text-[var(--text-primary)] transition-colors flex items-center gap-1 shadow">
+        <!-- Yüzen Cam Üst Bar -->
+        <div class="w-full spatial-hud-bar rounded-2xl p-2 flex justify-between items-center mb-2 shrink-0 relative overflow-hidden">
+            <div class="absolute -top-8 left-1/2 -translate-x-1/2 w-44 h-8 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
+            <button id="btn-back-map" class="spatial-inner-panel hover:border-[var(--border-strong)] px-3 py-1.5 rounded-xl font-black text-xs text-[var(--text-primary)] active:scale-95 transition-all flex items-center gap-1 shadow-sm z-10 cursor-pointer">
                 <svg class="w-4 h-4 text-[var(--accent-gold)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
                 <span data-i18n="btn_menu">Menü</span>
             </button>
-            <h2 id="map-biome-title" class="text-sm font-black text-[var(--accent-gold)] uppercase tracking-wider" data-i18n="biome_emerald">ZÜMRÜT VADİ</h2>
-            <button id="btn-map-focus-current" title="Güncel Seviyeye Odaklan" data-i18n-title="tooltip_focus_level" class="bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-strong)] p-1.5 rounded-xl text-xs text-[var(--accent-gold)] font-black transition-transform active:scale-95 shadow">
+            <h2 id="map-biome-title" class="text-sm font-black text-[var(--accent-gold-bright)] uppercase tracking-widest drop-shadow z-10" data-i18n="biome_emerald">ZÜMRÜT VADİ</h2>
+            <button id="btn-map-focus-current" title="Güncel Seviyeye Odaklan" data-i18n-title="tooltip_focus_level" class="spatial-inner-panel border-[var(--border-strong)] p-1.5 rounded-xl text-xs text-[var(--accent-gold)] font-black transition-transform active:scale-95 shadow-sm z-10 cursor-pointer">
                 ${Icons.target}
             </button>
         </div>
 
         <!-- 5 Sudoku Disiplini Seçici Bar -->
         <div class="w-full mb-2 shrink-0">
-            <div class="grid grid-cols-5 gap-1.5 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-1.5 rounded-2xl mb-1.5 shadow-inner">
+            <div class="grid grid-cols-5 gap-1.5 spatial-pill-group p-1.5 rounded-2xl mb-1.5">
                 <button id="map-variant-classic" data-variant="classic" class="map-variant-btn p-1.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-strong)] text-[var(--text-primary)] shadow flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform" title="Klasik" data-i18n-title="var_classic">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
                     <span class="text-[9px] font-black leading-none" data-i18n="var_classic">Klasik</span>
@@ -40,48 +41,50 @@ export const mapTemplate = `
                     <span class="text-[9px] font-bold leading-none" data-i18n="var_samurai">Samurai</span>
                 </button>
             </div>
-            <div id="map-variant-rule-desc" class="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl p-2 text-left text-[10px] font-medium text-[var(--text-primary)] leading-snug" data-i18n="rule_classic">
+            <div id="map-variant-rule-desc" class="spatial-inner-panel rounded-xl p-2 text-left text-[10px] font-medium text-[var(--text-primary)] leading-snug" data-i18n="rule_classic">
                 Her satır, sütun ve 3x3 karede 1-9 rakamları birer kez yer almalıdır.
             </div>
         </div>
 
-        <!-- LoL Ranked HUD Hedef Kartı -->
-        <div id="map-target-card" class="w-full border-2 border-[var(--border-strong)] bg-gradient-to-r from-[var(--bg-app)] via-[var(--bg-card)] to-[var(--bg-app)] text-[var(--text-primary)] rounded-2xl p-3 shadow-xl flex justify-between items-center mb-1 relative overflow-hidden">
-            <div id="map-tier-progress" class="absolute bottom-0 left-0 h-1 bg-[var(--accent-cyan)] transition-all" style="width: 10%"></div>
-            <div class="text-left">
-                <span class="text-[10px] font-black uppercase text-[var(--accent-gold)] tracking-wider block" data-i18n="target_hud">GÜNCEL SİHİRDAR HEDEFİ</span>
-                <span id="map-target-label" class="text-sm font-black text-[var(--text-primary)] block">Level 1 • Easy</span>
+        <!-- 3 Katmanlı Sinematik Sihirdar Hedef Kartı -->
+        <div id="map-target-card" class="w-full spatial-glass-card border-2 border-[var(--border-strong)] text-[var(--text-primary)] rounded-2xl p-3 shadow-2xl flex justify-between items-center mb-1 relative overflow-hidden group">
+            <img src="/assets/menu/bg_map.png" alt="Map Target Background" class="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-45 transition-opacity pointer-events-none" onerror="this.src='/assets/menu/bg_map.svg'">
+            <div class="absolute inset-0 spatial-vignette-overlay pointer-events-none"></div>
+            <div id="map-tier-progress" class="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-[var(--accent-cyan)] to-emerald-400 transition-all z-10" style="width: 10%"></div>
+            <div class="text-left z-10">
+                <span class="text-[10px] font-black uppercase text-[var(--accent-gold-bright)] tracking-widest block drop-shadow-sm" data-i18n="target_hud">GÜNCEL SİHİRDAR HEDEFİ</span>
+                <span id="map-target-label" class="text-sm font-black text-[var(--text-primary)] block drop-shadow">Level 1 • Easy</span>
             </div>
-            <button id="btn-map-start-current" class="bg-[var(--accent-gold)] hover:bg-[var(--accent-gold-bright)] text-[var(--text-on-gold)] font-black px-4 py-2 rounded-xl text-xs shadow-md active:scale-95 transition-transform flex items-center gap-1.5 border border-[var(--accent-gold)]">
+            <button id="btn-map-start-current" class="btn-3d-gold font-black px-4 py-2.5 rounded-xl text-xs active:scale-95 transition-all flex items-center gap-1.5 z-10 cursor-pointer">
                 <span>${Icons.sword}</span>
                 <span data-i18n="btn_play">OYNA</span>
             </button>
         </div>
 
-        <!-- Bölge Bilgi Kartı (20 Bölge × 50 Bölüm) -->
-        <div id="map-region-banner" class="w-full border border-[var(--border-strong)] bg-[var(--bg-card)] text-[var(--text-primary)] rounded-2xl p-2.5 shadow-md flex flex-col gap-1 mt-1 mb-1 transition-all relative overflow-hidden shrink-0">
-            <div id="map-region-progress-bar" class="absolute bottom-0 left-0 h-1 bg-[var(--accent-gold)] transition-all duration-300" style="width: 0%"></div>
-            <div class="flex justify-between items-center text-xs">
-                <span id="map-region-badge" class="font-black text-[var(--accent-gold)] tracking-wider text-[10px] uppercase">Region 1 / 20</span>
+        <!-- Bölge Bilgi Kartı (20 Bölge × 50 Bölüm - Spatial Glass Bento) -->
+        <div id="map-region-banner" class="w-full spatial-glass-card text-[var(--text-primary)] rounded-2xl p-2.5 shadow-lg flex flex-col gap-1 mt-1 mb-1 transition-all relative overflow-hidden shrink-0">
+            <div id="map-region-progress-bar" class="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-[var(--accent-gold)] to-[var(--accent-gold-bright)] transition-all duration-300 z-10" style="width: 0%"></div>
+            <div class="flex justify-between items-center text-xs z-10">
+                <span id="map-region-badge" class="font-black text-[var(--accent-gold-bright)] tracking-wider text-[10px] uppercase">Region 1 / 20</span>
                 <span id="map-region-progress-text" class="font-mono font-bold text-[10px] text-[var(--text-secondary)]">0 / 50 Levels</span>
             </div>
-            <div class="flex justify-between items-end">
-                <div class="text-left">
-                    <h3 id="map-region-title" class="text-xs sm:text-sm font-black text-[var(--text-primary)] leading-tight">Emerald Threshold</h3>
-                    <p class="text-[10px] text-[var(--text-secondary)] font-medium mt-0.5">
+            <div class="flex justify-between items-end z-10 gap-2">
+                <div class="text-left min-w-0">
+                    <h3 id="map-region-title" class="text-xs sm:text-sm font-black text-[var(--text-primary)] leading-tight truncate">Emerald Threshold</h3>
+                    <p class="text-[10px] text-[var(--text-secondary)] font-medium mt-0.5 truncate">
                         <span data-i18n="map_region_focus">Focus Technique</span>: <span id="map-region-tech" class="font-bold text-[var(--text-primary)]">Row-Column Scanning</span>
                     </p>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                    <div class="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-2 py-1 rounded-xl text-[10px] font-mono font-black text-[var(--accent-cyan)] flex items-center gap-0.5 shadow-sm">
+                    <div class="spatial-inner-panel border-cyan-400/40 px-2 py-1 rounded-full text-[10px] font-mono font-black text-[var(--accent-cyan)] flex items-center gap-0.5 shadow-sm">
                         <span>💎</span>
                         <span id="map-crystal-balance">0</span>
                     </div>
-                    <button id="btn-open-academy" class="bg-[var(--bg-elevated)] hover:bg-[var(--bg-card-hover)] text-[var(--accent-gold)] border border-[var(--border-strong)] px-2.5 py-1 rounded-xl text-[10px] font-black active:scale-95 transition-all flex items-center gap-1 shadow-sm shrink-0">
+                    <button id="btn-open-academy" class="spatial-inner-panel hover:border-[var(--accent-gold)] text-[var(--accent-gold-bright)] border-[var(--border-strong)] px-2.5 py-1 rounded-xl text-[10px] font-black active:scale-95 transition-all flex items-center gap-1 shadow-sm shrink-0 cursor-pointer">
                         <span>📖</span>
                         <span data-i18n="academy_btn_open">Academy</span>
                     </button>
-                    <button id="btn-open-abilities" class="bg-[var(--bg-elevated)] hover:bg-[var(--bg-card-hover)] text-[var(--accent-gold)] border border-[var(--border-strong)] px-2 py-1 rounded-xl text-[10px] font-black active:scale-95 transition-all flex items-center gap-1 shadow-sm shrink-0">
+                    <button id="btn-open-abilities" class="spatial-inner-panel hover:border-[var(--accent-gold)] text-[var(--accent-gold-bright)] border-[var(--border-strong)] px-2 py-1 rounded-xl text-[10px] font-black active:scale-95 transition-all flex items-center gap-1 shadow-sm shrink-0 cursor-pointer">
                         <span>⚡</span>
                         <span data-i18n="abilities_btn_open">Abilities</span>
                     </button>
@@ -89,13 +92,13 @@ export const mapTemplate = `
             </div>
         </div>
 
-        <!-- Seviye Atlama Sınavı Şerit Butonu -->
-        <button id="btn-map-open-placement" class="w-full bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-xl px-3 py-2 flex justify-between items-center shadow-sm active:scale-[0.98] transition-all mt-1.5 mb-1">
+        <!-- Seviye Atlama Sınavı Bento Şerit Butonu -->
+        <button id="btn-map-open-placement" class="w-full spatial-glass-card rounded-xl px-3.5 py-2 flex justify-between items-center active:scale-[0.98] transition-all mt-1 mb-1 cursor-pointer group">
             <div class="flex items-center gap-2">
-                <span class="text-[var(--accent-gold)]">${Icons.target}</span>
-                <span class="text-[11px] font-black text-[var(--text-primary)]" data-i18n="placement_exam_title">Seviye Atlama Sınavı</span>
+                <span class="text-[var(--accent-gold-bright)] group-hover:scale-110 transition-transform">${Icons.target}</span>
+                <span class="text-[11px] font-black text-[var(--text-primary)] tracking-wide" data-i18n="placement_exam_title">Seviye Atlama Sınavı</span>
             </div>
-            <span class="text-[10px] font-bold text-[var(--accent-gold)]">➔</span>
+            <span class="text-[11px] font-black text-[var(--accent-gold-bright)]">➔</span>
         </button>
     </div>
 

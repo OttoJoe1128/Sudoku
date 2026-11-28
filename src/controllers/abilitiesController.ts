@@ -194,7 +194,7 @@ function renderAbilitiesList(nowMs: number = Date.now()): void {
     const isUnlocked = prog.level >= 1;
 
     const card = document.createElement('div');
-    card.className = 'w-full bg-[var(--bg-elevated)] border border-[var(--border-strong)] rounded-2xl p-3 flex justify-between items-center gap-2.5 shadow-sm relative overflow-hidden';
+    card.className = 'w-full spatial-glass-card rounded-2xl p-3 flex justify-between items-center gap-2.5 relative overflow-hidden';
     card.setAttribute('data-ability-card', def.id);
 
     let overlayHTML = '';

@@ -53,27 +53,28 @@ export const coreUI = {
 
     app.innerHTML = `
       <div id="container" class="w-full max-w-[480px] h-[100dvh] bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col relative overflow-hidden transition-colors duration-300 font-sans">
-        <!-- Sabit Global Üst Kontrol Çubuğu (Tüm Ekranlarda Görünür) -->
-        <div id="global-utility-bar" class="w-full bg-[var(--bg-card)]/90 backdrop-blur-md border-b border-[var(--border-subtle)] px-4 py-1.5 flex justify-between items-center z-50 shrink-0 min-h-10 box-border" style="padding-top: max(env(safe-area-inset-top, 0px), 0.375rem);">
-            <div class="flex items-center gap-2">
+        <!-- Sabit Global Üst Kontrol Çubuğu (Tüm Ekranlarda Görünür - Spatial Glass HUD) -->
+        <div id="global-utility-bar" class="w-full spatial-hud-bar border-x-0 border-t-0 border-b border-[var(--border-strong)] px-3.5 py-1.5 flex justify-between items-center z-50 shrink-0 min-h-10 box-border relative overflow-hidden" style="padding-top: max(env(safe-area-inset-top, 0px), 0.375rem);">
+            <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-44 h-8 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
+            <div class="flex items-center gap-2 z-10">
                 <!-- Ses Aç / Kapa Düğmesi -->
-                <button id="btn-sound-toggle" title="Ses Aç / Kapa" data-i18n-title="tooltip_sound_toggle" class="bg-[var(--bg-elevated)] text-[var(--accent-gold)] px-2.5 py-1 rounded-xl active:scale-95 transition-transform border border-[var(--border-subtle)] flex items-center justify-center text-xs">
+                <button id="btn-sound-toggle" title="Ses Aç / Kapa" data-i18n-title="tooltip_sound_toggle" class="spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--accent-gold)] px-2.5 py-1 rounded-xl active:scale-95 transition-all flex items-center justify-center text-xs cursor-pointer shadow-sm">
                     ${Icons.volumeOn}
                 </button>
                 <!-- İnteraktif Rehber (?) Düğmesi -->
-                <button id="btn-open-help" title="Nasıl Oynanır?" data-i18n-title="tooltip_how_to_play" class="bg-[var(--bg-elevated)] text-[var(--accent-gold)] px-2.5 py-1 rounded-xl active:scale-95 transition-transform border border-[var(--border-subtle)] flex items-center justify-center text-xs font-black">
+                <button id="btn-open-help" title="Nasıl Oynanır?" data-i18n-title="tooltip_how_to_play" class="spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--accent-gold-bright)] px-2.5 py-1 rounded-xl active:scale-95 transition-all flex items-center justify-center text-xs font-black cursor-pointer shadow-sm">
                     ?
                 </button>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 z-10">
                 <!-- Dil Seçici (TR | EN) -->
-                <button id="btn-lang-toggle" title="Dil / Language" data-i18n-title="tooltip_lang_toggle" class="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] px-2 py-1 rounded-xl text-[10px] font-mono font-black tracking-wider flex items-center justify-center gap-1 active:scale-95 transition-all">
+                <button id="btn-lang-toggle" title="Dil / Language" data-i18n-title="tooltip_lang_toggle" class="spatial-inner-panel hover:border-[var(--border-strong)] px-2.5 py-1 rounded-xl text-[10px] font-mono font-black tracking-wider flex items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer shadow-sm">
                     <span id="lang-opt-tr" class="text-[var(--accent-gold)]">TR</span>
                     <span class="text-[var(--text-secondary)] opacity-50">|</span>
                     <span id="lang-opt-en" class="text-[var(--text-secondary)]">EN</span>
                 </button>
                 <!-- Tema Seçici (Gündüz | Gece) -->
-                <button id="btn-theme-toggle" title="Gündüz / Gece Teması" data-i18n-title="tooltip_theme_toggle" class="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] px-2.5 py-1 rounded-xl flex items-center justify-center gap-1.5 active:scale-95 transition-all text-xs">
+                <button id="btn-theme-toggle" title="Gündüz / Gece Teması" data-i18n-title="tooltip_theme_toggle" class="spatial-inner-panel hover:border-[var(--border-strong)] px-2.5 py-1 rounded-xl flex items-center justify-center gap-1.5 active:scale-95 transition-all text-xs cursor-pointer shadow-sm">
                     <span id="theme-opt-day" class="text-[var(--accent-gold)] flex items-center">${Icons.sun}</span>
                     <span class="text-[var(--text-secondary)] opacity-40 text-[9px]">|</span>
                     <span id="theme-opt-night" class="text-[var(--text-secondary)] opacity-50 flex items-center">${Icons.moon}</span>
@@ -107,67 +108,71 @@ export const coreUI = {
         ${leagueModalTemplate}
 
 
-        <div id="game-view" class="hidden flex-col items-center p-3 sm:p-5 w-full h-full relative z-10 justify-between overflow-hidden" style="padding-bottom: max(env(safe-area-inset-bottom, 0px), 1.5rem);">
-            <!-- Düello Canlı İlerleme Çubuğu -->
-            <div id="match-header-bar" class="hidden w-full bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-strong)] p-3 rounded-2xl mb-3 shadow-lg flex-col gap-2">
-                <div class="flex justify-between items-center text-xs font-black">
-                    <span id="match-user-name">You (%0)</span>
-                    <span class="text-[var(--accent-gold)] font-extrabold text-sm">VS</span>
-                    <span id="match-enemy-name">Rival (%0)</span>
+        <div id="game-view" class="hidden flex-col items-center p-2.5 sm:p-4 w-full h-full relative z-10 justify-between overflow-hidden" style="padding-bottom: max(env(safe-area-inset-bottom, 0px), 1.25rem);">
+            <!-- Düello Canlı İlerleme Çubuğu (3 Katmanlı Sinematik Cam Bar) -->
+            <div id="match-header-bar" class="hidden w-full spatial-glass-card text-[var(--text-primary)] p-3 rounded-2xl mb-2.5 shadow-xl flex-col gap-2 relative overflow-hidden">
+                <img src="/assets/menu/bg_arena.png" alt="Duel Background" class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none" onerror="this.src='/assets/menu/bg_arena.svg'">
+                <div class="absolute inset-0 spatial-vignette-overlay pointer-events-none"></div>
+                <div class="flex justify-between items-center text-xs font-black z-10">
+                    <span id="match-user-name" class="drop-shadow">You (%0)</span>
+                    <span class="text-[var(--accent-gold-bright)] font-extrabold text-xs px-2 py-0.5 rounded-full bg-[var(--bg-elevated)]/80 border border-[var(--border-strong)]">⚔️ VS</span>
+                    <span id="match-enemy-name" class="drop-shadow">Rival (%0)</span>
                 </div>
-                <div class="w-full bg-[var(--bg-elevated)] h-2.5 rounded-full overflow-hidden flex border border-[var(--border-subtle)]">
-                    <div id="match-user-bar" class="bg-[var(--accent-cyan)] h-full transition-all duration-300" style="width: 0%"></div>
-                    <div id="match-enemy-bar" class="bg-rose-500 h-full transition-all duration-300" style="width: 0%"></div>
+                <div class="w-full bg-[var(--bg-elevated)]/90 h-2.5 rounded-full overflow-hidden flex border border-[var(--border-subtle)] z-10 shadow-inner">
+                    <div id="match-user-bar" class="bg-gradient-to-r from-[var(--accent-cyan)] to-emerald-400 h-full transition-all duration-300" style="width: 0%"></div>
+                    <div id="match-enemy-bar" class="bg-gradient-to-r from-rose-500 to-amber-500 h-full transition-all duration-300" style="width: 0%"></div>
                 </div>
             </div>
 
-            <div class="w-full flex flex-nowrap justify-between items-center gap-1 sm:gap-2 mb-3 min-w-0">
-                <button id="btn-back-menu" class="bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-subtle)] px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-xl font-bold text-[11px] sm:text-xs text-[var(--text-primary)] transition-colors flex items-center gap-1 whitespace-nowrap shrink-0">
+            <!-- Yüzen Cam Oyun Üst HUD Barı -->
+            <div class="w-full spatial-hud-bar rounded-2xl p-2 flex flex-nowrap justify-between items-center gap-1.5 sm:gap-2 mb-2 min-w-0 relative overflow-hidden shrink-0">
+                <div class="absolute -top-8 left-1/2 -translate-x-1/2 w-40 h-8 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
+                <button id="btn-back-menu" class="spatial-inner-panel hover:border-[var(--border-strong)] px-2.5 sm:px-3 py-1.5 rounded-xl font-black text-[11px] sm:text-xs text-[var(--text-primary)] active:scale-95 transition-all flex items-center gap-1 whitespace-nowrap shrink-0 z-10 cursor-pointer">
                     <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--accent-gold)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
                     <span data-i18n="btn_menu">Menü</span>
                 </button>
-                <div class="bg-[var(--bg-card)] text-[var(--accent-gold)] px-2 sm:px-3 py-0.5 sm:py-1 rounded-xl font-black text-[11px] sm:text-xs border border-[var(--border-strong)] shadow-sm flex items-center gap-1 whitespace-nowrap shrink-0">
+                <div class="spatial-inner-panel border-[var(--border-strong)] text-[var(--accent-gold)] px-2.5 py-1 rounded-full font-black text-[11px] sm:text-xs shadow-inner flex items-center gap-1 whitespace-nowrap shrink-0 z-10">
                     ${Icons.coin}
                     <span id="game-gold" class="font-mono font-black text-[var(--text-primary)]">100</span>
                 </div>
-                <div id="game-errors" class="text-rose-400 font-bold text-[11px] sm:text-sm whitespace-nowrap shrink-0">Errors: 0/3</div>
-                <div id="game-timer" class="font-mono font-bold text-xs sm:text-lg text-[var(--text-primary)] whitespace-nowrap shrink-0">00:00</div>
+                <div id="game-errors" class="spatial-inner-panel border-rose-500/35 text-rose-400 px-2 py-1 rounded-full font-bold text-[10px] sm:text-xs whitespace-nowrap shrink-0 z-10">Errors: 0/3</div>
+                <div id="game-timer" class="spatial-inner-panel px-2.5 py-1 rounded-full font-mono font-black text-xs sm:text-sm text-[var(--accent-gold-bright)] whitespace-nowrap shrink-0 z-10">00:00</div>
             </div>
 
             <!-- Disiplin Vektör Amblem Rozeti -->
-            <div id="game-variant-badge-box" class="w-full mb-2 flex justify-between items-center bg-[var(--bg-card)] px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] text-xs font-black text-[var(--text-primary)]">
-                <span id="game-variant-title" class="flex items-center gap-1.5" data-i18n="var_classic_full">Classic Sudoku</span>
-                <span id="game-variant-multiplier" class="text-[10px] font-extrabold text-[var(--accent-gold)] bg-[var(--bg-elevated)] px-2 py-0.5 rounded-md border border-[var(--border-strong)]">1.0x Pts</span>
+            <div id="game-variant-badge-box" class="w-full mb-1.5 flex justify-between items-center spatial-hud-bar px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] text-xs font-black text-[var(--text-primary)] shrink-0">
+                <span id="game-variant-title" class="flex items-center gap-1.5 drop-shadow-sm" data-i18n="var_classic_full">Classic Sudoku</span>
+                <span id="game-variant-multiplier" class="text-[10px] font-extrabold text-[var(--accent-gold-bright)] spatial-inner-panel px-2 py-0.5 rounded-lg border border-[var(--border-strong)]">1.0x Pts</span>
             </div>
 
             <!-- Tahta İçi Mekanik & Yetenek Çubuğu -->
-            <div id="game-mechanics-bar" class="hidden w-full mb-2 justify-between items-center bg-[var(--bg-card)] px-3 py-1.5 rounded-xl border border-[var(--border-strong)] text-xs font-black text-[var(--text-primary)] shadow-sm">
+            <div id="game-mechanics-bar" class="hidden w-full mb-1.5 justify-between items-center spatial-hud-bar px-3 py-1.5 rounded-xl border border-[var(--border-strong)] text-xs font-black text-[var(--text-primary)] shadow-md shrink-0">
                 <div class="flex items-center gap-1.5 sm:gap-2">
-                    <span id="game-energy-pill" class="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-2 py-0.5 rounded-lg text-[10px] font-black text-[var(--accent-gold)] flex items-center gap-1 shadow-inner cursor-pointer"></span>
-                    <span id="game-relic-pill" class="hidden bg-[var(--bg-elevated)] border border-amber-400/40 px-1.5 py-0.5 rounded-lg text-[10px] font-black text-amber-300 flex items-center gap-1 shadow-inner cursor-pointer hover:brightness-110 active:scale-95 transition-all"></span>
+                    <span id="game-energy-pill" class="spatial-inner-panel px-2 py-0.5 rounded-lg text-[10px] font-black text-[var(--accent-gold)] flex items-center gap-1 cursor-pointer"></span>
+                    <span id="game-relic-pill" class="hidden spatial-inner-panel border-amber-400/40 px-1.5 py-0.5 rounded-lg text-[10px] font-black text-amber-300 flex items-center gap-1 cursor-pointer hover:brightness-110 active:scale-95 transition-all"></span>
                     <span id="game-crystal-counter" class="text-[10px] font-mono font-black text-[var(--accent-cyan)] flex items-center gap-0.5"></span>
                     <span id="game-momentum-pill" class="hidden bg-amber-500/20 text-amber-300 border border-amber-400/40 px-1.5 py-0.5 rounded-md text-[9px] font-mono font-black animate-pulse"></span>
                 </div>
                 <div id="game-equipped-abilities" class="flex items-center gap-1.5"></div>
             </div>
-            <div id="game-info-popover" class="hidden w-full bg-[var(--bg-card)] border border-[var(--accent-gold)]/50 rounded-xl px-3 py-1.5 mb-2 text-[11px] text-left text-[var(--text-primary)] font-medium leading-snug shadow-sm"></div>
+            <div id="game-info-popover" class="hidden w-full spatial-glass-card border border-[var(--accent-gold)]/60 rounded-xl px-3 py-1.5 mb-2 text-[11px] text-left text-[var(--text-primary)] font-medium leading-snug shadow-lg"></div>
 
             <!-- Akıllı İpucu Şeridi (İnteraktif Adım Adım Çözücü) -->
-            <div id="smart-hint-banner" class="hidden w-full max-w-[380px] bg-[var(--bg-card)] border-2 border-[var(--accent-gold)] text-[var(--text-primary)] rounded-2xl p-3 shadow-xl flex-col gap-1.5 mb-2 relative transition-all z-20">
-                <button id="btn-dismiss-smart-hint" class="absolute top-2 right-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-bold p-1 cursor-pointer">✕</button>
+            <div id="smart-hint-banner" class="hidden w-full max-w-[380px] spatial-modal-shell border-2 border-[var(--accent-gold)] text-[var(--text-primary)] rounded-2xl p-3 shadow-2xl flex-col gap-1.5 mb-2 relative transition-all z-20">
+                <button id="btn-dismiss-smart-hint" class="absolute top-2 right-2 spatial-close-btn rounded-full w-6 h-6 flex items-center justify-center text-[10px] font-bold cursor-pointer">✕</button>
                 <div class="flex items-center justify-between pr-6">
-                    <div class="flex items-center gap-1.5 text-xs font-black text-[var(--accent-gold)]">
+                    <div class="flex items-center gap-1.5 text-xs font-black text-[var(--accent-gold-bright)]">
                         <span>💡</span>
                         <span id="smart-hint-tech" data-i18n="hint_banner_title">Akademi İpucu</span>
                     </div>
-                    <span id="smart-hint-step-badge" class="hidden text-[9px] font-mono font-bold bg-[var(--accent-gold)]/20 text-[var(--accent-gold)] px-2 py-0.5 rounded-full border border-[var(--accent-gold)]/40"></span>
+                    <span id="smart-hint-step-badge" class="hidden text-[9px] font-mono font-bold bg-[var(--accent-gold)]/20 text-[var(--accent-gold-bright)] px-2 py-0.5 rounded-full border border-[var(--accent-gold)]/40"></span>
                 </div>
                 <p id="smart-hint-text" class="text-xs text-[var(--text-primary)] font-medium leading-relaxed text-left pr-4"></p>
                 <div id="smart-hint-actions" class="flex gap-2 w-full mt-1">
-                    <button id="btn-step-smart-hint" class="hidden flex-1 bg-[var(--bg-elevated)] hover:bg-[var(--bg-card-hover)] text-[var(--text-primary)] border border-[var(--border-strong)] font-black py-2 rounded-xl text-xs shadow active:scale-95 transition-all cursor-pointer">
+                    <button id="btn-step-smart-hint" class="hidden flex-1 spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-primary)] font-black py-2 rounded-xl text-xs shadow active:scale-95 transition-all cursor-pointer">
                         <span id="btn-step-smart-hint-label" data-i18n="hint_btn_next_step">Adımı İncele ➔</span>
                     </button>
-                    <button id="btn-apply-smart-hint" class="flex-1 bg-[var(--accent-gold)] hover:brightness-110 text-[var(--text-on-gold)] font-black py-2 rounded-xl text-xs shadow active:scale-95 transition-all cursor-pointer">
+                    <button id="btn-apply-smart-hint" class="flex-1 btn-3d-gold font-black py-2 rounded-xl text-xs active:scale-95 transition-all cursor-pointer">
                         <span data-i18n="hint_btn_apply">Yerleştir (-10 🪙)</span>
                     </button>
                 </div>
@@ -177,26 +182,26 @@ export const coreUI = {
             <div id="samurai-radar-bar" class="hidden w-full grid-cols-5 gap-1 mb-2"></div>
 
             <!-- Sudoku Grid -->
-            <div id="sudoku-grid" class="grid grid-cols-9 grid-rows-9 gap-0 bg-[var(--board-bg)] p-[2px] rounded-2xl shadow-2xl mb-3 border-2 border-[var(--border-strong)] relative overflow-hidden w-full max-w-[380px] aspect-square"></div>
+            <div id="sudoku-grid" class="grid grid-cols-9 grid-rows-9 gap-0 bg-[var(--board-bg)] p-[2px] rounded-2xl shadow-2xl mb-2.5 border-2 border-[var(--border-strong)] relative overflow-hidden w-full max-w-[380px] aspect-square"></div>
 
             <!-- Samurai 21x21 Uzay Boşluğu Viewport -->
-            <div id="samurai-viewport" class="hidden w-full flex-1 min-h-[320px] max-h-[430px] rounded-2xl bg-[var(--board-bg)] border-2 border-[var(--border-strong)] shadow-2xl mb-3 relative overflow-hidden"></div>
+            <div id="samurai-viewport" class="hidden w-full flex-1 min-h-[320px] max-h-[430px] rounded-2xl bg-[var(--board-bg)] border-2 border-[var(--border-strong)] shadow-2xl mb-2.5 relative overflow-hidden"></div>
 
-            <!-- Oyun Kontrol Araç Çubuğu -->
-            <div class="flex gap-1.5 sm:gap-2 mb-3 w-full max-w-[380px] justify-center min-w-0">
-                <button id="btn-hint" class="flex-1 bg-[var(--accent-gold)] text-[var(--text-on-gold)] hover:brightness-110 py-2.5 px-2 rounded-2xl font-black text-xs shadow active:scale-95 transition-all flex items-center justify-center gap-1 min-w-0">
+            <!-- Oyun Kontrol Araç Çubuğu (Spatial Glass & 3D Altın) -->
+            <div class="flex gap-1.5 sm:gap-2 mb-2.5 w-full max-w-[380px] justify-center min-w-0">
+                <button id="btn-hint" class="flex-1 btn-3d-gold min-h-[44px] py-2 px-2 rounded-2xl font-black text-xs active:scale-95 transition-all flex items-center justify-center gap-1 min-w-0 cursor-pointer">
                     ${Icons.hint}
                     <span data-i18n="btn_hint" class="truncate">İpucu (10)</span>
                 </button>
-                <button id="btn-toggle-notes" class="bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-subtle)] text-[var(--text-primary)] py-2.5 px-2 rounded-2xl font-black text-xs shadow active:scale-95 transition-all flex items-center justify-center gap-1 shrink-0">
+                <button id="btn-toggle-notes" class="spatial-glass-card min-h-[44px] py-2 px-2.5 rounded-2xl font-black text-xs text-[var(--text-primary)] active:scale-95 transition-all flex items-center justify-center gap-1 shrink-0 cursor-pointer">
                     ${Icons.pen}
                     <span id="notes-status-text" data-i18n="btn_notes_off">Not: Kapalı</span>
                 </button>
-                <button id="btn-erase" class="bg-rose-950/60 border border-rose-500/40 text-rose-300 py-2.5 px-2 rounded-2xl font-black text-xs shadow active:scale-95 transition-all flex items-center justify-center gap-1 shrink-0">
+                <button id="btn-erase" class="bg-rose-950/70 backdrop-blur-md border border-rose-500/50 hover:border-rose-400 text-rose-300 min-h-[44px] py-2 px-2.5 rounded-2xl font-black text-xs shadow-lg active:scale-95 transition-all flex items-center justify-center gap-1 shrink-0 cursor-pointer">
                     ${Icons.trash}
                     <span data-i18n="btn_erase">Sil</span>
                 </button>
-                <button id="btn-undo" class="bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-subtle)] text-[var(--text-primary)] py-2.5 px-2 rounded-2xl font-black text-xs shadow active:scale-95 transition-all flex items-center justify-center gap-1 shrink-0" title="Geri Al" data-i18n-title="btn_undo">
+                <button id="btn-undo" class="spatial-glass-card min-h-[44px] py-2 px-2.5 rounded-2xl font-black text-xs text-[var(--text-primary)] active:scale-95 transition-all flex items-center justify-center gap-1 shrink-0 cursor-pointer" title="Geri Al" data-i18n-title="btn_undo">
                     <svg class="w-3.5 h-3.5 text-[var(--accent-gold)] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 10h10a5 5 0 015 5v2M3 10l6-6M3 10l6 6"></path></svg>
                     <span data-i18n="btn_undo">Geri Al</span>
                 </button>
@@ -340,11 +345,11 @@ export const coreUI = {
     if (!container) return;
 
     const toast = document.createElement('div');
-    let bgClass = 'bg-slate-800 text-white';
-    if (type === 'success') bgClass = 'bg-emerald-600 text-white';
-    if (type === 'error') bgClass = 'bg-rose-600 text-white';
+    let bgClass = 'bg-[#0E1729]/90 backdrop-blur-xl text-white border-[var(--border-strong)]';
+    if (type === 'success') bgClass = 'bg-emerald-900/90 backdrop-blur-xl text-emerald-100 border-emerald-400/60';
+    if (type === 'error') bgClass = 'bg-rose-950/90 backdrop-blur-xl text-rose-100 border-rose-400/60';
 
-    toast.className = `${bgClass} p-3.5 rounded-2xl shadow-xl border border-white/10 text-xs font-bold flex items-center justify-between pointer-events-auto transition-all transform duration-300 translate-y-[-10px] opacity-0`;
+    toast.className = `${bgClass} p-3.5 rounded-2xl shadow-2xl border text-xs font-bold flex items-center justify-between pointer-events-auto transition-all transform duration-300 translate-y-[-10px] opacity-0`;
     toast.innerText = message;
 
     while (container.children.length >= 2) {
@@ -413,7 +418,7 @@ export const coreUI = {
 
       const modal = document.createElement('div');
       modal.id = 'notify-permission-modal';
-      modal.className = 'absolute inset-0 bg-slate-900/80 flex flex-col items-center justify-center z-[100] p-4 backdrop-blur-md transition-opacity duration-300';
+      modal.className = 'absolute inset-0 spatial-modal-backdrop flex flex-col items-center justify-center z-[100] p-4 transition-opacity duration-300';
 
       const isEn = getLang() === 'en';
       const title = isEn ? 'Live Duel Notifications' : 'Canlı Düello Bildirimleri';
@@ -422,17 +427,18 @@ export const coreUI = {
         : (isEn ? 'Would you like to allow notifications so you never miss live duel invites from friends?' : 'Arkadaşlarınızdan gelen canlı düello davetlerini kaçırmamak için bildirimlere izin vermek ister misiniz?');
 
       modal.innerHTML = `
-        <div class="bg-[var(--bg-card)] border border-[var(--border-strong)] rounded-3xl p-6 w-full max-w-xs shadow-2xl flex flex-col items-center text-center transform scale-95 transition-transform duration-300">
-          <div class="w-14 h-14 bg-[var(--bg-elevated)] text-[var(--accent-gold)] rounded-2xl flex items-center justify-center text-3xl mb-4 border border-[var(--border-subtle)] shadow-inner">
+        <div class="spatial-modal-shell rounded-3xl p-6 w-full max-w-xs flex flex-col items-center text-center transform scale-95 transition-transform duration-300 relative overflow-hidden">
+          <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-40 h-12 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
+          <div class="w-14 h-14 spatial-inner-panel text-[var(--accent-gold-bright)] rounded-2xl flex items-center justify-center text-3xl mb-4 border-[var(--border-strong)] z-10">
             ${Icons.bell}
           </div>
-          <h3 class="text-[var(--text-primary)] font-black text-lg mb-2">${title}</h3>
-          <p class="text-[var(--text-secondary)] text-[11px] font-medium leading-relaxed mb-6">${desc}</p>
-          <div class="w-full flex flex-col gap-2.5">
-            <button id="btn-notify-allow" class="w-full bg-[var(--accent-gold)] text-[var(--text-on-gold)] font-black py-3 rounded-xl shadow-lg active:scale-95 transition-all text-sm hover:brightness-110">
+          <h3 class="text-[var(--text-primary)] font-black text-lg mb-2 z-10">${title}</h3>
+          <p class="text-[var(--text-secondary)] text-[11px] font-medium leading-relaxed mb-6 z-10">${desc}</p>
+          <div class="w-full flex flex-col gap-2.5 z-10">
+            <button id="btn-notify-allow" class="w-full btn-3d-gold font-black py-3 rounded-xl active:scale-95 transition-all text-sm cursor-pointer">
               ${isEn ? 'Allow' : 'İzin Ver'}
             </button>
-            <button id="btn-notify-cancel" class="w-full bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-subtle)] font-bold py-3 rounded-xl active:scale-95 transition-all text-sm hover:bg-[var(--bg-card-hover)]">
+            <button id="btn-notify-cancel" class="w-full spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-primary)] font-bold py-3 rounded-xl active:scale-95 transition-all text-sm cursor-pointer">
               ${isEn ? 'Not Now' : 'Şimdi Değil'}
             </button>
           </div>

@@ -1,11 +1,12 @@
 import { Icons } from '../../design/icons';
 
 export const achievementsTemplate = `
-<div id="view-achievements" class="absolute inset-0 bg-slate-900/80 hidden flex-col items-center justify-center z-[60] p-4 backdrop-blur-md">
-    <div class="bg-[var(--bg-card)] text-[var(--text-primary)] rounded-3xl p-5 w-full max-w-sm flex flex-col h-[82vh] shadow-2xl relative border border-[var(--border-strong)]">
-        <div class="flex justify-between items-center mb-3">
+<div id="view-achievements" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[60] p-4">
+    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-3xl p-5 w-full max-w-sm flex flex-col h-[82vh] relative overflow-hidden">
+        <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
+        <div class="flex justify-between items-center mb-3 relative z-10">
             <div>
-                <h3 class="text-xl font-black text-[var(--accent-gold)] flex items-center gap-2">
+                <h3 class="text-xl font-black text-[var(--accent-gold-bright)] flex items-center gap-2 drop-shadow">
                     <span>${Icons.crown}</span>
                     <span data-i18n="achievements_modal_title">Başarımlar & Rozetler</span>
                 </h3>
@@ -13,23 +14,23 @@ export const achievementsTemplate = `
                     Özel rozetleri aç, ekstra altın kazan!
                 </p>
             </div>
-            <button id="close-achievements" class="text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-full p-2 transition-colors text-xs">
+            <button id="close-achievements" class="spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold cursor-pointer">
                 ✕
             </button>
         </div>
 
         <!-- Rozet İlerleme Özeti -->
-        <div class="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-2xl p-3.5 mb-3 flex items-center justify-between">
+        <div class="spatial-inner-panel rounded-2xl p-3.5 mb-3 flex items-center justify-between relative z-10">
             <div>
                 <span class="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider block" data-i18n="menu_badges">Kazanılan Rozetler</span>
-                <span id="badges-unlocked-count" class="text-lg font-black text-[var(--accent-gold)]">0 / 10</span>
+                <span id="badges-unlocked-count" class="text-lg font-black text-[var(--accent-gold-bright)]">0 / 10</span>
             </div>
-            <div class="w-32 bg-[var(--bg-card)] h-2.5 rounded-full overflow-hidden border border-[var(--border-subtle)]">
-                <div id="badges-progress-bar" class="bg-[var(--accent-gold)] h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            <div class="w-32 bg-[#070D19]/40 h-2.5 rounded-full overflow-hidden border border-[var(--border-subtle)] shadow-inner">
+                <div id="badges-progress-bar" class="bg-gradient-to-r from-[var(--accent-gold)] to-[var(--accent-gold-bright)] h-full rounded-full transition-all duration-500" style="width: 0%"></div>
             </div>
         </div>
 
-        <div id="achievements-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1 hidden-scrollbar">
+        <div id="achievements-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1 hidden-scrollbar relative z-10">
             <!-- Rozet kartları dinamik olarak render edilecek -->
         </div>
     </div>
