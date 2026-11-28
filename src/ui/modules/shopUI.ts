@@ -42,6 +42,7 @@ import { SamuraiViewport, renderSamuraiBoard, SamuraiBoardData } from '../samura
 import { SoundManager } from '../../engine/soundManager';
 import { escapeHTML, formatDisplayName } from '../../utils/sanitize';
 import { SavedGameRecord } from '../types';
+import { utilsUI } from './utilsUI';
 
 export const shopUI = {
   renderShop(onBuyOrSelect: (itemId: string) => void) {
@@ -168,7 +169,7 @@ export const shopUI = {
 
     listEl.innerHTML = records.map(r => {
       const variant = r.variant || 'classic';
-      const emblem = this.getVariantEmblemSVG(variant, 20);
+      const emblem = utilsUI.getVariantEmblemSVG(variant, 20);
       const level = typeof r.level === 'number' ? r.level : 1;
       const diffStr = r.diff ? t('diff_' + r.diff).toUpperCase() : t('diff_basit').toUpperCase();
       const timeSec = typeof r.timeElapsed === 'number' ? r.timeElapsed : 0;

@@ -42,6 +42,7 @@ import { SamuraiViewport, renderSamuraiBoard, SamuraiBoardData } from '../samura
 import { SoundManager } from '../../engine/soundManager';
 import { escapeHTML, formatDisplayName } from '../../utils/sanitize';
 import { SavedGameRecord } from '../types';
+import { coreUI } from './coreUI';
 
 export const modalsUI = {
   toggleModal(id: string, show: boolean) {
@@ -302,6 +303,6 @@ export const modalsUI = {
     };
 
     const info = infoMap[variant] || infoMap.classic;
-    this.showToast(`💠 ${info.title}\n${info.desc} (${info.mult})`, "info");
+    coreUI.showToast(`💠 ${info.title}\n${info.desc} (${info.mult})`, "info");
   }
 };

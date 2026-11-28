@@ -42,6 +42,7 @@ import { SamuraiViewport, renderSamuraiBoard, SamuraiBoardData } from '../samura
 import { SoundManager } from '../../engine/soundManager';
 import { escapeHTML, formatDisplayName } from '../../utils/sanitize';
 import { SavedGameRecord } from '../types';
+import { coreUI } from './coreUI';
 
 export const boardUI = {
   renderBoard(
@@ -381,7 +382,7 @@ export const boardUI = {
       energyPill.className = "bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-2 py-0.5 rounded-lg text-[10px] font-black text-[var(--accent-gold)] flex items-center gap-1 shadow-inner cursor-pointer hover:brightness-110 active:scale-95 transition-all";
       energyPill.innerHTML = `${state.profile.icon} <span>${t('energy_name_' + state.profile.energyId)}</span> <span class="text-[10px] opacity-80 font-normal">ⓘ</span>`;
       energyPill.onclick = () => {
-        this.toggleGameInfoPopover(state.profile.energyId);
+        coreUI.toggleGameInfoPopover(state.profile.energyId);
       };
     }
 
@@ -395,7 +396,7 @@ export const boardUI = {
         relicPill.innerHTML = `<span>${rDef.icon}</span><span class="text-[9px] font-mono font-bold hidden sm:inline">${t(rDef.nameKey).slice(0, 6)}</span>`;
         relicPill.onclick = (e) => {
           e.stopPropagation();
-          this.showToast(`🧭 ${t(rDef.nameKey)}: ${t(rDef.descKey)}`, 'info');
+          coreUI.showToast(`🧭 ${t(rDef.nameKey)}: ${t(rDef.descKey)}`, 'info');
         };
       } else {
         relicPill.classList.add('hidden');

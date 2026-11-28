@@ -42,6 +42,8 @@ import { SamuraiViewport, renderSamuraiBoard, SamuraiBoardData } from '../samura
 import { SoundManager } from '../../engine/soundManager';
 import { escapeHTML, formatDisplayName } from '../../utils/sanitize';
 import { SavedGameRecord } from '../types';
+import { utilsUI } from './utilsUI';
+import { coreUI } from './coreUI';
 
 export const socialUI = {
   renderLeaderboard(
@@ -83,7 +85,7 @@ export const socialUI = {
       let isSpeed = 'difficulty' in p;
       const playerObj = p as Player;
 
-      const emblem = this.getVariantEmblemSVG(playerObj.dominantVariant || filterVariant, 18);
+      const emblem = utilsUI.getVariantEmblemSVG(playerObj.dominantVariant || filterVariant, 18);
 
       if (type === 'level') {
         rightVal = `<span class="flex items-center gap-1">${emblem} ${t('label_level')} ${playerObj.level || 1}</span>`;
@@ -95,7 +97,7 @@ export const socialUI = {
         rightVal = `${playerObj.bot_mmr || 1000} ${t('lb_tab_bot')}`;
       } else if (type === 'discipline') {
         const score = playerObj.variantScores ? playerObj.variantScores[filterVariant] || 0 : 0;
-        rightVal = `<span class="flex items-center gap-1">${this.getVariantEmblemSVG(filterVariant, 18)} ${score} ${t('label_pts')}</span>`;
+        rightVal = `<span class="flex items-center gap-1">${utilsUI.getVariantEmblemSVG(filterVariant, 18)} ${score} ${t('label_pts')}</span>`;
       } else if (isSpeed) {
         const speed = p as SpeedRecord;
         const localizedDiff = t('diff_' + speed.difficulty).toUpperCase();
@@ -384,7 +386,7 @@ export const socialUI = {
     const listEl = document.getElementById('inbox-list');
     if (!listEl) return;
 
-    this.updateInboxBadge(challenges.length);
+    coreUI.updateInboxBadge(challenges.length);
 
     if (challenges.length === 0) {
       listEl.innerHTML = `

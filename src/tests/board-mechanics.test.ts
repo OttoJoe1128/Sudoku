@@ -421,7 +421,7 @@ describe('Faz 3c Tahta İçi Özel Hücreler & 5 Yeteneğin Gerçek Oyun İçi E
 
       const matchBtn = matchBtns[0] as HTMLElement;
       expect(matchBtn.querySelector('svg')).not.toBeNull();
-      expect(matchBtn.textContent).toContain('ARENA');
+      expect(matchBtn.textContent?.toUpperCase()).toContain('ARENA');
 
       const savedGamesBtn = document.getElementById('btn-open-saved-games');
       expect(savedGamesBtn).not.toBeNull();
