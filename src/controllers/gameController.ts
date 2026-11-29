@@ -653,6 +653,7 @@ export async function handleBotMatchProgress(botProgress: number, enemyName: str
 }
 
 export async function handleExitGameRequest(): Promise<boolean> {
+  UIManager.setDynamicBackground('lobby');
   pendingSmartHint = null;
   noteUndoStack = [];
   UIManager.hideSmartHintBanner();
@@ -746,6 +747,7 @@ export function startGame(
   customTimeLimitSec: number = 0,
   equippedAbilities: AbilityId[] = []
 ) {
+  UIManager.setDynamicBackground('board');
   activeEquippedAbilities = equippedAbilities;
   if (timerInterval) clearInterval(timerInterval);
   UIManager.hideSamuraiSpace();

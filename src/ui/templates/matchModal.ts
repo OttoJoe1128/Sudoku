@@ -6,7 +6,7 @@ export const matchModalTemplate = `
     <div class="spatial-modal-shell text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col max-h-[88vh] relative overflow-y-auto hidden-scrollbar">
         <!-- Sinematik Arena Üst Katmanı -->
         <div class="relative -mx-5 -mt-5 px-5 pt-5 pb-3 mb-2.5 overflow-hidden rounded-t-3xl border-b border-[var(--border-subtle)]">
-            <img src="/assets/menu/bg_arena.png" alt="Arena Background" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none" onerror="this.src='/assets/menu/bg_arena.svg'">
+            <img src="/assets/ui/backgrounds/bg_arena.webp" alt="Arena Background" class="absolute inset-0 w-full h-full object-cover opacity-50 pointer-events-none" onerror="this.onerror=null; this.src='/assets/menu/bg_arena.png';">
             <div class="absolute inset-0 spatial-vignette-vertical pointer-events-none"></div>
             <button id="close-match-search" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold z-20 cursor-pointer">✕</button>
 

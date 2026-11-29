@@ -53,12 +53,15 @@ export const coreUI = {
 
     app.innerHTML = `
       <div id="container" class="w-full max-w-[480px] h-[100dvh] bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col relative overflow-hidden transition-colors duration-300 font-sans">
-        <!-- Sabit Global Üst Kontrol Çubuğu (Tüm Ekranlarda Görünür - Cinematic Spatial Header) -->
-        <div id="global-utility-bar" class="w-full border-b border-[var(--border-strong)] px-3.5 py-1.5 flex justify-between items-center z-50 shrink-0 min-h-10 box-border relative overflow-hidden spatial-hud-bar rounded-none transition-all duration-300" style="padding-top: max(env(safe-area-inset-top, 0px), 0.375rem);">
-            <!-- Tematik Üst Bar Arka Plan Katmanı -->
-            <img src="/assets/menu/bg_header.png" alt="Header Background" class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none" onerror="this.src='/assets/menu/bg_header.svg'">
-            <div class="absolute inset-0 bg-gradient-to-b from-[#0E1729]/70 via-[#0E1729]/40 to-[#0E1729]/80 pointer-events-none"></div>
 
+        <!-- Dinamik Oyun İçi Parallax Arka Plan (Faz 1) -->
+        <div id="dynamic-bg-container" class="absolute inset-0 z-0 pointer-events-none transition-opacity duration-1000 opacity-100">
+            <img id="dynamic-bg-img" src="/assets/ui/backgrounds/bg_main_lobby.webp" class="w-full h-full object-cover opacity-30" />
+            <div class="absolute inset-0 bg-gradient-to-b from-[#0E1729]/80 via-[#0E1729]/50 to-[#0E1729]/90"></div>
+        </div>
+
+        <!-- Sabit Global Üst Kontrol Çubuğu (Tüm Ekranlarda Görünür - Cinematic Spatial Header) -->
+        <div id="global-utility-bar" class="w-full border-b border-white/10 px-3.5 py-1.5 flex justify-between items-center z-50 shrink-0 min-h-10 box-border relative overflow-hidden spatial-hud-bar rounded-none transition-all duration-300 bg-black/40 backdrop-blur-md" style="padding-top: max(env(safe-area-inset-top, 0px), 0.375rem);">
             <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-44 h-8 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none z-0"></div>
 
             <div class="flex items-center gap-2 z-10">
@@ -86,7 +89,7 @@ export const coreUI = {
                 </button>
             </div>
         </div>
-        ${getAmbientBackgroundHTML()}
+        <!-- Ambient HTML removed in favor of dynamic webp backgrounds -->
         ${menuTemplate}
         ${mapTemplate}
         ${customModeTemplate}
@@ -291,6 +294,12 @@ export const coreUI = {
   },
 
   navigate(viewId: 'menu' | 'map' | 'custom' | 'game') {
+    if (viewId === 'menu' || viewId === 'map' || viewId === 'custom') {
+        this.setDynamicBackground('lobby');
+    } else if (viewId === 'game') {
+        this.setDynamicBackground('board');
+    }
+
     SoundManager.setInGame(viewId === 'game');
     const views = {
       menu: document.getElementById('view-menu'),
@@ -343,6 +352,23 @@ export const coreUI = {
         drawerNightOpt.className = 'text-[var(--accent-gold)] flex items-center';
       }
     }
+  },
+
+  setDynamicBackground(type: 'lobby' | 'board' | 'arena' | 'clan') {
+    const bgImg = document.getElementById('dynamic-bg-img') as HTMLImageElement;
+    if (!bgImg) return;
+
+    let src = '/assets/ui/backgrounds/bg_main_lobby.webp';
+    if (type === 'board') src = '/assets/ui/backgrounds/bg_game_board.webp';
+    else if (type === 'arena') src = '/assets/ui/backgrounds/bg_arena.webp';
+    else if (type === 'clan') src = '/assets/ui/backgrounds/bg_clan_dungeon.webp';
+
+    // Smooth transition
+    bgImg.style.opacity = '0';
+    setTimeout(() => {
+        bgImg.src = src;
+        bgImg.style.opacity = '0.3';
+    }, 300);
   },
 
   showToast(message: string, type: 'success' | 'error' | 'info' = 'info') {
