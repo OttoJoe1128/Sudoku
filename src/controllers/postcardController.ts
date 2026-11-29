@@ -97,7 +97,7 @@ export function renderPostcardModalUI(): void {
         tile.className = 'stamp-wrapper w-full h-full flex items-center justify-center grayscale opacity-60 z-0';
         tile.innerHTML = `
           <div class="stamp-paper w-full h-full p-[3px] bg-[#e0deda]">
-              <img src="${src}" onerror="this.onerror=null; this.src='${fallbackSrc}';" class="w-full h-full object-cover opacity-40">
+              <img src="${src}" onerror="this.onerror=null; this.src='${fallbackSrc}'; this.onerror=function(){this.outerHTML='';};" class="w-full h-full object-cover opacity-40">
               <div class="absolute inset-0 bg-black/40 z-10 pointer-events-none"></div>
               <div class="absolute z-20 text-[var(--text-secondary)] drop-shadow-md">${Icons.lock}</div>
           </div>
