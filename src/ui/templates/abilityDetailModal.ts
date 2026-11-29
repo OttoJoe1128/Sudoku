@@ -1,6 +1,6 @@
 export const abilityDetailModalTemplate = `
 <div id="ability-detail-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[91] p-4 font-sans">
-    <div class="spatial-modal-shell panel-obsidian text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
+    <div class="spatial-modal-shell panel-obsidian text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-purple-500/20 blur-xl pointer-events-none"></div>
         <button id="btn-close-ability-detail" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold cursor-pointer z-20">✕</button>
 
@@ -10,7 +10,7 @@ export const abilityDetailModalTemplate = `
                 <!-- Icon Injected by JS -->
             </div>
             <h3 id="ability-detail-name" class="text-xl font-black text-[var(--accent-gold-bright)] drop-shadow mb-0.5"></h3>
-            <p id="ability-detail-desc" class="text-xs text-[var(--text-secondary)] font-medium leading-relaxed mb-2 px-2"></p>
+            <p id="ability-detail-desc" class="text-xs text-amber-100/80 drop-shadow font-medium leading-relaxed mb-2 px-2"></p>
         </div>
 
         <!-- Bakiye Göstergesi -->

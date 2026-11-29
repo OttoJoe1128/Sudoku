@@ -2,7 +2,7 @@ import { Icons } from '../../design/icons';
 
 export const clanModalTemplate = `
 <div id="clan-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[89] p-4 font-sans">
-    <div class="spatial-modal-shell panel-obsidian border-rose-500/50 text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
+    <div class="spatial-modal-shell panel-obsidian border-rose-500/50 text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
         <!-- 3 Katmanlı Sinematik Klan Zindanı Üst Bannerı -->
         <div class="relative -mx-5 -mt-5 px-5 pt-5 pb-3.5 mb-2 overflow-hidden rounded-t-3xl border-b border-rose-500/30">
             <img src="/assets/menu/bg_clan.png" alt="Clan Background" class="absolute inset-0 w-full h-full object-cover opacity-40 pointer-events-none" onerror="this.src='/assets/menu/bg_clan.svg'">
@@ -14,7 +14,7 @@ export const clanModalTemplate = `
                     <img src="/assets/clan/clan_boss_shogun.svg" class="w-9 h-9 object-contain drop-shadow" alt="Shogun Boss" onerror="this.outerHTML='⛩️'">
                 </div>
                 <h3 id="clan-modal-name" class="text-lg font-black text-rose-400 drop-shadow mb-0.5" data-i18n="menu_clan_title">Clan Dungeon</h3>
-                <p id="clan-modal-desc" class="text-xs text-[var(--text-secondary)] font-medium" data-i18n="menu_clan_sub">Weekly Samurai Dungeon & Clan Rune Vault</p>
+                <p id="clan-modal-desc" class="text-xs text-amber-100/80 drop-shadow font-medium" data-i18n="menu_clan_sub">Weekly Samurai Dungeon & Clan Rune Vault</p>
             </div>
         </div>
 
@@ -38,7 +38,7 @@ export const clanModalTemplate = `
             <div class="w-full bg-[#070D19]/50 h-2 rounded-full overflow-hidden flex border border-[var(--border-subtle)] shadow-inner">
                 <div id="clan-dust-progress-bar" class="bg-gradient-to-r from-cyan-400 to-emerald-400 h-full transition-all duration-300 rounded-full" style="width: 70%"></div>
             </div>
-            <p class="text-[10px] text-[var(--text-secondary)] font-medium mt-2" data-i18n="clan_gate_info">
+            <p class="text-[10px] text-amber-100/80 drop-shadow font-medium mt-2" data-i18n="clan_gate_info">
                 Reach 500 Rune Dust to unlock the 5-Grid Samurai Dungeon!
             </p>
         </div>

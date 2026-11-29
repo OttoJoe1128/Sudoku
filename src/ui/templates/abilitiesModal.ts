@@ -1,6 +1,6 @@
 export const abilitiesModalTemplate = `
 <div id="abilities-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[89] p-4 font-sans">
-    <div class="spatial-modal-shell panel-crystal text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
+    <div class="spatial-modal-shell panel-crystal text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-purple-500/20 blur-xl pointer-events-none"></div>
         <button id="btn-close-abilities" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold cursor-pointer z-20">✕</button>
 
@@ -10,7 +10,7 @@ export const abilitiesModalTemplate = `
                 ⚡
             </div>
             <h3 id="abilities-modal-title" class="text-xl font-black text-[var(--accent-gold-bright)] drop-shadow mb-0.5" data-i18n="abilities_title">Abilities</h3>
-            <p id="abilities-modal-subtitle" class="text-xs text-[var(--text-secondary)] font-medium" data-i18n="abilities_subtitle">Enhance with Rune Crystals & Gold</p>
+            <p id="abilities-modal-subtitle" class="text-xs text-amber-100/80 drop-shadow font-medium" data-i18n="abilities_subtitle">Enhance with Rune Crystals & Gold</p>
         </div>
 
         <!-- Çift Bakiye Göstergesi -->

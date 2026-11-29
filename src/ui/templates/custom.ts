@@ -1,12 +1,12 @@
 import { Icons } from '../../design/icons';
 
 export const customModeTemplate = `
-<div id="view-custom" class="hidden flex-1 flex flex-col p-3 sm:p-4 gap-2.5 sm:gap-3 relative text-[var(--text-primary)] overflow-y-auto hidden-scrollbar z-10">
+<div id="view-custom" class="hidden flex-1 flex flex-col p-3 sm:p-4 gap-2.5 sm:gap-3 relative text-white drop-shadow-md overflow-y-auto hidden-scrollbar z-10">
     <!-- 3 Katmanlı Sinematik Üst HUD Başlık Kartı -->
     <div class="w-full spatial-glass-card rounded-2xl p-3 flex justify-between items-center mb-0.5 shrink-0 relative overflow-hidden">
         <img src="/assets/menu/bg_new_game.png" alt="Free Mode Background" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none" onerror="this.src='/assets/menu/bg_new_game.svg'">
         <div class="absolute inset-0 spatial-vignette-overlay pointer-events-none"></div>
-        <button id="btn-back-custom" class="spatial-inner-panel panel-obsidian hover:border-[var(--border-strong)] px-3.5 py-1.5 rounded-xl font-black text-xs text-[var(--text-primary)] active:scale-95 transition-all flex items-center gap-1 shadow-sm z-10 cursor-pointer">
+        <button id="btn-back-custom" class="spatial-inner-panel panel-obsidian hover:border-[var(--border-strong)] px-3.5 py-1.5 rounded-xl font-black text-xs text-white drop-shadow-md active:scale-95 transition-all flex items-center gap-1 shadow-sm z-10 cursor-pointer">
             <svg class="w-4 h-4 text-[var(--accent-gold)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
             <span data-i18n="btn_menu">Menü</span>
         </button>
@@ -21,7 +21,7 @@ export const customModeTemplate = `
 
     <!-- 5 Sudoku Disiplini Stil Seçici Bar (Spatial Glass) -->
     <div class="w-full spatial-glass-card rounded-2xl p-3">
-        <p class="text-[10px] font-black text-[var(--text-secondary)] uppercase tracking-widest text-left mb-1.5 flex justify-between items-center">
+        <p class="text-[10px] font-black text-amber-100/80 drop-shadow uppercase tracking-widest text-left mb-1.5 flex justify-between items-center">
             <span data-i18n="select_discipline">Oyun Disiplini Seç</span>
             <span id="custom-variant-multiplier-badge" class="text-[var(--accent-gold-bright)] spatial-inner-panel panel-obsidian px-2 py-0.5 rounded-full font-black border-[var(--border-strong)]">1.0x Pts</span>
         </p>
@@ -53,24 +53,24 @@ export const customModeTemplate = `
             </button>
         </div>
         <!-- Sade Kural Açıklama Kutusu -->
-        <div id="custom-variant-rule-desc" class="spatial-inner-panel panel-obsidian rounded-xl p-2.5 text-left text-[11px] font-medium text-[var(--text-primary)] leading-snug" data-i18n="rule_classic">
+        <div id="custom-variant-rule-desc" class="spatial-inner-panel panel-obsidian rounded-xl p-2.5 text-left text-[11px] font-medium text-white drop-shadow-md leading-snug" data-i18n="rule_classic">
             Her satır, sütun ve 3x3 karede 1-9 rakamları birer kez yer almalıdır.
         </div>
     </div>
 
     <!-- Süre Modu Seçici Bar -->
     <div class="w-full spatial-glass-card rounded-2xl p-2.5">
-        <p class="text-[10px] font-black text-[var(--text-secondary)] uppercase tracking-widest text-left mb-1.5" data-i18n="select_time_mode">Süre Modu Seç</p>
+        <p class="text-[10px] font-black text-amber-100/80 drop-shadow uppercase tracking-widest text-left mb-1.5" data-i18n="select_time_mode">Süre Modu Seç</p>
         <div class="flex gap-1 p-1 spatial-pill-group rounded-xl">
             <button id="btn-custom-time-no-limit" data-time="0" class="custom-time-btn flex-1 py-1.5 rounded-xl font-black text-[10px] panel-tactile text-[var(--accent-gold)] flex items-center justify-center gap-1 cursor-pointer">
                 <span>${Icons.infinity}</span>
                 <span data-i18n="time_unlimited">Süresiz</span>
             </button>
-            <button id="btn-custom-time-7m" data-time="420" class="custom-time-btn flex-1 py-1.5 rounded-xl font-bold text-[10px] transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] flex items-center justify-center gap-1 cursor-pointer">
+            <button id="btn-custom-time-7m" data-time="420" class="custom-time-btn flex-1 py-1.5 rounded-xl font-bold text-[10px] transition-all text-amber-100/80 drop-shadow hover:text-white drop-shadow-md hover:bg-[var(--bg-card)] flex items-center justify-center gap-1 cursor-pointer">
                 <span>${Icons.timer}</span>
                 <span data-i18n="time_7m">7 Dk</span>
             </button>
-            <button id="btn-custom-time-3m" data-time="180" class="custom-time-btn flex-1 py-1.5 rounded-xl font-bold text-[10px] transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] flex items-center justify-center gap-1 cursor-pointer">
+            <button id="btn-custom-time-3m" data-time="180" class="custom-time-btn flex-1 py-1.5 rounded-xl font-bold text-[10px] transition-all text-amber-100/80 drop-shadow hover:text-white drop-shadow-md hover:bg-[var(--bg-card)] flex items-center justify-center gap-1 cursor-pointer">
                 <span>${Icons.zap}</span>
                 <span data-i18n="time_3m_bonus">3 Dk (+%50)</span>
             </button>

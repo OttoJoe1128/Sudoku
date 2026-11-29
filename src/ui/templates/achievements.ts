@@ -2,7 +2,7 @@ import { Icons } from '../../design/icons';
 
 export const achievementsTemplate = `
 <div id="view-achievements" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[60] p-4">
-    <div class="spatial-modal-shell panel-obsidian text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col h-[82vh] relative overflow-hidden">
+    <div class="spatial-modal-shell panel-obsidian text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col h-[82vh] relative overflow-hidden">
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
         <div class="flex justify-between items-center mb-3 relative z-10">
             <div>
@@ -22,7 +22,7 @@ export const achievementsTemplate = `
         <!-- Rozet İlerleme Özeti -->
         <div class="spatial-inner-panel panel-obsidian rounded-2xl p-3.5 mb-3 flex items-center justify-between relative z-10">
             <div>
-                <span class="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider block" data-i18n="menu_badges">Kazanılan Rozetler</span>
+                <span class="text-[10px] font-bold text-amber-100/80 drop-shadow uppercase tracking-wider block" data-i18n="menu_badges">Kazanılan Rozetler</span>
                 <span id="badges-unlocked-count" class="text-lg font-black text-[var(--accent-gold-bright)]">0 / 10</span>
             </div>
             <div class="w-32 bg-[#070D19]/40 h-2.5 rounded-full overflow-hidden border border-[var(--border-subtle)] shadow-inner">

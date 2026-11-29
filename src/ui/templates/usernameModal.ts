@@ -2,7 +2,7 @@ import { Icons } from '../../design/icons';
 
 export const usernameModalTemplate = `
 <div id="username-modal" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[90] p-4">
-    <div class="spatial-modal-shell panel-obsidian text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up text-center relative overflow-hidden">
+    <div class="spatial-modal-shell panel-obsidian text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up text-center relative overflow-hidden">
         <img src="/assets/menu/bg_hero.png" alt="Welcome Background" class="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none" onerror="this.src='/assets/menu/bg_hero.svg'">
         <div class="absolute inset-0 spatial-vignette-vertical pointer-events-none"></div>
         <button id="close-username-modal" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold hidden z-20 cursor-pointer">✕</button>
@@ -11,7 +11,7 @@ export const usernameModalTemplate = `
         <div class="flex justify-center mb-3 relative z-10">
             <div class="spatial-pill-group p-1 rounded-2xl flex items-center gap-1 text-xs font-mono font-black">
                 <button id="welcome-lang-tr" class="px-3 py-1 rounded-xl transition-all bg-[var(--accent-gold)] text-[var(--text-on-gold)] cursor-pointer">TR</button>
-                <button id="welcome-lang-en" class="px-3 py-1 rounded-xl transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer">EN</button>
+                <button id="welcome-lang-en" class="px-3 py-1 rounded-xl transition-all text-amber-100/80 drop-shadow hover:text-white drop-shadow-md cursor-pointer">EN</button>
             </div>
         </div>
 
@@ -20,17 +20,17 @@ export const usernameModalTemplate = `
         </div>
 
         <h3 class="text-2xl font-black text-[var(--accent-gold-bright)] drop-shadow mb-1 relative z-10" data-i18n="welcome_title">SudokuMap'e Hoş Geldin!</h3>
-        <p class="text-xs text-[var(--text-secondary)] mb-5 font-medium leading-relaxed relative z-10" data-i18n="welcome_desc">Oyuncu profilini oluştur veya eski kullanıcı adını girerek tüm ilerlemeni anında geri getir.</p>
+        <p class="text-xs text-amber-100/80 drop-shadow mb-5 font-medium leading-relaxed relative z-10" data-i18n="welcome_desc">Oyuncu profilini oluştur veya eski kullanıcı adını girerek tüm ilerlemeni anında geri getir.</p>
 
         <div class="relative w-full mb-4 z-10">
-            <input type="text" id="username-input" class="w-full spatial-inner-panel panel-obsidian border-2 border-[var(--border-strong)] rounded-2xl px-4 py-4 text-center text-lg font-black text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent-gold-bright)] transition-all" placeholder="Kullanıcı adını yaz..." data-i18n-ph="ph_enter_username" maxlength="12">
+            <input type="text" id="username-input" class="w-full spatial-inner-panel panel-obsidian border-2 border-[var(--border-strong)] rounded-2xl px-4 py-4 text-center text-lg font-black text-white drop-shadow-md placeholder:text-amber-100/80 drop-shadow focus:outline-none focus:border-[var(--accent-gold-bright)] transition-all" placeholder="Kullanıcı adını yaz..." data-i18n-ph="ph_enter_username" maxlength="12">
         </div>
 
         <button id="save-username" class="w-full btn-3d-gold font-black py-4 rounded-2xl active:scale-95 transition-all text-sm tracking-wide mb-2.5 relative z-10 cursor-pointer">
             <span data-i18n="btn_save_start">Kaydet ve Maceraya Başla ➔</span>
         </button>
 
-        <button id="btn-welcome-open-auth" class="w-full spatial-inner-panel panel-obsidian hover:border-[var(--border-strong)] text-[var(--text-primary)] font-bold py-3 rounded-2xl active:scale-95 transition-all text-xs tracking-wide cursor-pointer relative z-10">
+        <button id="btn-welcome-open-auth" class="w-full spatial-inner-panel panel-obsidian hover:border-[var(--border-strong)] text-white drop-shadow-md font-bold py-3 rounded-2xl active:scale-95 transition-all text-xs tracking-wide cursor-pointer relative z-10">
             <span data-i18n="auth_btn_open_modal">E-posta ile Giriş / Kayıt</span>
         </button>
     </div>

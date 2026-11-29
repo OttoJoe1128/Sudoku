@@ -1,6 +1,6 @@
 export const authModalTemplate = `
 <div id="auth-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[92] p-4 font-sans">
-    <div class="spatial-modal-shell panel-obsidian text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative overflow-hidden">
+    <div class="spatial-modal-shell panel-obsidian text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative overflow-hidden">
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
         <button id="btn-close-auth" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold cursor-pointer z-20">✕</button>
 
@@ -11,20 +11,20 @@ export const authModalTemplate = `
         <!-- Sekme Geçişi -->
         <div class="grid grid-cols-2 gap-1 spatial-pill-group p-1 rounded-2xl mb-4 relative z-10">
             <button id="auth-tab-login" class="py-2 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold)] shadow-sm cursor-pointer" data-i18n="auth_tab_login">Giriş Yap</button>
-            <button id="auth-tab-register" class="py-2 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer" data-i18n="auth_tab_register">Kayıt Ol</button>
+            <button id="auth-tab-register" class="py-2 rounded-xl font-bold text-xs transition-all text-amber-100/80 drop-shadow hover:text-white drop-shadow-md cursor-pointer" data-i18n="auth_tab_register">Kayıt Ol</button>
         </div>
 
         <!-- Form Inputlar -->
         <div class="flex flex-col gap-3 mb-4 relative z-10">
-            <input type="email" id="auth-email-input" class="w-full spatial-inner-panel panel-obsidian border-[var(--border-strong)] rounded-2xl px-3.5 py-3 text-xs font-bold text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent-gold-bright)] transition-all" placeholder="E-posta adresin" data-i18n-ph="auth_email_placeholder">
-            <input type="password" id="auth-password-input" class="w-full spatial-inner-panel panel-obsidian border-[var(--border-strong)] rounded-2xl px-3.5 py-3 text-xs font-bold text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent-gold-bright)] transition-all" placeholder="Şifre (en az 6 karakter)" data-i18n-ph="auth_password_placeholder">
+            <input type="email" id="auth-email-input" class="w-full spatial-inner-panel panel-obsidian border-[var(--border-strong)] rounded-2xl px-3.5 py-3 text-xs font-bold text-white drop-shadow-md placeholder:text-amber-100/80 drop-shadow focus:outline-none focus:border-[var(--accent-gold-bright)] transition-all" placeholder="E-posta adresin" data-i18n-ph="auth_email_placeholder">
+            <input type="password" id="auth-password-input" class="w-full spatial-inner-panel panel-obsidian border-[var(--border-strong)] rounded-2xl px-3.5 py-3 text-xs font-bold text-white drop-shadow-md placeholder:text-amber-100/80 drop-shadow focus:outline-none focus:border-[var(--accent-gold-bright)] transition-all" placeholder="Şifre (en az 6 karakter)" data-i18n-ph="auth_password_placeholder">
         </div>
 
         <button id="btn-auth-submit" class="w-full btn-3d-gold font-black py-3 rounded-2xl active:scale-95 transition-all text-xs tracking-wide mb-2 cursor-pointer relative z-10">
             <span data-i18n="auth_btn_submit_login">Giriş Yap</span>
         </button>
 
-        <button id="btn-auth-forgot" class="text-[11px] font-bold text-[var(--text-secondary)] hover:text-[var(--accent-gold-bright)] underline transition-colors cursor-pointer text-center relative z-10">
+        <button id="btn-auth-forgot" class="text-[11px] font-bold text-amber-100/80 drop-shadow hover:text-[var(--accent-gold-bright)] underline transition-colors cursor-pointer text-center relative z-10">
             <span data-i18n="auth_btn_forgot">Şifremi Unuttum</span>
         </button>
     </div>

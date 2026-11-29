@@ -2,7 +2,7 @@ import { Icons } from '../../design/icons';
 
 export const placementModalTemplate = `
 <div id="placement-modal" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[85] p-4">
-    <div class="spatial-modal-shell panel-obsidian text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
+    <div class="spatial-modal-shell panel-obsidian text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
         <div class="relative -mx-6 -mt-6 px-6 pt-6 pb-3.5 mb-3 overflow-hidden rounded-t-3xl border-b border-[var(--border-subtle)]">
             <img src="/assets/menu/bg_map.png" alt="Placement Exam Background" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none" onerror="this.src='/assets/menu/bg_map.svg'">
             <div class="absolute inset-0 spatial-vignette-vertical pointer-events-none"></div>
@@ -14,7 +14,7 @@ export const placementModalTemplate = `
                 </div>
                 <h3 class="text-2xl font-black text-[var(--accent-gold-bright)] drop-shadow mb-1" data-i18n="placement_exam_title">Placement Exam</h3>
                 <span id="placement-variant-badge" class="inline-block text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full spatial-inner-panel panel-obsidian border-[var(--border-strong)] text-[var(--accent-gold)] mb-1.5" data-i18n="var_classic_full">Classic Sudoku</span>
-                <p class="text-xs text-[var(--text-secondary)] font-medium leading-relaxed" data-i18n="placement_exam_modal_desc">Select your target difficulty and solve a single exam puzzle to skip ahead!</p>
+                <p class="text-xs text-amber-100/80 drop-shadow font-medium leading-relaxed" data-i18n="placement_exam_modal_desc">Select your target difficulty and solve a single exam puzzle to skip ahead!</p>
             </div>
         </div>
 
@@ -65,7 +65,7 @@ export const placementModalTemplate = `
             </button>
         </div>
 
-        <button id="btn-skip-placement" class="w-full text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] py-1.5 text-center" data-i18n="btn_skip_exam">
+        <button id="btn-skip-placement" class="w-full text-xs font-bold text-amber-100/80 drop-shadow hover:text-white drop-shadow-md py-1.5 text-center" data-i18n="btn_skip_exam">
             Skip Exam (Start from Level 1)
         </button>
     </div>
@@ -73,7 +73,7 @@ export const placementModalTemplate = `
 
 <!-- Seviye Belirleme Sonuç Modalı -->
 <div id="placement-result-modal" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[86] p-4">
-    <div class="spatial-modal-shell panel-obsidian text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col items-center text-center relative overflow-hidden">
+    <div class="spatial-modal-shell panel-obsidian text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col items-center text-center relative overflow-hidden">
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-[var(--accent-gold)]/25 blur-xl pointer-events-none"></div>
         <div class="absolute inset-0 pointer-events-none z-0 overflow-hidden">
             <div class="confetti-piece left-[10%] bg-emerald-400" style="animation-delay: 0s;"></div>
@@ -85,21 +85,21 @@ export const placementModalTemplate = `
 
         <div id="placement-result-icon" class="text-4xl mb-2 text-[var(--accent-gold-bright)] relative z-10">${Icons.crown}</div>
         <h3 id="placement-result-title" class="text-2xl font-black text-[var(--accent-gold-bright)] drop-shadow mb-1 relative z-10" data-i18n="exam_success_title">Exam Passed!</h3>
-        <p id="placement-result-subtitle" class="text-xs font-bold text-[var(--text-secondary)] mb-4 relative z-10">Target Level 301 successfully unlocked!</p>
+        <p id="placement-result-subtitle" class="text-xs font-bold text-amber-100/80 drop-shadow mb-4 relative z-10">Target Level 301 successfully unlocked!</p>
 
         <div class="w-full spatial-inner-panel panel-obsidian rounded-2xl p-4 flex justify-around items-center mb-4 relative z-10">
             <div>
-                <p class="text-[10px] text-[var(--text-secondary)] font-bold uppercase" data-i18n="label_time">Time</p>
-                <p id="placement-result-time" class="text-sm font-black text-[var(--text-primary)]">03:45</p>
+                <p class="text-[10px] text-amber-100/80 drop-shadow font-bold uppercase" data-i18n="label_time">Time</p>
+                <p id="placement-result-time" class="text-sm font-black text-white drop-shadow-md">03:45</p>
             </div>
             <div class="w-[1px] h-8 bg-[var(--border-subtle)]"></div>
             <div>
-                <p class="text-[10px] text-[var(--text-secondary)] font-bold uppercase" data-i18n="label_errors">Errors</p>
-                <p id="placement-result-errors" class="text-sm font-black text-[var(--text-primary)]">1 / 3</p>
+                <p class="text-[10px] text-amber-100/80 drop-shadow font-bold uppercase" data-i18n="label_errors">Errors</p>
+                <p id="placement-result-errors" class="text-sm font-black text-white drop-shadow-md">1 / 3</p>
             </div>
             <div class="w-[1px] h-8 bg-[var(--border-subtle)]"></div>
             <div>
-                <p class="text-[10px] text-[var(--text-secondary)] font-bold uppercase" data-i18n="label_reward">Reward</p>
+                <p class="text-[10px] text-amber-100/80 drop-shadow font-bold uppercase" data-i18n="label_reward">Reward</p>
                 <p id="placement-result-reward" class="text-sm font-black text-[var(--accent-gold-bright)]">+150 🪙</p>
             </div>
         </div>
@@ -108,7 +108,7 @@ export const placementModalTemplate = `
             <button id="btn-placement-action-primary" class="w-full btn-3d-gold font-black py-3.5 rounded-2xl active:scale-95 transition-all text-sm cursor-pointer" data-i18n="btn_view_on_map">
                 View on Map ➔
             </button>
-            <button id="btn-placement-action-secondary" class="w-full spatial-inner-panel panel-obsidian hover:border-[var(--border-strong)] text-[var(--text-primary)] font-bold py-3 rounded-2xl active:scale-95 transition-all text-sm cursor-pointer" data-i18n="btn_back_main_menu">
+            <button id="btn-placement-action-secondary" class="w-full spatial-inner-panel panel-obsidian hover:border-[var(--border-strong)] text-white drop-shadow-md font-bold py-3 rounded-2xl active:scale-95 transition-all text-sm cursor-pointer" data-i18n="btn_back_main_menu">
                 Back to Main Menu
             </button>
         </div>

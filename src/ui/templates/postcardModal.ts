@@ -2,7 +2,7 @@ import { Icons } from '../../design/icons';
 
 export const postcardModalTemplate = `
 <div id="postcard-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[89] p-4 font-sans">
-    <div class="spatial-modal-shell panel-obsidian text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
+    <div class="spatial-modal-shell panel-obsidian text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
         <!-- 3 Katmanlı Sinematik Sezon Başlığı -->
         <div class="relative -mx-5 -mt-5 px-5 pt-6 pb-4 mb-2 overflow-hidden rounded-t-3xl border-b border-[var(--border-subtle)]">
             <div class="absolute inset-0 bg-gradient-to-b from-[var(--season-primary)]/20 to-[var(--bg-app)] pointer-events-none z-0"></div>
@@ -19,7 +19,7 @@ export const postcardModalTemplate = `
                         <!-- İkon Buraya Gelecek -->
                     </div>
                 </div>
-                <h3 id="postcard-modal-title" class="text-lg font-black text-[var(--text-primary)] drop-shadow mb-0.5"></h3>
+                <h3 id="postcard-modal-title" class="text-lg font-black text-white drop-shadow-md drop-shadow mb-0.5"></h3>
                 <p id="postcard-modal-subtitle" class="text-[11px] text-[var(--accent-gold-bright)] font-bold uppercase tracking-wider"></p>
             </div>
         </div>
@@ -37,13 +37,13 @@ export const postcardModalTemplate = `
         <!-- Durum ve Ödül Çubuğu -->
         <div class="w-full spatial-inner-panel panel-obsidian rounded-2xl p-3 text-center my-2">
             <div class="flex justify-between items-center mb-1">
-                <span class="text-[10px] font-black uppercase text-[var(--text-secondary)] tracking-wider" data-i18n="season_progress_title">Progress</span>
+                <span class="text-[10px] font-black uppercase text-amber-100/80 drop-shadow tracking-wider" data-i18n="season_progress_title">Progress</span>
                 <span id="postcard-stamps-count-label" class="text-[10px] font-mono font-black text-[var(--accent-gold-bright)]"></span>
             </div>
             <div class="w-full bg-[#070D19]/40 h-2 rounded-full overflow-hidden flex border border-[var(--border-subtle)] shadow-inner">
                 <div id="postcard-progress-bar" class="bg-gradient-to-r from-[var(--accent-gold)] to-[var(--accent-gold-bright)] h-full transition-all duration-300 rounded-full" style="width: 0%"></div>
             </div>
-            <p class="text-[10px] text-[var(--text-secondary)] font-medium mt-2" data-i18n="season_modal_info">
+            <p class="text-[10px] text-amber-100/80 drop-shadow font-medium mt-2" data-i18n="season_modal_info">
                 Collect 9 stamps to unlock +150 Gold, +20 Crystals and Exclusive Theme!
             </p>
         </div>
