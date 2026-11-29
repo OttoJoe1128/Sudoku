@@ -2,7 +2,7 @@ import { Icons } from '../../design/icons';
 
 export const clanModalTemplate = `
 <div id="clan-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[89] p-4 font-sans">
-    <div class="spatial-modal-shell border-rose-500/50 text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
+    <div class="spatial-modal-shell panel-obsidian border-rose-500/50 text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
         <!-- 3 Katmanlı Sinematik Klan Zindanı Üst Bannerı -->
         <div class="relative -mx-5 -mt-5 px-5 pt-5 pb-3.5 mb-2 overflow-hidden rounded-t-3xl border-b border-rose-500/30">
             <img src="/assets/menu/bg_clan.png" alt="Clan Background" class="absolute inset-0 w-full h-full object-cover opacity-40 pointer-events-none" onerror="this.src='/assets/menu/bg_clan.svg'">
@@ -19,7 +19,7 @@ export const clanModalTemplate = `
         </div>
 
         <!-- Haftalık Canavar Durumu -->
-        <div class="w-full spatial-inner-panel border-rose-500/30 rounded-2xl p-3.5 text-center my-1.5">
+        <div class="w-full spatial-inner-panel panel-obsidian border-rose-500/30 rounded-2xl p-3.5 text-center my-1.5">
             <div class="flex justify-between items-center mb-1.5">
                 <span class="text-[10px] font-black uppercase text-rose-400 tracking-wider" data-i18n="clan_boss_title">Weekly Dungeon Boss</span>
                 <span id="clan-boss-hp-label" class="text-[10px] font-mono font-black text-[var(--accent-gold-bright)]">10000 / 10000 HP</span>
@@ -30,7 +30,7 @@ export const clanModalTemplate = `
         </div>
 
         <!-- Rün Tozu Kapısı İlerlemesi -->
-        <div class="w-full spatial-inner-panel rounded-2xl p-3.5 text-center my-1.5">
+        <div class="w-full spatial-inner-panel panel-obsidian rounded-2xl p-3.5 text-center my-1.5">
             <div class="flex justify-between items-center mb-1.5">
                 <span class="text-[10px] font-black uppercase text-[var(--accent-cyan)] tracking-wider" data-i18n="clan_gate_title">Dungeon Rune Gate</span>
                 <span id="clan-dust-progress-label" class="text-[10px] font-mono font-black text-[var(--accent-cyan)]">350 / 500 ✨</span>

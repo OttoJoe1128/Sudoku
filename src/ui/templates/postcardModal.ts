@@ -2,7 +2,7 @@ import { Icons } from '../../design/icons';
 
 export const postcardModalTemplate = `
 <div id="postcard-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[89] p-4 font-sans">
-    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
+    <div class="spatial-modal-shell panel-obsidian text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
         <!-- 3 Katmanlı Sinematik Sezon Başlığı -->
         <div class="relative -mx-5 -mt-5 px-5 pt-6 pb-4 mb-2 overflow-hidden rounded-t-3xl border-b border-[var(--border-subtle)]">
             <div class="absolute inset-0 bg-gradient-to-b from-[var(--season-primary)]/20 to-[var(--bg-app)] pointer-events-none z-0"></div>
@@ -25,7 +25,7 @@ export const postcardModalTemplate = `
         </div>
 
         <!-- 3x3 Pul ve Kartpostal Vitrini -->
-        <div id="postcard-tablet-body" class="relative w-64 h-64 sm:w-72 sm:h-72 mx-auto my-2 p-3 sm:p-4 spatial-inner-panel border-[3px] border-[var(--season-primary)] rounded-3xl shadow-2xl flex flex-col justify-center items-center overflow-hidden transition-all duration-700">
+        <div id="postcard-tablet-body" class="relative w-64 h-64 sm:w-72 sm:h-72 mx-auto my-2 p-3 sm:p-4 spatial-inner-panel panel-obsidian border-[3px] border-[var(--season-primary)] rounded-3xl shadow-2xl flex flex-col justify-center items-center overflow-hidden transition-all duration-700">
             <div id="postcard-grid" class="grid grid-cols-3 grid-rows-3 gap-1.5 w-full h-full"></div>
             <div id="postcard-completed-overlay" class="hidden absolute inset-0 bg-black/40 backdrop-blur-md flex flex-col items-center justify-center text-center z-20 animate-pop-in pointer-events-none">
                 <div class="absolute inset-0 bg-gradient-to-t from-[var(--season-primary)]/40 to-transparent"></div>
@@ -35,7 +35,7 @@ export const postcardModalTemplate = `
         </div>
 
         <!-- Durum ve Ödül Çubuğu -->
-        <div class="w-full spatial-inner-panel rounded-2xl p-3 text-center my-2">
+        <div class="w-full spatial-inner-panel panel-obsidian rounded-2xl p-3 text-center my-2">
             <div class="flex justify-between items-center mb-1">
                 <span class="text-[10px] font-black uppercase text-[var(--text-secondary)] tracking-wider" data-i18n="season_progress_title">Progress</span>
                 <span id="postcard-stamps-count-label" class="text-[10px] font-mono font-black text-[var(--accent-gold-bright)]"></span>

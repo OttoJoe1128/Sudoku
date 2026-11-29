@@ -2,13 +2,13 @@ import { Icons } from '../../design/icons';
 
 export const academyModalTemplate = `
 <div id="academy-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[88] p-4 font-sans">
-    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
+    <div class="spatial-modal-shell panel-parchment text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-cyan-400/20 blur-xl pointer-events-none"></div>
         <button id="btn-close-academy" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold cursor-pointer z-20">✕</button>
 
         <!-- Modal Üst Başlık -->
         <div class="text-center mb-4 relative z-10">
-            <div class="w-12 h-12 spatial-inner-panel border-[var(--border-strong)] text-[var(--accent-gold-bright)] rounded-2xl flex items-center justify-center text-xl mx-auto mb-2 shadow-lg">
+            <div class="w-12 h-12 spatial-inner-panel panel-obsidian border-[var(--border-strong)] text-[var(--accent-gold-bright)] rounded-2xl flex items-center justify-center text-xl mx-auto mb-2 shadow-lg">
                 📖
             </div>
             <h3 id="academy-modal-title" class="text-xl font-black text-[var(--accent-gold-bright)] drop-shadow mb-0.5" data-i18n="academy_title">Sudoku Academy</h3>
@@ -32,12 +32,12 @@ export const academyModalTemplate = `
             <h4 id="academy-lesson-title" class="text-base font-black text-[var(--text-primary)] mb-2"></h4>
 
             <!-- 3x3 Mini Görsel Diyagram -->
-            <div id="academy-lesson-diagram" class="grid grid-cols-3 gap-1.5 w-44 h-44 mx-auto my-2 p-2 spatial-inner-panel border-2 border-[var(--border-strong)] rounded-2xl shadow-inner">
+            <div id="academy-lesson-diagram" class="grid grid-cols-3 gap-1.5 w-44 h-44 mx-auto my-2 p-2 spatial-inner-panel panel-obsidian border-2 border-[var(--border-strong)] rounded-2xl shadow-inner">
                 <!-- 9 Hücre academyController tarafından doldurulur -->
             </div>
 
             <!-- İnteraktif Adım Simülatörü Butonu -->
-            <button id="btn-academy-simulate-step" class="hidden spatial-inner-panel border-[var(--border-strong)] hover:border-[var(--accent-gold)] text-[var(--accent-gold-bright)] font-black py-1.5 px-3 rounded-xl text-[11px] mb-2 items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer">
+            <button id="btn-academy-simulate-step" class="hidden spatial-inner-panel panel-obsidian border-[var(--border-strong)] hover:border-[var(--accent-gold)] text-[var(--accent-gold-bright)] font-black py-1.5 px-3 rounded-xl text-[11px] mb-2 items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer">
                 <span>⚡</span>
                 <span id="academy-simulate-step-label" data-i18n="academy_btn_simulate">Eleme Adımını Simüle Et ➔</span>
             </button>
@@ -46,7 +46,7 @@ export const academyModalTemplate = `
             <p id="academy-lesson-summary" class="text-xs text-[var(--text-secondary)] font-medium leading-relaxed mb-3"></p>
 
             <!-- Nasıl Görülür Kutusu -->
-            <div id="academy-lesson-tip-box" class="w-full spatial-inner-panel rounded-2xl p-3 text-left mb-4">
+            <div id="academy-lesson-tip-box" class="w-full spatial-inner-panel panel-obsidian rounded-2xl p-3 text-left mb-4">
                 <p class="text-[10px] font-black uppercase tracking-wider text-[var(--accent-gold-bright)] mb-1 flex items-center gap-1">
                     <span>💡</span>
                     <span data-i18n="academy_how_to_spot">How to Spot</span>
@@ -56,7 +56,7 @@ export const academyModalTemplate = `
 
             <!-- Alt Düğmeler -->
             <div class="flex gap-2 w-full pt-1 border-t border-[var(--border-subtle)]">
-                <button id="btn-academy-back-list" class="flex-1 spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-primary)] font-bold py-3 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer">
+                <button id="btn-academy-back-list" class="flex-1 spatial-inner-panel panel-obsidian hover:border-[var(--border-strong)] text-[var(--text-primary)] font-bold py-3 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer">
                     <span data-i18n="academy_back_list">← All Techniques</span>
                 </button>
                 <button id="btn-academy-got-it" class="flex-1 btn-3d-gold font-black py-3 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer">

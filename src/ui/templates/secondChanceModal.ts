@@ -2,7 +2,7 @@ import { t } from '../../i18n/translations';
 
 export const secondChanceModalTemplate = `
 <div id="second-chance-modal" class="fixed inset-0 spatial-modal-backdrop z-50 flex items-center justify-center p-4 hidden">
-  <div class="spatial-modal-shell rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up text-center flex flex-col items-center gap-4 relative overflow-hidden">
+  <div class="spatial-modal-shell panel-obsidian rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up text-center flex flex-col items-center gap-4 relative overflow-hidden">
     <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-rose-500/20 blur-xl pointer-events-none"></div>
     <div class="w-16 h-16 rounded-full bg-rose-500/20 border border-rose-500/50 flex items-center justify-center text-3xl text-rose-400 shadow-inner relative z-10">
       💔
@@ -18,7 +18,7 @@ export const secondChanceModalTemplate = `
     </div>
 
     <div class="w-full flex flex-col gap-2.5 mt-1 relative z-10">
-      <button id="btn-revive-gold" class="w-full spatial-inner-panel hover:border-[var(--accent-gold)] border-2 border-[var(--accent-gold)] text-[var(--text-primary)] font-black py-3 px-4 rounded-2xl active:scale-95 transition-all text-xs flex flex-col items-center justify-center cursor-pointer">
+      <button id="btn-revive-gold" class="w-full spatial-inner-panel panel-obsidian hover:border-[var(--accent-gold)] border-2 border-[var(--accent-gold)] text-[var(--text-primary)] font-black py-3 px-4 rounded-2xl active:scale-95 transition-all text-xs flex flex-col items-center justify-center cursor-pointer">
         <span data-i18n="sc_btn_gold">🪙 50 Altın ile Devam Et</span>
         <span id="revive-gold-balance" class="text-[10px] text-[var(--accent-gold-bright)] font-bold mt-0.5 opacity-90">🪙 100</span>
       </button>

@@ -2,7 +2,7 @@ import { Icons } from '../../design/icons';
 
 export const inboxModalTemplate = `
 <div id="view-inbox" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[75] p-4">
-    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col h-[70vh] relative overflow-hidden">
+    <div class="spatial-modal-shell panel-obsidian text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col h-[70vh] relative overflow-hidden">
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
         <div class="flex justify-between items-center mb-3 pb-2 border-b border-[var(--border-subtle)] relative z-10">
             <h3 class="text-lg font-black text-[var(--accent-gold-bright)] flex items-center gap-2 drop-shadow">

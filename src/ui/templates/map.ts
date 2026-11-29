@@ -7,12 +7,12 @@ export const mapTemplate = `
         <!-- Yüzen Cam Üst Bar -->
         <div class="w-full spatial-hud-bar rounded-2xl p-2 flex justify-between items-center mb-2 shrink-0 relative overflow-hidden">
             <div class="absolute -top-8 left-1/2 -translate-x-1/2 w-44 h-8 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
-            <button id="btn-back-map" class="spatial-inner-panel hover:border-[var(--border-strong)] px-3 py-1.5 rounded-xl font-black text-xs text-[var(--text-primary)] active:scale-95 transition-all flex items-center gap-1 shadow-sm z-10 cursor-pointer">
+            <button id="btn-back-map" class="spatial-inner-panel panel-obsidian hover:border-[var(--border-strong)] px-3 py-1.5 rounded-xl font-black text-xs text-[var(--text-primary)] active:scale-95 transition-all flex items-center gap-1 shadow-sm z-10 cursor-pointer">
                 <svg class="w-4 h-4 text-[var(--accent-gold)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
                 <span data-i18n="btn_menu">Menü</span>
             </button>
             <h2 id="map-biome-title" class="text-sm font-black text-[var(--accent-gold-bright)] uppercase tracking-widest drop-shadow z-10" data-i18n="biome_emerald">ZÜMRÜT VADİ</h2>
-            <button id="btn-map-focus-current" title="Güncel Seviyeye Odaklan" data-i18n-title="tooltip_focus_level" class="spatial-inner-panel border-[var(--border-strong)] p-1.5 rounded-xl text-xs text-[var(--accent-gold)] font-black transition-transform active:scale-95 shadow-sm z-10 cursor-pointer">
+            <button id="btn-map-focus-current" title="Güncel Seviyeye Odaklan" data-i18n-title="tooltip_focus_level" class="spatial-inner-panel panel-obsidian border-[var(--border-strong)] p-1.5 rounded-xl text-xs text-[var(--accent-gold)] font-black transition-transform active:scale-95 shadow-sm z-10 cursor-pointer">
                 ${Icons.target}
             </button>
         </div>
@@ -41,7 +41,7 @@ export const mapTemplate = `
                     <span class="text-[9px] font-bold leading-none" data-i18n="var_samurai">Samurai</span>
                 </button>
             </div>
-            <div id="map-variant-rule-desc" class="spatial-inner-panel rounded-xl p-2 text-left text-[10px] font-medium text-[var(--text-primary)] leading-snug" data-i18n="rule_classic">
+            <div id="map-variant-rule-desc" class="spatial-inner-panel panel-obsidian rounded-xl p-2 text-left text-[10px] font-medium text-[var(--text-primary)] leading-snug" data-i18n="rule_classic">
                 Her satır, sütun ve 3x3 karede 1-9 rakamları birer kez yer almalıdır.
             </div>
         </div>
@@ -76,15 +76,15 @@ export const mapTemplate = `
                     </p>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                    <div class="spatial-inner-panel border-cyan-400/40 px-2 py-1 rounded-full text-[10px] font-mono font-black text-[var(--accent-cyan)] flex items-center gap-0.5 shadow-sm">
+                    <div class="spatial-inner-panel panel-obsidian border-cyan-400/40 px-2 py-1 rounded-full text-[10px] font-mono font-black text-[var(--accent-cyan)] flex items-center gap-0.5 shadow-sm">
                         <span>${Icons.crystal}</span>
                         <span id="map-crystal-balance">0</span>
                     </div>
-                    <button id="btn-open-academy" class="spatial-inner-panel hover:border-[var(--accent-gold)] text-[var(--accent-gold-bright)] border-[var(--border-strong)] px-2.5 py-1 rounded-xl text-[10px] font-black active:scale-95 transition-all flex items-center gap-1 shadow-sm shrink-0 cursor-pointer">
+                    <button id="btn-open-academy" class="spatial-inner-panel panel-obsidian hover:border-[var(--accent-gold)] text-[var(--accent-gold-bright)] border-[var(--border-strong)] px-2.5 py-1 rounded-xl text-[10px] font-black active:scale-95 transition-all flex items-center gap-1 shadow-sm shrink-0 cursor-pointer">
                         <span>${Icons.book}</span>
                         <span data-i18n="academy_btn_open">Academy</span>
                     </button>
-                    <button id="btn-open-abilities" class="spatial-inner-panel hover:border-[var(--accent-gold)] text-[var(--accent-gold-bright)] border-[var(--border-strong)] px-2 py-1 rounded-xl text-[10px] font-black active:scale-95 transition-all flex items-center gap-1 shadow-sm shrink-0 cursor-pointer">
+                    <button id="btn-open-abilities" class="spatial-inner-panel panel-obsidian hover:border-[var(--accent-gold)] text-[var(--accent-gold-bright)] border-[var(--border-strong)] px-2 py-1 rounded-xl text-[10px] font-black active:scale-95 transition-all flex items-center gap-1 shadow-sm shrink-0 cursor-pointer">
                         <span>${Icons.zap}</span>
                         <span data-i18n="abilities_btn_open">Abilities</span>
                     </button>

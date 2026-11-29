@@ -3,7 +3,7 @@ import { Icons } from '../../design/icons';
 export const matchModalTemplate = `
 <!-- Eşleşme Arama Modalı (Spatial Glass & 3 Katmanlı Arena Vitrini) -->
 <div id="match-search-modal" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-end sm:justify-center z-[80] sm:p-4">
-    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col max-h-[88vh] relative overflow-y-auto hidden-scrollbar">
+    <div class="spatial-modal-shell panel-obsidian text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col max-h-[88vh] relative overflow-y-auto hidden-scrollbar">
         <!-- Sinematik Arena Üst Katmanı -->
         <div class="relative -mx-5 -mt-5 px-5 pt-5 pb-3 mb-2.5 overflow-hidden rounded-t-3xl border-b border-[var(--border-subtle)]">
             <img src="/assets/ui/backgrounds/bg_arena.webp" alt="Arena Background" class="absolute inset-0 w-full h-full object-cover opacity-50 pointer-events-none" onerror="this.onerror=null; this.src='/assets/menu/bg_arena.png';">
@@ -11,12 +11,12 @@ export const matchModalTemplate = `
             <button id="close-match-search" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold z-20 cursor-pointer">✕</button>
 
             <div class="relative z-10 flex flex-col items-center">
-                <div class="w-12 h-12 spatial-inner-panel border-[var(--border-strong)] text-[var(--accent-gold-bright)] rounded-2xl flex items-center justify-center text-xl mx-auto mb-1.5 shadow-lg">
+                <div class="w-12 h-12 spatial-inner-panel panel-obsidian border-[var(--border-strong)] text-[var(--accent-gold-bright)] rounded-2xl flex items-center justify-center text-xl mx-auto mb-1.5 shadow-lg">
                     ${Icons.sword}
                 </div>
                 <div class="flex items-center justify-center gap-1.5 mb-0.5">
                     <h3 class="text-xl font-black text-[var(--accent-gold-bright)] drop-shadow" data-i18n="arena_modal_title">Düello Arenası</h3>
-                    <button id="btn-arena-info" title="Puan & Ödül Bilgisi" data-i18n-title="tooltip_info_rewards" class="text-[var(--accent-gold)] spatial-inner-panel p-1 rounded-xl border-[var(--border-strong)] text-xs font-black transition-transform active:scale-95 cursor-pointer">
+                    <button id="btn-arena-info" title="Puan & Ödül Bilgisi" data-i18n-title="tooltip_info_rewards" class="text-[var(--accent-gold)] spatial-inner-panel panel-obsidian p-1 rounded-xl border-[var(--border-strong)] text-xs font-black transition-transform active:scale-95 cursor-pointer">
                         ${Icons.info}
                     </button>
                 </div>
@@ -53,7 +53,7 @@ export const matchModalTemplate = `
                 </button>
             </div>
             <!-- Sade Kural Açıklama Kutusu -->
-            <div id="arena-variant-rule-desc" class="spatial-inner-panel rounded-xl p-2 text-left text-[10px] font-medium text-[var(--text-primary)] leading-snug" data-i18n="rule_classic">
+            <div id="arena-variant-rule-desc" class="spatial-inner-panel panel-obsidian rounded-xl p-2 text-left text-[10px] font-medium text-[var(--text-primary)] leading-snug" data-i18n="rule_classic">
                 Her satır, sütun ve 3x3 karede 1-9 rakamları birer kez yer almalıdır.
             </div>
         </div>
@@ -124,7 +124,7 @@ export const matchModalTemplate = `
         </div>
 
         <!-- Arama Durum Göstergesi -->
-        <div id="match-search-status-box" class="hidden flex-col items-center gap-2 py-3 spatial-inner-panel border-[var(--border-strong)] rounded-2xl mt-2">
+        <div id="match-search-status-box" class="hidden flex-col items-center gap-2 py-3 spatial-inner-panel panel-obsidian border-[var(--border-strong)] rounded-2xl mt-2">
             <div class="w-6 h-6 border-2 border-[var(--accent-gold)] border-t-transparent rounded-full animate-spin"></div>
             <p id="match-search-status-text" class="text-xs font-bold text-[var(--accent-gold)] animate-pulse" data-i18n="match_searching">Searching open matches...</p>
         </div>
@@ -133,7 +133,7 @@ export const matchModalTemplate = `
 
 <!-- Düello Çıkış Onay Modalı -->
 <div id="duel-exit-modal" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[92] p-4">
-    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up text-center relative overflow-hidden">
+    <div class="spatial-modal-shell panel-obsidian text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up text-center relative overflow-hidden">
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-44 h-12 bg-rose-500/20 blur-xl pointer-events-none"></div>
         <div class="w-14 h-14 bg-rose-950/60 border border-rose-500/50 text-rose-400 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3 shadow-inner relative z-10">
             ${Icons.info}
@@ -147,7 +147,7 @@ export const matchModalTemplate = `
             <button id="btn-confirm-duel-exit" class="w-full bg-gradient-to-b from-rose-500 to-rose-700 hover:brightness-110 text-white font-black py-3.5 rounded-2xl shadow-lg active:scale-95 transition-all text-xs tracking-wide cursor-pointer">
                 <span data-i18n="btn_forfeit_confirm">Çekil (-50)</span>
             </button>
-            <button id="btn-cancel-duel-exit" class="w-full spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-primary)] font-bold py-3 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer">
+            <button id="btn-cancel-duel-exit" class="w-full spatial-inner-panel panel-obsidian hover:border-[var(--border-strong)] text-[var(--text-primary)] font-bold py-3 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer">
                 <span data-i18n="btn_return_match">Maça Dön</span>
             </button>
         </div>
@@ -156,7 +156,7 @@ export const matchModalTemplate = `
 
 <!-- Düello Sonuç Modalı -->
 <div id="match-result-modal" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[88] p-4">
-    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col items-center text-center relative overflow-hidden">
+    <div class="spatial-modal-shell panel-obsidian text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col items-center text-center relative overflow-hidden">
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-[var(--accent-gold)]/25 blur-xl pointer-events-none"></div>
         <div class="absolute inset-0 pointer-events-none z-0 overflow-hidden">
             <div class="confetti-piece left-[10%] bg-emerald-400" style="animation-delay: 0s;"></div>
@@ -170,7 +170,7 @@ export const matchModalTemplate = `
         <h3 id="match-result-title" class="text-2xl font-black animate-pop-in text-[var(--accent-gold-bright)] mb-1 drop-shadow relative z-10" data-i18n="match_result_win">DÜELLO ZAFERİ!</h3>
         <p id="match-result-subtitle" class="text-xs font-bold text-[var(--text-secondary)] mb-4 relative z-10" data-i18n="match_result_sub">Rakibinizi geride bırakarak maçı kazandınız!</p>
 
-        <div class="w-full spatial-inner-panel rounded-2xl p-4 flex justify-around items-center mb-4 relative z-10">
+        <div class="w-full spatial-inner-panel panel-obsidian rounded-2xl p-4 flex justify-around items-center mb-4 relative z-10">
             <div>
                 <p class="text-[10px] text-[var(--text-secondary)] font-bold uppercase" data-i18n="label_time">Süre</p>
                 <p id="match-result-time" class="text-sm font-black text-[var(--text-primary)]">02:30</p>

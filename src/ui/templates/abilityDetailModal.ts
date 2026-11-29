@@ -1,12 +1,12 @@
 export const abilityDetailModalTemplate = `
 <div id="ability-detail-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[91] p-4 font-sans">
-    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
+    <div class="spatial-modal-shell panel-obsidian text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-purple-500/20 blur-xl pointer-events-none"></div>
         <button id="btn-close-ability-detail" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold cursor-pointer z-20">✕</button>
 
         <!-- Header -->
         <div class="text-center mb-3 relative z-10">
-            <div id="ability-detail-icon-box" class="w-14 h-14 spatial-inner-panel border-[var(--border-strong)] text-[var(--accent-gold-bright)] rounded-2xl flex items-center justify-center text-3xl mx-auto mb-2 shadow-lg">
+            <div id="ability-detail-icon-box" class="w-14 h-14 spatial-inner-panel panel-obsidian border-[var(--border-strong)] text-[var(--accent-gold-bright)] rounded-2xl flex items-center justify-center text-3xl mx-auto mb-2 shadow-lg">
                 👁️
             </div>
             <h3 id="ability-detail-name" class="text-xl font-black text-[var(--accent-gold-bright)] drop-shadow mb-0.5"></h3>
@@ -14,7 +14,7 @@ export const abilityDetailModalTemplate = `
         </div>
 
         <!-- Bakiye Göstergesi -->
-        <div class="flex justify-center items-center gap-3 spatial-inner-panel p-2 rounded-full mb-3 relative z-10">
+        <div class="flex justify-center items-center gap-3 spatial-inner-panel panel-obsidian p-2 rounded-full mb-3 relative z-10">
             <div class="flex items-center gap-1 text-xs font-mono font-black text-[var(--accent-cyan)]">
                 <span>💎</span>
                 <span id="ability-detail-crystal-balance">0</span>

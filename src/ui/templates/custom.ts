@@ -6,13 +6,13 @@ export const customModeTemplate = `
     <div class="w-full spatial-glass-card rounded-2xl p-3 flex justify-between items-center mb-0.5 shrink-0 relative overflow-hidden">
         <img src="/assets/menu/bg_new_game.png" alt="Free Mode Background" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none" onerror="this.src='/assets/menu/bg_new_game.svg'">
         <div class="absolute inset-0 spatial-vignette-overlay pointer-events-none"></div>
-        <button id="btn-back-custom" class="spatial-inner-panel hover:border-[var(--border-strong)] px-3.5 py-1.5 rounded-xl font-black text-xs text-[var(--text-primary)] active:scale-95 transition-all flex items-center gap-1 shadow-sm z-10 cursor-pointer">
+        <button id="btn-back-custom" class="spatial-inner-panel panel-obsidian hover:border-[var(--border-strong)] px-3.5 py-1.5 rounded-xl font-black text-xs text-[var(--text-primary)] active:scale-95 transition-all flex items-center gap-1 shadow-sm z-10 cursor-pointer">
             <svg class="w-4 h-4 text-[var(--accent-gold)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
             <span data-i18n="btn_menu">Menü</span>
         </button>
         <div class="flex items-center gap-2 z-10">
             <h2 class="text-base font-black text-[var(--accent-gold-bright)] tracking-wide drop-shadow" data-i18n="menu_custom_mode_tag">Serbest Mod</h2>
-            <button id="btn-custom-info" title="Puan & Ödül Bilgisi" data-i18n-title="tooltip_info_rewards" class="text-[var(--accent-gold)] spatial-inner-panel border-[var(--border-strong)] p-1.5 rounded-xl text-xs font-black transition-transform active:scale-95 cursor-pointer">
+            <button id="btn-custom-info" title="Puan & Ödül Bilgisi" data-i18n-title="tooltip_info_rewards" class="text-[var(--accent-gold)] spatial-inner-panel panel-obsidian border-[var(--border-strong)] p-1.5 rounded-xl text-xs font-black transition-transform active:scale-95 cursor-pointer">
                 ${Icons.info}
             </button>
         </div>
@@ -23,7 +23,7 @@ export const customModeTemplate = `
     <div class="w-full spatial-glass-card rounded-2xl p-3">
         <p class="text-[10px] font-black text-[var(--text-secondary)] uppercase tracking-widest text-left mb-1.5 flex justify-between items-center">
             <span data-i18n="select_discipline">Oyun Disiplini Seç</span>
-            <span id="custom-variant-multiplier-badge" class="text-[var(--accent-gold-bright)] spatial-inner-panel px-2 py-0.5 rounded-full font-black border-[var(--border-strong)]">1.0x Pts</span>
+            <span id="custom-variant-multiplier-badge" class="text-[var(--accent-gold-bright)] spatial-inner-panel panel-obsidian px-2 py-0.5 rounded-full font-black border-[var(--border-strong)]">1.0x Pts</span>
         </p>
         <div class="grid grid-cols-5 gap-1.5 spatial-pill-group p-1.5 rounded-2xl mb-2">
             <button id="btn-variant-classic" data-variant="classic" class="custom-variant-btn p-2 rounded-xl panel-tactile text-[var(--accent-gold)] flex flex-col items-center justify-center gap-0.5" title="Klasik Sudoku" data-i18n-title="var_classic_full">
@@ -48,7 +48,7 @@ export const customModeTemplate = `
             </button>
         </div>
         <!-- Sade Kural Açıklama Kutusu -->
-        <div id="custom-variant-rule-desc" class="spatial-inner-panel rounded-xl p-2.5 text-left text-[11px] font-medium text-[var(--text-primary)] leading-snug" data-i18n="rule_classic">
+        <div id="custom-variant-rule-desc" class="spatial-inner-panel panel-obsidian rounded-xl p-2.5 text-left text-[11px] font-medium text-[var(--text-primary)] leading-snug" data-i18n="rule_classic">
             Her satır, sütun ve 3x3 karede 1-9 rakamları birer kez yer almalıdır.
         </div>
     </div>
@@ -82,7 +82,7 @@ export const customModeTemplate = `
                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow inline-block"></span>
                     <span data-i18n="diff_basit">Basit</span>
                 </span>
-                <span id="badge-custom-basit-reward" class="spatial-inner-panel text-[var(--diff-easy-text)] border-[var(--diff-easy-border)] text-[11px] sm:text-xs font-mono font-black px-2.5 py-0.5 rounded-full">
+                <span id="badge-custom-basit-reward" class="spatial-inner-panel panel-obsidian text-[var(--diff-easy-text)] border-[var(--diff-easy-border)] text-[11px] sm:text-xs font-mono font-black px-2.5 py-0.5 rounded-full">
                     +10 Gold
                 </span>
             </div>
@@ -97,7 +97,7 @@ export const customModeTemplate = `
                     <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow inline-block"></span>
                     <span data-i18n="diff_orta">Orta</span>
                 </span>
-                <span id="badge-custom-orta-reward" class="spatial-inner-panel text-[var(--diff-med-text)] border-[var(--diff-med-border)] text-[11px] sm:text-xs font-mono font-black px-2.5 py-0.5 rounded-full">
+                <span id="badge-custom-orta-reward" class="spatial-inner-panel panel-obsidian text-[var(--diff-med-text)] border-[var(--diff-med-border)] text-[11px] sm:text-xs font-mono font-black px-2.5 py-0.5 rounded-full">
                     +20 Gold
                 </span>
             </div>
@@ -112,7 +112,7 @@ export const customModeTemplate = `
                     <span class="w-2.5 h-2.5 rounded-full bg-rose-400 shadow inline-block"></span>
                     <span data-i18n="diff_zor">Zor</span>
                 </span>
-                <span id="badge-custom-zor-reward" class="spatial-inner-panel text-[var(--diff-hard-text)] border-[var(--diff-hard-border)] text-[11px] sm:text-xs font-mono font-black px-2.5 py-0.5 rounded-full">
+                <span id="badge-custom-zor-reward" class="spatial-inner-panel panel-obsidian text-[var(--diff-hard-text)] border-[var(--diff-hard-border)] text-[11px] sm:text-xs font-mono font-black px-2.5 py-0.5 rounded-full">
                     +35 Gold
                 </span>
             </div>

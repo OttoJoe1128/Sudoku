@@ -1,6 +1,6 @@
 export const levelPrepModalTemplate = `
 <div id="level-prep-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[87] p-4 font-sans">
-    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[92vh] overflow-y-auto hidden-scrollbar">
+    <div class="spatial-modal-shell panel-obsidian text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[92vh] overflow-y-auto hidden-scrollbar">
         <!-- 3 Katmanlı Sinematik Bölüm Hazırlık Başlığı -->
         <div class="relative -mx-5 -mt-5 px-5 pt-5 pb-3 mb-2 overflow-hidden rounded-t-3xl border-b border-[var(--border-subtle)]">
             <img src="/assets/menu/bg_hero.png" alt="Level Prep Background" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none" onerror="this.src='/assets/menu/bg_hero.svg'">
@@ -9,12 +9,12 @@ export const levelPrepModalTemplate = `
 
             <div class="text-center relative z-10">
                 <h3 id="prep-level-title" class="text-lg font-black text-[var(--accent-gold-bright)] drop-shadow mb-1"></h3>
-                <div id="prep-energy-badge" class="inline-flex items-center gap-1.5 spatial-inner-panel border-[var(--border-strong)] text-[var(--accent-gold)] text-xs font-black px-3 py-1 rounded-full shadow-sm mb-1"></div>
+                <div id="prep-energy-badge" class="inline-flex items-center gap-1.5 spatial-inner-panel panel-obsidian border-[var(--border-strong)] text-[var(--accent-gold)] text-xs font-black px-3 py-1 rounded-full shadow-sm mb-1"></div>
                 <p id="prep-energy-desc" class="text-xs text-[var(--text-secondary)] font-medium mb-2 leading-snug"></p>
 
                 <!-- Özel Hücre Özeti -->
-                <div id="prep-modifiers-summary" class="w-full spatial-inner-panel p-2 rounded-2xl mb-2 text-[10px] font-bold text-[var(--text-primary)] flex justify-around items-center gap-1"></div>
-                <div id="prep-info-popover" class="hidden w-full spatial-inner-panel border-[var(--accent-gold)]/50 rounded-xl px-3 py-2 text-[11px] text-left text-[var(--text-primary)] font-medium leading-snug mb-2"></div>
+                <div id="prep-modifiers-summary" class="w-full spatial-inner-panel panel-obsidian p-2 rounded-2xl mb-2 text-[10px] font-bold text-[var(--text-primary)] flex justify-around items-center gap-1"></div>
+                <div id="prep-info-popover" class="hidden w-full spatial-inner-panel panel-obsidian border-[var(--accent-gold)]/50 rounded-xl px-3 py-2 text-[11px] text-left text-[var(--text-primary)] font-medium leading-snug mb-2"></div>
 
                 <!-- Kristal İlerlemesi -->
                 <div id="prep-crystal-progress" class="text-xs font-mono font-black text-[var(--accent-cyan)] tracking-wide"></div>
@@ -33,7 +33,7 @@ export const levelPrepModalTemplate = `
         </div>
 
         <!-- 2'li Yetenek Donanım Paneli (Loadout) -->
-        <div class="w-full spatial-inner-panel rounded-2xl p-3 mb-4 text-left">
+        <div class="w-full spatial-inner-panel panel-obsidian rounded-2xl p-3 mb-4 text-left">
             <div class="flex justify-between items-center mb-1">
                 <span id="prep-loadout-count" class="text-xs font-black text-[var(--accent-gold-bright)] tracking-wide"></span>
             </div>
@@ -51,7 +51,7 @@ export const levelPrepModalTemplate = `
             <div id="prep-abilities-grid" class="grid grid-cols-5 gap-1.5 w-full"></div>
 
             <!-- Yol Ayrımı Seçimi (Yalnızca dallanan seviyelerde görünür) -->
-            <div id="prep-branch-container" class="hidden w-full mt-3 mb-3 spatial-inner-panel border-[var(--border-strong)] rounded-2xl p-2.5">
+            <div id="prep-branch-container" class="hidden w-full mt-3 mb-3 spatial-inner-panel panel-obsidian border-[var(--border-strong)] rounded-2xl p-2.5">
                 <div class="flex justify-between items-center mb-1.5">
                     <span class="text-[10px] font-black uppercase text-[var(--accent-gold-bright)] tracking-wider" data-i18n="map_branch_title">Yol Ayrımı Seçimi</span>
                     <span id="prep-branch-badge" class="text-[9px] font-mono font-bold text-[var(--accent-gold)] bg-[var(--accent-gold)]/15 px-2 py-0.5 rounded-full border border-[var(--accent-gold)]/30"></span>
@@ -79,7 +79,7 @@ export const levelPrepModalTemplate = `
 
         <!-- Alt Düğmeler -->
         <div class="flex gap-2 w-full pt-1 border-t border-[var(--border-subtle)]">
-            <button id="btn-prep-open-abilities" class="flex-1 spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-primary)] font-bold py-3 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer">
+            <button id="btn-prep-open-abilities" class="flex-1 spatial-inner-panel panel-obsidian hover:border-[var(--border-strong)] text-[var(--text-primary)] font-bold py-3 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer">
                 <span data-i18n="prep_btn_manage_abilities">⚡ Yetenekleri Yönet</span>
             </button>
             <button id="btn-prep-start-game" class="flex-1 btn-3d-gold font-black py-3 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer">

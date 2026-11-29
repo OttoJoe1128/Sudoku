@@ -2,7 +2,7 @@ import { Icons } from '../../design/icons';
 
 export const leaderboardTemplate = `
 <div id="view-leaderboard" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[60] p-4">
-    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col h-[82vh] relative overflow-hidden">
+    <div class="spatial-modal-shell panel-parchment text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col h-[82vh] relative overflow-hidden">
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
         <div class="flex justify-between items-center mb-3 relative z-10">
             <div>
@@ -39,13 +39,13 @@ export const leaderboardTemplate = `
             <button id="btn-sort-level" class="py-1.5 text-[10px] font-black rounded-xl bg-[var(--accent-gold)] text-[var(--text-on-gold)] shadow-sm flex items-center justify-center gap-1 cursor-pointer">
                 <span>${Icons.target}</span> <span data-i18n="lb_tab_level">Seviye</span>
             </button>
-            <button id="btn-sort-gold" class="py-1.5 text-[10px] font-bold rounded-xl spatial-inner-panel text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center gap-1 cursor-pointer">
+            <button id="btn-sort-gold" class="py-1.5 text-[10px] font-bold rounded-xl spatial-inner-panel panel-obsidian text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center gap-1 cursor-pointer">
                 <span>${Icons.coin}</span> <span data-i18n="lb_tab_gold">Altın</span>
             </button>
-            <button id="btn-sort-pvp-mmr" class="py-1.5 text-[10px] font-bold rounded-xl spatial-inner-panel text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center gap-1 cursor-pointer">
+            <button id="btn-sort-pvp-mmr" class="py-1.5 text-[10px] font-bold rounded-xl spatial-inner-panel panel-obsidian text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center gap-1 cursor-pointer">
                 <span>${Icons.sword}</span> <span data-i18n="lb_tab_pvp">PvP</span>
             </button>
-            <button id="btn-sort-bot-mmr" class="py-1.5 text-[10px] font-bold rounded-xl spatial-inner-panel text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center gap-1 cursor-pointer">
+            <button id="btn-sort-bot-mmr" class="py-1.5 text-[10px] font-bold rounded-xl spatial-inner-panel panel-obsidian text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center gap-1 cursor-pointer">
                 <span>${Icons.bot}</span> <span data-i18n="lb_tab_bot">YZ</span>
             </button>
         </div>
@@ -53,9 +53,9 @@ export const leaderboardTemplate = `
         <!-- En Hızlılar İçin Zorluk Filtresi -->
         <div id="speed-diff-filters" class="hidden gap-1.5 mb-2.5 relative z-10">
             <button data-diff="all" class="speed-filter-btn flex-1 py-1 text-[11px] font-black rounded-lg bg-[var(--accent-gold)] text-[var(--text-on-gold)] shadow-sm cursor-pointer" data-i18n="label_all">Tümü</button>
-            <button data-diff="basit" class="speed-filter-btn flex-1 py-1 text-[11px] font-bold rounded-lg spatial-inner-panel text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer" data-i18n="diff_basit">Basit</button>
-            <button data-diff="orta" class="speed-filter-btn flex-1 py-1 text-[11px] font-bold rounded-lg spatial-inner-panel text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer" data-i18n="diff_orta">Orta</button>
-            <button data-diff="zor" class="speed-filter-btn flex-1 py-1 text-[11px] font-bold rounded-lg spatial-inner-panel text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer" data-i18n="diff_zor">Zor</button>
+            <button data-diff="basit" class="speed-filter-btn flex-1 py-1 text-[11px] font-bold rounded-lg spatial-inner-panel panel-obsidian text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer" data-i18n="diff_basit">Basit</button>
+            <button data-diff="orta" class="speed-filter-btn flex-1 py-1 text-[11px] font-bold rounded-lg spatial-inner-panel panel-obsidian text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer" data-i18n="diff_orta">Orta</button>
+            <button data-diff="zor" class="speed-filter-btn flex-1 py-1 text-[11px] font-bold rounded-lg spatial-inner-panel panel-obsidian text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer" data-i18n="diff_zor">Zor</button>
         </div>
 
         <div id="leaderboard-header-bar" class="text-[var(--text-secondary)] text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 border-b border-[var(--border-subtle)] mb-2 flex justify-between items-center relative z-10">
