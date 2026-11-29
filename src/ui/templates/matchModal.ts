@@ -30,31 +30,31 @@ export const matchModalTemplate = `
                 <span data-i18n="select_discipline">Oyun Disiplini</span>
                 <span id="arena-variant-multiplier-badge" class="text-[var(--accent-gold-bright)] font-bold">1.0x Pts</span>
             </p>
-            <div class="grid grid-cols-5 gap-1.5 spatial-pill-group p-1.5 rounded-2xl mb-1.5">
-                <button id="arena-variant-classic" data-variant="classic" class="arena-variant-btn relative overflow-hidden h-14 rounded-xl flex flex-col items-center justify-center gap-0.5 border border-[var(--accent-gold)] shadow-sm grayscale-0 opacity-100" title="Klasik Sudoku" data-i18n-title="var_classic_full">
-                    <img src="/assets/ui/modes/mode_classic.webp" class="absolute inset-0 w-full h-full object-cover z-0 opacity-50"/>
-                    <div class="absolute inset-0 bg-black/40 z-0"></div>
-                    <span class="z-10 text-[9px] font-black leading-none text-white drop-shadow-md bg-black/40 px-1.5 py-0.5 rounded" data-i18n="var_classic">Klasik</span>
+            <div class="grid grid-cols-5 gap-1.5 spatial-pill-group p-1.5 rounded-2xl mb-1.5 relative z-10">
+                <button id="arena-variant-classic" data-variant="classic" class="arena-variant-btn relative overflow-hidden h-14 rounded-xl flex flex-col items-center justify-center gap-0.5 border border-[var(--accent-gold)] shadow-md grayscale-0 opacity-100 shrink-0" title="Klasik Sudoku" data-i18n-title="var_classic_full">
+                    <img src="/assets/ui/modes/mode_classic.webp" class="absolute inset-0 w-full h-full object-cover z-0 opacity-50 pointer-events-none"/>
+                    <div class="absolute inset-0 bg-black/40 z-0 pointer-events-none"></div>
+                    <span class="relative z-10 text-[9px] font-black leading-none text-white drop-shadow-md bg-black/40 px-1.5 py-0.5 rounded" data-i18n="var_classic">Klasik</span>
                 </button>
-                <button id="arena-variant-irregular" data-variant="irregular" class="arena-variant-btn relative overflow-hidden h-14 rounded-xl border border-[var(--border-subtle)] grayscale opacity-60 hover:opacity-80 transition-all flex flex-col items-center justify-center gap-0.5" title="Parçalı Sudoku" data-i18n-title="var_irregular_full">
-                    <img src="/assets/ui/modes/mode_irregular.webp" class="absolute inset-0 w-full h-full object-cover z-0 opacity-50"/>
-                    <div class="absolute inset-0 bg-black/40 z-0"></div>
-                    <span class="z-10 text-[9px] font-bold leading-none text-white drop-shadow-md bg-black/40 px-1.5 py-0.5 rounded" data-i18n="var_irregular">Parçalı</span>
+                <button id="arena-variant-irregular" data-variant="irregular" class="arena-variant-btn relative overflow-hidden h-14 rounded-xl border border-[var(--border-subtle)] grayscale opacity-60 hover:opacity-80 transition-all flex flex-col items-center justify-center gap-0.5 shrink-0" title="Parçalı Sudoku" data-i18n-title="var_irregular_full">
+                    <img src="/assets/ui/modes/mode_irregular.webp" class="absolute inset-0 w-full h-full object-cover z-0 opacity-50 pointer-events-none"/>
+                    <div class="absolute inset-0 bg-black/40 z-0 pointer-events-none"></div>
+                    <span class="relative z-10 text-[9px] font-bold leading-none text-white drop-shadow-md bg-black/40 px-1.5 py-0.5 rounded" data-i18n="var_irregular">Parçalı</span>
                 </button>
-                <button id="arena-variant-killer" data-variant="killer" class="arena-variant-btn relative overflow-hidden h-14 rounded-xl border border-[var(--border-subtle)] grayscale opacity-60 hover:opacity-80 transition-all flex flex-col items-center justify-center gap-0.5" title="Hesap Sudoku" data-i18n-title="var_killer_full">
-                    <img src="/assets/ui/modes/mode_killer.webp" class="absolute inset-0 w-full h-full object-cover z-0 opacity-50"/>
-                    <div class="absolute inset-0 bg-black/40 z-0"></div>
-                    <span class="z-10 text-[9px] font-bold leading-none text-white drop-shadow-md bg-black/40 px-1.5 py-0.5 rounded" data-i18n="var_killer">Hesap</span>
+                <button id="arena-variant-killer" data-variant="killer" class="arena-variant-btn relative overflow-hidden h-14 rounded-xl border border-[var(--border-subtle)] grayscale opacity-60 hover:opacity-80 transition-all flex flex-col items-center justify-center gap-0.5 shrink-0" title="Hesap Sudoku" data-i18n-title="var_killer_full">
+                    <img src="/assets/ui/modes/mode_killer.webp" class="absolute inset-0 w-full h-full object-cover z-0 opacity-50 pointer-events-none"/>
+                    <div class="absolute inset-0 bg-black/40 z-0 pointer-events-none"></div>
+                    <span class="relative z-10 text-[9px] font-bold leading-none text-white drop-shadow-md bg-black/40 px-1.5 py-0.5 rounded" data-i18n="var_killer">Hesap</span>
                 </button>
-                <button id="arena-variant-wordoku" data-variant="wordoku" class="arena-variant-btn relative overflow-hidden h-14 rounded-xl border border-[var(--border-subtle)] grayscale opacity-60 hover:opacity-80 transition-all flex flex-col items-center justify-center gap-0.5" title="Harfli Sudoku" data-i18n-title="var_wordoku_full">
-                    <img src="/assets/ui/modes/mode_wordoku.webp" class="absolute inset-0 w-full h-full object-cover z-0 opacity-50"/>
-                    <div class="absolute inset-0 bg-black/40 z-0"></div>
-                    <span class="z-10 text-[9px] font-bold leading-none text-white drop-shadow-md bg-black/40 px-1.5 py-0.5 rounded" data-i18n="var_wordoku">Harfli</span>
+                <button id="arena-variant-wordoku" data-variant="wordoku" class="arena-variant-btn relative overflow-hidden h-14 rounded-xl border border-[var(--border-subtle)] grayscale opacity-60 hover:opacity-80 transition-all flex flex-col items-center justify-center gap-0.5 shrink-0" title="Harfli Sudoku" data-i18n-title="var_wordoku_full">
+                    <img src="/assets/ui/modes/mode_wordoku.webp" class="absolute inset-0 w-full h-full object-cover z-0 opacity-50 pointer-events-none"/>
+                    <div class="absolute inset-0 bg-black/40 z-0 pointer-events-none"></div>
+                    <span class="relative z-10 text-[9px] font-bold leading-none text-white drop-shadow-md bg-black/40 px-1.5 py-0.5 rounded" data-i18n="var_wordoku">Harfli</span>
                 </button>
-                <button id="arena-variant-samurai" data-variant="samurai" class="arena-variant-btn relative overflow-hidden h-14 rounded-xl border border-[var(--border-subtle)] grayscale opacity-60 hover:opacity-80 transition-all flex flex-col items-center justify-center gap-0.5" title="Samurai 5-Grid" data-i18n-title="var_samurai_full">
-                    <img src="/assets/ui/modes/mode_samurai.webp" class="absolute inset-0 w-full h-full object-cover z-0 opacity-50"/>
-                    <div class="absolute inset-0 bg-black/40 z-0"></div>
-                    <span class="z-10 text-[9px] font-bold leading-none text-white drop-shadow-md bg-black/40 px-1.5 py-0.5 rounded" data-i18n="var_samurai">Samurai</span>
+                <button id="arena-variant-samurai" data-variant="samurai" class="arena-variant-btn relative overflow-hidden h-14 rounded-xl border border-[var(--border-subtle)] grayscale opacity-60 hover:opacity-80 transition-all flex flex-col items-center justify-center gap-0.5 shrink-0" title="Samurai 5-Grid" data-i18n-title="var_samurai_full">
+                    <img src="/assets/ui/modes/mode_samurai.webp" class="absolute inset-0 w-full h-full object-cover z-0 opacity-50 pointer-events-none"/>
+                    <div class="absolute inset-0 bg-black/40 z-0 pointer-events-none"></div>
+                    <span class="relative z-10 text-[9px] font-bold leading-none text-white drop-shadow-md bg-black/40 px-1.5 py-0.5 rounded" data-i18n="var_samurai">Samurai</span>
                 </button>
             </div>
             <!-- Sade Kural Açıklama Kutusu -->
