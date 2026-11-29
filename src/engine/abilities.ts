@@ -95,7 +95,7 @@ export function getAbilityTierDefs(id: AbilityId): AbilityTierDef[] {
 export const ABILITIES: AbilityDef[] = [
   {
     id: 'oracle_eye',
-    icon: '👁️',
+    icon: '<img src="/assets/ui/icons/ability_eye.webp" class="w-full h-full object-contain drop-shadow-md" alt="Eye"/>',
     triggerType: 'active',
     defaultLevel: 1,
     maxLevel: 5,
@@ -104,7 +104,7 @@ export const ABILITIES: AbilityDef[] = [
   },
   {
     id: 'crystal_shield',
-    icon: '🛡️',
+    icon: '<img src="/assets/ui/icons/ability_shield.webp" class="w-full h-full object-contain drop-shadow-md" alt="Shield"/>',
     triggerType: 'reactive_passive',
     defaultLevel: 0,
     maxLevel: 5,
@@ -113,7 +113,7 @@ export const ABILITIES: AbilityDef[] = [
   },
   {
     id: 'rhythm_bender',
-    icon: '⏳',
+    icon: '<img src="/assets/ui/icons/ability_rhythm.webp" class="w-full h-full object-contain drop-shadow-md" alt="Rhythm"/>',
     triggerType: 'level_passive',
     defaultLevel: 0,
     maxLevel: 5,
@@ -122,7 +122,7 @@ export const ABILITIES: AbilityDef[] = [
   },
   {
     id: 'seal_breaker',
-    icon: '🗝️',
+    icon: '<img src="/assets/ui/icons/ability_seal.webp" class="w-full h-full object-contain drop-shadow-md" alt="Seal"/>',
     triggerType: 'active',
     defaultLevel: 0,
     maxLevel: 5,
@@ -131,7 +131,7 @@ export const ABILITIES: AbilityDef[] = [
   },
   {
     id: 'rune_magnet',
-    icon: '🧲',
+    icon: '<img src="/assets/ui/icons/ability_magnet.webp" class="w-full h-full object-contain drop-shadow-md" alt="Magnet"/>',
     triggerType: 'level_passive',
     defaultLevel: 0,
     maxLevel: 5,

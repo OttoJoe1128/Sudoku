@@ -262,8 +262,8 @@ function renderAbilitiesList(nowMs: number = Date.now()): void {
       : t('ability_status_locked');
 
     card.innerHTML = `
-      <div data-open-detail="${def.id}" class="w-13 h-13 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-strong)] relative overflow-hidden flex items-center justify-center text-2xl shadow-inner shrink-0 cursor-pointer">
-        <span>${def.icon}</span>
+      <div data-open-detail="${def.id}" class="w-14 h-14 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-strong)] relative overflow-hidden flex items-center justify-center p-1 shadow-inner shrink-0 cursor-pointer">
+        ${def.icon}
         ${overlayHTML}
       </div>
       <div data-open-detail="${def.id}" class="flex-1 text-left min-w-0 pr-1 cursor-pointer">

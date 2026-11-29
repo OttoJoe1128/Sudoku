@@ -6,8 +6,8 @@ export const abilityDetailModalTemplate = `
 
         <!-- Header -->
         <div class="text-center mb-3 relative z-10">
-            <div id="ability-detail-icon-box" class="w-14 h-14 spatial-inner-panel panel-obsidian border-[var(--border-strong)] text-[var(--accent-gold-bright)] rounded-2xl flex items-center justify-center text-3xl mx-auto mb-2 shadow-lg">
-                👁️
+            <div id="ability-detail-icon-box" class="w-16 h-16 spatial-inner-panel panel-obsidian border-[var(--border-strong)] rounded-2xl flex items-center justify-center mx-auto mb-2 shadow-lg overflow-hidden p-1">
+                <!-- Icon Injected by JS -->
             </div>
             <h3 id="ability-detail-name" class="text-xl font-black text-[var(--accent-gold-bright)] drop-shadow mb-0.5"></h3>
             <p id="ability-detail-desc" class="text-xs text-[var(--text-secondary)] font-medium leading-relaxed mb-2 px-2"></p>
