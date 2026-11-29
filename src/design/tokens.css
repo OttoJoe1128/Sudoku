@@ -731,17 +731,25 @@
   position: relative;
   display: flex;
   align-items: center;
-  justify-center;
+  justify-content: center;
   background: white;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+  padding: 3px;
+  border-radius: 2px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+
   /* Posta pulu delikli kenar (perforation) radyal maskesi */
-  mask-image: radial-gradient(circle at 0px 4px, transparent 2px, black 2.5px);
-  mask-size: 100% 8px;
-  mask-repeat: repeat-y;
-  -webkit-mask-image: radial-gradient(circle at 4px 4px, transparent 2px, black 2.5px);
-  -webkit-mask-size: 8px 8px;
-  -webkit-mask-repeat: repeat;
-  -webkit-mask-position: -4px -4px;
+  -webkit-mask-image:
+    linear-gradient(black, black),
+    radial-gradient(circle at 4px 4px, transparent 2px, black 2.5px);
+  -webkit-mask-size:
+    calc(100% - 8px) calc(100% - 8px),
+    8px 8px;
+  -webkit-mask-position:
+    center,
+    -4px -4px;
+  -webkit-mask-repeat:
+    no-repeat,
+    repeat;
 }
 
 .stamp-paper {
