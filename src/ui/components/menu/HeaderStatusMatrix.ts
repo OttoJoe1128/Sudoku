@@ -48,8 +48,8 @@ export function renderHeaderStatusMatrix(): string {
             <div id="btn-open-profile" class="flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform">
                 <div id="menu-avatar-box" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg shadow-sm border border-[var(--border-strong)] flex items-center justify-center bg-[var(--bg-elevated)] overflow-hidden shrink-0"></div>
                 <div class="hidden sm:flex flex-col justify-center min-w-0">
-                    <p id="menu-player-title" class="text-[8px] sm:text-[9px] text-[var(--accent-gold-bright)] font-black uppercase tracking-wider block truncate max-w-full leading-none drop-shadow">Apprentice</p>
-                    <p id="menu-player-name" class="font-black text-[var(--text-primary)] text-[10px] sm:text-[11px] tracking-wide truncate max-w-full drop-shadow leading-none mt-0.5">Guest</p>
+                    <p id="menu-player-title" class="text-[8px] sm:text-[9px] text-[var(--accent-gold-bright)] font-black uppercase tracking-wider block truncate max-w-full leading-none drop-shadow" data-i18n="rank_apprentice">Çırak</p>
+                    <p id="menu-player-name" class="font-black text-[var(--text-primary)] text-[10px] sm:text-[11px] tracking-wide truncate max-w-full drop-shadow leading-none mt-0.5" data-i18n="menu_guest">Misafir</p>
                 </div>
             </div>
         </div>

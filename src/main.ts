@@ -78,7 +78,7 @@ const updateProfileUI = (user: { username: string; title?: string; avatar?: stri
   const avatarBox = document.getElementById('menu-avatar-box');
 
   if (nameEl) nameEl.innerText = user.username;
-  if (titleEl) titleEl.innerHTML = renderRankBadgeSVG(user.title || 'Çırak');
+  if (titleEl) titleEl.innerHTML = translateRankName(user.title || 'Çırak');
   if (avatarBox) avatarBox.innerHTML = renderAvatarSVG(user.avatar || 'av_prism', 28);
 
   updateLanguageUI();
@@ -135,7 +135,7 @@ const updateLanguageUI = () => {
 
   const currentTitle = UserManager.getTitle();
   const titleEl = document.getElementById('menu-player-title');
-  if (titleEl) titleEl.innerHTML = renderRankBadgeSVG(translateRankName(currentTitle));
+  if (titleEl) titleEl.innerHTML = translateRankName(currentTitle);
 
   const savedName = UserManager.getUsername();
   const nameEl = document.getElementById('menu-player-name');
