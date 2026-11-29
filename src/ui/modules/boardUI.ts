@@ -173,17 +173,17 @@ export const boardUI = {
         if (variant === 'irregular' && regionMap) {
           const currentRegion = regionMap[r][c];
           if (c < 8 && regionMap[r][c + 1] !== currentRegion) {
-            borderRight = '!border-r-[2.5px] !border-r-[var(--accent-gold)] shadow-[inset_-1px_0_0_rgba(0,0,0,0.12)]';
+            borderRight = '!border-r-2 !border-r-[var(--border-strong)]';
           }
           if (r < 8 && regionMap[r + 1][c] !== currentRegion) {
-            borderBottom = '!border-b-[2.5px] !border-b-[var(--accent-gold)] shadow-[inset_0_-1px_0_rgba(0,0,0,0.12)]';
+            borderBottom = '!border-b-2 !border-b-[var(--border-strong)]';
           }
         } else {
-          if (c === 2 || c === 5) borderRight = '!border-r-[2.5px] !border-r-[var(--accent-gold)] shadow-[inset_-1px_0_0_rgba(0,0,0,0.12)]';
-          if (r === 2 || r === 5) borderBottom = '!border-b-[2.5px] !border-b-[var(--accent-gold)] shadow-[inset_0_-1px_0_rgba(0,0,0,0.12)]';
+          if (c === 2 || c === 5) borderRight = '!border-r-2 !border-r-[var(--border-strong)]';
+          if (r === 2 || r === 5) borderBottom = '!border-b-2 !border-b-[var(--border-strong)]';
         }
 
-        cell.className = `w-full h-full min-w-0 min-h-0 box-border border border-[var(--border-subtle)] flex items-center justify-center text-lg select-none cursor-pointer active:scale-[0.96] transition-transform duration-100 ease-out relative ${stateClass} ${borderRight} ${borderBottom}`;
+        cell.className = `w-full h-full min-w-0 min-h-0 box-border border border-[var(--border-subtle)] flex items-center justify-center text-lg select-none cursor-pointer transition-colors duration-150 ease-out relative ${stateClass} ${borderRight} ${borderBottom}`;
 
         if (specialBadgeHTML) {
           cell.insertAdjacentHTML('beforeend', specialBadgeHTML);
@@ -312,14 +312,14 @@ export const boardUI = {
         const btn = document.createElement('button');
         btn.type = "button";
         btn.setAttribute('data-numpad-num', num.toString());
-        let btnClasses = 'min-h-[48px] py-1.5 px-2 rounded-2xl border font-black text-base transition-all flex flex-col items-center justify-center relative shadow-sm select-none ';
+        let btnClasses = 'min-h-[48px] py-1.5 px-2 rounded-2xl font-black text-base flex flex-col items-center justify-center relative select-none ';;
 
         if (isCompleted) {
-          btnClasses += 'opacity-30 pointer-events-none cursor-not-allowed spatial-inner-panel text-[var(--text-secondary)]';
+          btnClasses += 'opacity-30 pointer-events-none cursor-not-allowed spatial-inner-panel text-[var(--text-secondary)] border border-[var(--border-subtle)]';
         } else if (isSelected) {
-          btnClasses += 'bg-[var(--accent-gold)]/25 backdrop-blur-md text-[var(--accent-gold-bright)] border-2 border-[var(--accent-gold)] ring-2 ring-[var(--accent-gold)]/50 shadow-lg z-10 active:scale-95 cursor-pointer';
+          btnClasses += 'panel-tactile !bg-[var(--accent-gold)]/20 text-[var(--accent-gold-bright)] !border-[var(--accent-gold)] ring-1 ring-[var(--accent-gold)] shadow-lg z-10 cursor-pointer transform translate-y-[2px]';
         } else {
-          btnClasses += 'spatial-glass-card text-[var(--text-primary)] active:scale-95 cursor-pointer';
+          btnClasses += 'panel-tactile text-[var(--text-primary)] cursor-pointer';
         }
 
         btn.className = btnClasses;

@@ -42,8 +42,8 @@ describe('Spatial Glass & Sinematik Bento Arayüzü — Tüm Katmanlar Entegrasy
     const notesBtn = document.getElementById('btn-toggle-notes');
     const undoBtn = document.getElementById('btn-undo');
     expect(hintBtn?.className).toContain('btn-3d-gold');
-    expect(notesBtn?.className).toContain('spatial-glass-card');
-    expect(undoBtn?.className).toContain('spatial-glass-card');
+    expect(notesBtn?.className).toContain('panel-tactile-notes');
+    expect(undoBtn?.className).toContain('panel-tactile-notes');
   });
 
   it('3. Tüm statik modallar Spatial Glass Backdrop ve Modal Shell mimarisini kullanmalı', () => {
@@ -87,7 +87,7 @@ describe('Spatial Glass & Sinematik Bento Arayüzü — Tüm Katmanlar Entegrasy
     UIManager.renderNumpad(() => {}, new Map([[1, 5], [2, 0]]), false, 3);
     const num1 = document.querySelector('[data-numpad-num="1"]');
     const num2 = document.querySelector('[data-numpad-num="2"]');
-    expect(num1?.className).toContain('spatial-glass-card');
+    expect(num1?.className).toContain('panel-tactile');
     expect(num2?.className).toContain('opacity-30');
 
     UIManager.renderShop(() => {});

@@ -48,7 +48,7 @@ describe('Faz 5 UX, Numpad Ergonomisi & Retention Test Paketi', () => {
     expect(btnCompleted1.textContent).toContain('✓');
 
     // Rakam 2 seçili -> altın halka ile vurgulanmalı
-    expect(btnSelected2.className).toContain('border-2');
+    expect(btnSelected2.className).toContain('!border-[var(--accent-gold)]');
     expect(btnSelected2.className).toContain('border-[var(--accent-gold)]');
   });
 
