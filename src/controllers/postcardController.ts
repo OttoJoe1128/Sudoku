@@ -9,6 +9,7 @@ import {
 } from '../engine/seasonalEvents';
 import { UserManager } from '../store/userState';
 import { SeasonalUI } from '../ui/modules/seasonalUI';
+import { Icons } from '../design/icons';
 
 
 export function openPostcardModal(): void {
@@ -61,6 +62,11 @@ export function renderPostcardModalUI(): void {
       particlesContainer.innerHTML = SeasonalUI.renderParticles();
   }
 
+  const seasonIcon = document.getElementById('postcard-season-icon');
+  if (seasonIcon) {
+      seasonIcon.innerHTML = uiDef.stampIcon;
+  }
+
   if (gridEl) {
     gridEl.innerHTML = '';
     for (let i = 0; i < 9; i++) {
@@ -77,15 +83,29 @@ export function renderPostcardModalUI(): void {
           ${uiDef.stampIcon}
         `;
       } else {
-        tile.className = 'rounded-xl flex items-center justify-center font-mono font-bold text-xs bg-black/40 border border-dashed border-[var(--border-strong)] text-[var(--text-secondary)] opacity-60 shadow-inner select-none';
-        tile.innerHTML = `<span>🔒</span>`;
+        tile.className = 'rounded-xl flex flex-col items-center justify-center panel-tactile grayscale opacity-80 border-2 border-[var(--border-subtle)] relative overflow-hidden select-none';
+        tile.innerHTML = `
+          <div class="absolute inset-0 bg-black/60 z-10 pointer-events-none"></div>
+          <div class="absolute inset-0 flex items-center justify-center opacity-30 z-0">${uiDef.stampIcon}</div>
+          <div class="z-20 text-[var(--text-secondary)] drop-shadow-md">${Icons.lock}</div>
+        `;
       }
       gridEl.appendChild(tile);
     }
   }
 
   if (overlay) {
-    overlay.classList.toggle('hidden', !isClaimed);
+    if (isClaimed) {
+      overlay.classList.remove('hidden');
+      overlay.innerHTML = `
+        <div class="absolute inset-0 bg-gradient-to-t from-[var(--season-primary)]/80 to-transparent"></div>
+        <div class="z-30 text-[var(--season-primary)] text-6xl drop-shadow-2xl opacity-50 mb-2">${uiDef.stampIcon}</div>
+        <span class="z-30 text-3xl mb-1 drop-shadow-lg animate-bounce">🎉</span>
+        <span class="z-30 text-xs font-black text-white uppercase tracking-widest drop-shadow-lg" data-i18n="season_reward_claimed">${t('season_reward_claimed')}</span>
+      `;
+    } else {
+      overlay.classList.add('hidden');
+    }
   }
 
   if (claimBtn) {
