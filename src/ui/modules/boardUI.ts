@@ -536,6 +536,7 @@ export const boardUI = {
     timeElapsedSec: number = 0,
     nowMs: number = Date.now()
   ): void {
+    if (typeof document === 'undefined') return;
     const momentumPill = document.getElementById('game-momentum-pill');
     if (!momentumPill || !state) {
       if (momentumPill) {

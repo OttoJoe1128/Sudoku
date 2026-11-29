@@ -26,23 +26,23 @@ export const customModeTemplate = `
             <span id="custom-variant-multiplier-badge" class="text-[var(--accent-gold-bright)] spatial-inner-panel px-2 py-0.5 rounded-full font-black border-[var(--border-strong)]">1.0x Pts</span>
         </p>
         <div class="grid grid-cols-5 gap-1.5 spatial-pill-group p-1.5 rounded-2xl mb-2">
-            <button id="btn-variant-classic" data-variant="classic" class="custom-variant-btn p-2 rounded-xl bg-[var(--bg-card)] text-[var(--accent-gold)] border border-[var(--border-strong)] shadow-sm flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform" title="Klasik Sudoku" data-i18n-title="var_classic_full">
+            <button id="btn-variant-classic" data-variant="classic" class="custom-variant-btn p-2 rounded-xl panel-tactile text-[var(--accent-gold)] flex flex-col items-center justify-center gap-0.5" title="Klasik Sudoku" data-i18n-title="var_classic_full">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
                 <span class="text-[9px] font-black leading-none" data-i18n="var_classic">Klasik</span>
             </button>
-            <button id="btn-variant-irregular" data-variant="irregular" class="custom-variant-btn p-2 rounded-xl bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform" title="Parçalı Sudoku" data-i18n-title="var_irregular_full">
+            <button id="btn-variant-irregular" data-variant="irregular" class="custom-variant-btn p-2 rounded-xl bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 transition-all" title="Parçalı Sudoku" data-i18n-title="var_irregular_full">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM10 10h6v6h-6zM14 4h6v6H4z"/></svg>
                 <span class="text-[9px] font-bold leading-none" data-i18n="var_irregular">Parçalı</span>
             </button>
-            <button id="btn-variant-killer" data-variant="killer" class="custom-variant-btn p-2 rounded-xl bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform" title="Hesap Sudoku" data-i18n-title="var_killer_full">
+            <button id="btn-variant-killer" data-variant="killer" class="custom-variant-btn p-2 rounded-xl bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 transition-all" title="Hesap Sudoku" data-i18n-title="var_killer_full">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path stroke-dasharray="2 2" d="M3 3h18v18H3z"/><path d="M7 7h10L10 12l7 5H7"/></svg>
                 <span class="text-[9px] font-bold leading-none" data-i18n="var_killer">Hesap</span>
             </button>
-            <button id="btn-variant-wordoku" data-variant="wordoku" class="custom-variant-btn p-2 rounded-xl bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform" title="Harfli Sudoku" data-i18n-title="var_wordoku_full">
+            <button id="btn-variant-wordoku" data-variant="wordoku" class="custom-variant-btn p-2 rounded-xl bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 transition-all" title="Harfli Sudoku" data-i18n-title="var_wordoku_full">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7l-4 10h8M9 13h6"/></svg>
                 <span class="text-[9px] font-bold leading-none" data-i18n="var_wordoku">Harfli</span>
             </button>
-            <button id="btn-variant-samurai" data-variant="samurai" class="custom-variant-btn p-2 rounded-xl bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform" title="Samurai 5-Grid" data-i18n-title="var_samurai_full">
+            <button id="btn-variant-samurai" data-variant="samurai" class="custom-variant-btn p-2 rounded-xl bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 transition-all" title="Samurai 5-Grid" data-i18n-title="var_samurai_full">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="8" height="8" rx="1"/><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="16" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/></svg>
                 <span class="text-[9px] font-bold leading-none" data-i18n="var_samurai">Samurai</span>
             </button>
@@ -57,15 +57,15 @@ export const customModeTemplate = `
     <div class="w-full spatial-glass-card rounded-2xl p-2.5">
         <p class="text-[10px] font-black text-[var(--text-secondary)] uppercase tracking-widest text-left mb-1.5" data-i18n="select_time_mode">Süre Modu Seç</p>
         <div class="flex gap-1 p-1 spatial-pill-group rounded-xl">
-            <button id="btn-custom-time-no-limit" data-time="0" class="custom-time-btn flex-1 py-1.5 rounded-xl font-black text-[10px] transition-all bg-[var(--bg-card)] text-[var(--accent-gold)] border border-[var(--border-strong)] shadow-sm flex items-center justify-center gap-1 cursor-pointer">
+            <button id="btn-custom-time-no-limit" data-time="0" class="custom-time-btn flex-1 py-1.5 rounded-xl font-black text-[10px] panel-tactile text-[var(--accent-gold)] flex items-center justify-center gap-1 cursor-pointer">
                 <span>${Icons.infinity}</span>
                 <span data-i18n="time_unlimited">Süresiz</span>
             </button>
-            <button id="btn-custom-time-7m" data-time="420" class="custom-time-btn flex-1 py-1.5 rounded-xl font-bold text-[10px] transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center gap-1 cursor-pointer">
+            <button id="btn-custom-time-7m" data-time="420" class="custom-time-btn flex-1 py-1.5 rounded-xl font-bold text-[10px] transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] flex items-center justify-center gap-1 cursor-pointer">
                 <span>${Icons.timer}</span>
                 <span data-i18n="time_7m">7 Dk</span>
             </button>
-            <button id="btn-custom-time-3m" data-time="180" class="custom-time-btn flex-1 py-1.5 rounded-xl font-bold text-[10px] transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center gap-1 cursor-pointer">
+            <button id="btn-custom-time-3m" data-time="180" class="custom-time-btn flex-1 py-1.5 rounded-xl font-bold text-[10px] transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] flex items-center justify-center gap-1 cursor-pointer">
                 <span>${Icons.zap}</span>
                 <span data-i18n="time_3m_bonus">3 Dk (+%50)</span>
             </button>
@@ -75,7 +75,7 @@ export const customModeTemplate = `
     <!-- Bento Cam Zorluk Kartları -->
     <div class="flex flex-col gap-2.5 w-full pb-4">
         <!-- Basit -->
-        <button id="btn-custom-basit" class="w-full bg-[var(--diff-easy-bg)] backdrop-blur-md border-2 border-[var(--diff-easy-border)] hover:border-emerald-400 rounded-2xl p-3.5 text-left active:scale-[0.98] transition-all shadow-lg group relative overflow-hidden cursor-pointer">
+        <button id="btn-custom-basit" class="w-full bg-[var(--diff-easy-bg)] backdrop-blur-md border-2 border-[var(--diff-easy-border)] hover:border-emerald-400 rounded-2xl p-3.5 text-left panel-tactile shadow-lg group relative overflow-hidden cursor-pointer">
             <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-emerald-500/15 blur-xl pointer-events-none group-hover:bg-emerald-500/25 transition-all"></div>
             <div class="flex justify-between items-center mb-1 relative z-10">
                 <span class="text-sm sm:text-base font-black text-[var(--diff-easy-text)] flex items-center gap-2">
@@ -90,7 +90,7 @@ export const customModeTemplate = `
         </button>
 
         <!-- Orta -->
-        <button id="btn-custom-orta" class="w-full bg-[var(--diff-med-bg)] backdrop-blur-md border-2 border-[var(--diff-med-border)] hover:border-amber-400 rounded-2xl p-3.5 text-left active:scale-[0.98] transition-all shadow-lg group relative overflow-hidden cursor-pointer">
+        <button id="btn-custom-orta" class="w-full bg-[var(--diff-med-bg)] backdrop-blur-md border-2 border-[var(--diff-med-border)] hover:border-amber-400 rounded-2xl p-3.5 text-left panel-tactile shadow-lg group relative overflow-hidden cursor-pointer">
             <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-amber-500/15 blur-xl pointer-events-none group-hover:bg-amber-500/25 transition-all"></div>
             <div class="flex justify-between items-center mb-1 relative z-10">
                 <span class="text-sm sm:text-base font-black text-[var(--diff-med-text)] flex items-center gap-2">
@@ -105,7 +105,7 @@ export const customModeTemplate = `
         </button>
 
         <!-- Zor -->
-        <button id="btn-custom-zor" class="w-full bg-[var(--diff-hard-bg)] backdrop-blur-md border-2 border-[var(--diff-hard-border)] hover:border-rose-400 rounded-2xl p-3.5 text-left active:scale-[0.98] transition-all shadow-lg group relative overflow-hidden cursor-pointer">
+        <button id="btn-custom-zor" class="w-full bg-[var(--diff-hard-bg)] backdrop-blur-md border-2 border-[var(--diff-hard-border)] hover:border-rose-400 rounded-2xl p-3.5 text-left panel-tactile shadow-lg group relative overflow-hidden cursor-pointer">
             <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-rose-500/15 blur-xl pointer-events-none group-hover:bg-rose-500/25 transition-all"></div>
             <div class="flex justify-between items-center mb-1 relative z-10">
                 <span class="text-sm sm:text-base font-black text-[var(--diff-hard-text)] flex items-center gap-2">

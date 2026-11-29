@@ -5,7 +5,7 @@ export function renderBentoGridModes(): string {
         <!-- 1. ⚔️ Arena & 🌀 Yeni Oyun (Yan Yana Çift Bento Kartı) -->
         <div class="flex gap-2.5">
             <!-- Arena Kartı -->
-            <button id="btn-open-match" class="flex-1 spatial-glass-card border-[var(--border-strong)] hover:border-[var(--accent-gold)] p-3.5 flex items-center justify-between text-left active:scale-[0.97] transition-all cursor-pointer shadow-xl group min-w-0 relative overflow-hidden rounded-2xl">
+            <button id="btn-open-match" class="flex-1 panel-tactile hover:border-[var(--accent-gold)] p-3.5 flex items-center justify-between text-left cursor-pointer group min-w-0 relative overflow-hidden rounded-2xl">
                 <!-- Tematik Arka Plan Katmanı -->
                 <img src="/assets/menu/bg_arena.png" alt="Arena Background" class="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-50 transition-opacity pointer-events-none" onerror="this.src='/assets/menu/bg_arena.svg'">
                 <div class="absolute inset-0 bg-gradient-to-r from-[#070D19]/90 via-[#070D19]/75 to-transparent pointer-events-none"></div>
@@ -19,7 +19,7 @@ export function renderBentoGridModes(): string {
             </button>
 
             <!-- + Yeni Oyun Kartı -->
-            <button id="btn-new-game" class="flex-1 spatial-glass-card border-emerald-500/40 hover:border-emerald-400 p-3.5 flex items-center justify-between text-left active:scale-[0.97] transition-all cursor-pointer shadow-xl group min-w-0 relative overflow-hidden rounded-2xl">
+            <button id="btn-new-game" class="flex-1 panel-tactile border-emerald-500/40 hover:border-emerald-400 p-3.5 flex items-center justify-between text-left cursor-pointer group min-w-0 relative overflow-hidden rounded-2xl">
                 <!-- Tematik Arka Plan Katmanı -->
                 <img src="/assets/menu/bg_new_game.png" alt="New Game Background" class="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-50 transition-opacity pointer-events-none" onerror="this.src='/assets/menu/bg_new_game.svg'">
                 <div class="absolute inset-0 bg-gradient-to-r from-[#070D19]/90 via-[#070D19]/75 to-transparent pointer-events-none"></div>
@@ -34,7 +34,7 @@ export function renderBentoGridModes(): string {
         </div>
 
         <!-- 2. ⛩️ Klan Zindanı Kartı -->
-        <button id="btn-open-clan" class="w-full spatial-glass-card border-rose-500/40 hover:border-rose-400 p-3.5 flex items-center justify-between active:scale-[0.98] transition-all cursor-pointer shadow-xl relative overflow-hidden group text-left rounded-2xl">
+        <button id="btn-open-clan" class="w-full panel-tactile border-rose-500/40 hover:border-rose-400 p-3.5 flex items-center justify-between cursor-pointer relative overflow-hidden group text-left rounded-2xl">
             <!-- Tematik Arka Plan Katmanı -->
             <img src="/assets/menu/bg_clan.png" alt="Clan Background" class="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-50 transition-opacity pointer-events-none" onerror="this.src='/assets/menu/bg_clan.svg'">
             <div class="absolute inset-0 bg-gradient-to-r from-[#070D19]/90 via-[#070D19]/75 to-transparent pointer-events-none"></div>

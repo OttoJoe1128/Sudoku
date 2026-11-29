@@ -54,7 +54,7 @@ export const coreUI = {
     app.innerHTML = `
       <div id="container" class="w-full max-w-[480px] h-[100dvh] bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col relative overflow-hidden transition-colors duration-300 font-sans">
         <!-- Sabit Global Üst Kontrol Çubuğu (Tüm Ekranlarda Görünür - Cinematic Spatial Header) -->
-        <div id="global-utility-bar" class="w-full border-b border-[var(--border-strong)] px-3.5 py-1.5 flex justify-between items-center z-50 shrink-0 min-h-10 box-border relative overflow-hidden spatial-glass-card rounded-none transition-all duration-300" style="padding-top: max(env(safe-area-inset-top, 0px), 0.375rem);">
+        <div id="global-utility-bar" class="w-full border-b border-[var(--border-strong)] px-3.5 py-1.5 flex justify-between items-center z-50 shrink-0 min-h-10 box-border relative overflow-hidden spatial-hud-bar rounded-none transition-all duration-300" style="padding-top: max(env(safe-area-inset-top, 0px), 0.375rem);">
             <!-- Tematik Üst Bar Arka Plan Katmanı -->
             <img src="/assets/menu/bg_header.png" alt="Header Background" class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none" onerror="this.src='/assets/menu/bg_header.svg'">
             <div class="absolute inset-0 bg-gradient-to-b from-[#0E1729]/70 via-[#0E1729]/40 to-[#0E1729]/80 pointer-events-none"></div>

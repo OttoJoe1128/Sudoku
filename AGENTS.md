@@ -49,3 +49,10 @@
 
 ### 🛡️ Test Ortamı Sahte Ağ Koruması
 - Vitest unit testleri çalışırken canlı Firebase sunucularına sahte istek atılmayacak (`isTestRuntime()` mantığı korunacak).
+
+## UI/UX & Kalite Anayasası
+1. **Çift Modlu Tasarım:** Lobi/Harita/Menü ekranları "Yaşayan 3D Dünya & Dokunsal 3D" (koyu obsidyen cam, mikro-noise, kalın gövdeli basılma fizikli 3D butonlar, hacimli SVG ikonlar, sezonluk diorama derinliği); aktif oyun tahtası ise "Zen Konsantrasyon" (düşük göz yorgunluğu, net ızgara hiyerarşisi, min 48px dokunsal numpad) standardında olacak.
+2. **Atlanamaz Menü Dosyaları:** Ana menü/lobi değişikliklerinde `src/design/backgrounds.ts`, `HeroAdventureCard.ts`, `LiveOpsPromoCard.ts`, `HeaderStatusMatrix.ts` ve `SlideDrawerMenu.ts` dosyaları asla dışarıda bırakılmayacak.
+3. **Küçük ve Tam Fazlar:** Tek seferde 5'ten fazla modal veya ekran dosyasını sıkıştırma; büyük fazları alt fazlara (4A, 4B, 4C) bölerek her dosyayı eksiksiz bitir.
+4. **Sıfır Kırılma & Dil Bütünlüğü:** Mevcut DOM ID'leri ve test sözleşmeleri korunacak; Türkçe arayüzde sabit İngilizce metin kalmayacak; her faz sonunda `npx vitest run` çalıştırılıp yeşil olduğu doğrulanacak.
+5. **60 FPS Android WebView Kuralı:** Üst üste 2'den fazla `backdrop-blur` kullanma, buton basılma animasyonlarını GPU (`transform: translateY`) ile yap, alt/üst çubuklarda `safe-area-inset` uygula.

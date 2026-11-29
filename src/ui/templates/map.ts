@@ -20,23 +20,23 @@ export const mapTemplate = `
         <!-- 5 Sudoku Disiplini Seçici Bar -->
         <div class="w-full mb-2 shrink-0">
             <div class="grid grid-cols-5 gap-1.5 spatial-pill-group p-1.5 rounded-2xl mb-1.5">
-                <button id="map-variant-classic" data-variant="classic" class="map-variant-btn p-1.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-strong)] text-[var(--text-primary)] shadow flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform" title="Klasik" data-i18n-title="var_classic">
+                <button id="map-variant-classic" data-variant="classic" class="map-variant-btn p-1.5 rounded-xl panel-tactile text-[var(--text-primary)] flex flex-col items-center justify-center gap-0.5" title="Klasik" data-i18n-title="var_classic">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
                     <span class="text-[9px] font-black leading-none" data-i18n="var_classic">Klasik</span>
                 </button>
-                <button id="map-variant-irregular" data-variant="irregular" class="map-variant-btn p-1.5 rounded-xl bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform" title="Parçalı" data-i18n-title="var_irregular">
+                <button id="map-variant-irregular" data-variant="irregular" class="map-variant-btn p-1.5 rounded-xl bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 transition-all" title="Parçalı" data-i18n-title="var_irregular">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM10 10h6v6h-6zM14 4h6v6H4z"/></svg>
                     <span class="text-[9px] font-bold leading-none" data-i18n="var_irregular">Parçalı</span>
                 </button>
-                <button id="map-variant-killer" data-variant="killer" class="map-variant-btn p-1.5 rounded-xl bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform" title="Hesap" data-i18n-title="var_killer">
+                <button id="map-variant-killer" data-variant="killer" class="map-variant-btn p-1.5 rounded-xl bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 transition-all" title="Hesap" data-i18n-title="var_killer">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path stroke-dasharray="2 2" d="M3 3h18v18H3z"/><path d="M7 7h10L10 12l7 5H7"/></svg>
                     <span class="text-[9px] font-bold leading-none" data-i18n="var_killer">Hesap</span>
                 </button>
-                <button id="map-variant-wordoku" data-variant="wordoku" class="map-variant-btn p-1.5 rounded-xl bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform" title="Harfli" data-i18n-title="var_wordoku">
+                <button id="map-variant-wordoku" data-variant="wordoku" class="map-variant-btn p-1.5 rounded-xl bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 transition-all" title="Harfli" data-i18n-title="var_wordoku">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7l-4 10h8M9 13h6"/></svg>
                     <span class="text-[9px] font-bold leading-none" data-i18n="var_wordoku">Harfli</span>
                 </button>
-                <button id="map-variant-samurai" data-variant="samurai" class="map-variant-btn p-1.5 rounded-xl bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform" title="Samurai" data-i18n-title="var_samurai">
+                <button id="map-variant-samurai" data-variant="samurai" class="map-variant-btn p-1.5 rounded-xl bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 transition-all" title="Samurai" data-i18n-title="var_samurai">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="8" height="8" rx="1"/><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="16" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/></svg>
                     <span class="text-[9px] font-bold leading-none" data-i18n="var_samurai">Samurai</span>
                 </button>
@@ -77,15 +77,15 @@ export const mapTemplate = `
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                     <div class="spatial-inner-panel border-cyan-400/40 px-2 py-1 rounded-full text-[10px] font-mono font-black text-[var(--accent-cyan)] flex items-center gap-0.5 shadow-sm">
-                        <span>💎</span>
+                        <span>${Icons.crystal}</span>
                         <span id="map-crystal-balance">0</span>
                     </div>
                     <button id="btn-open-academy" class="spatial-inner-panel hover:border-[var(--accent-gold)] text-[var(--accent-gold-bright)] border-[var(--border-strong)] px-2.5 py-1 rounded-xl text-[10px] font-black active:scale-95 transition-all flex items-center gap-1 shadow-sm shrink-0 cursor-pointer">
-                        <span>📖</span>
+                        <span>${Icons.book}</span>
                         <span data-i18n="academy_btn_open">Academy</span>
                     </button>
                     <button id="btn-open-abilities" class="spatial-inner-panel hover:border-[var(--accent-gold)] text-[var(--accent-gold-bright)] border-[var(--border-strong)] px-2 py-1 rounded-xl text-[10px] font-black active:scale-95 transition-all flex items-center gap-1 shadow-sm shrink-0 cursor-pointer">
-                        <span>⚡</span>
+                        <span>${Icons.zap}</span>
                         <span data-i18n="abilities_btn_open">Abilities</span>
                     </button>
                 </div>

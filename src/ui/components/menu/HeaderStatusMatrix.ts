@@ -4,7 +4,7 @@ import { renderBadgeCapsule } from '../core/BadgeCapsule';
 export function renderHeaderStatusMatrix(): string {
   const streakCapsule = renderBadgeCapsule({
     id: 'menu-streak-capsule',
-    icon: '🔥',
+    icon: Icons.fire,
     valueId: 'menu-streak-count',
     initialValue: '1',
     textColorClass: 'text-amber-400',
@@ -15,7 +15,7 @@ export function renderHeaderStatusMatrix(): string {
 
   const crystalCapsule = renderBadgeCapsule({
     id: 'menu-crystal-capsule',
-    icon: '💎',
+    icon: Icons.crystal,
     valueId: 'menu-crystal-count',
     initialValue: '0',
     textColorClass: 'text-[var(--accent-cyan)]',
