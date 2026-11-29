@@ -5,7 +5,8 @@ export const postcardModalTemplate = `
     <div class="spatial-modal-shell text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
         <!-- 3 Katmanlı Sinematik Sezon Başlığı -->
         <div class="relative -mx-5 -mt-5 px-5 pt-5 pb-3.5 mb-2 overflow-hidden rounded-t-3xl border-b border-[var(--border-subtle)]">
-            <img src="/assets/season/season_kyoto_bg.svg" alt="Season Background" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none">
+            <img id="postcard-header-bg" src="/assets/season/season_kyoto_bg.svg" alt="Season Background" class="absolute inset-0 w-full h-full object-cover opacity-40 pointer-events-none">
+            <div id="postcard-particles"></div>
             <div class="absolute inset-0 spatial-vignette-vertical pointer-events-none"></div>
             <button id="btn-close-postcard" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold cursor-pointer z-30">✕</button>
 

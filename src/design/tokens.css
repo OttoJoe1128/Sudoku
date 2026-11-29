@@ -643,3 +643,71 @@
   top: -20px;
   animation: confettiFall 2.5s linear forwards;
 }
+
+/* Seasonal Particles */
+@keyframes particleFall {
+  0% { transform: translateY(-10%) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+}
+
+@keyframes particleRise {
+  0% { transform: translateY(110%) rotate(0deg) scale(0.5); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-10%) rotate(180deg) scale(1.5); opacity: 0; }
+}
+
+.particle-snow {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #FFF;
+  border-radius: 50%;
+  top: -10px;
+  box-shadow: 0 0 8px #FFF;
+  animation: particleFall 4s linear infinite;
+}
+
+.particle-ember {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #F43F5E;
+  border-radius: 50%;
+  bottom: -10px;
+  box-shadow: 0 0 10px #F43F5E, 0 0 20px #E11D48;
+  animation: particleRise 3s ease-in infinite;
+}
+
+.particle-sand {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: #FDE047;
+  border-radius: 50%;
+  top: -10px;
+  box-shadow: 0 0 5px #FDE047;
+  animation: particleFall 3.5s linear infinite;
+}
+
+.particle-leaf {
+  position: absolute;
+  width: 10px;
+  height: 6px;
+  background: #10B981;
+  border-radius: 10px 0 10px 0;
+  top: -10px;
+  animation: particleFall 5s ease-in-out infinite;
+}
+
+.particle-neon {
+  position: absolute;
+  width: 2px;
+  height: 15px;
+  background: #E879F9;
+  top: -20px;
+  box-shadow: 0 0 10px #E879F9;
+  animation: particleFall 2s linear infinite;
+}

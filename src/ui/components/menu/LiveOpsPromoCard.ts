@@ -1,5 +1,8 @@
 import { SeasonalEventManager, getCurrentSeason, SeasonId } from '../../../engine/seasonalEvents';
 import { t } from '../../../i18n/translations';
+import { SeasonalUI } from '../../modules/seasonalUI';
+import { Icons } from '../../../design/icons';
+
 
 export function renderMiniStampsGridHTML(seasonId: SeasonId): string {
   const collectedStamps = SeasonalEventManager.getCollectedStamps(seasonId);
@@ -21,16 +24,20 @@ export function renderLiveOpsPromoCard(): string {
   const currentSeason = getCurrentSeason();
   const collectedStamps = SeasonalEventManager.getCollectedStamps(currentSeason.id);
   const miniStamps = renderMiniStampsGridHTML(currentSeason.id);
+  const uiDef = SeasonalUI.getActiveUIDef();
+  SeasonalUI.applySeasonalCSSVars();
 
   return `
     <!-- KATMAN 3: SİNEMATİK TAM GENİŞLİK CANLI ETKİNLİK AFİŞ VİTRİNİ -->
     <div class="w-full flex flex-col gap-2 shrink-0 my-1">
 
         <!-- 📮 Sezon Kartpostalı Holografik Afişi (Edge-to-Edge Style) -->
-        <button id="btn-open-postcards" class="w-full bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] border-y-2 sm:border-2 border-[var(--border-strong)] sm:rounded-2xl p-3 flex justify-between items-center active:scale-[0.99] transition-all cursor-pointer shadow-xl relative overflow-hidden group text-left -mx-2.5 sm:mx-0 px-5 sm:px-4" style="width: calc(100% + 1.25rem); max-width: none;">
-            <!-- Afiş Arka Planı (Kyoto/Season Background) -->
-            <img src="/assets/season/season_kyoto_bg.svg" alt="Season" class="absolute inset-0 w-full h-full object-cover opacity-30 group-hover:opacity-40 transition-opacity">
-            <div class="absolute inset-0 bg-gradient-to-r from-[#070D19] via-[#070D19]/85 to-transparent"></div>
+        <button id="btn-open-postcards" class="w-full panel-tactile sm:rounded-2xl p-3 flex justify-between items-center cursor-pointer relative overflow-hidden group text-left -mx-2.5 sm:mx-0 px-5 sm:px-4" style="width: calc(100% + 1.25rem); max-width: none; border-left: none; border-right: none;">
+            <!-- Canlı Diorama Arka Planı -->
+            <img src="/assets/season/${uiDef.bgImageId}.png" alt="Season" class="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-700 pointer-events-none" onerror="this.src='/assets/season/season_kyoto_bg.svg'">
+            <div class="absolute inset-0 bg-gradient-to-r from-[var(--bg-app)] via-[var(--bg-app)]/85 to-transparent pointer-events-none"></div>
+            ${SeasonalUI.renderParticles()}
+            <div class="absolute top-0 right-0 w-48 h-full bg-gradient-to-l from-[var(--season-primary)]/20 to-transparent mix-blend-overlay pointer-events-none"></div>
 
             <div class="flex flex-col justify-center z-10 w-1/2 pr-2">
                 <div class="flex items-center gap-1.5 min-w-0 mb-1">
