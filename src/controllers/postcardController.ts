@@ -54,7 +54,11 @@ export function renderPostcardModalUI(): void {
 
   const headerBg = document.getElementById('postcard-header-bg') as HTMLImageElement | null;
   if (headerBg) {
-      headerBg.src = `/assets/season/${uiDef.bgImageId}.png`;
+      headerBg.src = `/assets/season/${uiDef.bgImageId}.webp`;
+      headerBg.onerror = () => {
+          headerBg.onerror = null;
+          headerBg.src = `/assets/season/${uiDef.bgImageId}.png`;
+      };
   }
 
   const particlesContainer = document.getElementById('postcard-particles');
