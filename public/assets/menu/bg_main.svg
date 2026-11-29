@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920" fill="none">
+  <rect width="1080" height="1920" fill="#0A0F1A"/>
+
+  <circle cx="540" cy="500" r="400" fill="url(#main-glow-1)" opacity="0.3"/>
+  <circle cx="900" cy="1500" r="600" fill="url(#main-glow-2)" opacity="0.2"/>
+  <circle cx="100" cy="1200" r="300" fill="url(#main-glow-3)" opacity="0.25"/>
+
+  <path d="M 0 300 Q 540 600 1080 200" stroke="#C89B3C" stroke-width="1.5" stroke-opacity="0.1" fill="none" stroke-dasharray="10 15"/>
+  <path d="M 0 1500 Q 540 1200 1080 1600" stroke="#38BDF8" stroke-width="1.5" stroke-opacity="0.1" fill="none" stroke-dasharray="15 20"/>
+
+  <defs>
+    <radialGradient id="main-glow-1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(540 500) scale(400)">
+      <stop offset="0" stop-color="#C89B3C" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#0A0F1A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="main-glow-2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(900 1500) scale(600)">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#0A0F1A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="main-glow-3" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(100 1200) scale(300)">
+      <stop offset="0" stop-color="#6366F1" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#0A0F1A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+</svg>

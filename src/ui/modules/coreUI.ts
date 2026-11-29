@@ -53,9 +53,14 @@ export const coreUI = {
 
     app.innerHTML = `
       <div id="container" class="w-full max-w-[480px] h-[100dvh] bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col relative overflow-hidden transition-colors duration-300 font-sans">
-        <!-- Sabit Global Üst Kontrol Çubuğu (Tüm Ekranlarda Görünür - Spatial Glass HUD) -->
-        <div id="global-utility-bar" class="w-full spatial-hud-bar border-x-0 border-t-0 border-b border-[var(--border-strong)] px-3.5 py-1.5 flex justify-between items-center z-50 shrink-0 min-h-10 box-border relative overflow-hidden" style="padding-top: max(env(safe-area-inset-top, 0px), 0.375rem);">
-            <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-44 h-8 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
+        <!-- Sabit Global Üst Kontrol Çubuğu (Tüm Ekranlarda Görünür - Cinematic Spatial Header) -->
+        <div id="global-utility-bar" class="w-full border-b border-[var(--border-strong)] px-3.5 py-1.5 flex justify-between items-center z-50 shrink-0 min-h-10 box-border relative overflow-hidden spatial-glass-card rounded-none transition-all duration-300" style="padding-top: max(env(safe-area-inset-top, 0px), 0.375rem);">
+            <!-- Tematik Üst Bar Arka Plan Katmanı -->
+            <img src="/assets/menu/bg_header.png" alt="Header Background" class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none" onerror="this.src='/assets/menu/bg_header.svg'">
+            <div class="absolute inset-0 bg-gradient-to-b from-[#0E1729]/70 via-[#0E1729]/40 to-[#0E1729]/80 pointer-events-none"></div>
+
+            <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-44 h-8 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none z-0"></div>
+
             <div class="flex items-center gap-2 z-10">
                 <!-- Ses Aç / Kapa Düğmesi -->
                 <button id="btn-sound-toggle" title="Ses Aç / Kapa" data-i18n-title="tooltip_sound_toggle" class="spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--accent-gold)] px-2.5 py-1 rounded-xl active:scale-95 transition-all flex items-center justify-center text-xs cursor-pointer shadow-sm">
