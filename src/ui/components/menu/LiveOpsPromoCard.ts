@@ -7,14 +7,17 @@ import { Icons } from '../../../design/icons';
 export function renderMiniStampsGridHTML(seasonId: SeasonId): string {
   const collectedStamps = SeasonalEventManager.getCollectedStamps(seasonId);
   return Array.from({ length: 9 }, (_, i) => {
+    const src = `/assets/season/stamps/${seasonId}_${i + 1}.webp`; // Değişiklik: webp olacak, yoksa svg'ye düşecek
+    const fallbackSrc = `/assets/season/stamps/${seasonId}_${i + 1}.svg`;
     const isUnlocked = collectedStamps.includes(i);
-    const src = `/assets/season/stamps/${seasonId}_${i + 1}.svg`;
-    const bgClass = isUnlocked
-      ? 'bg-amber-500/20 border-amber-400/80 shadow-md text-amber-300'
-      : 'bg-[#0E1729]/80 border-[var(--border-subtle)] opacity-40 text-slate-500';
+
+    // Gerçekçi 3D Skeuomorphic Mini Pul
     return `
-      <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-md border ${bgClass} flex items-center justify-center text-[10px] font-bold shrink-0 overflow-hidden relative">
-        ${isUnlocked ? `<img src="${src}" alt="Stamp ${i + 1}" class="w-full h-full object-cover" onerror="this.outerHTML='<span class=\\'text-amber-400 font-mono text-[9px] font-black\\'>${i + 1}</span>'">` : '🔒'}
+      <div class="stamp-wrapper w-6 h-6 sm:w-7 sm:h-7 shrink-0 ${isUnlocked ? '' : 'grayscale opacity-50'}">
+        <div class="stamp-paper">
+            ${isUnlocked ? `<img src="${src}" onerror="this.onerror=null; this.src='${fallbackSrc}'; this.onerror=function(){this.outerHTML='<span class=\\'text-amber-400 font-mono text-[9px] font-black\\'>${i + 1}</span>'};">` : '🔒'}
+            ${isUnlocked ? '<div class="stamp-foil"></div>' : ''}
+        </div>
       </div>
     `;
   }).join('');

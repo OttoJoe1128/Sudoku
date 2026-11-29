@@ -76,20 +76,27 @@ export function renderPostcardModalUI(): void {
       if (hasStamp) {
         // En son toplanan pula veya tüm pullara ufak gecikmeli animasyon
         const isLatest = collected[collected.length - 1] === i;
-        tile.className = `rounded-xl flex flex-col items-center justify-center font-mono font-black text-xs text-white panel-tactile select-none border-2 border-white/20 relative overflow-hidden ${isLatest ? 'animate-stamp-pop z-10' : ''}`;
-        tile.style.backgroundColor = currentSeason.artworkColors[i] || '#D97706';
-        const src = `/assets/season/stamps/${currentSeason.id}_${i + 1}.svg`;
+        const src = `/assets/season/stamps/${currentSeason.id}_${i + 1}.webp`;
+        const fallbackSrc = `/assets/season/stamps/${currentSeason.id}_${i + 1}.svg`;
+
+        tile.className = `stamp-wrapper w-full h-full flex items-center justify-center ${isLatest ? 'animate-stamp-pop z-30' : 'z-10'}`;
         tile.innerHTML = `
-          <div class="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent pointer-events-none"></div>
-          <img src="${src}" alt="Stamp ${i + 1}" class="w-full h-full object-cover z-0" onerror="this.outerHTML='<span class=\\'text-amber-400 font-mono text-[9px] font-black\\'>${i + 1}</span>'">
+          <div class="stamp-paper w-full h-full p-[3px] bg-[#faf8f5]">
+              <img src="${src}" onerror="this.onerror=null; this.src='${fallbackSrc}'; this.onerror=function(){this.outerHTML='<div class=\\'w-full h-full bg-amber-600 flex items-center justify-center\\'>${uiDef.stampIcon}</div>'};" class="w-full h-full object-cover">
+              <div class="stamp-foil"></div>
+          </div>
         `;
       } else {
-        tile.className = 'rounded-xl flex flex-col items-center justify-center panel-tactile grayscale opacity-80 border-2 border-[var(--border-subtle)] relative overflow-hidden select-none';
-        const src = `/assets/season/stamps/${currentSeason.id}_${i + 1}.svg`;
+        const src = `/assets/season/stamps/${currentSeason.id}_${i + 1}.webp`;
+        const fallbackSrc = `/assets/season/stamps/${currentSeason.id}_${i + 1}.svg`;
+
+        tile.className = 'stamp-wrapper w-full h-full flex items-center justify-center grayscale opacity-60 z-0';
         tile.innerHTML = `
-          <div class="absolute inset-0 bg-black/60 z-10 pointer-events-none"></div>
-          <div class="absolute inset-0 flex items-center justify-center opacity-30 z-0"><img src="${src}" class="w-full h-full object-cover" onerror="this.outerHTML='<span class=\\'text-amber-400 font-mono text-[9px] font-black\\'>${i + 1}</span>'"></div>
-          <div class="z-20 text-[var(--text-secondary)] drop-shadow-md">${Icons.lock}</div>
+          <div class="stamp-paper w-full h-full p-[3px] bg-[#e0deda]">
+              <img src="${src}" onerror="this.onerror=null; this.src='${fallbackSrc}';" class="w-full h-full object-cover opacity-40">
+              <div class="absolute inset-0 bg-black/40 z-10 pointer-events-none"></div>
+              <div class="absolute z-20 text-[var(--text-secondary)] drop-shadow-md">${Icons.lock}</div>
+          </div>
         `;
       }
       gridEl.appendChild(tile);
