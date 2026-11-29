@@ -1,6 +1,6 @@
 export const authModalTemplate = `
 <div id="auth-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[92] p-4 font-sans">
-    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-3xl p-6 w-full max-w-sm flex flex-col relative overflow-hidden">
+    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative overflow-hidden">
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
         <button id="btn-close-auth" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold cursor-pointer z-20">✕</button>
 

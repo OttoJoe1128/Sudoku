@@ -1,8 +1,8 @@
 import { Icons, renderAvatarSVG } from '../../design/icons';
 
 export const profileModalTemplate = `
-<div id="view-profile" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[70] p-4">
-    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-3xl p-5 w-full max-w-sm flex flex-col max-h-[88vh] relative overflow-y-auto hidden-scrollbar">
+<div id="view-profile" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-end sm:justify-center z-[70] sm:p-4">
+    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col max-h-[88vh] relative overflow-y-auto hidden-scrollbar">
         <!-- Üst Başlık ve Kapat Butonu -->
         <div class="flex justify-between items-center mb-3 border-b border-[var(--border-subtle)] pb-2.5 shrink-0">
             <h3 class="text-lg font-black text-[var(--accent-gold-bright)] flex items-center gap-2 drop-shadow">
@@ -151,8 +151,8 @@ export const profileModalTemplate = `
 </div>
 
 <!-- Avatar Galerisi Modalı -->
-<div id="avatar-gallery-modal" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[80] p-4">
-    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-3xl p-5 w-full max-w-sm flex flex-col max-h-[82vh] relative">
+<div id="avatar-gallery-modal" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-end sm:justify-center z-[80] sm:p-4">
+    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col max-h-[82vh] relative">
         <div class="flex justify-between items-center mb-3 pb-2 border-b border-[var(--border-subtle)] shrink-0">
             <h3 class="text-base font-black text-[var(--accent-gold-bright)] flex items-center gap-2">
                 <span>${Icons.user}</span>

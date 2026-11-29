@@ -2,7 +2,7 @@ import { Icons } from '../../design/icons';
 
 export const placementModalTemplate = `
 <div id="placement-modal" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[85] p-4">
-    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-3xl p-6 w-full max-w-sm flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
+    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
         <div class="relative -mx-6 -mt-6 px-6 pt-6 pb-3.5 mb-3 overflow-hidden rounded-t-3xl border-b border-[var(--border-subtle)]">
             <img src="/assets/menu/bg_map.png" alt="Placement Exam Background" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none" onerror="this.src='/assets/menu/bg_map.svg'">
             <div class="absolute inset-0 spatial-vignette-vertical pointer-events-none"></div>
@@ -73,8 +73,16 @@ export const placementModalTemplate = `
 
 <!-- Seviye Belirleme Sonuç Modalı -->
 <div id="placement-result-modal" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[86] p-4">
-    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-3xl p-6 w-full max-w-sm flex flex-col items-center text-center relative overflow-hidden">
+    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col items-center text-center relative overflow-hidden">
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-[var(--accent-gold)]/25 blur-xl pointer-events-none"></div>
+        <div class="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+            <div class="confetti-piece left-[10%] bg-emerald-400" style="animation-delay: 0s;"></div>
+            <div class="confetti-piece left-[30%] bg-amber-400" style="animation-delay: 0.2s;"></div>
+            <div class="confetti-piece left-[50%] bg-rose-400" style="animation-delay: 0.4s;"></div>
+            <div class="confetti-piece left-[70%] bg-cyan-400" style="animation-delay: 0.1s;"></div>
+            <div class="confetti-piece left-[90%] bg-purple-400" style="animation-delay: 0.3s;"></div>
+        </div>
+
         <div id="placement-result-icon" class="text-4xl mb-2 text-[var(--accent-gold-bright)] relative z-10">${Icons.crown}</div>
         <h3 id="placement-result-title" class="text-2xl font-black text-[var(--accent-gold-bright)] drop-shadow mb-1 relative z-10" data-i18n="exam_success_title">Exam Passed!</h3>
         <p id="placement-result-subtitle" class="text-xs font-bold text-[var(--text-secondary)] mb-4 relative z-10">Target Level 301 successfully unlocked!</p>
