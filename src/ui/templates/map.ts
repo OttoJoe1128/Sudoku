@@ -62,20 +62,28 @@ export const mapTemplate = `
         </div>
 
         <!-- Bölge Bilgi Kartı (20 Bölge × 50 Bölüm - Spatial Glass Bento) -->
-        <div id="map-region-banner" class="w-full spatial-glass-card text-[var(--text-primary)] rounded-2xl p-2.5 shadow-lg flex flex-col gap-1 mt-1 mb-1 transition-all relative overflow-hidden shrink-0">
-            <div id="map-region-progress-bar" class="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-[var(--accent-gold)] to-[var(--accent-gold-bright)] transition-all duration-300 z-10" style="width: 0%"></div>
-            <div class="flex justify-between items-center text-xs z-10">
-                <span id="map-region-badge" class="font-black text-[var(--accent-gold-bright)] tracking-wider text-[10px] uppercase">Region 1 / 20</span>
-                <span id="map-region-progress-text" class="font-mono font-bold text-[10px] text-[var(--text-secondary)]">0 / 50 Levels</span>
-            </div>
-            <div class="flex justify-between items-end z-10 gap-2">
-                <div class="text-left min-w-0">
-                    <h3 id="map-region-title" class="text-xs sm:text-sm font-black text-[var(--text-primary)] leading-tight truncate">Emerald Threshold</h3>
-                    <p class="text-[10px] text-[var(--text-secondary)] font-medium mt-0.5 truncate">
-                        <span data-i18n="map_region_focus">Focus Technique</span>: <span id="map-region-tech" class="font-bold text-[var(--text-primary)]">Row-Column Scanning</span>
-                    </p>
+        <div id="map-region-banner" class="w-full h-24 text-[var(--text-primary)] rounded-2xl shadow-lg flex flex-col gap-1 mt-1 mb-1 transition-all relative overflow-hidden shrink-0 border border-[var(--border-strong)]">
+            <img id="map-region-bg-img" src="" class="absolute inset-0 w-full h-full object-cover z-0 opacity-60" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0E1729]/90 to-[#0E1729]/30 z-0"></div>
+
+            <div class="absolute inset-0 p-2.5 flex flex-col justify-between z-10">
+                <div class="flex justify-between items-center text-xs">
+                    <span id="map-region-badge" class="font-black text-white drop-shadow-md tracking-wider text-[10px] uppercase bg-black/40 px-1.5 py-0.5 rounded">Region 1 / 20</span>
+                    <span id="map-region-progress-text" class="font-mono font-bold text-[10px] text-white drop-shadow-md bg-black/40 px-1.5 py-0.5 rounded">0 / 50 Levels</span>
                 </div>
-                <div class="flex items-center gap-1 shrink-0">
+                <div class="flex justify-between items-end gap-2">
+                    <div class="text-left min-w-0">
+                        <h3 id="map-region-title" class="text-sm font-black text-[var(--accent-gold-bright)] leading-tight truncate drop-shadow-md">Emerald Threshold</h3>
+                        <p class="text-[10px] text-white font-medium mt-0.5 truncate drop-shadow-md bg-black/30 px-1 py-0.5 rounded inline-block">
+                            <span data-i18n="map_region_focus">Focus Technique</span>: <span id="map-region-tech" class="font-bold">Row-Column Scanning</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div id="map-region-progress-bar" class="absolute bottom-0 left-0 h-1.5 bg-gradient-to-r from-[var(--accent-gold)] to-white transition-all duration-300 z-20 shadow-[0_0_8px_rgba(255,215,0,0.8)]" style="width: 0%"></div>
+        </div>
+
+        <div class="w-full flex justify-between items-center z-10 shrink-0 gap-2 mb-2">
                     <div class="spatial-inner-panel panel-obsidian border-cyan-400/40 px-2 py-1 rounded-full text-[10px] font-mono font-black text-[var(--accent-cyan)] flex items-center gap-0.5 shadow-sm">
                         <span>${Icons.crystal}</span>
                         <span id="map-crystal-balance">0</span>
@@ -88,8 +96,6 @@ export const mapTemplate = `
                         <span>${Icons.zap}</span>
                         <span data-i18n="abilities_btn_open">Abilities</span>
                     </button>
-                </div>
-            </div>
         </div>
 
         <!-- Seviye Atlama Sınavı Bento Şerit Butonu -->

@@ -31,8 +31,14 @@ export const academyModalTemplate = `
             <span id="academy-lesson-region" class="text-[10px] font-black uppercase tracking-wider text-[var(--accent-gold)] mb-0.5 block"></span>
             <h4 id="academy-lesson-title" class="text-base font-black text-[var(--text-primary)] mb-2"></h4>
 
+            <!-- Büyük Bölge Arka Plan Kartı (Dersin Görseli) -->
+            <div id="academy-lesson-cover-wrapper" class="w-full h-32 rounded-2xl relative overflow-hidden shadow-lg border border-[var(--border-strong)] mx-auto my-2 shrink-0">
+                <img id="academy-lesson-cover" src="" class="absolute inset-0 w-full h-full object-cover z-0 opacity-80" />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0E1729] to-[#0E1729]/20 z-0"></div>
+            </div>
+
             <!-- 3x3 Mini Görsel Diyagram -->
-            <div id="academy-lesson-diagram" class="grid grid-cols-3 gap-1.5 w-44 h-44 mx-auto my-2 p-2 spatial-inner-panel panel-obsidian border-2 border-[var(--border-strong)] rounded-2xl shadow-inner">
+            <div id="academy-lesson-diagram" class="hidden grid grid-cols-3 gap-1.5 w-44 h-44 mx-auto my-2 p-2 spatial-inner-panel panel-obsidian border-2 border-[var(--border-strong)] rounded-2xl shadow-inner">
                 <!-- 9 Hücre academyController tarafından doldurulur -->
             </div>
 

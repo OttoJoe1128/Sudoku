@@ -54,6 +54,13 @@ export function openAcademyLesson(regionId: number, isAutoIntro: boolean = false
   if (lessonSummary) lessonSummary.innerText = t('academy_summary_' + lesson.techniqueId);
   if (lessonTip) lessonTip.innerText = t('academy_tip_' + lesson.techniqueId);
 
+  const coverImg = document.getElementById('academy-lesson-cover') as HTMLImageElement;
+  if(coverImg) {
+      const regionIdStr = region.id.toString().padStart(2, '0');
+      const techKey = region.techniqueId.replace(/-/g, '_');
+      coverImg.src = `/assets/ui/regions/region_${regionIdStr}_${techKey}.webp`;
+  }
+
   isSimulatingElimination = false;
   renderDiagramGrid(lesson, false);
 

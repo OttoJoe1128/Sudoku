@@ -93,6 +93,7 @@ export const mapUI = {
     const currentRegion = getRegionForLevel(currentLevel);
     const rhythmCfg = getLevelConfig(currentLevel, variant);
     const regionBanner = document.getElementById('map-region-banner');
+    const regionBgImg = document.getElementById('map-region-bg-img') as HTMLImageElement | null;
     const regionBadge = document.getElementById('map-region-badge');
     const regionTitle = document.getElementById('map-region-title');
     const regionTech = document.getElementById('map-region-tech');
@@ -100,6 +101,11 @@ export const mapUI = {
     const regionProgressBar = document.getElementById('map-region-progress-bar');
 
     if (regionBanner && regionBadge && regionTitle && regionTech && regionProgressText && regionProgressBar) {
+      if (regionBgImg) {
+          const regionIdStr = currentRegion.id.toString().padStart(2, '0');
+          const techKey = currentRegion.techniqueId.replace(/-/g, '_');
+          regionBgImg.src = `/assets/ui/regions/region_${regionIdStr}_${techKey}.webp`;
+      }
       regionBadge.innerText = t('map_region_label', { id: currentRegion.id });
       regionTitle.innerText = t(currentRegion.key);
       regionTech.innerText = t('tech_' + currentRegion.techniqueId);
