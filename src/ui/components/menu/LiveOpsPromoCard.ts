@@ -8,7 +8,7 @@ export function renderMiniStampsGridHTML(seasonId: SeasonId): string {
   const collectedStamps = SeasonalEventManager.getCollectedStamps(seasonId);
   return Array.from({ length: 9 }, (_, i) => {
     const isUnlocked = collectedStamps.includes(i);
-    const src = `/assets/season/stamps/stamp_${i + 1}.svg`;
+    const src = `/assets/season/stamps/${seasonId}_${i + 1}.svg`;
     const bgClass = isUnlocked
       ? 'bg-amber-500/20 border-amber-400/80 shadow-md text-amber-300'
       : 'bg-[#0E1729]/80 border-[var(--border-subtle)] opacity-40 text-slate-500';
@@ -48,8 +48,8 @@ export function renderLiveOpsPromoCard(): string {
                 <span id="menu-season-stamps-count" class="text-[9px] font-bold text-[var(--text-secondary)] mb-1">${t('season_stamps_progress', { current: collectedStamps.length })}</span>
 
                 <div class="flex flex-wrap gap-1 mt-1">
-                    <span class="text-[9px] font-mono font-black bg-[#0E1729]/80 text-[var(--accent-gold)] px-1.5 py-0.5 rounded border border-[var(--border-subtle)] drop-shadow">+${currentSeason.rewardGold} 🪙</span>
-                    <span class="text-[9px] font-mono font-black bg-[#0E1729]/80 text-[var(--accent-cyan)] px-1.5 py-0.5 rounded border border-cyan-500/30 drop-shadow">+${currentSeason.rewardCrystals} 💎</span>
+                    <span class="text-[9px] font-mono font-black bg-[#0E1729]/80 text-[var(--accent-gold)] px-1.5 py-0.5 rounded border border-[var(--border-subtle)] drop-shadow">+${currentSeason.rewardGold} ${Icons.coin}</span>
+                    <span class="text-[9px] font-mono font-black bg-[#0E1729]/80 text-[var(--accent-cyan)] px-1.5 py-0.5 rounded border border-cyan-500/30 drop-shadow">+${currentSeason.rewardCrystals} ${Icons.crystal}</span>
                 </div>
             </div>
 

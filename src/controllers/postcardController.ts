@@ -78,15 +78,17 @@ export function renderPostcardModalUI(): void {
         const isLatest = collected[collected.length - 1] === i;
         tile.className = `rounded-xl flex flex-col items-center justify-center font-mono font-black text-xs text-white panel-tactile select-none border-2 border-white/20 relative overflow-hidden ${isLatest ? 'animate-stamp-pop z-10' : ''}`;
         tile.style.backgroundColor = currentSeason.artworkColors[i] || '#D97706';
+        const src = `/assets/season/stamps/${currentSeason.id}_${i + 1}.svg`;
         tile.innerHTML = `
           <div class="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent pointer-events-none"></div>
-          ${uiDef.stampIcon}
+          <img src="${src}" alt="Stamp ${i + 1}" class="w-full h-full object-cover z-0" onerror="this.outerHTML='<span class=\\'text-amber-400 font-mono text-[9px] font-black\\'>${i + 1}</span>'">
         `;
       } else {
         tile.className = 'rounded-xl flex flex-col items-center justify-center panel-tactile grayscale opacity-80 border-2 border-[var(--border-subtle)] relative overflow-hidden select-none';
+        const src = `/assets/season/stamps/${currentSeason.id}_${i + 1}.svg`;
         tile.innerHTML = `
           <div class="absolute inset-0 bg-black/60 z-10 pointer-events-none"></div>
-          <div class="absolute inset-0 flex items-center justify-center opacity-30 z-0">${uiDef.stampIcon}</div>
+          <div class="absolute inset-0 flex items-center justify-center opacity-30 z-0"><img src="${src}" class="w-full h-full object-cover" onerror="this.outerHTML='<span class=\\'text-amber-400 font-mono text-[9px] font-black\\'>${i + 1}</span>'"></div>
           <div class="z-20 text-[var(--text-secondary)] drop-shadow-md">${Icons.lock}</div>
         `;
       }

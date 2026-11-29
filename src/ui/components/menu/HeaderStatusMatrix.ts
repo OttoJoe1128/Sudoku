@@ -41,13 +41,13 @@ export function renderHeaderStatusMatrix(): string {
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-10 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
 
         <!-- Sol Taraf: Hamburger Menü & Logo -->
-        <div class="flex items-center gap-2 sm:gap-3 z-10">
-            <button id="btn-open-drawer" class="text-[var(--text-primary)] hover:text-[var(--accent-gold)] p-1.5 rounded-lg hover:bg-[var(--bg-card)] active:scale-95 transition-all cursor-pointer">
+        <div class="flex items-center gap-2 sm:gap-3 z-10 min-w-0">
+            <button id="btn-open-drawer" class="text-[var(--text-primary)] hover:text-[var(--accent-gold)] p-1.5 rounded-lg hover:bg-[var(--bg-card)] active:scale-95 transition-all cursor-pointer shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"></path></svg>
             </button>
-            <div id="btn-open-profile" class="flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform">
+            <div id="btn-open-profile" class="flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform min-w-0">
                 <div id="menu-avatar-box" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg shadow-sm border border-[var(--border-strong)] flex items-center justify-center bg-[var(--bg-elevated)] overflow-hidden shrink-0"></div>
-                <div class="hidden sm:flex flex-col justify-center min-w-0">
+                <div class="flex flex-col justify-center min-w-0">
                     <p id="menu-player-title" class="text-[8px] sm:text-[9px] text-[var(--accent-gold-bright)] font-black uppercase tracking-wider block truncate max-w-full leading-none drop-shadow" data-i18n="rank_apprentice">Çırak</p>
                     <p id="menu-player-name" class="font-black text-[var(--text-primary)] text-[10px] sm:text-[11px] tracking-wide truncate max-w-full drop-shadow leading-none mt-0.5" data-i18n="menu_guest">Misafir</p>
                 </div>

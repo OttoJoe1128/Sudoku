@@ -184,7 +184,7 @@ export const mapUI = {
 
           let status = 'locked';
           let statusClasses = 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-secondary)] opacity-70';
-          let label = `🔒 ${collectedBlock}/${gateDef.requiredCrystals}💎`;
+          let label = `🔒 ${collectedBlock}/${gateDef.requiredCrystals} ${Icons.crystal}`;
 
           if (isClaimed) {
             status = 'claimed';
