@@ -711,3 +711,14 @@
   box-shadow: 0 0 10px #E879F9;
   animation: particleFall 2s linear infinite;
 }
+
+/* Stamp Pop In Animation */
+@keyframes stampPop {
+  0% { transform: scale(0.1) rotate(-15deg); opacity: 0; box-shadow: 0 0 0 rgba(0,0,0,0); }
+  60% { transform: scale(1.2) rotate(5deg); opacity: 1; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+}
+
+.animate-stamp-pop {
+  animation: stampPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}

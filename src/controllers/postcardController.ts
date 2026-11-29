@@ -45,9 +45,10 @@ export function renderPostcardModalUI(): void {
 
   const uiDef = SeasonalUI.getActiveUIDef();
 
-  const modalShell = document.querySelector('#postcard-modal .spatial-modal-shell');
-  if (modalShell) {
-      modalShell.className = `spatial-modal-shell text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar ${uiDef.objShellClass}`;
+  const tabletBody = document.getElementById('postcard-tablet-body');
+  if (tabletBody) {
+      tabletBody.className = `relative w-64 h-64 sm:w-72 sm:h-72 mx-auto my-2 p-3 sm:p-4 border-[3px] rounded-3xl shadow-2xl flex flex-col justify-center items-center overflow-hidden transition-all duration-700 ${uiDef.objShellClass}`;
+      tabletBody.style.borderColor = uiDef.primaryColor;
   }
 
   const headerBg = document.getElementById('postcard-header-bg') as HTMLImageElement | null;
@@ -67,7 +68,9 @@ export function renderPostcardModalUI(): void {
       const hasStamp = collected.includes(i);
 
       if (hasStamp) {
-        tile.className = 'rounded-xl flex flex-col items-center justify-center font-mono font-black text-xs text-white panel-tactile select-none border-2 border-white/20 relative overflow-hidden';
+        // En son toplanan pula veya tüm pullara ufak gecikmeli animasyon
+        const isLatest = collected[collected.length - 1] === i;
+        tile.className = `rounded-xl flex flex-col items-center justify-center font-mono font-black text-xs text-white panel-tactile select-none border-2 border-white/20 relative overflow-hidden ${isLatest ? 'animate-stamp-pop z-10' : ''}`;
         tile.style.backgroundColor = currentSeason.artworkColors[i] || '#D97706';
         tile.innerHTML = `
           <div class="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent pointer-events-none"></div>
