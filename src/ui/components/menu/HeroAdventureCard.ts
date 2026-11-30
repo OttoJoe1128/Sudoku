@@ -1,52 +1,66 @@
 import { renderCustomButton } from '../core/CustomButton';
 
 export function renderHeroAdventureCard(): string {
-  const quickPlayBtn = renderCustomButton({
-    id: 'btn-quick-play',
-    variant: 'gold',
-    extraClasses: 'w-full rounded-2xl py-3.5 shadow-xl flex items-center justify-between cursor-pointer border-2 border-[var(--accent-gold)]/60 bg-gradient-to-r from-amber-950/80 via-[#161208]/90 to-amber-950/80 hover:brightness-125 active:scale-95 transition-all text-[var(--accent-gold-bright)] mt-1',
-    content: `
-      <div class="flex items-center gap-3 min-w-0 px-4">
-          <span class="w-2.5 h-2.5 rounded-full bg-[var(--accent-gold)] animate-ping shrink-0 shadow-lg"></span>
-          <span id="menu-journey-btn-label" class="text-sm sm:text-base font-black tracking-widest uppercase font-sans truncate drop-shadow-md text-[var(--accent-gold-bright)]" data-i18n="menu_journey_continue">CONTINUE JOURNEY</span>
-      </div>
-      <div class="w-8 h-8 mr-2 rounded-xl bg-[var(--accent-gold)]/20 text-[var(--accent-gold-bright)] flex items-center justify-center text-sm font-black shrink-0 border border-[var(--accent-gold)]/30">➔</div>
-    `
-  });
+  // Tamamen Yeni, Yatay (LiveOps Promo benzeri) Banner Mimarisi
+  // Testler için ID'ler korundu:
+  // btn-quick-play, quick-play-title, quick-play-subtitle, hero-energy-badge, quick-play-progress-bar
 
   return `
-    <!-- KATMAN 2: DEVASE SİNEMATİK MACERA & HARİTA ANITI (Hero Command Center - Bento Dark Harmony) -->
-    <div class="w-full shadow-2xl flex flex-col justify-between relative overflow-hidden group transition-all mt-1 mb-2 min-h-[140px] bg-[#0E1729] text-white">
-        <!-- Katman 1: Sinematik Arka Plan İllüstrasyonu (PNG / SVG Fallback) -->
-        <img src="/assets/menu/bg_hero.png" alt="Hero Background" class="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-50 transition-opacity pointer-events-none" onerror="this.src='/assets/menu/bg_hero.svg'">
-        <div class="absolute inset-0 bg-gradient-to-r from-[#070D19]/90 via-[#070D19]/75 to-transparent pointer-events-none"></div>
+    <!-- KATMAN 2: YATAY SİNEMATİK MACERA & HARİTA BANNERI (Edge-to-Edge) -->
+    <div class="w-full flex flex-col shrink-0 my-1">
 
-        <!-- Ambient Glow & Subtle Particles -->
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 border border-amber-400/10 rounded-full rune-portal-ring pointer-events-none opacity-40"></div>
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 border border-cyan-400/10 rounded-full rune-portal-ring-reverse pointer-events-none opacity-50"></div>
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 bg-[var(--accent-gold)]/5 rounded-full blur-3xl pointer-events-none"></div>
+        <button id="btn-quick-play" class="w-full panel-tactile sm:rounded-2xl p-3 flex justify-between items-center cursor-pointer relative overflow-hidden group text-left -mx-2.5 sm:mx-0 px-5 sm:px-4 border border-[var(--accent-gold)]/40 shadow-xl" style="width: calc(100% + 1.25rem); max-width: none; border-left: none; border-right: none;">
 
-        <!-- Hidden ID anchor for test compatibility -->
-        <span id="quick-play-title" class="hidden"></span>
+            <!-- Canlı Diorama Arka Planı -->
+            <img src="/assets/menu/bg_hero.png" alt="Hero Background" class="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-700 pointer-events-none" onerror="this.src='/assets/menu/bg_hero.svg'">
+            <div class="absolute inset-0 bg-gradient-to-r from-[#070D19]/95 via-[#070D19]/75 to-transparent pointer-events-none"></div>
 
-        <div class="flex flex-col items-center justify-center w-full mb-2 z-10 text-center relative mt-1">
-            <span id="quick-play-subtitle" class="text-xs sm:text-sm font-bold text-[var(--text-secondary)] block truncate drop-shadow-md bg-[#070D19]/80 px-3 py-1 rounded-full border border-[var(--border-subtle)]">Level 1 - Classic</span>
+            <!-- Ambient Işımalar (Sağ tarafta yoğunlaşıyor) -->
+            <div class="absolute top-0 right-0 w-48 h-full bg-gradient-to-l from-[var(--accent-gold)]/20 to-transparent mix-blend-overlay pointer-events-none"></div>
+            <div class="absolute top-1/2 left-0 -translate-y-1/2 w-48 h-48 bg-[var(--accent-gold)]/10 blur-3xl pointer-events-none rounded-full"></div>
 
-            <!-- Aktif Bölüm Enerjisi Rozeti -->
-            <div id="hero-energy-badge" class="absolute -top-3 -right-2 bg-[#070D19]/90 backdrop-blur-md text-[var(--accent-gold)] border border-[var(--border-strong)] px-2.5 py-1 rounded-full text-[9px] font-mono font-black flex items-center gap-1 shadow-lg shrink-0">
-                ⚡ <span>Energy</span>
+            <!-- SOL KATMAN: Görev Bilgisi ve Başlık -->
+            <div class="flex flex-col justify-center z-10 w-2/3 pr-2 py-1">
+                <!-- Üst Bilgi (Aktif Görev) -->
+                <div class="flex items-center gap-1.5 min-w-0 mb-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-gold)] shadow-[0_0_6px_var(--accent-gold)] animate-pulse shrink-0"></span>
+                    <span class="text-[10px] sm:text-[11px] font-black text-[var(--accent-cyan)] truncate uppercase tracking-widest drop-shadow-md" data-i18n="menu_active_mission">AKTİF GÖREV</span>
+                </div>
+
+                <!-- Ana Başlık (YENİ OYUN / YOLCULUĞA DEVAM ET) -->
+                <h3 id="quick-play-title" class="text-base sm:text-lg font-black text-white drop-shadow-lg leading-tight truncate mb-1.5 group-active:scale-[0.98] transition-transform origin-left">
+                    YENİ OYUN
+                </h3>
+
+                <!-- Alt Bilgi Kapsülü (Seviye • Disiplin • Zaman) -->
+                <div class="flex flex-wrap gap-1">
+                    <span id="quick-play-subtitle" class="text-[10px] sm:text-xs font-bold text-amber-50/90 bg-[#0E1729]/80 px-2 py-0.5 rounded border border-white/10 backdrop-blur-sm shadow-inner drop-shadow truncate">
+                        Seviye 1 • Klasik
+                    </span>
+                </div>
             </div>
-        </div>
 
-        <!-- Bento Uyumlu Poligon Kinetik 3D Çağrı Butonu -->
-        <div class="z-10 w-full mt-auto">
-            ${quickPlayBtn}
-        </div>
+            <!-- SAĞ KATMAN: Görsel Vurgu (Enerji & Ok) -->
+            <!-- Pul matrisi mantığıyla transform edilmiş şık cam blok -->
+            <div class="z-10 bg-[#070D19]/70 p-2 rounded-xl border border-[var(--accent-gold)]/30 backdrop-blur-sm shadow-lg transform rotate-2 group-hover:rotate-0 transition-transform flex flex-col items-center gap-1.5 shrink-0 min-w-[70px]">
 
-        <!-- Canlı İlerleme Çubuğu -->
-        <div class="absolute bottom-0 left-0 w-full bg-[#070D19]/90 h-1.5 overflow-hidden flex shadow-inner z-10 border-t border-[var(--border-subtle)]">
-            <div id="quick-play-progress-bar" class="bg-gradient-to-r from-[var(--accent-cyan)] to-emerald-400 h-full transition-all duration-500 shadow-md" style="width: 10%"></div>
-        </div>
+                <!-- Enerji Rozeti -->
+                <div id="hero-energy-badge" class="text-[var(--accent-gold)] text-[10px] font-mono font-black flex items-center justify-center text-center leading-none">
+                    ⚡ <span class="text-white drop-shadow ml-0.5">Enerji</span>
+                </div>
+
+                <!-- Oyna/Devam İkonu -->
+                <div class="w-8 h-8 rounded-lg bg-[var(--accent-gold)]/20 text-[var(--accent-gold-bright)] flex items-center justify-center border border-[var(--accent-gold)]/50 shadow-inner group-hover:bg-[var(--accent-gold)]/30 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg>
+                </div>
+            </div>
+
+            <!-- Canlı İlerleme Çubuğu -->
+            <div class="absolute bottom-0 left-0 w-full bg-black/40 h-1 overflow-hidden z-10">
+                <div id="quick-play-progress-bar" class="bg-gradient-to-r from-[var(--accent-cyan)] via-[var(--accent-gold)] to-[var(--accent-gold-bright)] h-full transition-all duration-500 shadow-[0_0_8px_var(--accent-gold)]" style="width: 10%"></div>
+            </div>
+
+        </button>
     </div>
   `;
 }
