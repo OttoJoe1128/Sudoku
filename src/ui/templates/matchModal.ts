@@ -11,12 +11,12 @@ export const matchModalTemplate = `
             <button id="close-match-search" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold z-20 cursor-pointer">✕</button>
 
             <div class="relative z-10 flex flex-col items-center">
-                <div class="w-12 h-12 spatial-inner-panel panel-obsidian border-[var(--border-strong)] text-[var(--accent-gold-bright)] rounded-2xl flex items-center justify-center text-xl mx-auto mb-1.5 shadow-lg">
+                <div class="w-12 h-12 spatial-inner-panel border-[var(--border-strong)] text-[var(--accent-gold-bright)] rounded-2xl flex items-center justify-center text-xl mx-auto mb-1.5 shadow-lg">
                     ${Icons.sword}
                 </div>
                 <div class="flex items-center justify-center gap-1.5 mb-0.5">
                     <h3 class="text-xl font-black text-[var(--accent-gold-bright)] drop-shadow" data-i18n="arena_modal_title">Düello Arenası</h3>
-                    <button id="btn-arena-info" title="Puan & Ödül Bilgisi" data-i18n-title="tooltip_info_rewards" class="text-[var(--accent-gold)] spatial-inner-panel panel-obsidian p-1 rounded-xl border-[var(--border-strong)] text-xs font-black transition-transform active:scale-95 cursor-pointer">
+                    <button id="btn-arena-info" title="Puan & Ödül Bilgisi" data-i18n-title="tooltip_info_rewards" class="text-[var(--accent-gold)] spatial-inner-panel p-1 rounded-xl border-[var(--border-strong)] text-xs font-black transition-transform active:scale-95 cursor-pointer">
                         ${Icons.info}
                     </button>
                 </div>
@@ -31,29 +31,29 @@ export const matchModalTemplate = `
                 <span id="arena-variant-multiplier-badge" class="text-[var(--accent-gold-bright)] font-bold">1.0x Pts</span>
             </p>
             <div class="grid grid-cols-5 gap-1.5 spatial-pill-group p-1.5 rounded-2xl mb-1.5 relative z-10">
-                <button id="arena-variant-classic" data-variant="classic" class="arena-variant-btn p-1.5 rounded-xl spatial-inner-panel panel-obsidian text-[var(--accent-gold)] border border-[var(--accent-gold)] shadow-sm flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform shrink-0" title="Klasik Sudoku" data-i18n-title="var_classic_full">
+                <button id="arena-variant-classic" data-variant="classic" class="arena-variant-btn p-1.5 rounded-xl spatial-inner-panel text-[var(--accent-gold)] border border-[var(--accent-gold)] shadow-sm flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform shrink-0" title="Klasik Sudoku" data-i18n-title="var_classic_full">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-md"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
                     <span class="relative z-10 text-[9px] font-black leading-none text-white drop-shadow-md" data-i18n="var_classic">Klasik</span>
                 </button>
-                <button id="arena-variant-irregular" data-variant="irregular" class="arena-variant-btn p-1.5 rounded-xl spatial-inner-panel panel-obsidian text-[var(--text-secondary)] grayscale opacity-60 hover:opacity-80 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform shrink-0" title="Parçalı Sudoku" data-i18n-title="var_irregular_full">
+                <button id="arena-variant-irregular" data-variant="irregular" class="arena-variant-btn p-1.5 rounded-xl spatial-inner-panel text-[var(--text-secondary)] grayscale opacity-60 hover:opacity-80 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform shrink-0" title="Parçalı Sudoku" data-i18n-title="var_irregular_full">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-md"><path d="M4 4h6v6H4zM10 10h6v6h-6zM14 4h6v6H4z"/></svg>
                     <span class="relative z-10 text-[9px] font-bold leading-none text-white drop-shadow-md" data-i18n="var_irregular">Parçalı</span>
                 </button>
-                <button id="arena-variant-killer" data-variant="killer" class="arena-variant-btn p-1.5 rounded-xl spatial-inner-panel panel-obsidian text-[var(--text-secondary)] grayscale opacity-60 hover:opacity-80 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform shrink-0" title="Hesap Sudoku" data-i18n-title="var_killer_full">
+                <button id="arena-variant-killer" data-variant="killer" class="arena-variant-btn p-1.5 rounded-xl spatial-inner-panel text-[var(--text-secondary)] grayscale opacity-60 hover:opacity-80 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform shrink-0" title="Hesap Sudoku" data-i18n-title="var_killer_full">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-md"><path stroke-dasharray="2 2" d="M3 3h18v18H3z"/><path d="M7 7h10L10 12l7 5H7"/></svg>
                     <span class="relative z-10 text-[9px] font-bold leading-none text-white drop-shadow-md" data-i18n="var_killer">Hesap</span>
                 </button>
-                <button id="arena-variant-wordoku" data-variant="wordoku" class="arena-variant-btn p-1.5 rounded-xl spatial-inner-panel panel-obsidian text-[var(--text-secondary)] grayscale opacity-60 hover:opacity-80 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform shrink-0" title="Harfli Sudoku" data-i18n-title="var_wordoku_full">
+                <button id="arena-variant-wordoku" data-variant="wordoku" class="arena-variant-btn p-1.5 rounded-xl spatial-inner-panel text-[var(--text-secondary)] grayscale opacity-60 hover:opacity-80 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform shrink-0" title="Harfli Sudoku" data-i18n-title="var_wordoku_full">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-md"><circle cx="12" cy="12" r="9"/><path d="M12 7l-4 10h8M9 13h6"/></svg>
                     <span class="relative z-10 text-[9px] font-bold leading-none text-white drop-shadow-md" data-i18n="var_wordoku">Harfli</span>
                 </button>
-                <button id="arena-variant-samurai" data-variant="samurai" class="arena-variant-btn p-1.5 rounded-xl spatial-inner-panel panel-obsidian text-[var(--text-secondary)] grayscale opacity-60 hover:opacity-80 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform shrink-0" title="Samurai 5-Grid" data-i18n-title="var_samurai_full">
+                <button id="arena-variant-samurai" data-variant="samurai" class="arena-variant-btn p-1.5 rounded-xl spatial-inner-panel text-[var(--text-secondary)] grayscale opacity-60 hover:opacity-80 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform shrink-0" title="Samurai 5-Grid" data-i18n-title="var_samurai_full">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-md"><rect x="8" y="8" width="8" height="8" rx="1"/><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="16" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/></svg>
                     <span class="relative z-10 text-[9px] font-bold leading-none text-white drop-shadow-md" data-i18n="var_samurai">Samurai</span>
                 </button>
             </div>
             <!-- Sade Kural Açıklama Kutusu -->
-            <div id="arena-variant-rule-desc" class="spatial-inner-panel panel-obsidian rounded-xl p-2 text-left text-[10px] font-medium text-white drop-shadow-md leading-snug" data-i18n="rule_classic">
+            <div id="arena-variant-rule-desc" class="spatial-inner-panel rounded-xl p-2 text-left text-[10px] font-medium text-white drop-shadow-md leading-snug" data-i18n="rule_classic">
                 Her satır, sütun ve 3x3 karede 1-9 rakamları birer kez yer almalıdır.
             </div>
         </div>
@@ -124,7 +124,7 @@ export const matchModalTemplate = `
         </div>
 
         <!-- Arama Durum Göstergesi -->
-        <div id="match-search-status-box" class="hidden flex-col items-center gap-2 py-3 spatial-inner-panel panel-obsidian border-[var(--border-strong)] rounded-2xl mt-2">
+        <div id="match-search-status-box" class="hidden flex-col items-center gap-2 py-3 spatial-inner-panel border-[var(--border-strong)] rounded-2xl mt-2">
             <div class="w-6 h-6 border-2 border-[var(--accent-gold)] border-t-transparent rounded-full animate-spin"></div>
             <p id="match-search-status-text" class="text-xs font-bold text-[var(--accent-gold)] animate-pulse" data-i18n="match_searching">Searching open matches...</p>
         </div>
@@ -147,7 +147,7 @@ export const matchModalTemplate = `
             <button id="btn-confirm-duel-exit" class="w-full bg-gradient-to-b from-rose-500 to-rose-700 hover:brightness-110 text-white font-black py-3.5 rounded-2xl shadow-lg active:scale-95 transition-all text-xs tracking-wide cursor-pointer">
                 <span data-i18n="btn_forfeit_confirm">Çekil (-50)</span>
             </button>
-            <button id="btn-cancel-duel-exit" class="w-full spatial-inner-panel panel-obsidian hover:border-[var(--border-strong)] text-white drop-shadow-md font-bold py-3 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer">
+            <button id="btn-cancel-duel-exit" class="w-full spatial-inner-panel hover:border-[var(--border-strong)] text-white drop-shadow-md font-bold py-3 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer">
                 <span data-i18n="btn_return_match">Maça Dön</span>
             </button>
         </div>
@@ -170,7 +170,7 @@ export const matchModalTemplate = `
         <h3 id="match-result-title" class="text-2xl font-black animate-pop-in text-[var(--accent-gold-bright)] mb-1 drop-shadow relative z-10" data-i18n="match_result_win">DÜELLO ZAFERİ!</h3>
         <p id="match-result-subtitle" class="text-xs font-bold text-amber-100/80 drop-shadow mb-4 relative z-10" data-i18n="match_result_sub">Rakibinizi geride bırakarak maçı kazandınız!</p>
 
-        <div class="w-full spatial-inner-panel panel-obsidian rounded-2xl p-4 flex justify-around items-center mb-4 relative z-10">
+        <div class="w-full spatial-inner-panel rounded-2xl p-4 flex justify-around items-center mb-4 relative z-10">
             <div>
                 <p class="text-[10px] text-amber-100/80 drop-shadow font-bold uppercase" data-i18n="label_time">Süre</p>
                 <p id="match-result-time" class="text-sm font-black text-white drop-shadow-md">02:30</p>
