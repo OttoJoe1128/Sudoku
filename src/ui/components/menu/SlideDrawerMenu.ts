@@ -19,7 +19,7 @@ export function renderSlideDrawerMenu(): string {
 
         <!-- Çekmece Navigasyon Öğeleri (Yüksek Kontrast & SudokuMap Gold Teması) -->
         <div class="flex-1 overflow-y-auto p-4 flex flex-col gap-2.5 z-10">
-            <button id="btn-leaderboard" class="w-full flex items-center gap-3.5 p-3.5 rounded-2xl border border-[var(--border-subtle)] hover:border-[var(--accent-gold)]/60 active:scale-[0.98] transition-all cursor-pointer group text-left shadow-md relative overflow-hidden">
+            <button id="btn-leaderboard" class="w-full flex items-center gap-3.5 p-3.5 border-0 hover:border-[var(--accent-gold)]/60 active:scale-[0.98] transition-all cursor-pointer group text-left shadow-md relative overflow-hidden">
                 <img src="/assets/menu/bg_drawer_btn.png" alt="Btn Background" class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none group-hover:opacity-50 transition-opacity" onerror="this.src='/assets/menu/bg_drawer_btn.svg'">
                 <div class="absolute inset-0 bg-gradient-to-r from-[#131F37]/95 via-[#131F37]/80 to-[#131F37]/40 pointer-events-none"></div>
 
@@ -29,7 +29,7 @@ export function renderSlideDrawerMenu(): string {
                 <span class="font-black text-sm text-[var(--accent-gold-bright)] tracking-wide z-10 drop-shadow-md" data-i18n="nav_rank">Sıralama</span>
             </button>
 
-            <button id="btn-achievements" class="w-full flex items-center gap-3.5 p-3.5 rounded-2xl border border-[var(--border-subtle)] hover:border-[var(--accent-gold)]/60 active:scale-[0.98] transition-all cursor-pointer group text-left shadow-md relative overflow-hidden">
+            <button id="btn-achievements" class="w-full flex items-center gap-3.5 p-3.5 border-0 hover:border-[var(--accent-gold)]/60 active:scale-[0.98] transition-all cursor-pointer group text-left shadow-md relative overflow-hidden">
                 <img src="/assets/menu/bg_drawer_btn.png" alt="Btn Background" class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none group-hover:opacity-50 transition-opacity" onerror="this.src='/assets/menu/bg_drawer_btn.svg'">
                 <div class="absolute inset-0 bg-gradient-to-r from-[#131F37]/95 via-[#131F37]/80 to-[#131F37]/40 pointer-events-none"></div>
 
@@ -40,7 +40,7 @@ export function renderSlideDrawerMenu(): string {
                 <span id="badge-notify-dot" class="hidden absolute top-3.5 right-4 w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse shadow-md border border-white/20 z-10"></span>
             </button>
 
-            <button id="btn-menu-open-academy" class="w-full flex items-center gap-3.5 p-3.5 rounded-2xl border border-[var(--border-subtle)] hover:border-[var(--accent-gold)]/60 active:scale-[0.98] transition-all cursor-pointer group text-left shadow-md relative overflow-hidden">
+            <button id="btn-menu-open-academy" class="w-full flex items-center gap-3.5 p-3.5 border-0 hover:border-[var(--accent-gold)]/60 active:scale-[0.98] transition-all cursor-pointer group text-left shadow-md relative overflow-hidden">
                 <img src="/assets/menu/bg_drawer_btn.png" alt="Btn Background" class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none group-hover:opacity-50 transition-opacity" onerror="this.src='/assets/menu/bg_drawer_btn.svg'">
                 <div class="absolute inset-0 bg-gradient-to-r from-[#131F37]/95 via-[#131F37]/80 to-[#131F37]/40 pointer-events-none"></div>
 
@@ -50,7 +50,7 @@ export function renderSlideDrawerMenu(): string {
                 <span class="font-black text-sm text-[var(--accent-gold-bright)] tracking-wide z-10 drop-shadow-md" data-i18n="menu_academy_card_title">Akademi</span>
             </button>
 
-            <button id="btn-menu-open-abilities" class="w-full flex items-center gap-3.5 p-3.5 rounded-2xl border border-[var(--border-subtle)] hover:border-[var(--accent-gold)]/60 active:scale-[0.98] transition-all cursor-pointer group text-left shadow-md relative overflow-hidden">
+            <button id="btn-menu-open-abilities" class="w-full flex items-center gap-3.5 p-3.5 border-0 hover:border-[var(--accent-gold)]/60 active:scale-[0.98] transition-all cursor-pointer group text-left shadow-md relative overflow-hidden">
                 <img src="/assets/menu/bg_drawer_btn.png" alt="Btn Background" class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none group-hover:opacity-50 transition-opacity" onerror="this.src='/assets/menu/bg_drawer_btn.svg'">
                 <div class="absolute inset-0 bg-gradient-to-r from-[#131F37]/95 via-[#131F37]/80 to-[#131F37]/40 pointer-events-none"></div>
 
@@ -60,7 +60,7 @@ export function renderSlideDrawerMenu(): string {
                 <span class="font-black text-sm text-[var(--accent-gold-bright)] tracking-wide z-10 drop-shadow-md" data-i18n="menu_abilities_card_title">Yetenekler</span>
             </button>
 
-            <button id="btn-shop" class="w-full flex items-center gap-3.5 p-3.5 rounded-2xl border border-[var(--border-subtle)] hover:border-[var(--accent-gold)]/60 active:scale-[0.98] transition-all cursor-pointer group text-left shadow-md relative overflow-hidden">
+            <button id="btn-shop" class="w-full flex items-center gap-3.5 p-3.5 border-0 hover:border-[var(--accent-gold)]/60 active:scale-[0.98] transition-all cursor-pointer group text-left shadow-md relative overflow-hidden">
                 <img src="/assets/menu/bg_drawer_btn.png" alt="Btn Background" class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none group-hover:opacity-50 transition-opacity" onerror="this.src='/assets/menu/bg_drawer_btn.svg'">
                 <div class="absolute inset-0 bg-gradient-to-r from-[#131F37]/95 via-[#131F37]/80 to-[#131F37]/40 pointer-events-none"></div>
 
@@ -72,7 +72,7 @@ export function renderSlideDrawerMenu(): string {
 
             <div class="h-px w-full bg-[var(--border-subtle)]/80 my-1"></div>
 
-            <button id="btn-open-saved-games" class="w-full flex items-center gap-3.5 p-3.5 rounded-2xl bg-[#131F37]/90 hover:bg-[#1C2C4E] border border-rose-500/40 hover:border-rose-400 active:scale-[0.98] transition-all cursor-pointer group text-left shadow-md hidden">
+            <button id="btn-open-saved-games" class="w-full flex items-center gap-3.5 p-3.5 rounded-none bg-[#131F37]/90 hover:bg-[#1C2C4E] border border-rose-500/40 hover:border-rose-400 active:scale-[0.98] transition-all cursor-pointer group text-left shadow-md hidden">
                 <span class="text-xl text-rose-400 group-hover:scale-110 transition-transform">${Icons.target}</span>
                 <span id="saved-games-count-label" class="font-black text-sm text-rose-300 tracking-wide" data-i18n="menu_active_games_title">Kayıtlı Oyunlarım</span>
             </button>
