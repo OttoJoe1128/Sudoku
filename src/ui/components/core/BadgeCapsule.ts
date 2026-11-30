@@ -27,7 +27,7 @@ export function renderBadgeCapsule(opts: CapsuleOptions): string {
   const tagType = opts.isButton ? 'type="button"' : '';
 
   return `
-    <${tag} id="${opts.id}" ${tagType} ${titleAttr} ${i18nAttr} class="bg-[var(--bg-elevated)] ${textClass} font-mono font-black px-1.5 sm:px-2 py-1 rounded-xl text-xs border ${borderClass} shadow-sm flex items-center gap-1 shrink-0 cursor-pointer active:scale-95 transition-transform ${extra}">
+    <${tag} id="${opts.id}" ${tagType} ${titleAttr} ${i18nAttr} class="bg-[var(--bg-elevated)] ${textClass} font-mono font-black px-1.5 sm:px-2 py-1 rounded-sm text-xs shadow-sm flex items-center gap-1 shrink-0 cursor-pointer active:scale-95 transition-transform ${extra}">
       ${innerHTML}
     </${tag}>
   `;

@@ -36,7 +36,7 @@ export function renderHeaderStatusMatrix(): string {
 
   return `
     <!-- KATMAN 1: CURVED FLOATING GLASS TOP HUD ARC (Logo + Hamburger Menu) -->
-    <div class="w-full bg-[#0E1729]/80 backdrop-blur-xl p-2 sm:p-2.5 rounded-2xl sm:rounded-3xl shadow-2xl border border-[var(--border-strong)] flex justify-between items-center transition-all shrink-0 relative overflow-hidden z-20">
+    <div class="w-full bg-[#0E1729]/80 backdrop-blur-xl p-2 sm:p-2.5 shadow-2xl flex justify-between items-center transition-all shrink-0 relative overflow-hidden z-20">
         <!-- Glow Highlight Arc Beam -->
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-10 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
 
