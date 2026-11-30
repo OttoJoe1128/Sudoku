@@ -66,23 +66,23 @@ export const coreUI = {
 
             <div class="flex items-center gap-2 z-10">
                 <!-- Ses Aç / Kapa Düğmesi -->
-                <button id="btn-sound-toggle" title="Ses Aç / Kapa" data-i18n-title="tooltip_sound_toggle" class="spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--accent-gold)] px-2.5 py-1 rounded-xl active:scale-95 transition-all flex items-center justify-center text-xs cursor-pointer shadow-sm">
+                <button id="btn-sound-toggle" title="Ses Aç / Kapa" data-i18n-title="tooltip_sound_toggle" class="border-0 bg-transparent text-[var(--accent-gold)] px-2.5 py-1 rounded-none active:scale-95 transition-all flex items-center justify-center text-xs cursor-pointer shadow-sm">
                     ${Icons.volumeOn}
                 </button>
                 <!-- İnteraktif Rehber (?) Düğmesi -->
-                <button id="btn-open-help" title="Nasıl Oynanır?" data-i18n-title="tooltip_how_to_play" class="spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--accent-gold-bright)] px-2.5 py-1 rounded-xl active:scale-95 transition-all flex items-center justify-center text-xs font-black cursor-pointer shadow-sm">
+                <button id="btn-open-help" title="Nasıl Oynanır?" data-i18n-title="tooltip_how_to_play" class="border-0 bg-transparent text-[var(--accent-gold-bright)] px-2.5 py-1 rounded-none active:scale-95 transition-all flex items-center justify-center text-xs font-black cursor-pointer shadow-sm">
                     ?
                 </button>
             </div>
             <div class="flex items-center gap-2 z-10">
                 <!-- Dil Seçici (TR | EN) -->
-                <button id="btn-lang-toggle" title="Dil / Language" data-i18n-title="tooltip_lang_toggle" class="spatial-inner-panel hover:border-[var(--border-strong)] px-2.5 py-1 rounded-xl text-[10px] font-mono font-black tracking-wider flex items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer shadow-sm">
+                <button id="btn-lang-toggle" title="Dil / Language" data-i18n-title="tooltip_lang_toggle" class="border-0 bg-transparent px-2.5 py-1 rounded-none text-[10px] font-mono font-black tracking-wider flex items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer shadow-sm">
                     <span id="lang-opt-tr" class="text-[var(--accent-gold)]">TR</span>
                     <span class="text-[var(--text-secondary)] opacity-50">|</span>
                     <span id="lang-opt-en" class="text-[var(--text-secondary)]">EN</span>
                 </button>
                 <!-- Tema Seçici (Gündüz | Gece) -->
-                <button id="btn-theme-toggle" title="Gündüz / Gece Teması" data-i18n-title="tooltip_theme_toggle" class="spatial-inner-panel hover:border-[var(--border-strong)] px-2.5 py-1 rounded-xl flex items-center justify-center gap-1.5 active:scale-95 transition-all text-xs cursor-pointer shadow-sm">
+                <button id="btn-theme-toggle" title="Gündüz / Gece Teması" data-i18n-title="tooltip_theme_toggle" class="border-0 bg-transparent px-2.5 py-1 rounded-none flex items-center justify-center gap-1.5 active:scale-95 transition-all text-xs cursor-pointer shadow-sm">
                     <span id="theme-opt-day" class="text-[var(--accent-gold)] flex items-center">${Icons.sun}</span>
                     <span class="text-[var(--text-secondary)] opacity-40 text-[9px]">|</span>
                     <span id="theme-opt-night" class="text-[var(--text-secondary)] opacity-50 flex items-center">${Icons.moon}</span>
@@ -135,7 +135,7 @@ export const coreUI = {
             <!-- Yüzen Cam Oyun Üst HUD Barı -->
             <div class="w-full spatial-hud-bar rounded-2xl p-2 flex flex-nowrap justify-between items-center gap-1.5 sm:gap-2 mb-2 min-w-0 relative overflow-hidden shrink-0">
                 <div class="absolute -top-8 left-1/2 -translate-x-1/2 w-40 h-8 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
-                <button id="btn-back-menu" class="spatial-inner-panel hover:border-[var(--border-strong)] px-2.5 sm:px-3 py-1.5 rounded-xl font-black text-[11px] sm:text-xs text-[var(--text-primary)] active:scale-95 transition-all flex items-center gap-1 whitespace-nowrap shrink-0 z-10 cursor-pointer">
+                <button id="btn-back-menu" class="border-0 bg-transparent px-2.5 sm:px-3 py-1.5 rounded-none font-black text-[11px] sm:text-xs text-[var(--text-primary)] active:scale-95 transition-all flex items-center gap-1 whitespace-nowrap shrink-0 z-10 cursor-pointer">
                     <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--accent-gold)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
                     <span data-i18n="btn_menu">Menü</span>
                 </button>
@@ -148,13 +148,13 @@ export const coreUI = {
             </div>
 
             <!-- Disiplin Vektör Amblem Rozeti -->
-            <div id="game-variant-badge-box" class="w-full mb-1.5 flex justify-between items-center spatial-hud-bar px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] text-xs font-black text-[var(--text-primary)] shrink-0">
+            <div id="game-variant-badge-box" class="w-full mb-1.5 flex justify-between items-center spatial-hud-bar px-3 py-1.5 rounded-none border border-[var(--border-subtle)] text-xs font-black text-[var(--text-primary)] shrink-0">
                 <span id="game-variant-title" class="flex items-center gap-1.5 drop-shadow-sm" data-i18n="var_classic_full">Classic Sudoku</span>
                 <span id="game-variant-multiplier" class="text-[10px] font-extrabold text-[var(--accent-gold-bright)] spatial-inner-panel px-2 py-0.5 rounded-lg border border-[var(--border-strong)]">1.0x Pts</span>
             </div>
 
             <!-- Tahta İçi Mekanik & Yetenek Çubuğu -->
-            <div id="game-mechanics-bar" class="hidden w-full mb-1.5 justify-between items-center spatial-hud-bar px-3 py-1.5 rounded-xl border border-[var(--border-strong)] text-xs font-black text-[var(--text-primary)] shadow-md shrink-0">
+            <div id="game-mechanics-bar" class="hidden w-full mb-1.5 justify-between items-center spatial-hud-bar px-3 py-1.5 rounded-none border border-[var(--border-strong)] text-xs font-black text-[var(--text-primary)] shadow-md shrink-0">
                 <div class="flex items-center gap-1.5 sm:gap-2">
                     <span id="game-energy-pill" class="spatial-inner-panel px-2 py-0.5 rounded-lg text-[10px] font-black text-[var(--accent-gold)] flex items-center gap-1 cursor-pointer"></span>
                     <span id="game-relic-pill" class="hidden spatial-inner-panel border-amber-400/40 px-1.5 py-0.5 rounded-lg text-[10px] font-black text-amber-300 flex items-center gap-1 cursor-pointer hover:brightness-110 active:scale-95 transition-all"></span>
@@ -163,7 +163,7 @@ export const coreUI = {
                 </div>
                 <div id="game-equipped-abilities" class="flex items-center gap-1.5"></div>
             </div>
-            <div id="game-info-popover" class="hidden w-full spatial-glass-card border border-[var(--accent-gold)]/60 rounded-xl px-3 py-1.5 mb-2 text-[11px] text-left text-[var(--text-primary)] font-medium leading-snug shadow-lg"></div>
+            <div id="game-info-popover" class="hidden w-full spatial-glass-card border border-[var(--accent-gold)]/60 rounded-none px-3 py-1.5 mb-2 text-[11px] text-left text-[var(--text-primary)] font-medium leading-snug shadow-lg"></div>
 
             <!-- Akıllı İpucu Şeridi (İnteraktif Adım Adım Çözücü) -->
             <div id="smart-hint-banner" class="hidden w-full max-w-[380px] spatial-modal-shell border-2 border-[var(--accent-gold)] text-[var(--text-primary)] rounded-2xl p-3 shadow-2xl flex-col gap-1.5 mb-2 relative transition-all z-20">
@@ -177,10 +177,10 @@ export const coreUI = {
                 </div>
                 <p id="smart-hint-text" class="text-xs text-[var(--text-primary)] font-medium leading-relaxed text-left pr-4"></p>
                 <div id="smart-hint-actions" class="flex gap-2 w-full mt-1">
-                    <button id="btn-step-smart-hint" class="hidden flex-1 spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-primary)] font-black py-2 rounded-xl text-xs shadow active:scale-95 transition-all cursor-pointer">
+                    <button id="btn-step-smart-hint" class="hidden flex-1 border-0 bg-transparent text-[var(--text-primary)] font-black py-2 rounded-none text-xs shadow active:scale-95 transition-all cursor-pointer">
                         <span id="btn-step-smart-hint-label" data-i18n="hint_btn_next_step">Adımı İncele ➔</span>
                     </button>
-                    <button id="btn-apply-smart-hint" class="flex-1 btn-3d-gold font-black py-2 rounded-xl text-xs active:scale-95 transition-all cursor-pointer">
+                    <button id="btn-apply-smart-hint" class="flex-1 btn-3d-gold font-black py-2 rounded-none text-xs active:scale-95 transition-all cursor-pointer">
                         <span data-i18n="hint_btn_apply">Yerleştir (-10 🪙)</span>
                     </button>
                 </div>
@@ -469,10 +469,10 @@ export const coreUI = {
           <h3 class="text-[var(--text-primary)] font-black text-lg mb-2 z-10">${title}</h3>
           <p class="text-[var(--text-secondary)] text-[11px] font-medium leading-relaxed mb-6 z-10">${desc}</p>
           <div class="w-full flex flex-col gap-2.5 z-10">
-            <button id="btn-notify-allow" class="w-full btn-3d-gold font-black py-3 rounded-xl active:scale-95 transition-all text-sm cursor-pointer">
+            <button id="btn-notify-allow" class="w-full btn-3d-gold font-black py-3 rounded-none active:scale-95 transition-all text-sm cursor-pointer">
               ${isEn ? 'Allow' : 'İzin Ver'}
             </button>
-            <button id="btn-notify-cancel" class="w-full spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-primary)] font-bold py-3 rounded-xl active:scale-95 transition-all text-sm cursor-pointer">
+            <button id="btn-notify-cancel" class="w-full border-0 bg-transparent text-[var(--text-primary)] font-bold py-3 rounded-none active:scale-95 transition-all text-sm cursor-pointer">
               ${isEn ? 'Not Now' : 'Şimdi Değil'}
             </button>
           </div>
