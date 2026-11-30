@@ -2,7 +2,7 @@ import { t } from '../../i18n/translations';
 
 export const secondChanceModalTemplate = `
 <div id="second-chance-modal" class="fixed inset-0 spatial-modal-backdrop z-50 flex items-center justify-center p-4 hidden">
-  <div class="spatial-modal-shell panel-obsidian rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up text-center flex flex-col items-center gap-4 relative overflow-hidden">
+  <div class="spatial-modal-shell max-h-[90vh] overflow-y-auto panel-obsidian rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up text-center flex flex-col items-center gap-4 relative overflow-hidden">
     <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-rose-500/20 blur-xl pointer-events-none"></div>
     <div class="w-16 h-16 rounded-full bg-rose-500/20 border border-rose-500/50 flex items-center justify-center text-3xl text-rose-400 shadow-inner relative z-10">
       💔

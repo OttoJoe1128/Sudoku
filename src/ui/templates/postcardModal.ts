@@ -2,7 +2,7 @@ import { Icons } from '../../design/icons';
 
 export const postcardModalTemplate = `
 <div id="postcard-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[89] p-4 font-sans">
-    <div class="spatial-modal-shell panel-obsidian text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
+    <div class="spatial-modal-shell max-h-[90vh] overflow-y-auto panel-obsidian text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative max-h-[90vh] overflow-y-auto hidden-scrollbar">
         <!-- 3 Katmanlı Sinematik Sezon Başlığı -->
         <div class="relative -mx-5 -mt-5 px-5 pt-6 pb-4 mb-2 overflow-hidden rounded-t-3xl border-b border-[var(--border-subtle)]">
             <div class="absolute inset-0 bg-gradient-to-b from-[var(--season-primary)]/20 to-[var(--bg-app)] pointer-events-none z-0"></div>

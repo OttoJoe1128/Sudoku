@@ -2,7 +2,7 @@ import { Icons } from '../../design/icons';
 
 export const usernameModalTemplate = `
 <div id="username-modal" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[90] p-4">
-    <div class="spatial-modal-shell panel-obsidian text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up text-center relative overflow-hidden">
+    <div class="spatial-modal-shell max-h-[90vh] overflow-y-auto panel-obsidian text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up text-center relative overflow-hidden">
         <img src="/assets/menu/bg_hero.png" alt="Welcome Background" class="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none" onerror="this.src='/assets/menu/bg_hero.svg'">
         <div class="absolute inset-0 spatial-vignette-vertical pointer-events-none"></div>
         <button id="close-username-modal" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold hidden z-20 cursor-pointer">✕</button>

@@ -3,7 +3,7 @@ import { Icons } from '../../design/icons';
 export const matchModalTemplate = `
 <!-- Eşleşme Arama Modalı (Spatial Glass & 3 Katmanlı Arena Vitrini) -->
 <div id="match-search-modal" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-end sm:justify-center z-[80] sm:p-4">
-    <div class="spatial-modal-shell panel-obsidian text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col max-h-[88vh] relative overflow-y-auto hidden-scrollbar">
+    <div class="spatial-modal-shell max-h-[90vh] overflow-y-auto panel-obsidian text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col max-h-[88vh] relative overflow-y-auto hidden-scrollbar">
         <!-- Sinematik Arena Üst Katmanı -->
         <div class="relative -mx-5 -mt-5 px-5 pt-5 pb-3 mb-2.5 overflow-hidden rounded-t-3xl border-b border-[var(--border-subtle)]">
             <img src="/assets/ui/backgrounds/bg_arena.webp" alt="Arena Background" class="absolute inset-0 w-full h-full object-cover opacity-50 pointer-events-none" onerror="this.onerror=null; this.src='/assets/menu/bg_arena.png';">
@@ -138,7 +138,7 @@ export const matchModalTemplate = `
 
 <!-- Düello Çıkış Onay Modalı -->
 <div id="duel-exit-modal" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[92] p-4">
-    <div class="spatial-modal-shell panel-obsidian text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up text-center relative overflow-hidden">
+    <div class="spatial-modal-shell max-h-[90vh] overflow-y-auto panel-obsidian text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up text-center relative overflow-hidden">
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-44 h-12 bg-rose-500/20 blur-xl pointer-events-none"></div>
         <div class="w-14 h-14 bg-rose-950/60 border border-rose-500/50 text-rose-400 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3 shadow-inner relative z-10">
             ${Icons.info}
@@ -161,7 +161,7 @@ export const matchModalTemplate = `
 
 <!-- Düello Sonuç Modalı -->
 <div id="match-result-modal" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[88] p-4">
-    <div class="spatial-modal-shell panel-obsidian text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col items-center text-center relative overflow-hidden">
+    <div class="spatial-modal-shell max-h-[90vh] overflow-y-auto panel-obsidian text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col items-center text-center relative overflow-hidden">
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-[var(--accent-gold)]/25 blur-xl pointer-events-none"></div>
         <div class="absolute inset-0 pointer-events-none z-0 overflow-hidden">
             <div class="confetti-piece left-[10%] bg-emerald-400" style="animation-delay: 0s;"></div>

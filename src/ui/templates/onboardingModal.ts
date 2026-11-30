@@ -1,6 +1,6 @@
 export const onboardingModalTemplate = `
 <div id="onboarding-modal" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[90] p-4">
-    <div class="spatial-modal-shell panel-obsidian text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up text-center relative flex flex-col items-center overflow-hidden">
+    <div class="spatial-modal-shell max-h-[90vh] overflow-y-auto panel-obsidian text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up text-center relative flex flex-col items-center overflow-hidden">
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
         <!-- Üst Header (Adım Göstergesi + Uygulama Turu + Atla Düğmesi) -->
         <div class="w-full flex justify-between items-center mb-3 border-b border-[var(--border-subtle)] pb-2.5 relative z-10">
