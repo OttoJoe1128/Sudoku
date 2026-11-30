@@ -83,10 +83,10 @@ export function renderPostcardModalUI(): void {
         const src = `/assets/season/stamps/${currentSeason.id}_${i + 1}.webp`;
         const fallbackSrc = `/assets/season/stamps/${currentSeason.id}_${i + 1}.svg`;
 
-        tile.className = `stamp-wrapper w-full h-full flex items-center justify-center ${isLatest ? 'animate-stamp-pop z-30' : 'z-10'}`;
+        tile.className = `stamp-wrapper w-full h-full ${isLatest ? 'animate-stamp-pop z-30' : 'z-10'}`;
         tile.innerHTML = `
-          <div class="stamp-paper w-full h-full p-[3px] bg-[#faf8f5]">
-              <img src="${src}" onerror="this.onerror=null; this.src='${fallbackSrc}'; this.onerror=function(){this.outerHTML='<div class=\\'w-full h-full bg-amber-600 flex items-center justify-center\\'>${uiDef.stampIcon}</div>'};" class="w-full h-full object-cover">
+          <div class="stamp-paper">
+              <img src="${src}" onerror="this.onerror=null; this.src='${fallbackSrc}'; this.onerror=function(){this.outerHTML='<span class=\\'text-amber-400 font-mono text-xl font-black\\'>${i + 1}</span>'};">
               <div class="stamp-foil"></div>
           </div>
         `;
@@ -94,12 +94,12 @@ export function renderPostcardModalUI(): void {
         const src = `/assets/season/stamps/${currentSeason.id}_${i + 1}.webp`;
         const fallbackSrc = `/assets/season/stamps/${currentSeason.id}_${i + 1}.svg`;
 
-        tile.className = 'stamp-wrapper w-full h-full flex items-center justify-center grayscale opacity-60 z-0';
+        tile.className = 'stamp-wrapper w-full h-full grayscale opacity-60 z-0';
         tile.innerHTML = `
-          <div class="stamp-paper w-full h-full p-[3px] bg-[#e0deda]">
-              <img src="${src}" onerror="this.onerror=null; this.src='${fallbackSrc}'; this.onerror=function(){this.outerHTML='';};" class="w-full h-full object-cover opacity-40">
+          <div class="stamp-paper">
+              <img src="${src}" onerror="this.onerror=null; this.src='${fallbackSrc}'; this.onerror=function(){this.outerHTML='';};" class="opacity-40">
               <div class="absolute inset-0 bg-black/40 z-10 pointer-events-none"></div>
-              <div class="absolute z-20 text-[var(--text-secondary)] drop-shadow-md">${Icons.lock}</div>
+              <div class="absolute z-20 text-[var(--text-secondary)] drop-shadow-md text-3xl">${Icons.lock}</div>
           </div>
         `;
       }
