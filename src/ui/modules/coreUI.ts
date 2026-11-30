@@ -296,9 +296,8 @@ export const coreUI = {
   navigate(viewId: 'menu' | 'map' | 'custom' | 'game') {
     if (viewId === 'menu' || viewId === 'map' || viewId === 'custom') {
         this.setDynamicBackground('lobby');
-    } else if (viewId === 'game') {
-        this.setDynamicBackground('board');
     }
+    // board view is triggered via gameController directly with specific variants
 
     SoundManager.setInGame(viewId === 'game');
     const views = {
@@ -354,12 +353,14 @@ export const coreUI = {
     }
   },
 
-  setDynamicBackground(type: 'lobby' | 'board' | 'arena' | 'clan') {
+  setDynamicBackground(type: 'lobby' | 'board' | 'arena' | 'clan', variant: SudokuVariant = 'classic') {
     const bgImg = document.getElementById('dynamic-bg-img') as HTMLImageElement;
     if (!bgImg) return;
 
     let src = '/assets/ui/backgrounds/bg_main_lobby.webp';
-    if (type === 'board') src = '/assets/ui/backgrounds/bg_game_board.webp';
+    if (type === 'board') {
+        src = `/assets/ui/modes/mode_${variant}.webp`; // Oyun disiplinlerine göre (mode_classic, mode_samurai vb.) arka plan değişir.
+    }
     else if (type === 'arena') src = '/assets/ui/backgrounds/bg_arena.webp';
     else if (type === 'clan') src = '/assets/ui/backgrounds/bg_clan_dungeon.webp';
 
@@ -367,7 +368,9 @@ export const coreUI = {
     bgImg.style.opacity = '0';
     setTimeout(() => {
         bgImg.src = src;
-        bgImg.style.opacity = '0.3';
+        // Hata durumunda varsayılan oyun tahtası arka planına düşsün
+        bgImg.onerror = () => { bgImg.onerror = null; bgImg.src = '/assets/ui/backgrounds/bg_game_board.webp'; };
+        bgImg.style.opacity = type === 'board' ? '0.15' : '0.3'; // Oyun tahtasında arkaplan çok parlamasın diye opacity azaltıldı.
     }, 300);
   },
 

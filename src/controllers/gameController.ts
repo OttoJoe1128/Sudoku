@@ -747,7 +747,7 @@ export function startGame(
   customTimeLimitSec: number = 0,
   equippedAbilities: AbilityId[] = []
 ) {
-  UIManager.setDynamicBackground('board');
+  UIManager.setDynamicBackground('board', variant);
   activeEquippedAbilities = equippedAbilities;
   if (timerInterval) clearInterval(timerInterval);
   UIManager.hideSamuraiSpace();
