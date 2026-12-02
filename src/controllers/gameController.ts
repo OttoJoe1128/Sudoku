@@ -29,12 +29,49 @@ import {
 import { updateCrystalDisplays } from './abilitiesController';
 import { getCurrentSeason, SeasonalEventManager } from '../engine/seasonalEvents';
 import { createInitialPaceMetrics, recordMoveInMetrics, evaluateDDA, PlayerPaceMetrics } from '../engine/adaptiveDifficulty';
+import { calculateRemainingCounts, getSamuraiCompletionStatuses as getSamuraiCompletionStatusesHelper, syncSamuraiCell as syncSamuraiCellHelper } from './game/gameCalculations';
+import {
+  stopTimer,
+  pauseGameTimer,
+  startTimer as startTimerInternal,
+  resumeGameTimer as resumeGameTimerInternal,
+  getGameTimeElapsed,
+  setGameTimeElapsed,
+  getMatchTimeRemaining,
+  setMatchTimeRemaining
+} from './game/gameTimer';
 
+export { pauseGameTimer };
+
+export function resumeGameTimer(): void {
+  resumeGameTimerInternal(
+    (elapsed, remaining) => {
+      timeElapsed = elapsed;
+      if (activeBoardMechanics) {
+        UIManager.updateMechanicsLiveTimers(activeBoardMechanics, elapsed);
+      }
+      const timerEl = document.getElementById('game-timer');
+      if (timerEl) {
+        if (remaining > 0) {
+          const m = Math.floor(Math.max(0, remaining) / 60).toString().padStart(2, '0');
+          const s = (Math.max(0, remaining) % 60).toString().padStart(2, '0');
+          timerEl.innerText = `⏱️ ${m}:${s}`;
+        } else {
+          const m = Math.floor(elapsed / 60).toString().padStart(2, '0');
+          const s = (elapsed % 60).toString().padStart(2, '0');
+          timerEl.innerText = `${m}:${s}`;
+        }
+      }
+    },
+    () => {
+      handleMatchTimeExpired();
+    }
+  );
+}
 
 let pendingSmartHint: SmartHint | null = null;
 let activeBoardMechanics: BoardMechanicsState | null = null;
 let paceMetrics: PlayerPaceMetrics = createInitialPaceMetrics();
-
 
 let currentSolution: number[][];
 let userBoard: number[][];
@@ -44,31 +81,6 @@ let selectedCell: { r: number; c: number } | null = null;
 let errors = 0;
 let hintsUsed = 0;
 let timeElapsed = 0;
-let timerInterval: any = null;
-let isGamePausedForBackground = false;
-
-const stopTimer = () => {
-  if (timerInterval) {
-    clearInterval(timerInterval);
-    timerInterval = null;
-  }
-};
-
-export function pauseGameTimer(): void {
-  const gameView = document.getElementById('game-view');
-  if (gameView && !gameView.classList.contains('hidden') && timerInterval) {
-    stopTimer();
-    isGamePausedForBackground = true;
-  }
-}
-
-export function resumeGameTimer(): void {
-  const gameView = document.getElementById('game-view');
-  if (isGamePausedForBackground && gameView && !gameView.classList.contains('hidden')) {
-    isGamePausedForBackground = false;
-    startTimer(matchTimeRemaining > 0 ? matchTimeRemaining : 0);
-  }
-}
 let currentDifficulty: 'basit' | 'orta' | 'zor' = 'basit';
 let currentVariant: SudokuVariant = 'classic';
 let activeGeneratedSudoku: GeneratedSudoku | null = null;
@@ -119,12 +131,7 @@ export function getGameRuntimeState(): {
 }
 
 const getSamuraiCompletionStatuses = () => {
-  return samuraiBoards.map(b => {
-    let remaining = 0;
-    b.userBoard.forEach(row => row.forEach(val => { if (val === 0) remaining++; }));
-    const completed = remaining === 0 && b.userBoard.every((row, ri) => row.every((val, ci) => val === b.solution[ri][ci]));
-    return { completed, remaining };
-  });
+  return getSamuraiCompletionStatusesHelper(samuraiBoards);
 };
 
 const applyPendingSmartHint = async (hint: SmartHint) => {
@@ -346,46 +353,7 @@ const applyPendingSmartHint = async (hint: SmartHint) => {
 };
 
 const syncSamuraiCell = (gridIdx: number, r: number, c: number, val: number) => {
-  if (currentVariant !== 'samurai' || samuraiBoards.length < 5) return;
-
-  const targetMapping: { targetGrid: number; targetR: number; targetC: number }[] = [];
-
-  if (gridIdx === 0) {
-    if (r < 3 && c < 3) targetMapping.push({ targetGrid: 1, targetR: r + 6, targetC: c + 6 });
-    if (r < 3 && c >= 6) targetMapping.push({ targetGrid: 2, targetR: r + 6, targetC: c - 6 });
-    if (r >= 6 && c < 3) targetMapping.push({ targetGrid: 3, targetR: r - 6, targetC: c + 6 });
-    if (r >= 6 && c >= 6) targetMapping.push({ targetGrid: 4, targetR: r - 6, targetC: c - 6 });
-  } else if (gridIdx === 1 && r >= 6 && c >= 6) {
-    targetMapping.push({ targetGrid: 0, targetR: r - 6, targetC: c - 6 });
-  } else if (gridIdx === 2 && r >= 6 && c < 3) {
-    targetMapping.push({ targetGrid: 0, targetR: r - 6, targetC: c + 6 });
-  } else if (gridIdx === 3 && r < 3 && c >= 6) {
-    targetMapping.push({ targetGrid: 0, targetR: r + 6, targetC: c - 6 });
-  } else if (gridIdx === 4 && r < 3 && c < 3) {
-    targetMapping.push({ targetGrid: 0, targetR: r + 6, targetC: c + 6 });
-  }
-
-  targetMapping.forEach(target => {
-    const tBoard = samuraiBoards[target.targetGrid];
-    if (tBoard) {
-      tBoard.userBoard[target.targetR][target.targetC] = val;
-      tBoard.notesBoard[target.targetR][target.targetC].clear();
-
-      if (val > 0) {
-        const boxR = Math.floor(target.targetR / 3) * 3;
-        const boxC = Math.floor(target.targetC / 3) * 3;
-        for (let i = 0; i < 9; i++) {
-          tBoard.notesBoard[target.targetR][i].delete(val);
-          tBoard.notesBoard[i][target.targetC].delete(val);
-        }
-        for (let i = 0; i < 3; i++) {
-          for (let j = 0; j < 3; j++) {
-            tBoard.notesBoard[boxR + i][boxC + j].delete(val);
-          }
-        }
-      }
-    }
-  });
+  syncSamuraiCellHelper(currentVariant, samuraiBoards, gridIdx, r, c, val);
 };
 
 const switchSamuraiGrid = (idx: number, shouldFocusCamera: boolean = true) => {
@@ -405,22 +373,6 @@ const switchSamuraiGrid = (idx: number, shouldFocusCamera: boolean = true) => {
   }
 
   if (activeRefreshFn) activeRefreshFn();
-};
-
-const calculateRemainingCounts = (board: number[][]): Map<number, number> => {
-  const counts = new Map<number, number>();
-  for (let i = 1; i <= 9; i++) counts.set(i, 9);
-
-  board.forEach((row) => {
-    row.forEach((val) => {
-      if (val >= 1 && val <= 9) {
-        const prev = counts.get(val) ?? 9;
-        counts.set(val, Math.max(0, prev - 1));
-      }
-    });
-  });
-
-  return counts;
 };
 
 let activePlacementExam: PlacementExamConfig | null = null;
@@ -568,42 +520,40 @@ const clearCurrentSavedGame = () => {
 };
 
 const startTimer = (limitSeconds: number = 0) => {
-  stopTimer();
-  matchTimeRemaining = limitSeconds;
-
-  timerInterval = setInterval(() => {
-    timeElapsed++;
-
-    if (activeBoardMechanics) {
-      UIManager.updateMechanicsLiveTimers(activeBoardMechanics, timeElapsed);
-    }
-
-    if (limitSeconds > 0) {
-      matchTimeRemaining--;
-      const timerEl = document.getElementById('game-timer');
-      if (timerEl) {
-        const m = Math.floor(Math.max(0, matchTimeRemaining) / 60).toString().padStart(2, '0');
-        const s = (Math.max(0, matchTimeRemaining) % 60).toString().padStart(2, '0');
-        timerEl.innerText = `⏱️ ${m}:${s}`;
+  setGameTimeElapsed(timeElapsed);
+  setMatchTimeRemaining(limitSeconds);
+  startTimerInternal(
+    limitSeconds,
+    (elapsed, remaining) => {
+      timeElapsed = elapsed;
+      if (activeBoardMechanics) {
+        UIManager.updateMechanicsLiveTimers(activeBoardMechanics, elapsed);
       }
 
-      if (matchTimeRemaining <= 0) {
-        stopTimer();
-        handleMatchTimeExpired();
+      if (limitSeconds > 0) {
+        const timerEl = document.getElementById('game-timer');
+        if (timerEl) {
+          const m = Math.floor(Math.max(0, remaining) / 60).toString().padStart(2, '0');
+          const s = (Math.max(0, remaining) % 60).toString().padStart(2, '0');
+          timerEl.innerText = `⏱️ ${m}:${s}`;
+        }
+      } else {
+        const timerEl = document.getElementById('game-timer');
+        if (timerEl) {
+          const m = Math.floor(elapsed / 60).toString().padStart(2, '0');
+          const s = (elapsed % 60).toString().padStart(2, '0');
+          timerEl.innerText = `${m}:${s}`;
+        }
       }
-    } else {
-      const timerEl = document.getElementById('game-timer');
-      if (timerEl) {
-        const m = Math.floor(timeElapsed / 60).toString().padStart(2, '0');
-        const s = (timeElapsed % 60).toString().padStart(2, '0');
-        timerEl.innerText = `${m}:${s}`;
-      }
-    }
 
-    if (!isMatchMode && timeElapsed % 5 === 0) {
-      persistCurrentGame();
+      if (!isMatchMode && elapsed % 5 === 0) {
+        persistCurrentGame();
+      }
+    },
+    () => {
+      handleMatchTimeExpired();
     }
-  }, 1000);
+  );
 };
 
 const showMatchResult = (isWin: boolean, rewardGold: number, enemyName: string) => {
