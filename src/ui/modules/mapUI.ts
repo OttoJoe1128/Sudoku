@@ -111,6 +111,12 @@ const REGION_IMAGE_SLUGS: Record<number, string> = {
   20: 'master'
 };
 
+function getRegionImagePath(regionId: number): string {
+  const regionIdStr = regionId.toString().padStart(2, '0');
+  const slug = REGION_IMAGE_SLUGS[regionId] || 'basics';
+  return `/assets/ui/regions/region_${regionIdStr}_${slug}.webp`;
+}
+
     // 20 Bölge × 50 Bölüm Kartı Güncellemesi
     const currentRegion = getRegionForLevel(currentLevel);
     const rhythmCfg = getLevelConfig(currentLevel, variant);
@@ -124,9 +130,7 @@ const REGION_IMAGE_SLUGS: Record<number, string> = {
 
     if (regionBanner && regionBadge && regionTitle && regionTech && regionProgressText && regionProgressBar) {
       if (regionBgImg) {
-        const regionIdStr = currentRegion.id.toString().padStart(2, '0');
-        const slug = REGION_IMAGE_SLUGS[currentRegion.id] || 'basics';
-        regionBgImg.src = `/assets/ui/regions/region_${regionIdStr}_${slug}.webp`;
+        regionBgImg.src = getRegionImagePath(currentRegion.id);
         regionBgImg.style.display = 'block';
         regionBgImg.onerror = () => {
           regionBgImg.style.display = 'none';

@@ -55,10 +55,11 @@ export function openAcademyLesson(regionId: number, isAutoIntro: boolean = false
   if (lessonTip) lessonTip.innerText = t('academy_tip_' + lesson.techniqueId);
 
   const coverImg = document.getElementById('academy-lesson-cover') as HTMLImageElement;
-  if(coverImg) {
-      const regionIdStr = region.id.toString().padStart(2, '0');
-      const techKey = region.techniqueId.replace(/-/g, '_');
-      coverImg.src = `/assets/ui/regions/region_${regionIdStr}_${techKey}.webp`;
+  if (coverImg) {
+    const regionIdStr = region.id.toString().padStart(2, '0');
+    const slugs: Record<number, string> = { 1:'basics', 2:'singles', 3:'pairs', 4:'triples', 5:'xwing', 6:'ywing', 7:'swordfish', 8:'jellyfish', 9:'xywing', 10:'xyzwing', 11:'bug', 12:'ur', 13:'skyscrapers', 14:'kites', 15:'empty_rect', 16:'finned', 17:'sashimi', 18:'als', 19:'chain', 20:'master' };
+    const slug = slugs[region.id] || 'basics';
+    coverImg.src = `/assets/ui/regions/region_${regionIdStr}_${slug}.webp`;
   }
 
   isSimulatingElimination = false;
@@ -167,11 +168,11 @@ export function openAcademyBooklet(maxUnlockedLevel?: number): void {
         card.setAttribute('data-unlocked', 'true');
         card.innerHTML = `
           <div class="text-left">
-            <span class="text-[9px] font-black uppercase text-[var(--accent-gold-bright)] tracking-wider block">${t('map_region_label', { id: lesson.regionId })}</span>
+            <span class="text-[9px] font-black uppercase text-[var(--accent-gold-text)] tracking-wider block">${t('map_region_label', { id: lesson.regionId })}</span>
             <h5 class="text-xs font-black text-[var(--text-primary)] mb-0.5">${t(region.key)}</h5>
             <p class="text-[10px] text-[var(--text-secondary)] font-bold">${t('tech_' + lesson.techniqueId)}</p>
           </div>
-          <span class="text-xs font-black text-[var(--accent-gold-bright)] shrink-0">📖 ➔</span>
+          <span class="text-xs font-black text-[var(--accent-gold-text)] shrink-0">📖 ➔</span>
         `;
         card.onclick = () => {
           SoundManager.playNumber();
