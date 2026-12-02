@@ -185,7 +185,7 @@ export const boardUI = {
 
       const cellNotes = notesBoard ? notesBoard[r][c] : undefined;
       if (val === 0 && cellNotes && cellNotes.size > 0) {
-        const notesHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<div>${cellNotes.has(n) ? getWordokuLetter(n) : ''}</div>`).join('');
+        const notesHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<div>${cellNotes.has(n) ? (variant === 'wordoku' ? getWordokuLetter(n) : n) : ''}</div>`).join('');
         innerHTML += `<div class="grid grid-cols-3 gap-0 w-full h-full p-0.5 pointer-events-none text-[8px] font-mono leading-none text-[var(--text-secondary)] font-bold items-center justify-center text-center">${notesHTML}</div>`;
       } else if (val !== 0) {
         const textLabel = variant === 'wordoku' ? getWordokuLetter(val) : val.toString();

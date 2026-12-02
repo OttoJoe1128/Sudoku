@@ -25,9 +25,10 @@ export function renderBadgeCapsule(opts: CapsuleOptions): string {
 
   const tag = opts.isButton ? 'button' : 'div';
   const tagType = opts.isButton ? 'type="button"' : '';
+  const touchSizeClass = opts.isButton ? 'min-h-[48px] min-w-[48px]' : '';
 
   return `
-    <${tag} id="${opts.id}" ${tagType} ${titleAttr} ${i18nAttr} class="bg-[var(--bg-elevated)] ${textClass} font-mono font-black px-1.5 sm:px-2 py-1 rounded-sm text-xs shadow-sm flex items-center gap-1 shrink-0 cursor-pointer active:scale-95 transition-transform ${extra}">
+    <${tag} id="${opts.id}" ${tagType} ${titleAttr} ${i18nAttr} class="bg-[var(--bg-elevated)] ${textClass} font-mono font-black px-2 py-1 rounded-lg text-xs shadow-sm flex items-center justify-center gap-1 shrink-0 cursor-pointer active:scale-95 transition-transform ${touchSizeClass} ${borderClass} ${extra}">
       ${innerHTML}
     </${tag}>
   `;

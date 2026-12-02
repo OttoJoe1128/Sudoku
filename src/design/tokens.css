@@ -2,6 +2,19 @@
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --touch-min: 48px;
+
+  --text-xs-safe: 0.75rem;
+  --text-sm-safe: 0.875rem;
+  --text-base-safe: 1rem;
+
   --bg-app: #070D19;
   --bg-elevated: #0E1729;
   --bg-card: #111C31;
@@ -20,7 +33,7 @@
   --accent-cyan: #0AC8B9;
 
   --text-primary: #F0E6D2;
-  --text-secondary: #94A3B8;
+  --text-secondary: #CBD5E1;
   --text-on-gold: #070D19;
 
   --board-bg: #050914;
@@ -34,7 +47,7 @@
 
   --hero-bg: linear-gradient(135deg, #162238 0%, #0E1729 55%, #09101F 100%);
   --hero-text: #F0E6D2;
-  --hero-subtext: #94A3B8;
+  --hero-subtext: #CBD5E1;
 
   --diff-easy-bg: rgba(6, 78, 59, 0.35);
   --diff-easy-border: rgba(16, 185, 129, 0.40);
@@ -823,4 +836,12 @@ img.inline-block {
 @keyframes shimmerFoil {
   0% { background-position: 200% 200%; }
   100% { background-position: -200% -200%; }
+}
+
+.safe-pt {
+  padding-top: max(var(--safe-top), 16px);
+}
+
+.safe-pb {
+  padding-bottom: max(var(--safe-bottom), 16px);
 }
