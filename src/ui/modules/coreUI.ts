@@ -61,7 +61,7 @@ export const coreUI = {
         </div>
 
         <!-- Sabit Global Üst Kontrol Çubuğu (Tüm Ekranlarda Görünür - Cinematic Spatial Header) -->
-        <div id="global-utility-bar" class="w-full border-b border-white/10 px-3.5 py-1.5 flex justify-between items-center z-50 shrink-0 min-h-10 box-border relative overflow-hidden spatial-hud-bar rounded-none transition-all duration-300 bg-black/40 backdrop-blur-md" style="padding-top: max(env(safe-area-inset-top, 0px), 0.375rem);">
+        <div id="global-utility-bar" class="w-full border-b border-white/10 px-3.5 py-1.5 flex justify-between items-center z-50 shrink-0 min-h-10 box-border relative overflow-hidden spatial-hud-bar rounded-none transition-all duration-300 bg-[#0E1729]/95" style="padding-top: max(env(safe-area-inset-top, 0px), 0.375rem);">
             <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-44 h-8 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none z-0"></div>
 
             <div class="flex items-center gap-2 z-10">
@@ -379,9 +379,9 @@ export const coreUI = {
     if (!container) return;
 
     const toast = document.createElement('div');
-    let bgClass = 'bg-[#0E1729]/90 backdrop-blur-xl text-white border-[var(--border-strong)]';
-    if (type === 'success') bgClass = 'bg-emerald-900/90 backdrop-blur-xl text-emerald-100 border-emerald-400/60';
-    if (type === 'error') bgClass = 'bg-rose-950/90 backdrop-blur-xl text-rose-100 border-rose-400/60';
+    let bgClass = 'bg-[#0E1729]/95 text-white border-[var(--border-strong)]';
+    if (type === 'success') bgClass = 'bg-emerald-900/95 text-emerald-100 border-emerald-400/60';
+    if (type === 'error') bgClass = 'bg-rose-950/95 text-rose-100 border-rose-400/60';
 
     toast.className = `${bgClass} p-3.5 rounded-2xl shadow-2xl border text-xs font-bold flex items-center justify-between pointer-events-auto transition-all transform duration-300 translate-y-[-10px] opacity-0`;
     toast.innerText = message;

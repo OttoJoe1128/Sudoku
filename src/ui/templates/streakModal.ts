@@ -4,7 +4,7 @@ export const streakModalTemplate = `
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-amber-500/25 blur-xl pointer-events-none"></div>
         <button id="btn-close-streak" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold cursor-pointer z-20">✕</button>
 
-        <div class="w-16 h-16 bg-amber-500/20 backdrop-blur-md border border-amber-400/60 rounded-2xl flex items-center justify-center text-3xl shadow-xl mb-3 animate-pulse relative z-10">
+        <div class="w-16 h-16 bg-amber-500/30 border border-amber-400/60 rounded-2xl flex items-center justify-center text-3xl shadow-xl mb-3 animate-pulse relative z-10">
             🔥
         </div>
 
@@ -17,7 +17,7 @@ export const streakModalTemplate = `
         <div id="streak-calendar-grid" class="grid grid-cols-7 gap-1.5 w-full mb-3 spatial-inner-panel panel-obsidian p-2 rounded-2xl relative z-10"></div>
 
         <!-- 7 Günlük Büyük Ödül Rozet Kartı -->
-        <div id="streak-reward-banner" class="w-full bg-gradient-to-r from-amber-500/15 via-purple-500/15 to-cyan-500/15 backdrop-blur-md border border-amber-400/50 p-2.5 rounded-2xl mb-4 text-xs font-bold text-[var(--accent-gold)] flex items-center justify-between shadow-inner relative z-10">
+        <div id="streak-reward-banner" class="w-full bg-gradient-to-r from-amber-500/15 via-purple-500/15 to-cyan-500/15 border border-amber-400/50 p-2.5 rounded-2xl mb-4 text-xs font-bold text-[var(--accent-gold)] flex items-center justify-between shadow-inner relative z-10">
             <div class="flex items-center gap-2 text-left">
                 <span class="text-xl shrink-0">🎁</span>
                 <div class="min-w-0">

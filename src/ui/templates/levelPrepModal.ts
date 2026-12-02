@@ -20,7 +20,7 @@ export const levelPrepModalTemplate = `
                 <div id="prep-crystal-progress" class="text-xs font-mono font-black text-[var(--accent-cyan)] tracking-wide"></div>
 
                 <!-- Geçmiş Seviye Tekrar İkaz Bannerı -->
-                <div id="prep-replay-banner" class="hidden w-full bg-amber-500/15 border border-amber-500/40 rounded-2xl p-2.5 mt-2 text-left backdrop-blur-sm">
+                <div id="prep-replay-banner" class="hidden w-full bg-amber-500/15 border border-amber-500/40 rounded-2xl p-2.5 mt-2 text-left">
                     <div class="flex items-center gap-1.5 text-xs font-black text-amber-400 mb-0.5">
                         <span>🔁</span>
                         <span data-i18n="prep_replay_title">Geçmiş Bölüm Tekrarı</span>

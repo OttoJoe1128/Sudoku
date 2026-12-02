@@ -8,7 +8,7 @@ export const leagueModalTemplate = `
 
         <!-- Lig Arması -->
         <div class="text-center mb-3 relative z-10">
-            <div id="league-modal-icon" class="w-16 h-16 bg-amber-500/20 backdrop-blur-md border-2 border-amber-400 text-amber-300 rounded-3xl flex items-center justify-center text-3xl mx-auto mb-2 shadow-xl animate-pulse">
+            <div id="league-modal-icon" class="w-16 h-16 bg-amber-500/30 border-2 border-amber-400 text-amber-300 rounded-3xl flex items-center justify-center text-3xl mx-auto mb-2 shadow-xl animate-pulse">
                 🥇
             </div>
             <h3 id="league-modal-name" class="text-xl font-black text-[var(--accent-gold-bright)] drop-shadow mb-0.5" data-i18n="league_gold">Gold League</h3>

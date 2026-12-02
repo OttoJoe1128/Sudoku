@@ -4,7 +4,7 @@ export function renderFloatingBottomDock(): string {
   return `
     <!-- FLOATING CURVED GLASS ARC DOCK (Ekranın En Altında Süzülen Kavisli Cam Dok) -->
     <div class="fixed bottom-3 left-1/2 -translate-x-1/2 w-full max-w-[440px] px-3 sm:px-4 z-40" style="bottom: max(env(safe-area-inset-bottom, 0px), 0.75rem);">
-        <div class="bg-[#0E1729]/85 backdrop-blur-xl border-2 border-[var(--border-strong)] p-1.5 sm:p-2 rounded-2xl sm:rounded-3xl shadow-2xl relative overflow-hidden">
+        <div class="bg-[#0E1729]/95 border-2 border-[var(--border-strong)] p-1.5 sm:p-2 rounded-2xl sm:rounded-3xl shadow-2xl relative overflow-hidden">
             <!-- Glow Beam Track Spotlight -->
             <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-32 h-1 bg-gradient-to-r from-transparent via-[var(--accent-gold)] to-transparent blur-xs pointer-events-none"></div>
 

@@ -3,7 +3,7 @@ import { Icons } from '../../../design/icons';
 export function renderSlideDrawerMenu(): string {
   return `
     <!-- YANDAN AÇILIR ÇEKMECE MENÜ (Slide Drawer Menu) -->
-    <div id="slide-drawer-menu" class="fixed inset-y-0 left-0 w-64 bg-[#0E1729]/95 backdrop-blur-2xl border-r border-[var(--border-strong)] shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 ease-out flex flex-col hidden overflow-hidden">
+    <div id="slide-drawer-menu" class="fixed inset-y-0 left-0 w-64 bg-[#0E1729]/96 border-r border-[var(--border-strong)] shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 ease-out flex flex-col hidden overflow-hidden">
         <!-- Tematik Arka Plan Katmanı -->
         <img src="/assets/menu/bg_drawer.png" alt="Drawer Background" class="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none" onerror="this.src='/assets/menu/bg_drawer.svg'">
         <div class="absolute inset-0 bg-gradient-to-b from-[#0E1729]/90 via-[#0E1729]/80 to-[#0E1729]/95 pointer-events-none"></div>
@@ -72,9 +72,9 @@ export function renderSlideDrawerMenu(): string {
 
             <div class="h-px w-full bg-[var(--border-subtle)]/80 my-1"></div>
 
-            <button id="btn-open-saved-games" class="w-full flex items-center gap-3.5 p-3.5 rounded-none bg-[#131F37]/90 hover:bg-[#1C2C4E] border border-rose-500/40 hover:border-rose-400 active:scale-[0.98] transition-all cursor-pointer group text-left shadow-md hidden">
+            <button id="btn-drawer-saved-games" class="w-full flex items-center gap-3.5 p-3.5 rounded-none bg-[#131F37]/90 hover:bg-[#1C2C4E] border border-rose-500/40 hover:border-rose-400 active:scale-[0.98] transition-all cursor-pointer group text-left shadow-md hidden">
                 <span class="text-xl text-rose-400 group-hover:scale-110 transition-transform">${Icons.target}</span>
-                <span id="saved-games-count-label" class="font-black text-sm text-rose-300 tracking-wide" data-i18n="menu_active_games_title">Kayıtlı Oyunlarım</span>
+                <span id="drawer-saved-games-count-label" class="font-black text-sm text-rose-300 tracking-wide" data-i18n="menu_active_games_title">Kayıtlı Oyunlarım</span>
             </button>
 
             <!-- Hızlı Ayarlar (Dil, Ses ve Gece/Gündüz Tema Seçimi) -->
@@ -99,6 +99,6 @@ export function renderSlideDrawerMenu(): string {
         </div>
     </div>
     <!-- Çekmece Arkaplan Karartması (Overlay) -->
-    <div id="drawer-overlay" class="fixed inset-0 bg-black/60 z-40 hidden backdrop-blur-sm transition-opacity opacity-0"></div>
+    <div id="drawer-overlay" class="fixed inset-0 bg-black/75 z-40 hidden transition-opacity opacity-0"></div>
   `;
 }

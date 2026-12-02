@@ -1,6 +1,7 @@
 import { renderHeaderStatusMatrix } from '../components/menu/HeaderStatusMatrix';
 import { renderHeroAdventureCard } from '../components/menu/HeroAdventureCard';
 import { renderLiveOpsPromoCard } from '../components/menu/LiveOpsPromoCard';
+import { renderSavedGamesStrip } from '../components/menu/SavedGamesStrip';
 import { renderBentoGridModes } from '../components/menu/BentoGridModes';
 import { renderSlideDrawerMenu } from '../components/menu/SlideDrawerMenu';
 
@@ -16,8 +17,7 @@ export const menuTemplate = `
 
     ${renderLiveOpsPromoCard()}
 
-    <!-- Kayıtlı Oyunlarım Uyarı Şeridi (Şimdi Çekmecede Ana Menüde Değil, ama DOM ID bağımlılıkları için gizli tutulabilir veya Çekmeceye taşındı) -->
-    <!-- Not: btn-open-saved-games ID'si artık SlideDrawerMenu içinde. -->
+    ${renderSavedGamesStrip()}
 
     ${renderBentoGridModes()}
 </div>

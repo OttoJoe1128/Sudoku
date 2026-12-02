@@ -10,7 +10,7 @@ export const clanModalTemplate = `
             <button id="btn-close-clan" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold cursor-pointer z-30">✕</button>
 
             <div class="text-center relative z-10">
-                <div id="clan-modal-icon" class="w-14 h-14 bg-rose-500/20 backdrop-blur-md border border-rose-400/60 text-rose-400 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-2 shadow-xl animate-pulse">
+                <div id="clan-modal-icon" class="w-14 h-14 bg-rose-500/30 border border-rose-400/60 text-rose-400 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-2 shadow-xl animate-pulse">
                     <img src="/assets/clan/clan_boss_shogun.svg" class="w-9 h-9 object-contain drop-shadow" alt="Shogun Boss" onerror="this.outerHTML='⛩️'">
                 </div>
                 <h3 id="clan-modal-name" class="text-lg font-black text-rose-400 drop-shadow mb-0.5" data-i18n="menu_clan_title">Clan Dungeon</h3>

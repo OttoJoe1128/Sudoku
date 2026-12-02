@@ -75,7 +75,7 @@ export const customModeTemplate = `
     <!-- Bento Cam Zorluk Kartları -->
     <div class="flex flex-col gap-2.5 w-full pb-4">
         <!-- Basit -->
-        <button id="btn-custom-basit" class="w-full bg-[var(--diff-easy-bg)] backdrop-blur-md border-2 border-[var(--diff-easy-border)] hover:border-emerald-400 rounded-2xl p-3.5 text-left panel-tactile shadow-lg group relative overflow-hidden cursor-pointer">
+        <button id="btn-custom-basit" class="w-full bg-[var(--diff-easy-bg)] border-2 border-[var(--diff-easy-border)] hover:border-emerald-400 rounded-2xl p-3.5 text-left panel-tactile shadow-lg group relative overflow-hidden cursor-pointer">
             <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-emerald-500/15 blur-xl pointer-events-none group-hover:bg-emerald-500/25 transition-all"></div>
             <div class="flex justify-between items-center mb-1 relative z-10">
                 <span class="text-sm sm:text-base font-black text-[var(--diff-easy-text)] flex items-center gap-2">
@@ -90,7 +90,7 @@ export const customModeTemplate = `
         </button>
 
         <!-- Orta -->
-        <button id="btn-custom-orta" class="w-full bg-[var(--diff-med-bg)] backdrop-blur-md border-2 border-[var(--diff-med-border)] hover:border-amber-400 rounded-2xl p-3.5 text-left panel-tactile shadow-lg group relative overflow-hidden cursor-pointer">
+        <button id="btn-custom-orta" class="w-full bg-[var(--diff-med-bg)] border-2 border-[var(--diff-med-border)] hover:border-amber-400 rounded-2xl p-3.5 text-left panel-tactile shadow-lg group relative overflow-hidden cursor-pointer">
             <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-amber-500/15 blur-xl pointer-events-none group-hover:bg-amber-500/25 transition-all"></div>
             <div class="flex justify-between items-center mb-1 relative z-10">
                 <span class="text-sm sm:text-base font-black text-[var(--diff-med-text)] flex items-center gap-2">
@@ -105,7 +105,7 @@ export const customModeTemplate = `
         </button>
 
         <!-- Zor -->
-        <button id="btn-custom-zor" class="w-full bg-[var(--diff-hard-bg)] backdrop-blur-md border-2 border-[var(--diff-hard-border)] hover:border-rose-400 rounded-2xl p-3.5 text-left panel-tactile shadow-lg group relative overflow-hidden cursor-pointer">
+        <button id="btn-custom-zor" class="w-full bg-[var(--diff-hard-bg)] border-2 border-[var(--diff-hard-border)] hover:border-rose-400 rounded-2xl p-3.5 text-left panel-tactile shadow-lg group relative overflow-hidden cursor-pointer">
             <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-rose-500/15 blur-xl pointer-events-none group-hover:bg-rose-500/25 transition-all"></div>
             <div class="flex justify-between items-center mb-1 relative z-10">
                 <span class="text-sm sm:text-base font-black text-[var(--diff-hard-text)] flex items-center gap-2">

@@ -57,7 +57,7 @@ export function renderLiveOpsPromoCard(): string {
             </div>
 
             <!-- Görsel 3x3 Dinamik Pul Matrisi (Afişin Sağında) -->
-            <div class="z-10 bg-[#070D19]/70 p-1.5 rounded-xl border border-[var(--border-strong)] backdrop-blur-sm shadow-lg transform rotate-2 group-hover:rotate-0 transition-transform">
+            <div class="z-10 bg-[#070D19]/90 p-1.5 rounded-xl border border-[var(--border-strong)] shadow-lg transform rotate-2 group-hover:rotate-0 transition-transform">
                 <div id="menu-season-stamps-grid" class="grid grid-cols-3 gap-1 shrink-0">
                     ${miniStamps}
                 </div>

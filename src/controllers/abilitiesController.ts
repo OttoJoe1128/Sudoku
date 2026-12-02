@@ -68,7 +68,10 @@ export function openAbilitiesModal(nowMs: number = Date.now(), onCloseReturn?: (
   applyStaticTranslations();
   renderAbilitiesList(nowMs);
 
-  if (abilitiesInterval) clearInterval(abilitiesInterval);
+  if (abilitiesInterval) {
+    clearInterval(abilitiesInterval);
+    abilitiesInterval = null;
+  }
   abilitiesInterval = setInterval(() => {
     renderAbilitiesList(Date.now());
     if (currentDetailAbilityId) {

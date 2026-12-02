@@ -27,7 +27,7 @@ export const postcardModalTemplate = `
         <!-- 3x3 Pul ve Kartpostal Vitrini -->
         <div id="postcard-tablet-body" class="relative w-64 h-64 sm:w-72 sm:h-72 mx-auto my-2 p-3 sm:p-4 spatial-inner-panel panel-obsidian border-[3px] border-[var(--season-primary)] rounded-3xl shadow-2xl flex flex-col justify-center items-center overflow-hidden transition-all duration-700">
             <div id="postcard-grid" class="grid grid-cols-3 grid-rows-3 gap-1.5 w-full h-full"></div>
-            <div id="postcard-completed-overlay" class="hidden absolute inset-0 bg-black/40 backdrop-blur-md flex flex-col items-center justify-center text-center z-20 animate-pop-in pointer-events-none">
+            <div id="postcard-completed-overlay" class="hidden absolute inset-0 bg-black/75 flex flex-col items-center justify-center text-center z-20 animate-pop-in pointer-events-none">
                 <div class="absolute inset-0 bg-gradient-to-t from-[var(--season-primary)]/40 to-transparent"></div>
                 <span class="text-3xl mb-1">🎉</span>
                 <span class="text-xs font-black text-amber-300 uppercase tracking-widest" data-i18n="season_reward_claimed">Reward Claimed</span>

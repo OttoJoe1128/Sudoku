@@ -14,7 +14,7 @@ import { initSaveController, updateSavedGamesCountUI, reconcileLevelsWithSavedGa
 import { initMapController, getSelectedMapVariant, openMapAtLevel, refreshMapLanguageUI } from './controllers/mapController';
 import { initArenaController, getSelectedArenaVariant, handleIncomingChallenge, triggerExpertBotMatch } from './controllers/arenaController';
 import { initModalsController, getSelectedCustomVariant, getSelectedCustomTimeSec, openPlayerProfile } from './controllers/modalsController';
-import { initGameController, startGame, startPlacementExam, handleBotMatchProgress, handleExitGameRequest, getGameRuntimeState, refreshGameLanguageUI } from './controllers/gameController';
+import { initGameController, startGame, startPlacementExam, handleBotMatchProgress, handleExitGameRequest, getGameRuntimeState, refreshGameLanguageUI, pauseGameTimer, resumeGameTimer } from './controllers/gameController';
 import { AdService } from './services/adService';
 import { openOnboardingModal, isOnboardingDone } from './controllers/onboardingController';
 import { startAppTour, isAppTourDone } from './controllers/appTourController';
@@ -36,33 +36,43 @@ if (import.meta.env.DEV) {
   SudokuGen.runSelfDiagnostics();
 }
 
-// Arka Plan Müzik Kontrolü Dinleyicileri (Native + Web/PWA)
-try {
-  App.addListener('appStateChange', ({ isActive }) => {
-    if (isActive) {
-      SoundManager.resumeFromBackground();
-    } else {
-      SoundManager.pauseForBackground();
-    }
-  });
-} catch {
-  // Capacitor App dinleyicisi web/test ortaminda yutulur
-}
+// Arka Plan Müzik & Oyun Zamanlayıcısı Dinleyicileri (Native + Web/PWA)
+let isAppStateListenerBound = false;
 
-if (typeof document !== 'undefined') {
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      SoundManager.pauseForBackground();
-    } else {
-      SoundManager.resumeFromBackground();
-    }
-  });
-}
+if (!isAppStateListenerBound) {
+  isAppStateListenerBound = true;
+  try {
+    App.addListener('appStateChange', ({ isActive }) => {
+      if (isActive) {
+        SoundManager.resumeFromBackground();
+        resumeGameTimer();
+      } else {
+        SoundManager.pauseForBackground();
+        pauseGameTimer();
+      }
+    });
+  } catch {
+    // Capacitor App dinleyicisi web/test ortaminda yutulur
+  }
 
-if (typeof window !== 'undefined') {
-  window.addEventListener('pagehide', () => {
-    SoundManager.pauseForBackground();
-  });
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        SoundManager.pauseForBackground();
+        pauseGameTimer();
+      } else {
+        SoundManager.resumeFromBackground();
+        resumeGameTimer();
+      }
+    });
+  }
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pagehide', () => {
+      SoundManager.pauseForBackground();
+      pauseGameTimer();
+    });
+  }
 }
 
 // Altın Göstergesi Güncelleme

@@ -248,8 +248,8 @@ export function updateSavedGamesCountUI(): void {
   const savedList = getSavedGamesList();
   const totalCount = savedList.length;
 
-  const savedGamesBtn = document.getElementById('btn-open-saved-games');
-  const countLabel = document.getElementById('saved-games-count-label');
+  const savedGamesBtns = document.querySelectorAll('#btn-open-saved-games, #btn-drawer-saved-games');
+  const countLabels = document.querySelectorAll('#saved-games-count-label, #drawer-saved-games-count-label');
   const quickTitle = document.getElementById('quick-play-title');
   const quickSub = document.getElementById('quick-play-subtitle');
   const pillText = document.getElementById('menu-progress-pill-text');
@@ -338,10 +338,10 @@ export function updateSavedGamesCountUI(): void {
   const journeyLabel = document.getElementById('menu-journey-btn-label');
 
   if (totalCount === 0) {
-    if (savedGamesBtn) {
-      savedGamesBtn.classList.add('hidden');
-      savedGamesBtn.classList.remove('flex');
-    }
+    savedGamesBtns.forEach(btn => {
+      btn.classList.add('hidden');
+      btn.classList.remove('flex');
+    });
     if (quickTitle) quickTitle.innerText = t('menu_quick_play');
     if (quickSub) quickSub.innerText = `${t('label_level')} ${classicLvl} • ${t('var_classic')}`;
     if (journeyLabel) {
@@ -353,11 +353,13 @@ export function updateSavedGamesCountUI(): void {
       }
     }
   } else {
-    if (savedGamesBtn) {
-      savedGamesBtn.classList.remove('hidden');
-      savedGamesBtn.classList.add('flex');
-    }
-    if (countLabel) countLabel.innerText = t('menu_active_games_list_label', { count: totalCount });
+    savedGamesBtns.forEach(btn => {
+      btn.classList.remove('hidden');
+      btn.classList.add('flex');
+    });
+    countLabels.forEach(lbl => {
+      (lbl as HTMLElement).innerText = t('menu_active_games_list_label', { count: totalCount });
+    });
     if (journeyLabel) {
       journeyLabel.innerText = t('menu_journey_continue');
       if (typeof journeyLabel.setAttribute === 'function') {
@@ -728,10 +730,13 @@ export function openSavedGamesModal(onPlaySavedGame: (record: SavedGameRecord) =
 }
 
 export function initSaveController(callbacks: { onPlaySavedGame: (record: SavedGameRecord) => void }): void {
-  document.getElementById('btn-open-saved-games')?.addEventListener('click', () => {
-  document.getElementById('btn-close-drawer')?.click();
-  setTimeout(() => UIManager.toggleModal('view-saved-games', true), 200);
-    openSavedGamesModal(callbacks.onPlaySavedGame);
+  const savedGamesBtns = document.querySelectorAll('#btn-open-saved-games, #btn-drawer-saved-games');
+  savedGamesBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('btn-close-drawer')?.click();
+      setTimeout(() => UIManager.toggleModal('view-saved-games', true), 200);
+      openSavedGamesModal(callbacks.onPlaySavedGame);
+    });
   });
 
   document.getElementById('close-saved-games')?.addEventListener('click', () => {

@@ -34,7 +34,7 @@ export function renderHeroAdventureCard(): string {
 
                 <!-- Alt Bilgi Kapsülü (Seviye • Disiplin • Zaman) -->
                 <div class="flex flex-wrap gap-1">
-                    <span id="quick-play-subtitle" class="text-[10px] sm:text-xs font-bold text-amber-50/90 bg-[#0E1729]/80 px-2 py-0.5 rounded border border-white/10 backdrop-blur-sm shadow-inner drop-shadow truncate">
+                    <span id="quick-play-subtitle" class="text-[10px] sm:text-xs font-bold text-amber-50/90 bg-[#0E1729]/95 px-2 py-0.5 rounded border border-white/10 shadow-inner drop-shadow truncate">
                         Seviye 1 • Klasik
                     </span>
                 </div>
@@ -42,7 +42,7 @@ export function renderHeroAdventureCard(): string {
 
             <!-- SAĞ KATMAN: Görsel Vurgu (Enerji & Ok) -->
             <!-- Pul matrisi mantığıyla transform edilmiş şık cam blok -->
-            <div class="z-10 bg-[#070D19]/70 p-2 rounded-xl border border-[var(--accent-gold)]/30 backdrop-blur-sm shadow-lg transform rotate-2 group-hover:rotate-0 transition-transform flex flex-col items-center gap-1.5 shrink-0 min-w-[70px]">
+            <div class="z-10 bg-[#070D19]/90 p-2 rounded-xl border border-[var(--accent-gold)]/30 shadow-lg transform rotate-2 group-hover:rotate-0 transition-transform flex flex-col items-center gap-1.5 shrink-0 min-w-[70px]">
 
                 <!-- Enerji Rozeti -->
                 <div id="hero-energy-badge" class="text-[var(--accent-gold)] text-[10px] font-mono font-black flex items-center justify-center text-center leading-none">

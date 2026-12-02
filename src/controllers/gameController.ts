@@ -45,6 +45,30 @@ let errors = 0;
 let hintsUsed = 0;
 let timeElapsed = 0;
 let timerInterval: any = null;
+let isGamePausedForBackground = false;
+
+const stopTimer = () => {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+};
+
+export function pauseGameTimer(): void {
+  const gameView = document.getElementById('game-view');
+  if (gameView && !gameView.classList.contains('hidden') && timerInterval) {
+    stopTimer();
+    isGamePausedForBackground = true;
+  }
+}
+
+export function resumeGameTimer(): void {
+  const gameView = document.getElementById('game-view');
+  if (isGamePausedForBackground && gameView && !gameView.classList.contains('hidden')) {
+    isGamePausedForBackground = false;
+    startTimer(matchTimeRemaining > 0 ? matchTimeRemaining : 0);
+  }
+}
 let currentDifficulty: 'basit' | 'orta' | 'zor' = 'basit';
 let currentVariant: SudokuVariant = 'classic';
 let activeGeneratedSudoku: GeneratedSudoku | null = null;
@@ -204,7 +228,7 @@ const applyPendingSmartHint = async (hint: SmartHint) => {
   if (!isWin) {
     UIManager.showToast(t('toast_hint_placed'), "success");
   } else {
-    if (timerInterval) clearInterval(timerInterval);
+    stopTimer();
     clearCurrentSavedGame();
 
     if (isMatchMode) {
@@ -413,7 +437,7 @@ async function finishPlacementExam(completedAll: boolean): Promise<void> {
   const config = activePlacementExam;
   activePlacementExam = null;
 
-  if (timerInterval) clearInterval(timerInterval);
+  stopTimer();
 
   const { filledByUser, totalInitialEmpty } = calculateExamProgress(config.variant, userBoard, initialBoard, samuraiBoards);
   const currentLvl = UserManager.getVariantLevel(config.variant);
@@ -544,7 +568,7 @@ const clearCurrentSavedGame = () => {
 };
 
 const startTimer = (limitSeconds: number = 0) => {
-  if (timerInterval) clearInterval(timerInterval);
+  stopTimer();
   matchTimeRemaining = limitSeconds;
 
   timerInterval = setInterval(() => {
@@ -564,7 +588,7 @@ const startTimer = (limitSeconds: number = 0) => {
       }
 
       if (matchTimeRemaining <= 0) {
-        clearInterval(timerInterval);
+        stopTimer();
         handleMatchTimeExpired();
       }
     } else {
@@ -631,7 +655,7 @@ const handleMatchTimeExpired = async () => {
       UIManager.navigate('menu');
     }
   } else if (isCustomGameMode) {
-    if (timerInterval) clearInterval(timerInterval);
+    stopTimer();
     clearCurrentSavedGame();
     UIManager.showToast(t('time_expired_custom_toast'), "error");
     UIManager.navigate('menu');
@@ -643,7 +667,7 @@ export async function handleBotMatchProgress(botProgress: number, enemyName: str
   UIManager.renderMatchProgress(matchUserFilled, matchEnemyFilled, enemyName, matchTotalEmpty);
 
   if (matchEnemyFilled >= matchTotalEmpty && isMatchMode) {
-    if (timerInterval) clearInterval(timerInterval);
+    stopTimer();
     isMatchMode = false;
     MatchEngine.clearActiveMatch();
     UIManager.hideMatchHeader();
@@ -671,7 +695,7 @@ export async function handleExitGameRequest(): Promise<boolean> {
     MatchEngine.clearActiveMatch();
     UIManager.hideMatchHeader();
     activeRefreshFn = null;
-    if (timerInterval) clearInterval(timerInterval);
+    stopTimer();
     UIManager.hideSamuraiSpace();
     UIManager.navigate('menu');
     UIManager.showToast(t('toast_exit_unlimited_duel'), "info");
@@ -692,7 +716,7 @@ export async function handleExitGameRequest(): Promise<boolean> {
       if (confirmBtn) {
         confirmBtn.onclick = async () => {
           cleanup();
-          if (timerInterval) clearInterval(timerInterval);
+          stopTimer();
 
           const myUid = auth.currentUser ? auth.currentUser.uid : '';
           const isP1 = activeMatch?.player1.uid === myUid;
@@ -731,7 +755,7 @@ export async function handleExitGameRequest(): Promise<boolean> {
   activeBoardMechanics = null;
   UIManager.updateHintButtonLabel(0);
   UIManager.renderGameMechanicsBar(null, { onUseOracle: () => {}, onUseSealBreaker: () => {} });
-  if (timerInterval) clearInterval(timerInterval);
+  stopTimer();
   UIManager.hideSamuraiSpace();
   UIManager.navigate('menu');
   return true;
@@ -749,7 +773,7 @@ export function startGame(
 ) {
   UIManager.setDynamicBackground('board', variant);
   activeEquippedAbilities = equippedAbilities;
-  if (timerInterval) clearInterval(timerInterval);
+  stopTimer();
   UIManager.hideSamuraiSpace();
 
   pendingSmartHint = null;
@@ -1007,7 +1031,7 @@ export function startGame(
       MatchEngine.listenMatchUpdates(activeMatch.matchId, async (updatedMatch) => {
         if (updatedMatch.status === 'completed' && updatedMatch.forfeitBy && isMatchMode) {
           if (updatedMatch.winnerUid === myUid) {
-            if (timerInterval) clearInterval(timerInterval);
+            stopTimer();
             isMatchMode = false;
             MatchEngine.clearActiveMatch();
             UIManager.hideMatchHeader();
@@ -1028,7 +1052,7 @@ export function startGame(
           UIManager.renderMatchProgress(matchUserFilled, matchEnemyFilled, opp.username || enemyName, matchTotalEmpty);
 
           if (matchEnemyFilled >= matchTotalEmpty && isMatchMode) {
-            if (timerInterval) clearInterval(timerInterval);
+            stopTimer();
             isMatchMode = false;
             MatchEngine.clearActiveMatch();
             UIManager.hideMatchHeader();
@@ -1265,7 +1289,7 @@ export function startGame(
           return;
         }
 
-        if (timerInterval) clearInterval(timerInterval);
+        stopTimer();
         clearCurrentSavedGame();
 
         if (isMatchMode) {
@@ -1441,7 +1465,7 @@ export function startGame(
               await finishPlacementExam(false);
               return;
             }
-            if (timerInterval) clearInterval(timerInterval);
+            stopTimer();
             clearCurrentSavedGame();
             if (isMatchMode) {
               isMatchMode = false;
@@ -1457,7 +1481,7 @@ export function startGame(
           }
 
           // Journey Map or Custom Mode: Second Chance Flow
-          if (timerInterval) clearInterval(timerInterval);
+          stopTimer();
 
           const promptSecondChance = () => {
             const currentGold = UserManager.getGold();
