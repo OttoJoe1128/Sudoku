@@ -11,6 +11,7 @@
     "cap:sync": "node -e \"process.argv = ['node', 'cap', 'sync', 'android']; require('./node_modules/@capacitor/cli/dist/index').run();\""
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "autoprefixer": "^10.6.2",
     "happy-dom": "^21.0.4",
     "postcss": "^8.5.32",
