@@ -23,6 +23,11 @@ export const en: Record<string, string> = {
   menu_shop: 'Shop',
   menu_daily: 'Daily',
   menu_guest: 'Guest',
+  rank_apprentice: 'Apprentice',
+  rank_explorer: 'Explorer',
+  rank_mind_master: 'Mind Master',
+  rank_master: 'Master',
+  rank_grandmaster: 'Grandmaster',
   menu_install_pwa: 'Install App to Device (PWA)',
   menu_install_btn: 'INSTALL',
 

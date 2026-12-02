@@ -78,12 +78,30 @@ export function translateRankName(title: string = ''): string {
       'Kaşif': 'Explorer',
       'Zihin Ustası': 'Mind Master',
       'Üstat': 'Master',
-      'Büyükusta': 'Grandmaster'
+      'Büyükusta': 'Grandmaster',
+      'rank_apprentice': 'Apprentice',
+      'rank_explorer': 'Explorer',
+      'rank_mind_master': 'Mind Master',
+      'rank_master': 'Master',
+      'rank_grandmaster': 'Grandmaster'
     };
-    return rankMap[cleanTitle] || cleanTitle;
+    return rankMap[cleanTitle] || rankMap[title] || cleanTitle;
   }
 
-  return cleanTitle;
+  const trRankMap: Record<string, string> = {
+    'Apprentice': 'Çırak',
+    'Explorer': 'Kaşif',
+    'Mind Master': 'Zihin Ustası',
+    'Master': 'Üstat',
+    'Grandmaster': 'Büyükusta',
+    'rank_apprentice': 'Çırak',
+    'rank_explorer': 'Kaşif',
+    'rank_mind_master': 'Zihin Ustası',
+    'rank_master': 'Üstat',
+    'rank_grandmaster': 'Büyükusta'
+  };
+
+  return trRankMap[cleanTitle] || trRankMap[title] || cleanTitle;
 }
 
 export function applyStaticTranslations(root: ParentNode = document): void {

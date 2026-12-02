@@ -23,6 +23,11 @@ export const tr: Record<string, string> = {
   menu_shop: 'Mağaza',
   menu_daily: 'Günlük',
   menu_guest: 'Misafir',
+  rank_apprentice: 'Çırak',
+  rank_explorer: 'Kaşif',
+  rank_mind_master: 'Zihin Ustası',
+  rank_master: 'Üstat',
+  rank_grandmaster: 'Büyükusta',
   menu_install_pwa: 'Uygulamayı Cihazına Yükle (PWA)',
   menu_install_btn: 'YÜKLE',
 
