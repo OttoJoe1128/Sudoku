@@ -44,6 +44,35 @@ export interface ActiveGameSnapshot {
   };
 }
 
+export function getLastJourneyVariant(): SudokuVariant {
+  if (typeof localStorage === 'undefined') return 'classic';
+  const raw = localStorage.getItem('sudoku_last_journey_variant');
+  return (raw as SudokuVariant) || 'classic';
+}
+
+export function setLastJourneyVariant(v: SudokuVariant): void {
+  if (typeof localStorage !== 'undefined') {
+    localStorage.setItem('sudoku_last_journey_variant', v);
+  }
+}
+
+export function getPrimaryJourneyTarget(): { variant: SudokuVariant; level: number; savedRecord?: SavedGameRecord } {
+  const allMaps = getSavedGamesList().filter(r => !r.isCustomMode && !r.isMatchMode);
+
+  if (allMaps.length > 0) {
+    const lastVar = getLastJourneyVariant();
+    const matchingVar = allMaps.find(r => r.variant === lastVar);
+    if (matchingVar) {
+      return { variant: matchingVar.variant, level: matchingVar.level, savedRecord: matchingVar };
+    }
+    const sorted = [...allMaps].sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+    return { variant: sorted[0].variant, level: sorted[0].level, savedRecord: sorted[0] };
+  }
+
+  const lastVar = getLastJourneyVariant();
+  return { variant: lastVar, level: UserManager.getVariantLevel(lastVar) };
+}
+
 export function hasPlayerMadeAnyMove(snapshotOrRecord: any): boolean {
   if (!snapshotOrRecord || typeof snapshotOrRecord !== 'object') return false;
   if (typeof snapshotOrRecord.errors === 'number' && snapshotOrRecord.errors > 0) return true;
@@ -194,10 +223,10 @@ export function getSavedGamesList(): SavedGameRecord[] {
                 const existing = mapByVariant.get(variant);
                 if (!existing) {
                   mapByVariant.set(variant, rec);
-                } else {
+                } else if (existing.level !== rec.level) {
                   let keepRec = rec;
                   let dropRec = existing;
-                  if (existing.level > rec.level || (existing.level === rec.level && existing.updatedAtMs >= rec.updatedAtMs)) {
+                  if (existing.level > rec.level) {
                     keepRec = existing;
                     dropRec = rec;
                   }
@@ -336,6 +365,7 @@ export function updateSavedGamesCountUI(): void {
   }
 
   const journeyLabel = document.getElementById('menu-journey-btn-label');
+  const target = getPrimaryJourneyTarget();
 
   if (totalCount === 0) {
     savedGamesBtns.forEach(btn => {
@@ -343,9 +373,9 @@ export function updateSavedGamesCountUI(): void {
       btn.classList.remove('flex');
     });
     if (quickTitle) quickTitle.innerText = t('menu_quick_play');
-    if (quickSub) quickSub.innerText = `${t('label_level')} ${classicLvl} • ${t('var_classic')}`;
+    if (quickSub) quickSub.innerText = `${t('label_level')} ${target.level} • ${t('var_' + target.variant)}`;
     if (journeyLabel) {
-      const isBrandNew = classicLvl === 1;
+      const isBrandNew = target.level === 1 && target.variant === 'classic';
       const key = isBrandNew ? 'menu_journey_start' : 'menu_journey_continue';
       journeyLabel.innerText = t(key);
       if (typeof journeyLabel.setAttribute === 'function') {
@@ -367,19 +397,21 @@ export function updateSavedGamesCountUI(): void {
       }
     }
 
-    const sorted = [...savedList].sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
-    const latest = sorted[0];
-
-    if (quickTitle) quickTitle.innerText = t('menu_quick_continue');
-    if (quickSub && latest) {
-      const formatTime = (sec?: number) => {
-        if (typeof sec !== 'number' || sec <= 0) return '00:00';
-        const m = Math.floor(sec / 60).toString().padStart(2, '0');
-        const s = (sec % 60).toString().padStart(2, '0');
-        return `${m}:${s}`;
-      };
-      const varName = t('var_' + (latest.variant || 'classic'));
-      quickSub.innerText = `${t('label_level')} ${latest.level} • ${varName} • ${formatTime(latest.timeElapsed)}`;
+    if (target.savedRecord) {
+      if (quickTitle) quickTitle.innerText = t('menu_quick_continue');
+      if (quickSub) {
+        const formatTime = (sec?: number) => {
+          if (typeof sec !== 'number' || sec <= 0) return '00:00';
+          const m = Math.floor(sec / 60).toString().padStart(2, '0');
+          const s = (sec % 60).toString().padStart(2, '0');
+          return `${m}:${s}`;
+        };
+        const fTime = formatTime(target.savedRecord.timeElapsed);
+        quickSub.innerText = `${t('label_level')} ${target.savedRecord.level} • ${t('var_' + target.savedRecord.variant)} • ${fTime}`;
+      }
+    } else {
+      if (quickTitle) quickTitle.innerText = t('menu_quick_play');
+      if (quickSub) quickSub.innerText = `${t('label_level')} ${target.level} • ${t('var_' + target.variant)}`;
     }
   }
 }
@@ -425,6 +457,7 @@ export function clearDuelSavedGame(matchId: string): void {
 }
 
 export function saveActiveGameRecord(snapshot: ActiveGameSnapshot): void {
+  if (typeof localStorage === 'undefined') return;
   if (!snapshot.isMatchMode && !isWorthKeepingSave(snapshot)) {
     return;
   }
@@ -569,48 +602,6 @@ export function saveActiveGameRecord(snapshot: ActiveGameSnapshot): void {
   }
 }
 
-export function createPlacementActiveGameSave(variant: SudokuVariant, level: number): void {
-  try {
-    const key = `sudoku_map_save_${variant}_${level}`;
-    if (localStorage.getItem(key)) {
-      updateSavedGamesCountUI();
-      return;
-    }
-
-    const diff = SudokuGen.getDifficulty(level);
-    const generated = SudokuGen.generateVariant(diff, variant);
-
-    const safeSamuraiBoards = variant === 'samurai' && generated.samuraiGrids ? generated.samuraiGrids.map((g: any) => ({
-      userBoard: g.puzzle.map((row: number[]) => [...row]),
-      initialBoard: g.puzzle,
-      solution: g.solution,
-      notesBoard: Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => []))
-    })) : undefined;
-
-    const saveObject = {
-      variant,
-      level,
-      diff,
-      timeElapsed: 0,
-      isPlacementSeed: true,
-      userBoard: generated.puzzle.map((row: number[]) => [...row]),
-      initialBoard: generated.puzzle,
-      currentSolution: generated.solution,
-      errors: 0,
-      notesBoard: Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => [])),
-      regionMap: generated.regionMap,
-      cages: generated.cages,
-      samuraiBoards: safeSamuraiBoards,
-      updatedAtMs: Date.now()
-    };
-
-    localStorage.setItem(key, JSON.stringify(saveObject));
-    updateSavedGamesCountUI();
-  } catch (e) {
-    console.error("Sınav sonrası aktif oyun kaydı oluşturulamadı:", e);
-  }
-}
-
 export function deleteSavedGameRecord(gameId: string): void {
   try {
     if (gameId.startsWith('saved_map_')) {
@@ -638,9 +629,13 @@ export function deleteSavedGameRecord(gameId: string): void {
   updateSavedGamesCountUI();
 }
 
-export function clearSavedGame(variant: SudokuVariant, level: number, matchId?: string): void {
-  localStorage.removeItem(`sudoku_map_save_${variant}_${level}`);
-  deleteSavedGameRecord(`saved_custom_${variant}_${level}`);
+export function clearSavedGame(variant: SudokuVariant, level: number, isCustomGameMode?: boolean, matchId?: string): void {
+  if (isCustomGameMode) {
+    deleteSavedGameRecord(`saved_custom_${variant}_${level}`);
+  } else {
+    localStorage.removeItem(`sudoku_map_save_${variant}_${level}`);
+  }
+
   if (matchId) {
     clearDuelSavedGame(matchId);
   }

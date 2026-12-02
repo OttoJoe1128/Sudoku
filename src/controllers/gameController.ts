@@ -4,11 +4,10 @@ import { GameEngine } from '../engine/gameEngine';
 import { UserManager, computeNextJourneyLevel } from '../store/userState';
 import { MatchEngine, MatchState, calculateEloChange } from '../engine/matchEngine';
 import { AchievementManager } from '../engine/achievements';
-import { saveActiveGameRecord, clearSavedGame, updateSavedGamesCountUI, clearVariantJourneySaves, clearDuelSavedGame, createPlacementActiveGameSave } from './saveController';
+import { saveActiveGameRecord, clearSavedGame, updateSavedGamesCountUI, clearVariantJourneySaves, clearDuelSavedGame, setLastJourneyVariant } from './saveController';
 import { validateSavedGameRecord } from '../engine/saveValidator';
 import { t, getLang } from '../i18n/translations';
 import { auth } from '../api/firebase';
-import { ExamTier, PlacementExamConfig, getPlacementExamConfig, evaluatePlacementExam, calculateExamProgress } from '../engine/placementEngine';
 import { getLevelConfig } from '../engine/rhythmConfig';
 import { SoundManager } from '../engine/soundManager';
 import { canOfferSecondChance, tryGoldRevive, AdService } from '../services/adService';
@@ -50,7 +49,7 @@ export function resumeGameTimer(): void {
       if (activeBoardMechanics) {
         UIManager.updateMechanicsLiveTimers(activeBoardMechanics, elapsed);
       }
-      const timerEl = document.getElementById('game-timer');
+      const timerEl = typeof document !== 'undefined' ? document.getElementById('game-timer') : null;
       if (timerEl) {
         if (remaining > 0) {
           const m = Math.floor(Math.max(0, remaining) / 60).toString().padStart(2, '0');
@@ -375,111 +374,7 @@ const switchSamuraiGrid = (idx: number, shouldFocusCamera: boolean = true) => {
   if (activeRefreshFn) activeRefreshFn();
 };
 
-let activePlacementExam: PlacementExamConfig | null = null;
-
-export function startPlacementExam(variant: SudokuVariant, tier: ExamTier): void {
-  const config = getPlacementExamConfig(variant, tier);
-  activePlacementExam = config;
-  startGame(config.targetLevel, tier, undefined, undefined, variant, true, config.timeLimitSec);
-}
-
-async function finishPlacementExam(completedAll: boolean): Promise<void> {
-  if (!activePlacementExam) return;
-
-  const config = activePlacementExam;
-  activePlacementExam = null;
-
-  stopTimer();
-
-  const { filledByUser, totalInitialEmpty } = calculateExamProgress(config.variant, userBoard, initialBoard, samuraiBoards);
-  const currentLvl = UserManager.getVariantLevel(config.variant);
-
-  const res = evaluatePlacementExam({
-    variant: config.variant,
-    tier: config.tier,
-    currentVariantLevel: currentLvl,
-    filledByUser,
-    totalInitialEmpty,
-    errors,
-    completedAll,
-    timeElapsedSec: timeElapsed,
-    timeLimitSec: config.timeLimitSec
-  });
-
-  if (res.levelsGained > 0 || res.rewardGold > 0) {
-    await UserManager.updateVariantLevel(config.variant, res.assignedLevel, res.rewardGold);
-    if (res.levelsGained > 0) {
-      clearVariantJourneySaves(config.variant, res.assignedLevel - 1);
-      if (res.assignedLevel > 0) {
-        createPlacementActiveGameSave(config.variant, res.assignedLevel);
-      }
-    }
-    if (onUpdateGoldDisplayCallback) onUpdateGoldDisplayCallback();
-  }
-
-  if (completedAll) {
-    UserManager.incrementCompletedCategory('map');
-    AchievementManager.checkAndUnlockBadges({
-      level: res.assignedLevel,
-      gold: UserManager.getGold(),
-      totalCompleted: UserManager.getTotalCompleted(),
-      lastTimeElapsed: timeElapsed,
-      lastErrors: errors
-    });
-  }
-
-  const iconEl = document.getElementById('placement-result-icon');
-  const titleEl = document.getElementById('placement-result-title');
-  const subtitleEl = document.getElementById('placement-result-subtitle');
-  const timeEl = document.getElementById('placement-result-time');
-  const errorsEl = document.getElementById('placement-result-errors');
-  const rewardEl = document.getElementById('placement-result-reward');
-
-  const isEn = getLang() === 'en';
-  let titleText = isEn ? 'Exam Finished' : 'Sınav Tamamlandı';
-  if (res.passedFull) titleText = isEn ? 'Exam Passed!' : 'Sınav Başarılı!';
-  else if (res.partialAssigned) titleText = isEn ? 'Partial Level Assigned!' : 'Kısmi Seviye Atandı!';
-
-  let subText = isEn
-    ? `Completed ${res.completionPercent}% • Level ${res.assignedLevel}`
-    : `Tamamlanma: %${res.completionPercent} • Seviye ${res.assignedLevel}`;
-
-  const m = Math.floor(timeElapsed / 60).toString().padStart(2, '0');
-  const s = (timeElapsed % 60).toString().padStart(2, '0');
-
-  if (iconEl) iconEl.innerText = res.passedFull ? "🏆" : (res.partialAssigned ? "⭐" : "📊");
-  if (titleEl) titleEl.innerText = titleText;
-  if (subtitleEl) subtitleEl.innerText = subText;
-  if (timeEl) timeEl.innerText = `%${res.completionPercent} (${m}:${s})`;
-  if (errorsEl) errorsEl.innerText = `${errors} / 3`;
-  if (rewardEl) rewardEl.innerText = `+${res.rewardGold} ${t('label_gold')}`;
-
-  UIManager.toggleModal('placement-result-modal', true);
-
-  const primaryBtn = document.getElementById('btn-placement-action-primary');
-  const secondaryBtn = document.getElementById('btn-placement-action-secondary');
-
-  if (primaryBtn) {
-    primaryBtn.onclick = () => {
-      UIManager.toggleModal('placement-result-modal', false);
-      if (onReturnToMapCallback) {
-        onReturnToMapCallback(config.variant, res.assignedLevel);
-      } else {
-        UIManager.navigate('map');
-      }
-    };
-  }
-
-  if (secondaryBtn) {
-    secondaryBtn.onclick = () => {
-      UIManager.toggleModal('placement-result-modal', false);
-      UIManager.navigate('menu');
-    };
-  }
-}
-
 const persistCurrentGame = () => {
-  if (activePlacementExam) return;
   const mechanicsSnapshot = activeBoardMechanics ? {
     oracleChargesLeft: activeBoardMechanics.oracleChargesLeft,
     shieldChargesLeft: activeBoardMechanics.shieldChargesLeft,
@@ -515,7 +410,7 @@ const persistCurrentGame = () => {
 };
 
 const clearCurrentSavedGame = () => {
-  clearSavedGame(currentVariant, currentLevelNumber, activeMatch?.matchId);
+  clearSavedGame(currentVariant, currentLevelNumber, isCustomGameMode, activeMatch?.matchId);
   updateSavedGamesCountUI();
 };
 
@@ -531,14 +426,14 @@ const startTimer = (limitSeconds: number = 0) => {
       }
 
       if (limitSeconds > 0) {
-        const timerEl = document.getElementById('game-timer');
+        const timerEl = typeof document !== 'undefined' ? document.getElementById('game-timer') : null;
         if (timerEl) {
           const m = Math.floor(Math.max(0, remaining) / 60).toString().padStart(2, '0');
           const s = (Math.max(0, remaining) % 60).toString().padStart(2, '0');
           timerEl.innerText = `⏱️ ${m}:${s}`;
         }
       } else {
-        const timerEl = document.getElementById('game-timer');
+        const timerEl = typeof document !== 'undefined' ? document.getElementById('game-timer') : null;
         if (timerEl) {
           const m = Math.floor(elapsed / 60).toString().padStart(2, '0');
           const s = (elapsed % 60).toString().padStart(2, '0');
@@ -578,11 +473,6 @@ const showMatchResult = (isWin: boolean, rewardGold: number, enemyName: string) 
 };
 
 const handleMatchTimeExpired = async () => {
-  if (activePlacementExam) {
-    await finishPlacementExam(false);
-    return;
-  }
-
   if (isMatchMode) {
     isMatchMode = false;
     MatchEngine.clearActiveMatch();
@@ -631,13 +521,6 @@ export async function handleExitGameRequest(): Promise<boolean> {
   pendingSmartHint = null;
   noteUndoStack = [];
   UIManager.hideSmartHintBanner();
-
-  if (activePlacementExam) {
-    await finishPlacementExam(false);
-    UIManager.hideSamuraiSpace();
-    activeRefreshFn = null;
-    return true;
-  }
 
   if (isMatchMode && activeMatch && activeMatch.durationSec === 0) {
     persistCurrentGame();
@@ -838,7 +721,7 @@ export function startGame(
       activeGeneratedSudoku = null;
       samuraiBoards = [];
     } else {
-      const isJourneyMode = !isMatchMode && !isCustomGameMode && !activePlacementExam;
+      const isJourneyMode = !isMatchMode && !isCustomGameMode;
       const generated = isJourneyMode
         ? SudokuGen.generateForLevel(currentLevelNumber, currentVariant)
         : SudokuGen.generateVariant(diff, currentVariant);
@@ -876,7 +759,9 @@ export function startGame(
     }
   }
 
-  if (!isMatchMode && !isCustomGameMode && !activePlacementExam) {
+  if (!isMatchMode && !isCustomGameMode) {
+    setLastJourneyVariant(currentVariant);
+
     activeBoardMechanics = createBoardMechanicsState(
       initialBoard || [],
       currentLevelNumber,
@@ -1018,11 +903,7 @@ export function startGame(
 
   const hintBtnEl = document.getElementById('btn-hint');
   if (hintBtnEl) {
-    if (activePlacementExam) {
-      hintBtnEl.classList.add('hidden');
-    } else {
-      hintBtnEl.classList.remove('hidden');
-    }
+    hintBtnEl.classList.remove('hidden');
   }
 
   const title = document.getElementById('game-title');
@@ -1234,11 +1115,6 @@ export function startGame(
           }
         }
 
-        if (activePlacementExam) {
-          await finishPlacementExam(true);
-          return;
-        }
-
         stopTimer();
         clearCurrentSavedGame();
 
@@ -1410,11 +1286,7 @@ export function startGame(
         persistCurrentGame();
         const maxMistakes = activeBoardMechanics ? activeBoardMechanics.profile.maxMistakes : 3;
         if (errors >= maxMistakes) {
-          if (!canOfferSecondChance({ isMatchMode, isPlacementExam: !!activePlacementExam })) {
-            if (activePlacementExam) {
-              await finishPlacementExam(false);
-              return;
-            }
+          if (!canOfferSecondChance({ isMatchMode })) {
             stopTimer();
             clearCurrentSavedGame();
             if (isMatchMode) {
@@ -1651,11 +1523,7 @@ export function startGame(
 
   const hintBtn = document.getElementById('btn-hint');
   if (hintBtn) {
-    if (activePlacementExam) {
-      hintBtn.classList.add('hidden');
-    } else {
-      hintBtn.classList.remove('hidden');
-    }
+    hintBtn.classList.remove('hidden');
 
     hintBtn.onclick = async () => {
       if (pendingSmartHint) {
@@ -1746,7 +1614,7 @@ export function startGame(
 
   refresh();
 
-  if (!isValidRestored && !isMatchMode && !isCustomGameMode && !activePlacementExam) {
+  if (!isValidRestored && !isMatchMode && !isCustomGameMode) {
     maybeShowRegionIntroLesson(currentLevelNumber);
   }
 }

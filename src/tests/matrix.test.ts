@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { UserManager, computeNextJourneyLevel } from '../store/userState';
 import { getSavedGamesList, saveActiveGameRecord, clearVariantJourneySaves, clearSavedGame, deleteSavedGameRecord, reconcileLevelsWithSavedGames, isWorthKeepingSave, openSavedGamesModal } from '../controllers/saveController';
-import { evaluatePlacementExam, getPlacementExamConfig } from '../engine/placementEngine';
 import { GameEngine } from '../engine/gameEngine';
 import { SudokuGen, SudokuVariant } from '../engine/sudoku';
 import { ShopManager } from '../engine/shop';
@@ -194,85 +193,7 @@ describe('Faz S2 - Kapsamlı Matris ve 200 Adımlı Stres Testi', () => {
     });
   });
 
-  // ----------------------------------------------------
-  // Grup 3: Tüm Seviye Atlama Sınavı Matrisi (15 kombinasyon)
-  // ----------------------------------------------------
-  describe('Grup 3: Seviye Atlama Sınavı Matrisi (15 kombinasyon)', () => {
-    const variants: SudokuVariant[] = ['classic', 'irregular', 'killer', 'wordoku', 'samurai'];
-    const tiers: ('basit' | 'orta' | 'zor')[] = ['basit', 'orta', 'zor'];
 
-    variants.forEach(variant => {
-      tiers.forEach(tier => {
-        it(`Placement Config & Evaluation: ${variant.toUpperCase()} (${tier})`, () => {
-          const config = getPlacementExamConfig(variant, tier);
-          expect(config.timeLimitSec).toBeGreaterThan(0);
-          expect(config.targetLevel).toBeGreaterThan(1);
-
-          const totalEmpty = variant === 'samurai' ? 200 : 50;
-
-          // Full Pass
-          const fullRes = evaluatePlacementExam({
-            variant,
-            tier,
-            currentVariantLevel: 1,
-            filledByUser: totalEmpty,
-            totalInitialEmpty: totalEmpty,
-            errors: 0,
-            completedAll: true,
-            timeElapsedSec: Math.floor(config.timeLimitSec * 0.5),
-            timeLimitSec: config.timeLimitSec
-          });
-          expect(fullRes.passedFull).toBe(true);
-          expect(fullRes.assignedLevel).toBeGreaterThanOrEqual(config.targetLevel);
-
-          // Partial Pass (50%)
-          const partRes = evaluatePlacementExam({
-            variant,
-            tier,
-            currentVariantLevel: 1,
-            filledByUser: Math.floor(totalEmpty * 0.5),
-            totalInitialEmpty: totalEmpty,
-            errors: 1,
-            completedAll: false,
-            timeElapsedSec: config.timeLimitSec,
-            timeLimitSec: config.timeLimitSec
-          });
-          expect(partRes.passedFull).toBe(false);
-          expect(partRes.partialAssigned).toBe(true);
-          expect(partRes.assignedLevel).toBeGreaterThan(1);
-
-          // Low completion (10%)
-          const lowRes = evaluatePlacementExam({
-            variant,
-            tier,
-            currentVariantLevel: 1,
-            filledByUser: Math.floor(totalEmpty * 0.1),
-            totalInitialEmpty: totalEmpty,
-            errors: 0,
-            completedAll: false,
-            timeElapsedSec: config.timeLimitSec,
-            timeLimitSec: config.timeLimitSec
-          });
-          expect(lowRes.passedFull).toBe(false);
-          expect(lowRes.levelsGained).toBe(0);
-
-          // Higher existing level (e.g. 800) should never decrease
-          const highRes = evaluatePlacementExam({
-            variant,
-            tier,
-            currentVariantLevel: 800,
-            filledByUser: 10,
-            totalInitialEmpty: totalEmpty,
-            errors: 2,
-            completedAll: false,
-            timeElapsedSec: config.timeLimitSec,
-            timeLimitSec: config.timeLimitSec
-          });
-          expect(highRes.assignedLevel).toBe(800);
-        });
-      });
-    });
-  });
 
   // ----------------------------------------------------
   // Grup 4: Tüm Süre Modları & Kayıt Eşikleri Matrisi
@@ -324,7 +245,7 @@ describe('Faz S2 - Kapsamlı Matris ve 200 Adımlı Stres Testi', () => {
       });
       expect(getSavedGamesList().filter(r => r.isMatchMode).length).toBe(1);
 
-      clearSavedGame('classic', 1, 'm_unlimited');
+      clearSavedGame('classic', 1, false, 'm_unlimited');
       expect(getSavedGamesList().filter(r => r.isMatchMode).length).toBe(0);
     });
 
@@ -454,25 +375,9 @@ describe('Faz S2 - Kapsamlı Matris ve 200 Adımlı Stres Testi', () => {
             }
             break;
           }
-          case 3: { // Sınav tamamlama / kısmi geçiş
-            const tier = nextRandom() > 0.5 ? 'orta' : 'zor';
-            const config = getPlacementExamConfig(variant, tier);
-            const totalEmpty = variant === 'samurai' ? 200 : 50;
-            const res = evaluatePlacementExam({
-              variant,
-              tier,
-              currentVariantLevel: currentLvl,
-              filledByUser: Math.floor(totalEmpty * (nextRandom() * 0.8 + 0.2)),
-              totalInitialEmpty: totalEmpty,
-              errors: 0,
-              completedAll: false,
-              timeElapsedSec: 200,
-              timeLimitSec: config.timeLimitSec
-            });
-            if (res.levelsGained > 0) {
-              await UserManager.updateVariantLevel(variant, res.assignedLevel, res.rewardGold);
-              clearVariantJourneySaves(variant, res.assignedLevel - 1);
-            }
+          case 3: { // Seviye tamamlama / seviye atlama
+            await UserManager.updateVariantLevel(variant, currentLvl + 1, 10);
+            clearVariantJourneySaves(variant, currentLvl);
             break;
           }
           case 4: { // Mağaza işlemi
@@ -499,7 +404,7 @@ describe('Faz S2 - Kapsamlı Matris ve 200 Adımlı Stres Testi', () => {
                 matchData: { matchId, durationSec: 0, player2: { username: 'Bot' } }
               });
             } else {
-              clearSavedGame(variant, currentLvl, matchId);
+              clearSavedGame(variant, currentLvl, false, matchId);
             }
             break;
           }

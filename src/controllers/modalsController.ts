@@ -8,7 +8,6 @@ import { Rewards } from '../engine/rewards';
 import { MatchEngine, ChallengeRequest } from '../engine/matchEngine';
 import { renderAvatarSVG, renderRankBadgeSVG } from '../design/icons';
 import { t, getLang } from '../i18n/translations';
-import { getPlacementExamConfig } from '../engine/placementEngine';
 import { auth } from '../api/firebase';
 import { formatDisplayName } from '../utils/sanitize';
 import { refreshAuthProfileUI } from './authController';
@@ -248,7 +247,6 @@ export function setupCustomTimeButtons(): void {
 
 export function initModalsController(callbacks: {
   onStartCustomGame: (level: number, diff: 'basit' | 'orta' | 'zor', variant: SudokuVariant, timeLimitSec: number) => void;
-  onStartPlacementExam: (variant: SudokuVariant, tier: 'basit' | 'orta' | 'zor') => void;
   onStartLevelDirect: (level: number, diff: 'basit' | 'orta' | 'zor') => void;
   onUpdateGoldDisplay: () => void;
   onUpdateSavedGamesUI: () => void;
@@ -260,7 +258,6 @@ export function initModalsController(callbacks: {
 }): void {
   const {
     onStartCustomGame,
-    onStartPlacementExam,
     onStartLevelDirect,
     onUpdateGoldDisplay,
     onUpdateSavedGamesUI,
@@ -504,6 +501,7 @@ export function initModalsController(callbacks: {
       UIManager.showToast(result.msg, result.success ? "success" : "error");
       if (result.success) {
         onUpdateGoldDisplay();
+        UIManager.updateHeaderGold(UserManager.getGold());
         UIManager.applyTheme(ShopManager.getActiveTheme());
         openAndRenderShop();
       }
@@ -568,62 +566,5 @@ export function initModalsController(callbacks: {
         dailyClaimed: true
       });
     }
-  });
-
-  // 7. Seviye Atlama Sınavı (5 Disipline Özel)
-  const openPlacementModalForVariant = (variant: SudokuVariant) => {
-    const badgeEl = document.getElementById('placement-variant-badge');
-    if (badgeEl) badgeEl.innerText = t('var_' + variant + '_full');
-
-    const basitCfg = getPlacementExamConfig(variant, 'basit');
-    const ortaCfg = getPlacementExamConfig(variant, 'orta');
-    const zorCfg = getPlacementExamConfig(variant, 'zor');
-
-    const isEn = getLang() === 'en';
-
-    const t1 = document.getElementById('placement-basit-title');
-    const k1 = document.getElementById('placement-basit-kriter');
-    if (t1) t1.innerText = `${isEn ? 'Target' : 'Hedef'}: ${t('diff_basit')} (${t('label_level')} ${basitCfg.targetLevel})`;
-    if (k1) k1.innerText = `${isEn ? 'Criteria' : 'Kriter'}: Max 3 ${t('label_errors').toLowerCase()} & <${Math.round(basitCfg.timeLimitSec / 60)} ${isEn ? 'min' : 'dk'}`;
-
-    const t2 = document.getElementById('placement-orta-title');
-    const k2 = document.getElementById('placement-orta-kriter');
-    if (t2) t2.innerText = `${isEn ? 'Target' : 'Hedef'}: ${t('diff_orta')} (${t('label_level')} ${ortaCfg.targetLevel})`;
-    if (k2) k2.innerText = `${isEn ? 'Criteria' : 'Kriter'}: Max 3 ${t('label_errors').toLowerCase()} & <${Math.round(ortaCfg.timeLimitSec / 60)} ${isEn ? 'min' : 'dk'}`;
-
-    const t3 = document.getElementById('placement-zor-title');
-    const k3 = document.getElementById('placement-zor-kriter');
-    if (t3) t3.innerText = `${isEn ? 'Target' : 'Hedef'}: ${t('diff_zor')} (${t('label_level')} ${zorCfg.targetLevel})`;
-    if (k3) k3.innerText = `${isEn ? 'Criteria' : 'Kriter'}: Max 3 ${t('label_errors').toLowerCase()} & <${Math.round(zorCfg.timeLimitSec / 60)} ${isEn ? 'min' : 'dk'}`;
-
-    UIManager.toggleModal('placement-modal', true);
-  };
-
-  document.getElementById('btn-map-open-placement')?.addEventListener('click', () => {
-    openPlacementModalForVariant(getSelectedMapVariant());
-  });
-
-  document.getElementById('close-placement-modal')?.addEventListener('click', () => {
-    UIManager.toggleModal('placement-modal', false);
-  });
-
-  document.getElementById('btn-skip-placement')?.addEventListener('click', () => {
-    UIManager.toggleModal('placement-modal', false);
-    onStartLevelDirect(1, 'basit');
-  });
-
-  document.getElementById('btn-placement-basit')?.addEventListener('click', () => {
-    UIManager.toggleModal('placement-modal', false);
-    onStartPlacementExam(getSelectedMapVariant(), 'basit');
-  });
-
-  document.getElementById('btn-placement-orta')?.addEventListener('click', () => {
-    UIManager.toggleModal('placement-modal', false);
-    onStartPlacementExam(getSelectedMapVariant(), 'orta');
-  });
-
-  document.getElementById('btn-placement-zor')?.addEventListener('click', () => {
-    UIManager.toggleModal('placement-modal', false);
-    onStartPlacementExam(getSelectedMapVariant(), 'zor');
   });
 }

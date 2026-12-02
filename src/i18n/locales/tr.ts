@@ -72,15 +72,6 @@ export const tr: Record<string, string> = {
   diff_basit_desc: 'Yeni başlayanlar için rahat ve dinlendirici bir bulmaca.',
   diff_orta_desc: 'Biraz dikkat ve mantık yürütme gerektiren dengeli bir zorluk.',
   diff_zor_desc: 'Sudoku ustaları için derin eleme ve kombinasyon mücadelesi.',
-  placement_exam_title: 'Seviye Atlama Sınavı',
-  placement_exam_desc: 'Üst bölümlerin kilidini doğrudan aç',
-  placement_exam_modal_desc: 'Hedef zorluğunu seç, tek bir sınav bulmacasını çözerek üst seviyeleri doğrudan aç!',
-  placement_kriter_basit: 'Kriter: Max 3 hatayla bitir',
-  placement_kriter_orta: 'Kriter: Max 3 hata & 7 dk altı süre',
-  placement_kriter_zor: 'Kriter: Max 3 hata & 10 dk altı süre',
-  btn_skip_exam: 'Sınavı Atla (Seviye 1\'den Başla)',
-  exam_success_title: 'Sınav Başarılı!',
-  exam_success_sub: 'Hedeflenen Seviye {level} başarıyla açıldı!',
 
   // Oyun Ekranı & Samurai Radar & Genel Etiketler
   game_errors: 'Hata: {count}/3',
@@ -365,9 +356,6 @@ export const tr: Record<string, string> = {
   // FAZ 2.4-QA2 Anahtarları
   match_searching: 'Açık maçlar taranıyor...',
   btn_view_on_map: 'Haritada Gör ➔',
-  placement_target_basit: 'Hedef: Basit (Seviye 150)',
-  placement_target_orta: 'Hedef: Orta (Seviye 301)',
-  placement_target_zor: 'Hedef: Zor (Seviye 701)',
 
   // Faz 2.5b — 20 Bölge Adı
   region_1: 'Zümrüt Eşiğinde',

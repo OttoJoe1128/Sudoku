@@ -24,7 +24,7 @@ export const mapTemplate = `
                     <span id="map-crystal-balance">0</span>
                 </div>
                 <button id="btn-map-focus-current" title="Güncel Seviyeye Odaklan" data-i18n-title="tooltip_focus_level" class="h-10 w-10 bg-[var(--surface-pill)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-xl text-[var(--accent-gold-text)] font-black transition-transform active:scale-95 shadow-sm flex items-center justify-center cursor-pointer shrink-0">
-                    ${Icons.target}
+                    <svg class="w-4 h-4 text-[var(--accent-gold-text)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
                 </button>
             </div>
         </div>
@@ -53,7 +53,7 @@ export const mapTemplate = `
                     <span class="text-xs font-bold leading-none" data-i18n="var_samurai">Samurai</span>
                 </button>
             </div>
-            <div id="map-variant-rule-desc" class="bg-[var(--surface-pill)] border border-[var(--border-subtle)] rounded-xl px-3 py-2 text-left text-xs font-medium text-[var(--text-primary)] leading-snug shadow-inner" data-i18n="rule_classic">
+            <div id="map-variant-rule-desc" class="bg-[var(--bg-elevated)]/95 border border-[var(--border-subtle)] rounded-xl px-3 py-2 text-left text-xs font-medium text-[var(--text-primary)] leading-snug shadow-sm" data-i18n="rule_classic">
                 Her satır, sütun ve 3x3 karede 1-9 rakamları birer kez yer almalıdır.
             </div>
         </div>
@@ -95,27 +95,20 @@ export const mapTemplate = `
             <div id="map-region-progress-bar" class="absolute bottom-0 left-0 h-1.5 bg-gradient-to-r from-[var(--accent-gold)] to-white transition-all duration-300 z-20 shadow-[0_0_8px_rgba(255,215,0,0.8)]" style="width: 0%"></div>
         </div>
 
-        <!-- Tek Satır 3'lü Taktiksel Aksiyon Çubuğu (Akademi + Yetenekler + Seviye Sınavı) -->
-        <div class="grid grid-cols-3 gap-2 w-full mt-1.5 mb-1.5 z-10 shrink-0">
-            <button id="btn-open-academy" class="panel-tactile rounded-xl p-2 min-h-[52px] flex flex-col items-center justify-center gap-1 border border-[var(--border-subtle)] hover:border-[var(--accent-gold)] text-[var(--text-primary)] cursor-pointer active:scale-95 transition-all shadow-md group">
-                <div class="w-6 h-6 rounded-lg bg-amber-500/15 text-[var(--accent-gold-text)] flex items-center justify-center group-hover:scale-110 transition-transform">
+        <!-- 2'li Taktiksel Aksiyon Çubuğu (Akademi + Yetenekler) -->
+        <div class="grid grid-cols-2 gap-2.5 w-full mt-1.5 mb-1.5 z-10 shrink-0">
+            <button id="btn-open-academy" class="panel-tactile rounded-xl p-2.5 min-h-[52px] flex items-center justify-center gap-2 border border-[var(--border-subtle)] hover:border-[var(--accent-gold)] text-[var(--text-primary)] cursor-pointer active:scale-95 transition-all shadow-md group">
+                <div class="w-7 h-7 rounded-lg bg-amber-500/15 text-[var(--accent-gold-text)] flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
                     ${Icons.book}
                 </div>
-                <span class="text-xs font-black leading-none truncate max-w-full" data-i18n="academy_btn_open">Akademi</span>
+                <span class="text-xs font-black truncate" data-i18n="academy_btn_open">Akademi</span>
             </button>
 
-            <button id="btn-open-abilities" class="panel-tactile rounded-xl p-2 min-h-[52px] flex flex-col items-center justify-center gap-1 border border-[var(--border-subtle)] hover:border-[var(--accent-gold)] text-[var(--text-primary)] cursor-pointer active:scale-95 transition-all shadow-md group">
-                <div class="w-6 h-6 rounded-lg bg-cyan-500/15 text-[var(--accent-cyan)] flex items-center justify-center group-hover:scale-110 transition-transform">
+            <button id="btn-open-abilities" class="panel-tactile rounded-xl p-2.5 min-h-[52px] flex items-center justify-center gap-2 border border-[var(--border-subtle)] hover:border-[var(--accent-gold)] text-[var(--text-primary)] cursor-pointer active:scale-95 transition-all shadow-md group">
+                <div class="w-7 h-7 rounded-lg bg-cyan-500/15 text-[var(--accent-cyan)] flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
                     ${Icons.zap}
                 </div>
-                <span class="text-xs font-black leading-none truncate max-w-full" data-i18n="abilities_btn_open">Yetenekler</span>
-            </button>
-
-            <button id="btn-map-open-placement" class="panel-tactile rounded-xl p-2 min-h-[52px] flex flex-col items-center justify-center gap-1 border border-[var(--accent-gold)]/70 bg-[var(--surface-pill-active)] text-[var(--text-on-pill-active)] shadow-md cursor-pointer active:scale-95 transition-all group">
-                <div class="w-6 h-6 rounded-lg bg-[var(--accent-gold)]/25 text-[var(--accent-gold-bright)] flex items-center justify-center group-hover:scale-110 transition-transform">
-                    ${Icons.target}
-                </div>
-                <span class="text-xs font-black leading-none truncate max-w-full" data-i18n="placement_exam_title">Seviye Sınavı</span>
+                <span class="text-xs font-black truncate" data-i18n="abilities_btn_open">Yetenekler</span>
             </button>
         </div>
     </div>

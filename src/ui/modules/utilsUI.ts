@@ -5,7 +5,6 @@ import { leaderboardTemplate } from '../templates/leaderboard';
 import { shopTemplate } from '../templates/shop';
 import { usernameModalTemplate } from '../templates/usernameModal';
 import { achievementsTemplate } from '../templates/achievements';
-import { placementModalTemplate } from '../templates/placementModal';
 import { profileModalTemplate } from '../templates/profileModal';
 import { matchModalTemplate } from '../templates/matchModal';
 import { inboxModalTemplate } from '../templates/inboxModal';

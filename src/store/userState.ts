@@ -70,9 +70,7 @@ export const UserManager = {
     let currentGold = this.getGold();
     if (addedGold > 0) {
       currentGold += addedGold;
-      if (typeof localStorage !== 'undefined') {
-        localStorage.setItem('sudoku_gold', currentGold.toString());
-      }
+      userStorage.setGold(currentGold);
     }
 
     if (variant === 'classic') {
@@ -91,6 +89,7 @@ export const UserManager = {
         const updates: Record<string, any> = {
           [`level_${variant}`]: updatedLevel,
           gold: currentGold,
+          goldUpdatedAtMs: userStorage.getGoldUpdatedAt(),
           updatedAt: serverTimestamp()
         };
         if (variant === 'classic') {
@@ -171,6 +170,7 @@ export const UserManager = {
           uid,
           username: this.getUsername() || 'Guest',
           gold: this.getGold(),
+          goldUpdatedAtMs: userStorage.getGoldUpdatedAt(),
           crystals: this.getCrystals(),
           level: this.getCurrentLevel(),
           level_classic: this.getVariantLevel('classic'),
@@ -211,6 +211,14 @@ export const UserManager = {
     }
 
     const fetchPromise = (async () => {
+      if (!auth.currentUser && typeof (auth as any).authStateReady === 'function') {
+        try {
+          await (auth as any).authStateReady();
+        } catch {
+          // ignore
+        }
+      }
+
       const cred = auth.currentUser ? { user: auth.currentUser } : await signInAnonymously(auth);
       const uid = cred.user.uid;
 
@@ -220,12 +228,30 @@ export const UserManager = {
       if (userDocSnap.exists()) {
         const data = userDocSnap.data();
         const username = data.username || 'Oyuncu';
-        const gold = typeof data.gold === 'number' ? data.gold : 100;
         const level = typeof data.level === 'number' ? data.level : 1;
         const avatar = data.avatar || '🎮';
         const duelWins = typeof data.duel_wins === 'number' ? data.duel_wins : 0;
         const duelMmr = typeof data.duel_mmr === 'number' ? data.duel_mmr : 1000;
         const totalCompleted = typeof data.total_completed === 'number' ? data.total_completed : 0;
+
+        // Gold Timestamp Protection
+        const localGoldRaw = typeof localStorage !== 'undefined' ? localStorage.getItem('sudoku_gold') : null;
+        const localGoldTs = userStorage.getGoldUpdatedAt();
+        const remoteGold = typeof data.gold === 'number' ? data.gold : 100;
+        const remoteGoldTs = typeof data.goldUpdatedAtMs === 'number' ? data.goldUpdatedAtMs : 0;
+
+        let finalGold = remoteGold;
+        let finalGoldTs = remoteGoldTs || Date.now();
+
+        if (localGoldRaw !== null && localGoldTs > remoteGoldTs) {
+          const parsedLocal = parseInt(localGoldRaw, 10);
+          if (!isNaN(parsedLocal) && parsedLocal >= 0) {
+            finalGold = parsedLocal;
+            finalGoldTs = localGoldTs;
+          }
+        }
+
+        userStorage.setGold(finalGold, finalGoldTs);
 
         const localTotal = this.getTotalCompleted();
         const safeTotal = Math.max(localTotal, totalCompleted);
@@ -301,7 +327,6 @@ export const UserManager = {
         if (typeof localStorage !== 'undefined') {
           localStorage.setItem('sudoku_level', safeClassic.toString());
           localStorage.setItem('sudoku_username', username);
-          localStorage.setItem('sudoku_gold', gold.toString());
           localStorage.setItem('sudoku_avatar', avatar);
         }
 
@@ -309,6 +334,10 @@ export const UserManager = {
 
         // 2-Way Sync: write back to Firestore if local levels/scores are higher
         const dirtyUpdates: Record<string, any> = {};
+        if (finalGold !== remoteGold) {
+          dirtyUpdates.gold = finalGold;
+          dirtyUpdates.goldUpdatedAtMs = finalGoldTs;
+        }
         (['classic', 'irregular', 'killer', 'wordoku', 'samurai'] as SudokuVariant[]).forEach(v => {
           const localLvl = this.getVariantLevel(v);
           const fireLvl = typeof data[`level_${v}`] === 'number' ? data[`level_${v}`] : (v === 'classic' ? level : 1);
@@ -340,7 +369,7 @@ export const UserManager = {
 
         await this.setPresence('available');
 
-        return { uid, username, gold, level: safeClassic, avatar, title, duel_wins: duelWins, duel_mmr: duelMmr };
+        return { uid, username, gold: finalGold, level: safeClassic, avatar, title, duel_wins: duelWins, duel_mmr: duelMmr };
       }
 
       const localUsername = this.getUsername();
@@ -644,10 +673,10 @@ export const UserManager = {
 
   async updateProgress(level: number, gold: number): Promise<void> {
     const safeLevel = Math.max(this.getCurrentLevel(), this.getVariantLevel('classic'), level);
+    userStorage.setGold(gold);
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem('sudoku_level', safeLevel.toString());
       localStorage.setItem('sudoku_level_classic', safeLevel.toString());
-      localStorage.setItem('sudoku_gold', gold.toString());
     }
 
     if (isTestRuntime()) return;
@@ -665,6 +694,7 @@ export const UserManager = {
           level: safeLevel,
           level_classic: safeLevel,
           gold,
+          goldUpdatedAtMs: userStorage.getGoldUpdatedAt(),
           crystals: this.getCrystals(),
           title: currentTitle,
           streak_count: this.getDailyStreak(),
@@ -713,9 +743,7 @@ export const UserManager = {
 
       const currentGold = this.getGold();
       const newGold = Math.max(0, currentGold + rewardGold);
-      if (typeof localStorage !== 'undefined') {
-        localStorage.setItem('sudoku_gold', newGold.toString());
-      }
+      userStorage.setGold(newGold);
 
       if (isTestRuntime()) return;
 
@@ -746,6 +774,7 @@ export const UserManager = {
         const cats = this.getCompletedByCategory();
         const updates: any = {
           gold: newGold,
+          goldUpdatedAtMs: userStorage.getGoldUpdatedAt(),
           duel_wins: wins,
           duel_losses: losses,
           title: newTitle,

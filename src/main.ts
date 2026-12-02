@@ -10,11 +10,11 @@ import { MatchEngine } from './engine/matchEngine';
 import { sanitizeUsername } from './utils/sanitize';
 import { App } from '@capacitor/app';
 
-import { initSaveController, updateSavedGamesCountUI, reconcileLevelsWithSavedGames, getSavedGamesList } from './controllers/saveController';
+import { initSaveController, updateSavedGamesCountUI, reconcileLevelsWithSavedGames, getSavedGamesList, getPrimaryJourneyTarget } from './controllers/saveController';
 import { initMapController, getSelectedMapVariant, openMapAtLevel, refreshMapLanguageUI } from './controllers/mapController';
 import { initArenaController, getSelectedArenaVariant, handleIncomingChallenge, triggerExpertBotMatch } from './controllers/arenaController';
 import { initModalsController, getSelectedCustomVariant, getSelectedCustomTimeSec, openPlayerProfile } from './controllers/modalsController';
-import { initGameController, startGame, startPlacementExam, handleBotMatchProgress, handleExitGameRequest, getGameRuntimeState, refreshGameLanguageUI, pauseGameTimer, resumeGameTimer } from './controllers/gameController';
+import { initGameController, startGame, handleBotMatchProgress, handleExitGameRequest, getGameRuntimeState, refreshGameLanguageUI, pauseGameTimer, resumeGameTimer } from './controllers/gameController';
 import { AdService } from './services/adService';
 import { openOnboardingModal, isOnboardingDone } from './controllers/onboardingController';
 import { startAppTour, isAppTourDone } from './controllers/appTourController';
@@ -225,9 +225,6 @@ initModalsController({
   onStartCustomGame: (level, diff, variant, timeLimitSec) => {
     startGame(level, diff, undefined, undefined, variant, true, timeLimitSec);
   },
-  onStartPlacementExam: (variant, tier) => {
-    startPlacementExam(variant, tier);
-  },
   onStartLevelDirect: (level, diff) => {
     startGame(level, diff, undefined, undefined, getSelectedMapVariant(), false);
   },
@@ -302,15 +299,12 @@ document.getElementById('btn-lang-toggle')?.addEventListener('click', () => {
 });
 
 document.getElementById('btn-quick-play')?.addEventListener('click', () => {
-  const savedList = getSavedGamesList();
-  if (savedList.length > 0) {
-    const sorted = [...savedList].sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
-    const latest = sorted[0];
-    startGame(latest.level, latest.diff, latest.matchData, latest, latest.variant || 'classic', !!latest.isCustomMode);
+  const target = getPrimaryJourneyTarget();
+  if (target.savedRecord) {
+    startGame(target.level, target.savedRecord.diff, undefined, target.savedRecord, target.variant, false);
   } else {
-    const classicLvl = UserManager.getVariantLevel('classic');
-    const diff = SudokuGen.getDifficulty(classicLvl);
-    startGame(classicLvl, diff, undefined, undefined, 'classic');
+    const diff = SudokuGen.getDifficulty(target.level);
+    startGame(target.level, diff, undefined, undefined, target.variant);
   }
 });
 
@@ -532,8 +526,6 @@ App.addListener('backButton', async () => {
     'view-leaderboard',
     'view-shop',
     'view-achievements',
-    'placement-modal',
-    'placement-result-modal',
     'match-search-modal',
     'match-result-modal',
     'duel-exit-modal',

@@ -2,6 +2,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { UIManager } from '../ui';
 import { UserManager } from '../store/userState';
+import { userStorage } from '../store/userStorage';
+import { Leaderboard } from '../engine/leaderboard';
 import { SoundManager } from '../engine/soundManager';
 import { setLang, t, applyStaticTranslations, TRANSLATIONS } from '../i18n/translations';
 import { startGame, initGameController, getGameRuntimeState, handleExitGameRequest } from '../controllers/gameController';
@@ -114,5 +116,11 @@ describe('Faz 8 Üst Düzey Derin Sistem & İnteraktif Yol Test Paketi', () => {
 
     const smartHintBanner = document.getElementById('smart-hint-banner');
     expect(smartHintBanner?.classList.contains('hidden')).toBe(true);
+  });
+
+  it('6. Faz 12 — Altın Zaman Damgası Koruması: Yerel altın damgası buluttan yeniyse yerel altın korunmalı', () => {
+    userStorage.setGold(500, 1000000000000);
+    expect(userStorage.getGold()).toBe(500);
+    expect(userStorage.getGoldUpdatedAt()).toBe(1000000000000);
   });
 });

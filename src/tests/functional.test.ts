@@ -14,7 +14,6 @@ import { APP_TOUR_STEPS, isAppTourDone, finishAppTour } from '../controllers/app
 import {
   getSavedGamesList,
   saveActiveGameRecord,
-  createPlacementActiveGameSave,
   updateSavedGamesCountUI,
   clearSavedGame
 } from '../controllers/saveController';
@@ -53,7 +52,7 @@ describe('Faz 2.3b İşlevsel & DOM Entegrasyon Test Paketi', () => {
     it('kayıtlı oyun eklendiğinde getSavedGamesList en güncel kaydı getirmeli', () => {
       mockLocalStorage.clear();
 
-      createPlacementActiveGameSave('classic', 5);
+      saveActiveGameRecord({ isMatchMode: false, isCustomGameMode: false, variant: 'classic', level: 5, diff: 'basit', timeElapsed: 10, userBoard: Array.from({length:9},()=>Array(9).fill(0)), initialBoard: Array.from({length:9},()=>Array(9).fill(0)), currentSolution: Array.from({length:9},()=>Array(9).fill(1)), errors: 0, notesBoard: Array.from({length:9},()=>Array.from({length:9},()=>new Set<number>())) });
       const key1 = 'sudoku_map_save_classic_5';
       const raw1 = mockLocalStorage.getItem(key1);
       if (raw1) {
@@ -62,7 +61,7 @@ describe('Faz 2.3b İşlevsel & DOM Entegrasyon Test Paketi', () => {
         mockLocalStorage.setItem(key1, JSON.stringify(item1));
       }
 
-      createPlacementActiveGameSave('irregular', 20);
+      saveActiveGameRecord({ isMatchMode: false, isCustomGameMode: false, variant: 'irregular', level: 20, diff: 'basit', timeElapsed: 10, userBoard: Array.from({length:9},()=>Array(9).fill(0)), initialBoard: Array.from({length:9},()=>Array(9).fill(0)), currentSolution: Array.from({length:9},()=>Array(9).fill(1)), errors: 0, notesBoard: Array.from({length:9},()=>Array.from({length:9},()=>new Set<number>())) });
       const key2 = 'sudoku_map_save_irregular_20';
       const raw2 = mockLocalStorage.getItem(key2);
       if (raw2) {
@@ -175,9 +174,9 @@ describe('Faz 2.3b İşlevsel & DOM Entegrasyon Test Paketi', () => {
   });
 
   describe('6. Master Mute & Seviye Tespit Aktif Oyun Akışı', () => {
-    it('createPlacementActiveGameSave timeElapsed 0 ve isPlacementSeed true olarak kaydetmeli', () => {
+    it('saveActiveGameRecord timeElapsed 0 olarak kaydetmeli', () => {
       mockLocalStorage.clear();
-      createPlacementActiveGameSave('classic', 150);
+      saveActiveGameRecord({ isMatchMode: false, isCustomGameMode: false, variant: 'classic', level: 150, diff: 'basit', timeElapsed: 0, userBoard: Array.from({length:9},()=>Array(9).fill(0)), initialBoard: Array.from({length:9},()=>Array(9).fill(0)), currentSolution: Array.from({length:9},()=>Array(9).fill(1)), errors: 0, notesBoard: Array.from({length:9},()=>Array.from({length:9},()=>new Set<number>())) });
 
       const saves = getSavedGamesList();
       expect(saves.length).toBe(1);

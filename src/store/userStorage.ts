@@ -15,6 +15,17 @@ export const userStorage = {
     return parseInt(localStorage.getItem('sudoku_gold') || '100');
   },
 
+  getGoldUpdatedAt(): number {
+    if (typeof localStorage === 'undefined') return 0;
+    return parseInt(localStorage.getItem('sudoku_gold_updated_at') || '0', 10) || 0;
+  },
+
+  setGold(gold: number, timestampMs: number = Date.now()): void {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem('sudoku_gold', gold.toString());
+    localStorage.setItem('sudoku_gold_updated_at', timestampMs.toString());
+  },
+
   getCurrentLevel(): number {
     if (typeof localStorage === 'undefined') return 1;
     return parseInt(localStorage.getItem('sudoku_level') || '1');

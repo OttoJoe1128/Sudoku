@@ -15,8 +15,8 @@ import { formatDisplayName, sanitizeUsername } from '../utils/sanitize';
 import { openOnboardingModal, renderOnboardingStep, closeOnboardingModal } from '../controllers/onboardingController';
 import { APP_TOUR_STEPS, renderTourStep, finishAppTour, isAppTourDone, startAppTour } from '../controllers/appTourController';
 import { openMapAtLevel, getSelectedMapVariant, refreshMapLanguageUI, initMapController } from '../controllers/mapController';
-import { initGameController, startGame, startPlacementExam, handleExitGameRequest, getGameRuntimeState } from '../controllers/gameController';
-import { initSaveController, openSavedGamesModal, getSavedGamesList, saveActiveGameRecord, createPlacementActiveGameSave, updateSavedGamesCountUI } from '../controllers/saveController';
+import { initGameController, startGame, handleExitGameRequest, getGameRuntimeState } from '../controllers/gameController';
+import { initSaveController, openSavedGamesModal, getSavedGamesList, saveActiveGameRecord, updateSavedGamesCountUI } from '../controllers/saveController';
 import { initArenaController, getSelectedArenaVariant } from '../controllers/arenaController';
 import { initModalsController, getSelectedCustomVariant, getSelectedCustomTimeSec } from '../controllers/modalsController';
 import { auth } from '../api/firebase';
@@ -62,7 +62,6 @@ describe('Faz 2.4-QA2 Tam Uygulama İnteraktif E2E Test Paketi', () => {
 
     initModalsController({
       onStartCustomGame: () => {},
-      onStartPlacementExam: (variant, tier) => startPlacementExam(variant, tier),
       onStartLevelDirect: () => {},
       onUpdateGoldDisplay: () => {},
       onUpdateSavedGamesUI: updateSavedGamesCountUI,
@@ -87,7 +86,7 @@ describe('Faz 2.4-QA2 Tam Uygulama İnteraktif E2E Test Paketi', () => {
       UIManager.renderProfileModal(ownStats, badgesStatus, true);
 
       UIManager.renderSavedGamesList([], () => {}, () => {});
-      createPlacementActiveGameSave('classic', 10);
+      saveActiveGameRecord({ isMatchMode: false, isCustomGameMode: false, variant: 'classic', level: 10, diff: 'basit', timeElapsed: 10, userBoard: Array.from({length:9},()=>Array(9).fill(0)), initialBoard: Array.from({length:9},()=>Array(9).fill(0)), currentSolution: Array.from({length:9},()=>Array(9).fill(1)), errors: 0, notesBoard: Array.from({length:9},()=>Array.from({length:9},()=>new Set<number>())) });
       UIManager.renderSavedGamesList(getSavedGamesList(), () => {}, () => {});
 
       UIManager.renderAchievements(badgesStatus, () => {});
@@ -380,7 +379,40 @@ describe('Faz 2.4-QA2 Tam Uygulama İnteraktif E2E Test Paketi', () => {
   describe('5. Kayıtlı Oyunlar Sekmeleri, Silme & Sıralama Sekmeleri', () => {
     it('kayıtlı oyunlar sekme geçişi ve silme işlemi çalışmalı', () => {
       localStorage.clear();
-      createPlacementActiveGameSave('classic', 10);
+      const validSol = [
+        [1,2,3,4,5,6,7,8,9],
+        [4,5,6,7,8,9,1,2,3],
+        [7,8,9,1,2,3,4,5,6],
+        [2,3,4,5,6,7,8,9,1],
+        [5,6,7,8,9,1,2,3,4],
+        [8,9,1,2,3,4,5,6,7],
+        [3,4,5,6,7,8,9,1,2],
+        [6,7,8,9,1,2,3,4,5],
+        [9,1,2,3,4,5,6,7,8]
+      ];
+      const validInit = [
+        [1,2,3,4,5,6,7,8,0],
+        [4,5,6,7,8,9,1,2,3],
+        [7,8,9,1,2,3,4,5,6],
+        [2,3,4,5,6,7,8,9,1],
+        [5,6,7,8,9,1,2,3,4],
+        [8,9,1,2,3,4,5,6,7],
+        [3,4,5,6,7,8,9,1,2],
+        [6,7,8,9,1,2,3,4,5],
+        [9,1,2,3,4,5,6,7,8]
+      ];
+      const validUser = [
+        [1,2,3,4,5,6,7,8,9],
+        [4,5,6,7,8,9,1,2,3],
+        [7,8,9,1,2,3,4,5,6],
+        [2,3,4,5,6,7,8,9,1],
+        [5,6,7,8,9,1,2,3,4],
+        [8,9,1,2,3,4,5,6,7],
+        [3,4,5,6,7,8,9,1,2],
+        [6,7,8,9,1,2,3,4,5],
+        [9,1,2,3,4,5,6,7,0]
+      ];
+      saveActiveGameRecord({ isMatchMode: false, isCustomGameMode: false, variant: 'classic', level: 1, diff: 'basit', timeElapsed: 10, userBoard: validUser, initialBoard: validInit, currentSolution: validSol, errors: 0, notesBoard: Array.from({length:9},()=>Array.from({length:9},()=>new Set<number>())) });
       updateSavedGamesCountUI();
 
       openSavedGamesModal(() => {});
@@ -467,51 +499,11 @@ describe('Faz 2.4-QA2 Tam Uygulama İnteraktif E2E Test Paketi', () => {
       }
     });
 
-    it('Seviye Atlama Sınavında #btn-hint gizli olmalı ve 3 hatada ikinci şans modalı açılmamalı', async () => {
-      startPlacementExam('classic', 'basit');
+    it('Standart Harita Oyununda #btn-hint görünür olmalı', async () => {
+      startGame(1, 'basit', undefined, undefined, 'classic', false);
 
       const hintBtn = document.getElementById('btn-hint');
-      expect(hintBtn?.classList.contains('hidden')).toBe(true);
-
-      const state = getGameRuntimeState();
-      const solution = state.currentSolution;
-      const initialBoard = state.initialBoard;
-
-      let emptyR = -1;
-      let emptyC = -1;
-      for (let r = 0; r < 9; r++) {
-        for (let c = 0; c < 9; c++) {
-          if (initialBoard[r][c] === 0) {
-            emptyR = r;
-            emptyC = c;
-            break;
-          }
-        }
-        if (emptyR !== -1) break;
-      }
-
-      expect(emptyR).not.toBe(-1);
-      const targetSolVal = solution[emptyR][emptyC];
-      const wrongVal = targetSolVal === 1 ? 2 : 1;
-
-      const emptyCellEl = document.querySelectorAll('#sudoku-grid > div')[emptyR * 9 + emptyC] as HTMLElement;
-      emptyCellEl?.click();
-
-      const numpadGrid = document.getElementById('numpad-grid');
-      const numBtns = numpadGrid?.querySelectorAll('button');
-      const wrongBtn = numBtns ? (numBtns[wrongVal - 1] as HTMLElement) : null;
-
-      wrongBtn?.click();
-      wrongBtn?.click();
-      wrongBtn?.click();
-
-      await new Promise(r => setTimeout(r, 60));
-
-      const secondChanceModal = document.getElementById('second-chance-modal');
-      expect(secondChanceModal?.classList.contains('hidden')).toBe(true);
-
-      const resultModal = document.getElementById('placement-result-modal');
-      expect(resultModal?.classList.contains('hidden')).toBe(false);
+      expect(hintBtn?.classList.contains('hidden')).toBe(false);
     });
   });
 

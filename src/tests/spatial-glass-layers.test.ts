@@ -55,8 +55,6 @@ describe('Spatial Glass & Sinematik Bento Arayüzü — Tüm Katmanlar Entegrasy
       'postcard-modal',
       'league-modal',
       'level-prep-modal',
-      'placement-modal',
-      'placement-result-modal',
       'view-leaderboard',
       'view-achievements',
       'academy-modal',

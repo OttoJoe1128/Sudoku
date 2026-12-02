@@ -9,8 +9,8 @@ export const AD_CONFIG = {
   REVIVE_GOLD_COST: 50
 };
 
-export function canOfferSecondChance(opts: { isMatchMode: boolean; isPlacementExam: boolean }): boolean {
-  return !opts.isMatchMode && !opts.isPlacementExam;
+export function canOfferSecondChance(opts: { isMatchMode: boolean }): boolean {
+  return !opts.isMatchMode;
 }
 
 export function tryGoldRevive(currentGold: number, cost: number = AD_CONFIG.REVIVE_GOLD_COST): { success: boolean; newGold: number; newErrors: number } {

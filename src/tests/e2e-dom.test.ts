@@ -17,7 +17,6 @@ import { openMapAtLevel, getSelectedMapVariant, refreshMapLanguageUI } from '../
 import {
   getSavedGamesList,
   saveActiveGameRecord,
-  createPlacementActiveGameSave,
   updateSavedGamesCountUI,
   clearSavedGame
 } from '../controllers/saveController';
@@ -78,7 +77,7 @@ describe('Faz 2.4-QA Gerçek DOM & İşlevsel Entegrasyon Test Paketi', () => {
 
       // Render Saved Games (boş ve dolu)
       UIManager.renderSavedGamesList([], () => {}, () => {});
-      createPlacementActiveGameSave('classic', 10);
+      saveActiveGameRecord({ isMatchMode: false, isCustomGameMode: false, variant: 'classic', level: 10, diff: 'basit', timeElapsed: 10, userBoard: Array.from({length:9},()=>Array(9).fill(0)), initialBoard: Array.from({length:9},()=>Array(9).fill(0)), currentSolution: Array.from({length:9},()=>Array(9).fill(1)), errors: 0, notesBoard: Array.from({length:9},()=>Array.from({length:9},()=>new Set<number>())) });
       UIManager.renderSavedGamesList(getSavedGamesList(), () => {}, () => {});
 
       // Render Badges & Shop
@@ -212,7 +211,7 @@ describe('Faz 2.4-QA Gerçek DOM & İşlevsel Entegrasyon Test Paketi', () => {
       expect(quickTitle?.innerText).toBe('OYNA');
 
       // Kayıt ekle
-      createPlacementActiveGameSave('classic', 150);
+      saveActiveGameRecord({ isMatchMode: false, isCustomGameMode: false, variant: 'classic', level: 150, diff: 'basit', timeElapsed: 10, userBoard: Array.from({length:9},()=>Array(9).fill(0)), initialBoard: Array.from({length:9},()=>Array(9).fill(0)), currentSolution: Array.from({length:9},()=>Array(9).fill(1)), errors: 0, notesBoard: Array.from({length:9},()=>Array.from({length:9},()=>new Set<number>())) });
       updateSavedGamesCountUI();
 
       expect(savedBtn?.classList.contains('hidden')).toBe(false);

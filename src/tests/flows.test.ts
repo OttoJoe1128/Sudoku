@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { UserManager, computeNextJourneyLevel } from '../store/userState';
 import { getSavedGamesList, saveActiveGameRecord, clearVariantJourneySaves, clearSavedGame, deleteSavedGameRecord, reconcileLevelsWithSavedGames } from '../controllers/saveController';
-import { evaluatePlacementExam, getPlacementExamConfig } from '../engine/placementEngine';
 import { GameEngine } from '../engine/gameEngine';
 import { SudokuGen } from '../engine/sudoku';
 import { ShopManager } from '../engine/shop';
@@ -268,59 +267,10 @@ describe('Uçtan Uca Oyun Akışları ve Bütünlük Testleri (21 Senaryo)', () 
       let list = getSavedGamesList().filter(r => r.isMatchMode);
       expect(list.length).toBe(1);
 
-      clearSavedGame('classic', 1, matchId);
+      clearSavedGame('classic', 1, false, matchId);
 
       list = getSavedGamesList().filter(r => r.isMatchMode);
       expect(list.length).toBe(0);
-    });
-  });
-
-  // ----------------------------------------------------
-  // Grup 3: Seviye Atlama Sınavı (Placement) Akışı (2 test)
-  // ----------------------------------------------------
-  describe('Grup 3: Seviye Atlama Sınavı Akışı', () => {
-    it('9. Klasik Orta Sınav %100 geçildiğinde level=301 atanmalı', async () => {
-      const res = evaluatePlacementExam({
-        variant: 'classic',
-        tier: 'orta',
-        currentVariantLevel: 1,
-        filledByUser: 50,
-        totalInitialEmpty: 50,
-        errors: 0,
-        completedAll: true,
-        timeElapsedSec: 200,
-        timeLimitSec: 420
-      });
-
-      expect(res.passedFull).toBe(true);
-      expect(res.assignedLevel).toBe(301);
-
-      await UserManager.updateVariantLevel('classic', res.assignedLevel, res.rewardGold);
-      expect(UserManager.getVariantLevel('classic')).toBe(301);
-    });
-
-    it('10. Samurai Zor Sınav kısmi geçildiğinde kısmi seviye atanmalı ve diğer disiplinler etkilenmemeli', async () => {
-      await UserManager.updateVariantLevel('irregular', 10, 0);
-
-      const res = evaluatePlacementExam({
-        variant: 'samurai',
-        tier: 'zor',
-        currentVariantLevel: 1,
-        filledByUser: 100,
-        totalInitialEmpty: 200,
-        errors: 1,
-        completedAll: false,
-        timeElapsedSec: 600,
-        timeLimitSec: 1080
-      });
-
-      expect(res.passedFull).toBe(false);
-      expect(res.partialAssigned).toBe(true);
-      expect(res.assignedLevel).toBeGreaterThan(1);
-
-      await UserManager.updateVariantLevel('samurai', res.assignedLevel, res.rewardGold);
-      expect(UserManager.getVariantLevel('samurai')).toBe(res.assignedLevel);
-      expect(UserManager.getVariantLevel('irregular')).toBe(10);
     });
   });
 
@@ -533,11 +483,9 @@ describe('Uçtan Uca Oyun Akışları ve Bütünlük Testleri (21 Senaryo)', () 
   // Grup 7: İkinci Şans (50 Altın & Ödüllü Reklam) Akışı (4 test)
   // ----------------------------------------------------
   describe('Grup 7: İkinci Şans (50 Altın & Ödüllü Reklam) Akışı', () => {
-    it('22. canOfferSecondChance Yolculuk ve Serbest Mod için true, Düello ve Sınav için false dönmeli', () => {
-      expect(canOfferSecondChance({ isMatchMode: false, isPlacementExam: false })).toBe(true);
-      expect(canOfferSecondChance({ isMatchMode: true, isPlacementExam: false })).toBe(false);
-      expect(canOfferSecondChance({ isMatchMode: false, isPlacementExam: true })).toBe(false);
-      expect(canOfferSecondChance({ isMatchMode: true, isPlacementExam: true })).toBe(false);
+    it('22. canOfferSecondChance Yolculuk ve Serbest Mod için true, Düello için false dönmeli', () => {
+      expect(canOfferSecondChance({ isMatchMode: false })).toBe(true);
+      expect(canOfferSecondChance({ isMatchMode: true })).toBe(false);
     });
 
     it('23. tryGoldRevive 70 altından 50 düşüp { success: true, newGold: 20, newErrors: 2 } dönmeli; 30 altında { success: false } dönmeli', () => {

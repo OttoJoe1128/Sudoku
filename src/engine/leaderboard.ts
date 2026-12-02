@@ -139,6 +139,23 @@ export const Leaderboard = {
             const calcTitle = UserManager.calculatePlayerTitle(level, duelWins, duelMmr, totalCompleted);
             const safeUsername = formatDisplayName(d.username, uid);
 
+            const variantScores: Record<SudokuVariant, number> = {
+              classic: typeof d.score_classic === 'number' ? d.score_classic : 0,
+              irregular: typeof d.score_irregular === 'number' ? d.score_irregular : 0,
+              killer: typeof d.score_killer === 'number' ? d.score_killer : 0,
+              wordoku: typeof d.score_wordoku === 'number' ? d.score_wordoku : 0,
+              samurai: typeof d.score_samurai === 'number' ? d.score_samurai : 0
+            };
+
+            let maxScore = 0;
+            let dominantVariant: SudokuVariant = 'classic';
+            (Object.entries(variantScores) as [SudokuVariant, number][]).forEach(([v, s]) => {
+              if (s > maxScore) {
+                maxScore = s;
+                dominantVariant = v;
+              }
+            });
+
             list.push({
               uid,
               username: safeUsername,
@@ -154,7 +171,9 @@ export const Leaderboard = {
               bot_mmr: typeof d.bot_mmr === 'number' ? d.bot_mmr : 1000,
               best_basit: d.best_basit,
               best_orta: d.best_orta,
-              best_zor: d.best_zor
+              best_zor: d.best_zor,
+              dominantVariant,
+              variantScores
             });
           });
         }

@@ -15,9 +15,9 @@ export const menuTemplate = `
         ${renderHeroAdventureCard()}
     </div>
 
-    ${renderLiveOpsPromoCard()}
-
     ${renderSavedGamesStrip()}
+
+    ${renderLiveOpsPromoCard()}
 
     ${renderBentoGridModes()}
 </div>

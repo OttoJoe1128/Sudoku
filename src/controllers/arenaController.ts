@@ -1,10 +1,11 @@
 import { SudokuVariant, SudokuGen } from '../engine/sudoku';
 import { UIManager } from '../ui';
 import { UserManager } from '../store/userState';
+import { isTestRuntime } from '../store/userTypes';
 import { MatchEngine, MatchState, ChallengeRequest } from '../engine/matchEngine';
 import { t, getLang } from '../i18n/translations';
 import { BotCharacters, BotCharacter } from '../engine/botData';
-import { Player } from '../engine/leaderboard';
+import { Player, Leaderboard } from '../engine/leaderboard';
 import { collection, query, limit, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '../api/firebase';
 
@@ -135,6 +136,12 @@ export function loadArenaLobbyPlayers(
   onBotMatchProgress: (botProgress: number, enemyName: string) => Promise<void>
 ) {
   cleanupArenaLobby();
+
+  if (isTestRuntime()) {
+    const list = Leaderboard.getCachedPlayers('level');
+    UIManager.renderLobbyPlayers(list, () => {});
+    return;
+  }
 
   try {
     const q = query(

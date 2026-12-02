@@ -72,15 +72,6 @@ export const en: Record<string, string> = {
   diff_basit_desc: 'A relaxing and cozy puzzle for beginners.',
   diff_orta_desc: 'A balanced challenge requiring focus and logical deduction.',
   diff_zor_desc: 'Deep elimination and combination challenge for Sudoku masters.',
-  placement_exam_title: 'Placement Exam',
-  placement_exam_desc: 'Directly unlock higher level tiers',
-  placement_exam_modal_desc: 'Select your target difficulty and solve a single exam puzzle to skip ahead!',
-  placement_kriter_basit: 'Criteria: Max 3 errors',
-  placement_kriter_orta: 'Criteria: Max 3 errors & under 7 mins',
-  placement_kriter_zor: 'Criteria: Max 3 errors & under 10 mins',
-  btn_skip_exam: 'Skip Exam (Start from Level 1)',
-  exam_success_title: 'Exam Passed!',
-  exam_success_sub: 'Target Level {level} successfully unlocked!',
 
   // Game View & Samurai Radar & General Labels
   game_errors: 'Errors: {count}/3',
@@ -365,9 +356,6 @@ export const en: Record<string, string> = {
   // FAZ 2.4-QA2 Keys
   match_searching: 'Searching open matches...',
   btn_view_on_map: 'View on Map ➔',
-  placement_target_basit: 'Target: Easy (Level 150)',
-  placement_target_orta: 'Target: Medium (Level 301)',
-  placement_target_zor: 'Target: Hard (Level 701)',
 
   // Faz 2.5b — 20 Region Names
   region_1: 'Emerald Threshold',
