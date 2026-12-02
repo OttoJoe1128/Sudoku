@@ -49,9 +49,9 @@ export function openMapAtLevel(
     const btn = document.getElementById(`map-variant-${other}`);
     if (btn) {
       if (other === variant) {
-        btn.className = "map-variant-btn p-1.5 rounded-xl bg-[var(--bg-card)] text-[var(--accent-gold)] border border-[var(--border-strong)] shadow-sm flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform";
+        btn.className = "map-variant-btn min-h-[48px] p-1.5 rounded-xl bg-[var(--surface-pill-active)] text-[var(--text-on-pill-active)] border border-[var(--accent-gold)] shadow-md flex flex-col items-center justify-center gap-1 transition-all cursor-pointer";
       } else {
-        btn.className = "map-variant-btn p-1.5 rounded-xl bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform";
+        btn.className = "map-variant-btn min-h-[48px] p-1.5 rounded-xl bg-[var(--surface-pill)] text-[var(--text-secondary)] border border-transparent hover:border-[var(--border-subtle)] hover:text-[var(--text-primary)] flex flex-col items-center justify-center gap-1 transition-all cursor-pointer";
       }
     }
   });
@@ -166,9 +166,9 @@ export function initMapController(callbacks: {
         const btn = document.getElementById(`map-variant-${other}`);
         if (btn) {
           if (other === v) {
-            btn.className = "map-variant-btn p-1.5 rounded-xl bg-[var(--bg-card)] text-[var(--accent-gold)] border border-[var(--border-strong)] shadow-sm flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform";
+            btn.className = "map-variant-btn min-h-[48px] p-1.5 rounded-xl bg-[var(--surface-pill-active)] text-[var(--text-on-pill-active)] border border-[var(--accent-gold)] shadow-md flex flex-col items-center justify-center gap-1 transition-all cursor-pointer";
           } else {
-            btn.className = "map-variant-btn p-1.5 rounded-xl bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform";
+            btn.className = "map-variant-btn min-h-[48px] p-1.5 rounded-xl bg-[var(--surface-pill)] text-[var(--text-secondary)] border border-transparent hover:border-[var(--border-subtle)] hover:text-[var(--text-primary)] flex flex-col items-center justify-center gap-1 transition-all cursor-pointer";
           }
         }
       });

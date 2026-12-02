@@ -89,6 +89,29 @@ export const mapUI = {
     }
 
 
+const REGION_IMAGE_SLUGS: Record<number, string> = {
+  1: 'basics',
+  2: 'singles',
+  3: 'pairs',
+  4: 'triples',
+  5: 'xwing',
+  6: 'ywing',
+  7: 'swordfish',
+  8: 'jellyfish',
+  9: 'xywing',
+  10: 'xyzwing',
+  11: 'bug',
+  12: 'ur',
+  13: 'skyscrapers',
+  14: 'kites',
+  15: 'empty_rect',
+  16: 'finned',
+  17: 'sashimi',
+  18: 'als',
+  19: 'chain',
+  20: 'master'
+};
+
     // 20 Bölge × 50 Bölüm Kartı Güncellemesi
     const currentRegion = getRegionForLevel(currentLevel);
     const rhythmCfg = getLevelConfig(currentLevel, variant);
@@ -102,9 +125,13 @@ export const mapUI = {
 
     if (regionBanner && regionBadge && regionTitle && regionTech && regionProgressText && regionProgressBar) {
       if (regionBgImg) {
-          const regionIdStr = currentRegion.id.toString().padStart(2, '0');
-          const techKey = currentRegion.techniqueId.replace(/-/g, '_');
-          regionBgImg.src = `/assets/ui/regions/region_${regionIdStr}_${techKey}.webp`;
+        const regionIdStr = currentRegion.id.toString().padStart(2, '0');
+        const slug = REGION_IMAGE_SLUGS[currentRegion.id] || 'basics';
+        regionBgImg.src = `/assets/ui/regions/region_${regionIdStr}_${slug}.webp`;
+        regionBgImg.style.display = 'block';
+        regionBgImg.onerror = () => {
+          regionBgImg.style.display = 'none';
+        };
       }
       regionBadge.innerText = t('map_region_label', { id: currentRegion.id });
       regionTitle.innerText = t(currentRegion.key);
