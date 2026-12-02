@@ -1,27 +1,3 @@
-import { menuTemplate } from '../templates/menu';
-import { mapTemplate } from '../templates/map';
-import { customModeTemplate } from '../templates/custom';
-import { leaderboardTemplate } from '../templates/leaderboard';
-import { shopTemplate } from '../templates/shop';
-import { usernameModalTemplate } from '../templates/usernameModal';
-import { achievementsTemplate } from '../templates/achievements';
-import { placementModalTemplate } from '../templates/placementModal';
-import { profileModalTemplate } from '../templates/profileModal';
-import { matchModalTemplate } from '../templates/matchModal';
-import { inboxModalTemplate } from '../templates/inboxModal';
-import { savedGamesModalTemplate } from '../templates/savedGamesModal';
-import { secondChanceModalTemplate } from '../templates/secondChanceModal';
-import { onboardingModalTemplate } from '../templates/onboardingModal';
-import { academyModalTemplate } from '../templates/academyModal';
-import { abilitiesModalTemplate } from '../templates/abilitiesModal';
-import { levelPrepModalTemplate } from '../templates/levelPrepModal';
-import { crystalRepairModalTemplate } from '../templates/crystalRepairModal';
-import { authModalTemplate } from '../templates/authModal';
-import { streakModalTemplate } from '../templates/streakModal';
-import { abilityDetailModalTemplate } from '../templates/abilityDetailModal';
-import { postcardModalTemplate } from '../templates/postcardModal';
-import { clanModalTemplate } from '../templates/clanModal';
-import { leagueModalTemplate } from '../templates/leagueModal';
 import { getLevelModifierProfile, isBranchingLevel } from '../../engine/levelModifiers';
 import { getRelicDef } from '../../engine/relics';
 import { getMapGateDef } from '../../engine/mapGates';
@@ -43,6 +19,17 @@ import { SoundManager } from '../../engine/soundManager';
 import { escapeHTML, formatDisplayName } from '../../utils/sanitize';
 import { SavedGameRecord } from '../types';
 import { coreUI } from './coreUI';
+import {
+  getWordokuLetter,
+  buildKillerCageMap,
+  getIrregularBorders,
+  isSamuraiCornerCell,
+  getKillerFrameBorders,
+  getSpecialCellInfo
+} from './boardLayoutHelpers';
+
+let activeBoardCellClickHandler: ((r: number, c: number) => void) | null = null;
+let activeNumpadClickHandler: ((num: number) => void) | null = null;
 
 export const boardUI = {
   renderBoard(
@@ -61,185 +48,156 @@ export const boardUI = {
   ) {
     const boardEl = document.getElementById('sudoku-grid');
     if (!boardEl) return;
-    boardEl.innerHTML = '';
 
-    const wordokuLetters = ['A','B','C','D','E','F','G','H','I'];
-    const selectedVal = (selectedR >= 0 && selectedC >= 0) ? board[selectedR][selectedC] : 0;
-    const selectedBoxR = selectedR >= 0 ? Math.floor(selectedR / 3) : -1;
-    const selectedBoxC = selectedC >= 0 ? Math.floor(selectedC / 3) : -1;
+    activeBoardCellClickHandler = onCellClick;
 
-    const cageMap = new Map<string, number>();
-    if (variant === 'killer' && cages) {
-      cages.forEach(cage => {
-        if (cage.cells.length > 0) {
-          const first = cage.cells[0];
-          cageMap.set(`${first.r}_${first.c}`, cage.sum);
+    if (boardEl.dataset.delegated !== '1') {
+      boardEl.dataset.delegated = '1';
+      boardEl.addEventListener('click', (e) => {
+        const cell = (e.target as HTMLElement).closest('[data-r][data-c]') as HTMLElement | null;
+        if (cell && activeBoardCellClickHandler) {
+          const r = parseInt(cell.getAttribute('data-r') || '-1', 10);
+          const c = parseInt(cell.getAttribute('data-c') || '-1', 10);
+          if (r >= 0 && c >= 0) {
+            activeBoardCellClickHandler(r, c);
+          }
         }
       });
     }
 
-    board.forEach((row, r) => {
-      row.forEach((val, c) => {
+    const selectedVal = (selectedR >= 0 && selectedC >= 0) ? board[selectedR][selectedC] : 0;
+    const selectedBoxR = selectedR >= 0 ? Math.floor(selectedR / 3) : -1;
+    const selectedBoxC = selectedC >= 0 ? Math.floor(selectedC / 3) : -1;
+    const cageMap = buildKillerCageMap(variant, cages);
+
+    let cellEls = Array.from(boardEl.querySelectorAll(':scope > div[data-cell-idx]')) as HTMLElement[];
+
+    if (cellEls.length !== 81) {
+      const oldNodes = Array.from(boardEl.children).filter(child => child.id !== 'hint-raycast-overlay');
+      oldNodes.forEach(node => node.remove());
+
+      const fragment = document.createDocumentFragment();
+      for (let idx = 0; idx < 81; idx++) {
+        const r = Math.floor(idx / 9);
+        const c = idx % 9;
         const cell = document.createElement('div');
-        const isSelected = r === selectedR && c === selectedC;
-        const isInitial = initialBoard ? initialBoard[r][c] !== 0 : false;
+        cell.setAttribute('data-cell-idx', idx.toString());
+        cell.setAttribute('data-r', r.toString());
+        cell.setAttribute('data-c', c.toString());
+        fragment.appendChild(cell);
+      }
+      boardEl.appendChild(fragment);
+      cellEls = Array.from(boardEl.querySelectorAll(':scope > div[data-cell-idx]')) as HTMLElement[];
+    }
 
-        const isRelatedGroup = selectedR >= 0 && (
-          r === selectedR ||
-          c === selectedC ||
-          (variant === 'irregular' && regionMap ? (regionMap[r][c] === regionMap[selectedR][selectedC]) : (Math.floor(r / 3) === selectedBoxR && Math.floor(c / 3) === selectedBoxC))
-        );
+    for (let idx = 0; idx < 81; idx++) {
+      const r = Math.floor(idx / 9);
+      const c = idx % 9;
+      const cell = cellEls[idx];
+      const val = board[r][c];
 
-        const isMatchingValue = selectedVal !== 0 && val === selectedVal;
+      const isSelected = r === selectedR && c === selectedC;
+      const isInitial = initialBoard ? initialBoard[r][c] !== 0 : false;
 
-        let isSamuraiCorner = false;
-        if (variant === 'samurai' && typeof samuraiGridIndex === 'number') {
-          if (samuraiGridIndex === 0) isSamuraiCorner = (r < 3 || r >= 6) && (c < 3 || c >= 6);
-          else if (samuraiGridIndex === 1) isSamuraiCorner = r >= 6 && c >= 6;
-          else if (samuraiGridIndex === 2) isSamuraiCorner = r >= 6 && c < 3;
-          else if (samuraiGridIndex === 3) isSamuraiCorner = r < 3 && c >= 6;
-          else if (samuraiGridIndex === 4) isSamuraiCorner = r < 3 && c < 3;
-        }
+      const isRelatedGroup = selectedR >= 0 && (
+        r === selectedR ||
+        c === selectedC ||
+        (variant === 'irregular' && regionMap ? (regionMap[r][c] === regionMap[selectedR][selectedC]) : (Math.floor(r / 3) === selectedBoxR && Math.floor(c / 3) === selectedBoxC))
+      );
 
-        const isHintTarget = !!(smartHint && smartHint.row === r && smartHint.col === c);
-        const isHintPattern = !!(smartHint && (smartHint as any).primaryCells && (smartHint as any).primaryCells.some((pc: any) => pc.r === r && pc.c === c));
-        const isHintElimination = !!(smartHint && (smartHint as any).eliminatedCells && (smartHint as any).eliminatedCells.some((ec: any) => ec.r === r && ec.c === c));
-        const isHintRelated = !!(smartHint && !isHintTarget && !isHintPattern && !isHintElimination && smartHint.relatedCells.some(rc => rc.r === r && rc.c === c));
+      const isMatchingValue = selectedVal !== 0 && val === selectedVal;
+      const isSamuraiCorner = isSamuraiCornerCell(variant, samuraiGridIndex, r, c);
 
-        if (isHintTarget) cell.setAttribute('data-hint-target', 'true');
-        if (isHintPattern) cell.setAttribute('data-hint-pattern', 'true');
-        if (isHintElimination) cell.setAttribute('data-hint-elimination', 'true');
-        if (isHintRelated) cell.setAttribute('data-hint-related', 'true');
+      const isHintTarget = !!(smartHint && smartHint.row === r && smartHint.col === c);
+      const isHintPattern = !!(smartHint && (smartHint as any).primaryCells && (smartHint as any).primaryCells.some((pc: any) => pc.r === r && pc.c === c));
+      const isHintElimination = !!(smartHint && (smartHint as any).eliminatedCells && (smartHint as any).eliminatedCells.some((ec: any) => ec.r === r && ec.c === c));
+      const isHintRelated = !!(smartHint && !isHintTarget && !isHintPattern && !isHintElimination && smartHint.relatedCells.some(rc => rc.r === r && rc.c === c));
 
-        const specCell = specialCells ? specialCells.find(sc => sc.r === r && sc.c === c) : undefined;
-        let specialBadgeHTML = '';
+      if (isHintTarget) cell.setAttribute('data-hint-target', 'true');
+      else cell.removeAttribute('data-hint-target');
 
-        if (specCell) {
-          if (specCell.kind === 'crystal' && specCell.state === 'active') {
-            cell.setAttribute('data-special-cell', 'crystal');
-            specialBadgeHTML = `<span class="absolute top-0.5 right-0.5 text-[10px] pointer-events-none drop-shadow z-2">💎</span>`;
-          } else if (specCell.kind === 'crystal' && specCell.state === 'cracked') {
-            cell.setAttribute('data-special-cell', 'cracked');
-            specialBadgeHTML = `<span class="absolute top-0.5 right-0.5 text-[10px] opacity-60 pointer-events-none drop-shadow z-2">💔</span>`;
-          } else if (specCell.kind === 'key' && specCell.state === 'active') {
-            cell.setAttribute('data-special-cell', 'key');
-            specialBadgeHTML = `<span class="absolute top-0.5 right-0.5 text-[10px] pointer-events-none drop-shadow z-2">🗝️</span>`;
-          } else if (specCell.kind === 'seal' && specCell.state === 'active') {
-            cell.setAttribute('data-special-cell', 'seal');
-            cell.setAttribute('data-sealed', 'true');
-            specialBadgeHTML = `<span class="absolute top-0.5 right-0.5 text-[10px] pointer-events-none drop-shadow z-2">🔒</span>`;
-          } else if (specCell.kind === 'spark' && specCell.state === 'active') {
-            cell.setAttribute('data-special-cell', 'spark');
-            specialBadgeHTML = `<span class="absolute top-0.5 right-0.5 text-[10px] pointer-events-none drop-shadow z-2">⚡</span>`;
-          } else if (specCell.kind === 'treasure' && specCell.state === 'active') {
-            cell.setAttribute('data-special-cell', 'treasure');
-            specialBadgeHTML = `<span class="absolute top-0.5 right-0.5 text-[10px] pointer-events-none drop-shadow z-2">🎁</span>`;
-          }
-        }
+      if (isHintPattern) cell.setAttribute('data-hint-pattern', 'true');
+      else cell.removeAttribute('data-hint-pattern');
 
-        let bgStyle = 'bg-[var(--cell-bg)]';
-        if (specCell?.kind === 'seal' && specCell.state === 'active') {
-          bgStyle = 'bg-[var(--cell-bg)] ring-1 ring-rose-400/70';
-        } else if (isHintTarget) {
-          bgStyle = 'bg-emerald-500/20 ring-2 ring-emerald-400 z-10';
-        } else if (isHintPattern) {
-          bgStyle = 'bg-amber-500/25 ring-2 ring-amber-400 z-10 animate-pulse';
-        } else if (isHintElimination) {
-          bgStyle = 'bg-rose-500/15 ring-1 ring-rose-400 z-5';
-        } else if (isHintRelated) {
-          bgStyle = 'bg-[var(--accent-cyan)]/10';
-        } else if (isMatchingValue) {
-          bgStyle = 'bg-[var(--cell-match-bg)] ring-1 ring-[var(--accent-gold)]/50 z-1';
-        } else if (isRelatedGroup) {
-          bgStyle = 'bg-[var(--cell-related-bg)]';
-        } else if (isSamuraiCorner) {
-          bgStyle = 'bg-[var(--cell-initial-bg)] ring-1 ring-inset ring-rose-500/50';
-        } else if (isInitial) {
-          bgStyle = 'bg-[var(--cell-initial-bg)]';
-        }
+      if (isHintElimination) cell.setAttribute('data-hint-elimination', 'true');
+      else cell.removeAttribute('data-hint-elimination');
 
-        const textColor = isInitial ? 'text-[var(--cell-initial-text)] font-black' : 'text-[var(--cell-user-text)] font-black';
+      if (isHintRelated) cell.setAttribute('data-hint-related', 'true');
+      else cell.removeAttribute('data-hint-related');
 
-        let stateClass = '';
-        if (isSelected) {
-          stateClass = 'sudoku-cell-selected bg-[var(--cell-selected-bg)] text-[var(--text-on-gold)] font-black shadow-lg ring-2 ring-[var(--accent-gold-bright)] z-10';
-        } else {
-          stateClass = `${bgStyle} ${textColor} cursor-pointer`;
-        }
+      const specCell = specialCells ? specialCells.find(sc => sc.r === r && sc.c === c) : undefined;
+      const { badgeHTML: specialBadgeHTML, dataSpecialCell, isSealed } = getSpecialCellInfo(specCell);
 
-        let borderRight = '';
-        let borderBottom = '';
+      if (dataSpecialCell) cell.setAttribute('data-special-cell', dataSpecialCell);
+      else cell.removeAttribute('data-special-cell');
 
-        if (variant === 'irregular' && regionMap) {
-          const currentRegion = regionMap[r][c];
-          if (c < 8 && regionMap[r][c + 1] !== currentRegion) {
-            borderRight = '!border-r-2 !border-r-[var(--border-strong)]';
-          }
-          if (r < 8 && regionMap[r + 1][c] !== currentRegion) {
-            borderBottom = '!border-b-2 !border-b-[var(--border-strong)]';
-          }
-        } else {
-          if (c === 2 || c === 5) borderRight = '!border-r-2 !border-r-[var(--border-strong)]';
-          if (r === 2 || r === 5) borderBottom = '!border-b-2 !border-b-[var(--border-strong)]';
-        }
+      if (isSealed) cell.setAttribute('data-sealed', 'true');
+      else cell.removeAttribute('data-sealed');
 
-        cell.className = `w-full h-full min-w-0 min-h-0 box-border border border-[var(--border-subtle)] flex items-center justify-center text-lg select-none cursor-pointer transition-colors duration-150 ease-out relative ${stateClass} ${borderRight} ${borderBottom}`;
+      let bgStyle = 'bg-[var(--cell-bg)]';
+      if (isSealed) {
+        bgStyle = 'bg-[var(--cell-bg)] ring-1 ring-rose-400/70';
+      } else if (isHintTarget) {
+        bgStyle = 'bg-emerald-500/20 ring-2 ring-emerald-400 z-10';
+      } else if (isHintPattern) {
+        bgStyle = 'bg-amber-500/25 ring-2 ring-amber-400 z-10 animate-pulse';
+      } else if (isHintElimination) {
+        bgStyle = 'bg-rose-500/15 ring-1 ring-rose-400 z-5';
+      } else if (isHintRelated) {
+        bgStyle = 'bg-[var(--accent-cyan)]/10';
+      } else if (isMatchingValue) {
+        bgStyle = 'bg-[var(--cell-match-bg)] ring-1 ring-[var(--accent-gold)]/50 z-1';
+      } else if (isRelatedGroup) {
+        bgStyle = 'bg-[var(--cell-related-bg)]';
+      } else if (isSamuraiCorner) {
+        bgStyle = 'bg-[var(--cell-initial-bg)] ring-1 ring-inset ring-rose-500/50';
+      } else if (isInitial) {
+        bgStyle = 'bg-[var(--cell-initial-bg)]';
+      }
 
-        if (specialBadgeHTML) {
-          cell.insertAdjacentHTML('beforeend', specialBadgeHTML);
-        }
+      const textColor = isInitial ? 'text-[var(--cell-initial-text)] font-black' : 'text-[var(--cell-user-text)] font-black';
 
-        // Killer Sudoku Dış Sınır Kafes Çerçevesi
-        if (variant === 'killer' && cages) {
-          const myCageIdx = cages.findIndex(cg => cg.cells.some(cell => cell.r === r && cell.c === c));
-          if (myCageIdx >= 0) {
-            const topCageIdx = r > 0 ? cages.findIndex(cg => cg.cells.some(cell => cell.r === r - 1 && cell.c === c)) : -1;
-            const bottomCageIdx = r < 8 ? cages.findIndex(cg => cg.cells.some(cell => cell.r === r + 1 && cell.c === c)) : -1;
-            const leftCageIdx = c > 0 ? cages.findIndex(cg => cg.cells.some(cell => cell.r === r && cell.c === c - 1)) : -1;
-            const rightCageIdx = c < 8 ? cages.findIndex(cg => cg.cells.some(cell => cell.r === r && cell.c === c + 1)) : -1;
+      let stateClass = '';
+      if (isSelected) {
+        stateClass = 'sudoku-cell-selected bg-[var(--cell-selected-bg)] text-[var(--text-on-gold)] font-black shadow-lg ring-2 ring-[var(--accent-gold-bright)] z-10';
+      } else {
+        stateClass = `${bgStyle} ${textColor} cursor-pointer`;
+      }
 
-            const cageFrame = document.createElement('div');
-            let frameBorders = 'pointer-events-none absolute inset-[2px] z-5 ';
+      const { borderRight, borderBottom } = getIrregularBorders(r, c, variant, regionMap);
+      const newClassName = `w-full h-full min-w-0 min-h-0 box-border border border-[var(--border-subtle)] flex items-center justify-center text-lg select-none cursor-pointer transition-colors duration-150 ease-out relative ${stateClass} ${borderRight} ${borderBottom}`;
 
-            if (topCageIdx !== myCageIdx) frameBorders += 'border-t border-dashed border-[var(--accent-gold)] ';
-            if (bottomCageIdx !== myCageIdx) frameBorders += 'border-b border-dashed border-[var(--accent-gold)] ';
-            if (leftCageIdx !== myCageIdx) frameBorders += 'border-l border-dashed border-[var(--accent-gold)] ';
-            if (rightCageIdx !== myCageIdx) frameBorders += 'border-r border-dashed border-[var(--accent-gold)] ';
+      if (cell.className !== newClassName) {
+        cell.className = newClassName;
+      }
 
-            cageFrame.className = frameBorders;
-            cell.appendChild(cageFrame);
-          }
-        }
+      let innerHTML = specialBadgeHTML;
 
-        // Killer Sudoku kafes toplamı rozeti (Sol Üst Hücre)
-        const cageSum = cageMap.get(`${r}_${c}`);
-        if (variant === 'killer' && cageSum !== undefined) {
-          const cageBadge = document.createElement('span');
-          cageBadge.className = "absolute top-[2px] left-[3px] text-[8px] font-mono font-black text-[var(--accent-gold)] leading-none pointer-events-none z-10";
-          cageBadge.innerText = cageSum.toString();
-          cell.appendChild(cageBadge);
-        }
+      const frameBorders = getKillerFrameBorders(r, c, variant, cages);
+      if (frameBorders) {
+        innerHTML += `<div class="${frameBorders}"></div>`;
+      }
 
-        const cellNotes = notesBoard ? notesBoard[r][c] : undefined;
-        if (val === 0 && cellNotes && cellNotes.size > 0) {
-          const notesDiv = document.createElement('div');
-          notesDiv.className = "grid grid-cols-3 gap-0 w-full h-full p-0.5 pointer-events-none text-[8px] font-mono leading-none text-[var(--text-secondary)] font-bold items-center justify-center text-center";
-          notesDiv.innerHTML = [1,2,3,4,5,6,7,8,9].map(n => `<div>${cellNotes.has(n) ? (variant === 'wordoku' ? wordokuLetters[n - 1] : n) : ''}</div>`).join('');
-          cell.appendChild(notesDiv);
-        } else if (val !== 0) {
-          const textSpan = document.createElement('span');
-          if (variant === 'killer' && cageSum !== undefined) {
-            textSpan.className = "mt-1.5 text-base";
-          }
-          textSpan.innerText = variant === 'wordoku' ? wordokuLetters[val - 1] : val.toString();
-          cell.appendChild(textSpan);
-        }
+      const cageSum = cageMap.get(`${r}_${c}`);
+      if (variant === 'killer' && cageSum !== undefined) {
+        innerHTML += `<span class="absolute top-[2px] left-[3px] text-[8px] font-mono font-black text-[var(--accent-gold)] leading-none pointer-events-none z-10">${cageSum}</span>`;
+      }
 
-        cell.onclick = () => onCellClick(r, c);
-        boardEl.appendChild(cell);
-      });
-    });
-    // Vektörel Çözücü Işınları Katmanı (Raycasting Visualizer)
+      const cellNotes = notesBoard ? notesBoard[r][c] : undefined;
+      if (val === 0 && cellNotes && cellNotes.size > 0) {
+        const notesHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<div>${cellNotes.has(n) ? getWordokuLetter(n) : ''}</div>`).join('');
+        innerHTML += `<div class="grid grid-cols-3 gap-0 w-full h-full p-0.5 pointer-events-none text-[8px] font-mono leading-none text-[var(--text-secondary)] font-bold items-center justify-center text-center">${notesHTML}</div>`;
+      } else if (val !== 0) {
+        const textLabel = variant === 'wordoku' ? getWordokuLetter(val) : val.toString();
+        const textClass = (variant === 'killer' && cageSum !== undefined) ? 'mt-1.5 text-base' : '';
+        innerHTML += `<span class="${textClass}">${textLabel}</span>`;
+      }
+
+      if (cell.innerHTML !== innerHTML) {
+        cell.innerHTML = innerHTML;
+      }
+    }
+
     const existingSvg = boardEl.querySelector('#hint-raycast-overlay');
     if (existingSvg) existingSvg.remove();
 
@@ -274,7 +232,6 @@ export const boardUI = {
       }
       boardEl.appendChild(svg);
     }
-
   },
 
   renderNumpad(
@@ -285,6 +242,25 @@ export const boardUI = {
   ) {
     const grid = document.getElementById('numpad-grid');
     if (!grid) return;
+
+    activeNumpadClickHandler = onNumberClick;
+
+    if (grid.dataset.delegated !== '1') {
+      grid.dataset.delegated = '1';
+      grid.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest('[data-numpad-num]') as HTMLElement | null;
+        if (btn && activeNumpadClickHandler) {
+          const numStr = btn.getAttribute('data-numpad-num');
+          if (numStr) {
+            const num = parseInt(numStr, 10);
+            if (num >= 1 && num <= 9) {
+              SoundManager.vibrate(10);
+              activeNumpadClickHandler(num);
+            }
+          }
+        }
+      });
+    }
 
     let row1 = document.getElementById('numpad-row-1');
     let row2 = document.getElementById('numpad-row-2');
@@ -298,50 +274,45 @@ export const boardUI = {
       row2 = document.getElementById('numpad-row-2');
     }
 
-    if (row1) row1.innerHTML = '';
-    if (row2) row2.innerHTML = '';
-
-    const wordokuLetters = ['A','B','C','D','E','F','G','H','I'];
-
     [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(num => {
-        const label = isWordoku ? wordokuLetters[num - 1] : num.toString();
-        const remaining = remainingCounts ? remainingCounts.get(num) ?? 9 : 9;
-        const isCompleted = remaining <= 0;
-        const isSelected = selectedNum === num;
+      const label = isWordoku ? getWordokuLetter(num) : num.toString();
+      const remaining = remainingCounts ? remainingCounts.get(num) ?? 9 : 9;
+      const isCompleted = remaining <= 0;
+      const isSelected = selectedNum === num;
 
-        const btn = document.createElement('button');
-        btn.type = "button";
+      const targetRow = num <= 5 ? row1 : row2;
+      if (!targetRow) return;
+
+      let btn = targetRow.querySelector(`button[data-numpad-num="${num}"]`) as HTMLButtonElement | null;
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.type = 'button';
         btn.setAttribute('data-numpad-num', num.toString());
-        let btnClasses = 'min-h-[48px] py-1.5 px-2 rounded-2xl font-black text-base flex flex-col items-center justify-center relative select-none ';;
+        targetRow.appendChild(btn);
+      }
 
-        if (isCompleted) {
-          btnClasses += 'opacity-30 pointer-events-none cursor-not-allowed spatial-inner-panel text-[var(--text-secondary)] border border-[var(--border-subtle)]';
-        } else if (isSelected) {
-          btnClasses += 'panel-tactile !bg-[var(--accent-gold)]/20 text-[var(--accent-gold-bright)] !border-[var(--accent-gold)] ring-1 ring-[var(--accent-gold)] shadow-lg z-10 cursor-pointer transform translate-y-[2px]';
-        } else {
-          btnClasses += 'panel-tactile text-[var(--text-primary)] cursor-pointer';
-        }
+      let btnClasses = 'min-h-[48px] py-1.5 px-2 rounded-2xl font-black text-base flex flex-col items-center justify-center relative select-none ';
 
+      if (isCompleted) {
+        btnClasses += 'opacity-30 pointer-events-none cursor-not-allowed spatial-inner-panel text-[var(--text-secondary)] border border-[var(--border-subtle)]';
+      } else if (isSelected) {
+        btnClasses += 'panel-tactile !bg-[var(--accent-gold)]/20 text-[var(--accent-gold-bright)] !border-[var(--accent-gold)] ring-1 ring-[var(--accent-gold)] shadow-lg z-10 cursor-pointer transform translate-y-[2px]';
+      } else {
+        btnClasses += 'panel-tactile text-[var(--text-primary)] cursor-pointer';
+      }
+
+      if (btn.className !== btnClasses) {
         btn.className = btnClasses;
+      }
 
-        btn.innerHTML = `
-          <span class="pointer-events-none text-base sm:text-lg font-black leading-none">${label}</span>
-          <span class="absolute bottom-1 right-1.5 text-[8.5px] font-mono font-black pointer-events-none leading-none px-1 py-0.5 rounded ${isCompleted ? 'text-amber-400 bg-amber-500/20 border border-amber-400/40' : 'text-[var(--accent-gold)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)]'}">${isCompleted ? '✓' : remaining}</span>
-        `;
-        btn.onclick = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          SoundManager.vibrate(10);
-          onNumberClick(num);
-        };
+      const innerHTML = `
+        <span class="pointer-events-none text-base sm:text-lg font-black leading-none">${label}</span>
+        <span class="absolute bottom-1 right-1.5 text-[8.5px] font-mono font-black pointer-events-none leading-none px-1 py-0.5 rounded ${isCompleted ? 'text-amber-400 bg-amber-500/20 border border-amber-400/40' : 'text-[var(--accent-gold)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)]'}">${isCompleted ? '✓' : remaining}</span>
+      `;
 
-        if (num <= 5 && row1) {
-          row1.appendChild(btn);
-        } else if (row2) {
-          row2.appendChild(btn);
-        } else {
-          grid.appendChild(btn);
-        }
+      if (btn.innerHTML !== innerHTML) {
+        btn.innerHTML = innerHTML;
+      }
     });
   },
 
@@ -402,7 +373,6 @@ export const boardUI = {
         relicPill.classList.add('hidden');
       }
     }
-
 
     this.updateMechanicsLiveTimers(state, timeElapsedSec);
 
@@ -572,6 +542,7 @@ export const boardUI = {
     } else {
       momentumPill.classList.add('hidden');
     }
+
     const boardEl = document.getElementById('sudoku-grid');
     if (boardEl) {
       if (isSparkActive) {
