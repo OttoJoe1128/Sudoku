@@ -226,9 +226,9 @@ export function setupCustomTimeButtons(): void {
       if (!b) return;
       const bSec = parseInt(b.getAttribute('data-time') || '0');
       if (bSec === sec) {
-        b.className = "custom-time-btn flex-1 py-1.5 rounded-xl font-black text-[10px] transition-all bg-[var(--bg-card)] text-[var(--accent-gold)] border border-[var(--border-strong)] shadow-sm flex items-center justify-center gap-1";
+        b.className = "custom-time-btn flex-1 min-h-[44px] py-2 rounded-xl font-black text-xs bg-[var(--surface-pill-active)] text-[var(--text-on-pill-active)] border border-[var(--accent-gold)] shadow-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer";
       } else {
-        b.className = "custom-time-btn flex-1 py-1.5 rounded-xl font-bold text-[10px] transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-transparent flex items-center justify-center gap-1";
+        b.className = "custom-time-btn flex-1 min-h-[44px] py-2 rounded-xl font-bold text-xs bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent flex items-center justify-center gap-1.5 transition-all cursor-pointer";
       }
     });
 
@@ -288,9 +288,9 @@ export function initModalsController(callbacks: {
         const btn = document.getElementById(`btn-variant-${other}`);
         if (btn) {
           if (other === v) {
-            btn.className = "custom-variant-btn p-2 rounded-xl bg-[var(--bg-card)] text-[var(--accent-gold)] border border-[var(--border-strong)] shadow-sm flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform";
+            btn.className = "custom-variant-btn min-h-[52px] p-2 rounded-xl bg-[var(--surface-pill-active)] text-[var(--text-on-pill-active)] border border-[var(--accent-gold)] shadow-md flex flex-col items-center justify-center gap-1 transition-all cursor-pointer";
           } else {
-            btn.className = "custom-variant-btn p-2 rounded-xl bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform";
+            btn.className = "custom-variant-btn min-h-[52px] p-2 rounded-xl bg-[var(--surface-pill)] text-[var(--text-secondary)] border border-transparent hover:border-[var(--border-subtle)] hover:text-[var(--text-primary)] flex flex-col items-center justify-center gap-1 transition-all cursor-pointer";
           }
         }
       });
