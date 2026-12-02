@@ -61,28 +61,28 @@ export const coreUI = {
         </div>
 
         <!-- Sabit Global Üst Kontrol Çubuğu (Tüm Ekranlarda Görünür - Cinematic Spatial Header) -->
-        <div id="global-utility-bar" class="w-full border-b border-white/10 px-3.5 py-1.5 flex justify-between items-center z-50 shrink-0 min-h-10 box-border relative overflow-hidden spatial-hud-bar rounded-none transition-all duration-300 bg-[#0E1729]/95" style="padding-top: max(env(safe-area-inset-top, 0px), 0.375rem);">
+        <div id="global-utility-bar" class="w-full border-b border-white/10 px-3.5 py-1.5 flex justify-between items-center z-50 shrink-0 min-h-12 box-border relative overflow-hidden spatial-hud-bar rounded-none transition-all duration-300 bg-[#0E1729]/95" style="padding-top: max(env(safe-area-inset-top, 0px), 8px);">
             <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-44 h-8 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none z-0"></div>
 
             <div class="flex items-center gap-2 z-10">
                 <!-- Ses Aç / Kapa Düğmesi -->
-                <button id="btn-sound-toggle" title="Ses Aç / Kapa" data-i18n-title="tooltip_sound_toggle" class="border-0 bg-transparent text-[var(--accent-gold)] px-2.5 py-1 rounded-none active:scale-95 transition-all flex items-center justify-center text-xs cursor-pointer shadow-sm">
+                <button id="btn-sound-toggle" title="Ses Aç / Kapa" data-i18n-title="tooltip_sound_toggle" class="min-w-[48px] min-h-[48px] border-0 bg-transparent text-[var(--accent-gold)] px-3 py-2 rounded-xl active:scale-95 transition-all flex items-center justify-center text-xs cursor-pointer shadow-sm">
                     ${Icons.volumeOn}
                 </button>
                 <!-- İnteraktif Rehber (?) Düğmesi -->
-                <button id="btn-open-help" title="Nasıl Oynanır?" data-i18n-title="tooltip_how_to_play" class="border-0 bg-transparent text-[var(--accent-gold-bright)] px-2.5 py-1 rounded-none active:scale-95 transition-all flex items-center justify-center text-xs font-black cursor-pointer shadow-sm">
+                <button id="btn-open-help" title="Nasıl Oynanır?" data-i18n-title="tooltip_how_to_play" class="min-w-[48px] min-h-[48px] border-0 bg-transparent text-[var(--accent-gold-bright)] px-3 py-2 rounded-xl active:scale-95 transition-all flex items-center justify-center text-sm font-black cursor-pointer shadow-sm">
                     ?
                 </button>
             </div>
             <div class="flex items-center gap-2 z-10">
                 <!-- Dil Seçici (TR | EN) -->
-                <button id="btn-lang-toggle" title="Dil / Language" data-i18n-title="tooltip_lang_toggle" class="border-0 bg-transparent px-2.5 py-1 rounded-none text-[10px] font-mono font-black tracking-wider flex items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer shadow-sm">
+                <button id="btn-lang-toggle" title="Dil / Language" data-i18n-title="tooltip_lang_toggle" class="min-w-[48px] min-h-[48px] border-0 bg-transparent px-3 py-2 rounded-xl text-xs font-mono font-black tracking-wider flex items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer shadow-sm">
                     <span id="lang-opt-tr" class="text-[var(--accent-gold)]">TR</span>
                     <span class="text-[var(--text-secondary)] opacity-50">|</span>
                     <span id="lang-opt-en" class="text-[var(--text-secondary)]">EN</span>
                 </button>
                 <!-- Tema Seçici (Gündüz | Gece) -->
-                <button id="btn-theme-toggle" title="Gündüz / Gece Teması" data-i18n-title="tooltip_theme_toggle" class="border-0 bg-transparent px-2.5 py-1 rounded-none flex items-center justify-center gap-1.5 active:scale-95 transition-all text-xs cursor-pointer shadow-sm">
+                <button id="btn-theme-toggle" title="Gündüz / Gece Teması" data-i18n-title="tooltip_theme_toggle" class="min-w-[48px] min-h-[48px] border-0 bg-transparent px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 active:scale-95 transition-all text-xs cursor-pointer shadow-sm">
                     <span id="theme-opt-day" class="text-[var(--accent-gold)] flex items-center">${Icons.sun}</span>
                     <span class="text-[var(--text-secondary)] opacity-40 text-[9px]">|</span>
                     <span id="theme-opt-night" class="text-[var(--text-secondary)] opacity-50 flex items-center">${Icons.moon}</span>

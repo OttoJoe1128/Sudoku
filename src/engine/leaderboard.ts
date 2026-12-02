@@ -119,7 +119,7 @@ export const Leaderboard = {
   },
 
   async fetchTopPlayers(sortBy: 'level' | 'gold' | 'pvp_mmr' | 'bot_mmr' = 'level'): Promise<Player[]> {
-    if (typeof process !== 'undefined' && process.env?.NODE_ENV === 'test') {
+    if (typeof globalThis !== 'undefined' && (globalThis as any).process?.env?.VITEST) {
       return this.getCachedPlayers(sortBy);
     }
     try {

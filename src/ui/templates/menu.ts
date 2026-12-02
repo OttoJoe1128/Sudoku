@@ -6,7 +6,7 @@ import { renderBentoGridModes } from '../components/menu/BentoGridModes';
 import { renderSlideDrawerMenu } from '../components/menu/SlideDrawerMenu';
 
 export const menuTemplate = `
-<div id="view-menu" class="flex-1 flex flex-col p-2.5 sm:p-3.5 gap-2 overflow-y-auto hidden-scrollbar relative justify-start h-full font-sans select-none pb-8" style="padding-top: max(env(safe-area-inset-top, 0px), 0.75rem);">
+<div id="view-menu" class="flex-1 flex flex-col px-4 gap-3 sm:gap-4 overflow-y-auto hidden-scrollbar relative justify-start h-full font-sans select-none safe-pt" style="padding-bottom: calc(max(var(--safe-bottom, 0px), 16px) + 84px);">
 
     ${renderSlideDrawerMenu()}
     ${renderHeaderStatusMatrix()}

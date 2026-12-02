@@ -1,15 +1,11 @@
 import { renderCustomButton } from '../core/CustomButton';
 
 export function renderHeroAdventureCard(): string {
-  // Tamamen Yeni, Yatay (LiveOps Promo benzeri) Banner Mimarisi
-  // Testler için ID'ler korundu:
-  // btn-quick-play, quick-play-title, quick-play-subtitle, hero-energy-badge, quick-play-progress-bar
-
   return `
     <!-- KATMAN 2: YATAY SİNEMATİK MACERA & HARİTA BANNERI (Edge-to-Edge) -->
     <div class="w-full flex flex-col shrink-0 my-1">
 
-        <button id="btn-quick-play" class="w-full panel-tactile sm:rounded-2xl p-3 flex justify-between items-center cursor-pointer relative overflow-hidden group text-left -mx-2.5 sm:mx-0 px-5 sm:px-4 border border-[var(--accent-gold)]/40 shadow-xl" style="width: calc(100% + 1.25rem); max-width: none; border-left: none; border-right: none;">
+        <button id="btn-quick-play" class="w-full min-h-[64px] panel-tactile sm:rounded-2xl p-4 flex justify-between items-center cursor-pointer relative overflow-hidden group text-left -mx-2.5 sm:mx-0 px-5 sm:px-4 border border-[var(--accent-gold)]/40 shadow-xl" style="width: calc(100% + 1.25rem); max-width: none; border-left: none; border-right: none;">
 
             <!-- Canlı Diorama Arka Planı -->
             <img src="/assets/menu/bg_hero.png" alt="Hero Background" class="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-700 pointer-events-none" onerror="this.src='/assets/menu/bg_hero.svg'">
@@ -23,8 +19,8 @@ export function renderHeroAdventureCard(): string {
             <div class="flex flex-col justify-center z-10 w-2/3 pr-2 py-1">
                 <!-- Üst Bilgi (Aktif Görev) -->
                 <div class="flex items-center gap-1.5 min-w-0 mb-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-gold)] shadow-[0_0_6px_var(--accent-gold)] animate-pulse shrink-0"></span>
-                    <span class="text-[10px] sm:text-[11px] font-black text-[var(--accent-cyan)] truncate uppercase tracking-widest drop-shadow-md" data-i18n="menu_active_mission">AKTİF GÖREV</span>
+                    <span class="w-2 h-2 rounded-full bg-[var(--accent-gold)] shadow-[0_0_6px_var(--accent-gold)] animate-pulse shrink-0"></span>
+                    <span class="text-xs font-black text-[var(--accent-cyan)] truncate uppercase tracking-widest drop-shadow-md" data-i18n="menu_active_mission">AKTİF GÖREV</span>
                 </div>
 
                 <!-- Ana Başlık (YENİ OYUN / YOLCULUĞA DEVAM ET) -->
@@ -34,7 +30,7 @@ export function renderHeroAdventureCard(): string {
 
                 <!-- Alt Bilgi Kapsülü (Seviye • Disiplin • Zaman) -->
                 <div class="flex flex-wrap gap-1">
-                    <span id="quick-play-subtitle" class="text-[10px] sm:text-xs font-bold text-amber-50/90 bg-[#0E1729]/95 px-2 py-0.5 rounded border border-white/10 shadow-inner drop-shadow truncate">
+                    <span id="quick-play-subtitle" class="text-xs font-bold text-amber-50 bg-[#0E1729]/95 px-2.5 py-1 rounded border border-white/10 shadow-inner drop-shadow truncate">
                         Seviye 1 • Klasik
                     </span>
                 </div>
@@ -45,7 +41,7 @@ export function renderHeroAdventureCard(): string {
             <div class="z-10 bg-[#070D19]/90 p-2 rounded-xl border border-[var(--accent-gold)]/30 shadow-lg transform rotate-2 group-hover:rotate-0 transition-transform flex flex-col items-center gap-1.5 shrink-0 min-w-[70px]">
 
                 <!-- Enerji Rozeti -->
-                <div id="hero-energy-badge" class="text-[var(--accent-gold)] text-[10px] font-mono font-black flex items-center justify-center text-center leading-none">
+                <div id="hero-energy-badge" class="text-[var(--accent-gold)] text-xs font-mono font-black flex items-center justify-center text-center leading-none">
                     ⚡ <span class="text-white drop-shadow ml-0.5">Enerji</span>
                 </div>
 
