@@ -3,7 +3,6 @@ import { t } from '../../../i18n/translations';
 import { SeasonalUI } from '../../modules/seasonalUI';
 import { Icons } from '../../../design/icons';
 
-
 export function renderMiniStampsGridHTML(seasonId: SeasonId): string {
   const collectedStamps = SeasonalEventManager.getCollectedStamps(seasonId);
   return Array.from({ length: 9 }, (_, i) => {
@@ -14,7 +13,7 @@ export function renderMiniStampsGridHTML(seasonId: SeasonId): string {
     return `
       <div class="stamp-wrapper w-6 h-6 sm:w-7 sm:h-7 shrink-0 ${isUnlocked ? '' : 'grayscale opacity-50'}">
         <div class="stamp-paper">
-            ${isUnlocked ? `<img src="${src}" onerror="this.onerror=null; this.src='${fallbackSrc}'; this.onerror=function(){this.outerHTML='<span class=\\'text-amber-400 font-mono text-xs font-black\\'>${i + 1}</span>'};">` : '🔒'}
+            ${isUnlocked ? `<img src="${src}" onerror="this.onerror=null; this.src='${fallbackSrc}'; this.onerror=function(){this.outerHTML='<span class=\\'text-[var(--accent-gold-text)] font-mono text-xs font-black\\'>${i + 1}</span>'};">` : '🔒'}
             ${isUnlocked ? '<div class="stamp-foil"></div>' : ''}
         </div>
       </div>
@@ -44,19 +43,19 @@ export function renderLiveOpsPromoCard(): string {
             <div class="flex flex-col justify-center z-10 w-1/2 pr-2">
                 <div class="flex items-center gap-1.5 min-w-0 mb-1">
                     <img src="/logo.png" alt="Logo" class="w-4 h-4 rounded-sm shadow-sm" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'16\\' height=\\'16\\'><rect width=\\'100%\\' height=\\'100%\\' fill=\\'#C89B3C\\'/></svg>'">
-                    <span id="menu-season-pill-text" class="text-xs font-black text-[var(--accent-gold-bright)] truncate uppercase tracking-widest drop-shadow-md" data-i18n="${currentSeason.nameKey}">${t(currentSeason.nameKey)}</span>
+                    <span id="menu-season-pill-text" class="text-xs font-black text-[var(--accent-gold-text)] truncate uppercase tracking-widest drop-shadow-md" data-i18n="${currentSeason.nameKey}">${t(currentSeason.nameKey)}</span>
                 </div>
 
                 <span id="menu-season-stamps-count" class="text-xs font-bold text-[var(--text-secondary)] mb-1">${t('season_stamps_progress', { current: collectedStamps.length })}</span>
 
                 <div class="flex flex-wrap gap-1.5 mt-1">
-                    <span class="text-xs font-mono font-black bg-[#0E1729]/95 text-[var(--accent-gold)] px-2 py-0.5 rounded border border-[var(--border-subtle)] drop-shadow">+${currentSeason.rewardGold} ${Icons.coin}</span>
-                    <span class="text-xs font-mono font-black bg-[#0E1729]/95 text-[var(--accent-cyan)] px-2 py-0.5 rounded border border-cyan-500/30 drop-shadow">+${currentSeason.rewardCrystals} ${Icons.crystal}</span>
+                    <span class="text-xs font-mono font-black bg-[var(--surface-pill)] text-[var(--accent-gold-text)] px-2 py-0.5 rounded border border-[var(--border-subtle)] drop-shadow">+${currentSeason.rewardGold} ${Icons.coin}</span>
+                    <span class="text-xs font-mono font-black bg-[var(--surface-pill)] text-[var(--accent-cyan)] px-2 py-0.5 rounded border border-cyan-500/30 drop-shadow">+${currentSeason.rewardCrystals} ${Icons.crystal}</span>
                 </div>
             </div>
 
             <!-- Görsel 3x3 Dinamik Pul Matrisi (Afişin Sağında) -->
-            <div class="z-10 bg-[#070D19]/90 p-2 rounded-xl border border-[var(--border-strong)] shadow-lg transform rotate-2 group-hover:rotate-0 transition-transform">
+            <div class="z-10 bg-[var(--surface-pill)] p-2 rounded-xl border border-[var(--border-strong)] shadow-lg transform rotate-2 group-hover:rotate-0 transition-transform">
                 <div id="menu-season-stamps-grid" class="grid grid-cols-3 gap-1 shrink-0">
                     ${miniStamps}
                 </div>

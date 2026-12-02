@@ -471,11 +471,16 @@
 
   --accent-gold: #EAB308;
   --accent-gold-bright: #FDE047;
+  --accent-gold-text: #FDE047;
   --accent-cyan: #14B8A6;
 
   --text-primary: #FEF9C3;
   --text-secondary: #D4B475;
   --text-on-gold: #1A1408;
+
+  --surface-pill: rgba(38, 29, 11, 0.82);
+  --surface-pill-active: rgba(234, 179, 8, 0.25);
+  --text-on-pill-active: #FEF9C3;
 
   --board-bg: #1A1408;
   --cell-bg: #2E230E;

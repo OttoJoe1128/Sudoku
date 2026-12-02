@@ -9,7 +9,7 @@ export function renderHeroAdventureCard(): string {
 
             <!-- Canlı Diorama Arka Planı -->
             <img src="/assets/menu/bg_hero.png" alt="Hero Background" class="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-700 pointer-events-none" onerror="this.src='/assets/menu/bg_hero.svg'">
-            <div class="absolute inset-0 bg-gradient-to-r from-[#070D19]/95 via-[#070D19]/75 to-transparent pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-[var(--bg-app)]/95 via-[var(--bg-app)]/75 to-transparent pointer-events-none"></div>
 
             <!-- Ambient Işımalar (Sağ tarafta yoğunlaşıyor) -->
             <div class="absolute top-0 right-0 w-48 h-full bg-gradient-to-l from-[var(--accent-gold)]/20 to-transparent mix-blend-overlay pointer-events-none"></div>
@@ -24,13 +24,13 @@ export function renderHeroAdventureCard(): string {
                 </div>
 
                 <!-- Ana Başlık (YENİ OYUN / YOLCULUĞA DEVAM ET) -->
-                <h3 id="quick-play-title" class="text-base sm:text-lg font-black text-white drop-shadow-lg leading-tight truncate mb-1.5 group-active:scale-[0.98] transition-transform origin-left">
+                <h3 id="quick-play-title" class="text-base sm:text-lg font-black text-[var(--text-primary)] drop-shadow-lg leading-tight truncate mb-1.5 group-active:scale-[0.98] transition-transform origin-left">
                     YENİ OYUN
                 </h3>
 
                 <!-- Alt Bilgi Kapsülü (Seviye • Disiplin • Zaman) -->
                 <div class="flex flex-wrap gap-1">
-                    <span id="quick-play-subtitle" class="text-xs font-bold text-amber-50 bg-[#0E1729]/95 px-2.5 py-1 rounded border border-white/10 shadow-inner drop-shadow truncate">
+                    <span id="quick-play-subtitle" class="text-xs font-bold text-[var(--text-primary)] bg-[var(--surface-pill)] px-2.5 py-1 rounded border border-[var(--border-subtle)] shadow-inner drop-shadow truncate">
                         Seviye 1 • Klasik
                     </span>
                 </div>
@@ -38,11 +38,11 @@ export function renderHeroAdventureCard(): string {
 
             <!-- SAĞ KATMAN: Görsel Vurgu (Enerji & Ok) -->
             <!-- Pul matrisi mantığıyla transform edilmiş şık cam blok -->
-            <div class="z-10 bg-[#070D19]/90 p-2 rounded-xl border border-[var(--accent-gold)]/30 shadow-lg transform rotate-2 group-hover:rotate-0 transition-transform flex flex-col items-center gap-1.5 shrink-0 min-w-[70px]">
+            <div class="z-10 bg-[var(--surface-pill)] p-2 rounded-xl border border-[var(--accent-gold)]/30 shadow-lg transform rotate-2 group-hover:rotate-0 transition-transform flex flex-col items-center gap-1.5 shrink-0 min-w-[70px]">
 
                 <!-- Enerji Rozeti -->
-                <div id="hero-energy-badge" class="text-[var(--accent-gold)] text-xs font-mono font-black flex items-center justify-center text-center leading-none">
-                    ⚡ <span class="text-white drop-shadow ml-0.5">Enerji</span>
+                <div id="hero-energy-badge" class="text-[var(--accent-gold-text)] text-xs font-mono font-black flex items-center justify-center text-center leading-none">
+                    ⚡ <span class="text-[var(--text-primary)] drop-shadow ml-0.5">Enerji</span>
                 </div>
 
                 <!-- Oyna/Devam İkonu -->

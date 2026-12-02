@@ -14,21 +14,20 @@ export interface CapsuleOptions {
 export function renderBadgeCapsule(opts: CapsuleOptions): string {
   const titleAttr = opts.title ? `title="${opts.title}"` : '';
   const i18nAttr = opts.i18nTitleKey ? `data-i18n-title="${opts.i18nTitleKey}"` : '';
-  const textClass = opts.textColorClass || 'text-[var(--accent-gold)]';
-  const borderClass = opts.borderColorClass || 'border-[var(--border-strong)]';
+  const textClass = opts.textColorClass || 'text-[var(--accent-gold-text)]';
+  const borderClass = opts.borderColorClass || 'border-[var(--border-subtle)]';
   const extra = opts.extraClasses || '';
 
   const innerHTML = `
-    <span>${opts.icon}</span>
-    <span id="${opts.valueId}" class="font-mono font-black text-xs">${opts.initialValue}</span>
+    <span class="flex items-center justify-center shrink-0">${opts.icon}</span>
+    <span id="${opts.valueId}" class="font-mono font-black text-xs leading-none">${opts.initialValue}</span>
   `;
 
   const tag = opts.isButton ? 'button' : 'div';
   const tagType = opts.isButton ? 'type="button"' : '';
-  const touchSizeClass = opts.isButton ? 'min-h-[48px] min-w-[48px]' : '';
 
   return `
-    <${tag} id="${opts.id}" ${tagType} ${titleAttr} ${i18nAttr} class="bg-[var(--bg-elevated)] ${textClass} font-mono font-black px-2 py-1 rounded-lg text-xs shadow-sm flex items-center justify-center gap-1 shrink-0 cursor-pointer active:scale-95 transition-transform ${touchSizeClass} ${borderClass} ${extra}">
+    <${tag} id="${opts.id}" ${tagType} ${titleAttr} ${i18nAttr} class="bg-[var(--surface-pill)] ${textClass} border ${borderClass} h-9 min-h-[36px] px-2.5 rounded-xl font-mono font-black text-xs shadow-sm flex items-center justify-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition-transform ${extra}">
       ${innerHTML}
     </${tag}>
   `;
