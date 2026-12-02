@@ -5,7 +5,7 @@ export function renderHeroAdventureCard(): string {
     <!-- KATMAN 2: YATAY SİNEMATİK MACERA & HARİTA BANNERI (Edge-to-Edge) -->
     <div class="w-full flex flex-col shrink-0 my-1">
 
-        <button id="btn-quick-play" class="w-full min-h-[64px] panel-tactile sm:rounded-2xl p-4 flex justify-between items-center cursor-pointer relative overflow-hidden group text-left -mx-2.5 sm:mx-0 px-5 sm:px-4 border border-[var(--accent-gold)]/40 shadow-xl" style="width: calc(100% + 1.25rem); max-width: none; border-left: none; border-right: none;">
+        <button id="btn-quick-play" class="w-full min-h-[64px] panel-tactile rounded-2xl p-4 flex justify-between items-center cursor-pointer relative overflow-hidden group text-left border border-[var(--accent-gold)]/40 shadow-xl">
 
             <!-- Canlı Diorama Arka Planı -->
             <img src="/assets/menu/bg_hero.png" alt="Hero Background" class="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-700 pointer-events-none" onerror="this.src='/assets/menu/bg_hero.svg'">

@@ -380,10 +380,10 @@ export const coreUI = {
 
     const toast = document.createElement('div');
     let bgClass = 'bg-[#0E1729]/95 text-white border-[var(--border-strong)]';
-    if (type === 'success') bgClass = 'bg-emerald-900/95 text-emerald-100 border-emerald-400/60';
-    if (type === 'error') bgClass = 'bg-rose-950/95 text-rose-100 border-rose-400/60';
+    if (type === 'success') bgClass = 'bg-emerald-950/95 text-emerald-50 border-emerald-400/80';
+    if (type === 'error') bgClass = 'bg-rose-950/95 text-rose-50 border-rose-400/80';
 
-    toast.className = `${bgClass} p-3.5 rounded-2xl shadow-2xl border text-xs font-bold flex items-center justify-between pointer-events-auto transition-all transform duration-300 translate-y-[-10px] opacity-0`;
+    toast.className = `${bgClass} p-4 min-h-[48px] rounded-2xl shadow-2xl border text-sm font-bold flex items-center justify-between pointer-events-auto transition-all transform duration-300 translate-y-[-10px] opacity-0`;
     toast.innerText = message;
 
     while (container.children.length >= 2) {

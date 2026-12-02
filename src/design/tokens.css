@@ -490,12 +490,15 @@
 
 .spatial-modal-backdrop {
   background: rgba(4, 9, 20, 0.94);
+  padding-top: max(var(--safe-top, 0px), 16px);
+  padding-bottom: max(var(--safe-bottom, 0px), 16px);
 }
 
 .spatial-modal-shell {
   background: var(--glass-bg);
   border: 1.5px solid var(--border-strong);
   box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.18);
+  max-height: 85dvh;
 }
 
 .spatial-inner-panel {
@@ -524,6 +527,8 @@
   color: var(--text-secondary);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   transition: all 0.15s ease;
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .spatial-close-btn:hover {
