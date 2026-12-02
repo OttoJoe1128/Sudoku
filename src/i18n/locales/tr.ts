@@ -4,7 +4,7 @@ export const tr: Record<string, string> = {
   menu_active_games_title: 'Aktif Oyunlarım',
   menu_active_games_count: 'Seviye {level} • {count} Aktif Oyun',
   menu_active_games_list_label: 'Aktif Oyunlarım ({count})',
-  menu_new_game_title: '+ Yeni Oyun',
+  menu_new_game_title: 'Yeni Oyun',
   menu_arena_card_title: 'Arena',
   menu_map_card_title: 'Macera Haritası',
   menu_new_game_sub: 'Kolay • Orta • Zor • 5 Mod',

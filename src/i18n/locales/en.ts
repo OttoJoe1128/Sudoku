@@ -4,7 +4,7 @@ export const en: Record<string, string> = {
   menu_active_games_title: 'Active Games',
   menu_active_games_count: 'Level {level} • {count} Active Games',
   menu_active_games_list_label: 'Active Games ({count})',
-  menu_new_game_title: '+ New Game',
+  menu_new_game_title: 'New Game',
   menu_arena_card_title: 'Arena',
   menu_map_card_title: 'Adventure Map',
   menu_new_game_sub: 'Easy • Medium • Hard • 5 Modes',
