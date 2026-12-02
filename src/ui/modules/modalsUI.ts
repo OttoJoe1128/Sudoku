@@ -43,6 +43,7 @@ import { SoundManager } from '../../engine/soundManager';
 import { escapeHTML, formatDisplayName } from '../../utils/sanitize';
 import { SavedGameRecord } from '../types';
 import { coreUI } from './coreUI';
+import { filterUnlockedBadges, getVariantSymbolInfoDef } from '../../engine/progressionHelpers';
 
 export const modalsUI = {
   toggleModal(id: string, show: boolean) {
@@ -143,7 +144,7 @@ export const modalsUI = {
       }
     }
 
-    const unlockedBadges = badges.filter(b => b.isUnlocked);
+    const unlockedBadges = filterUnlockedBadges(badges);
     if (badgesCountEl) badgesCountEl.innerText = `${unlockedBadges.length} / ${badges.length} ${t('menu_badges')}`;
 
     if (badgesPreviewEl) {
@@ -275,35 +276,7 @@ export const modalsUI = {
   },
 
   showVariantSymbolInfo(variant: SudokuVariant) {
-    const infoMap: Record<SudokuVariant, { title: string; desc: string; mult: string }> = {
-      classic: {
-        title: "Klasik Sudoku (3x3 Blok)",
-        desc: "Her satır, sütun ve 3x3 kutuda 1-9 arası rakamlar tekrarlanmadan yerleşir.",
-        mult: "1.0x Puan Çarpanı"
-      },
-      irregular: {
-        title: "Parçalı (Jigsaw) Sudoku",
-        desc: "3x3 kareler yerine asimetrik düzensiz yapboz bölgeleri bulunur. Her bölgede 1-9 tek bir kez yer alır.",
-        mult: "1.5x Puan Çarpanı"
-      },
-      killer: {
-        title: "Hesap (Killer) Sudoku",
-        desc: "Kafes köşesindeki hedef toplamı veren kombinasyonlar bulunur. Aynı kafeste rakam tekrar etmez.",
-        mult: "1.8x Puan Çarpanı"
-      },
-      wordoku: {
-        title: "Harfli (Wordoku) Sudoku",
-        desc: "Rakamlar yerine 'A-B-C-D-E-F-G-H-I' harfleri kullanılır. Harf matrisleri çözülür.",
-        mult: "1.2x Puan Çarpanı"
-      },
-      samurai: {
-        title: "Samurai (5-Grid) Sudoku",
-        desc: "5 adet birbiriyle kenetlenmiş 9x9 matris aynı anda çözülür. Kesişen köşeler ortak kullanılır.",
-        mult: "2.5x Puan Çarpanı"
-      }
-    };
-
-    const info = infoMap[variant] || infoMap.classic;
+    const info = getVariantSymbolInfoDef(variant);
     coreUI.showToast(`💠 ${info.title}\n${info.desc} (${info.mult})`, "info");
   }
 };

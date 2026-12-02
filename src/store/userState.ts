@@ -7,97 +7,28 @@ import {
   AbilityId,
   AbilityProgress,
   ECONOMY_CONFIG,
-  createDefaultAbilitiesState,
-  getAbilityDef,
   getAbilityCooldownMs,
   getUpgradeCost,
   computeLevelCrystalDelta
 } from '../engine/abilities';
 import { getMapGateDef, getMapGateKey } from '../engine/mapGates';
-import { RelicId, RELICS, isRelicUnlocked } from '../engine/relics';
+import { RelicId } from '../engine/relics';
+import {
+  isTestRuntime,
+  GameCategory,
+  CompletedByCategory,
+  GameCompletionDetails,
+  UserData,
+  ProfileStats,
+  VARIANT_MULTIPLIERS,
+  computeNextJourneyLevel,
+  calculatePlayerTitle,
+  formatTime
+} from './userTypes';
+import { userStorage } from './userStorage';
 
-const isTestRuntime = (): boolean =>
-  typeof globalThis !== 'undefined' && Boolean((globalThis as any).process?.env?.VITEST);
-
-export type GameCategory = 'map' | 'custom' | 'pvp' | 'ai';
-
-export interface CompletedByCategory {
-  map: number;
-  custom: number;
-  pvp: number;
-  ai: number;
-}
-
-export interface GameCompletionDetails {
-  level: number;
-  difficulty: 'basit' | 'orta' | 'zor';
-  variant?: SudokuVariant;
-  timeElapsed: number;
-  timeFormatted: string;
-  errors: number;
-  hintsUsed: number;
-  category?: GameCategory;
-}
-
-export interface UserData {
-  uid?: string;
-  username: string;
-  gold: number;
-  level: number;
-  avatar?: string;
-  title?: string;
-  duel_wins?: number;
-  duel_losses?: number;
-  duel_mmr?: number;
-  bot_mmr?: number;
-  notifications_enabled?: boolean;
-  onlineStatus?: 'available' | 'in_game' | 'in_duel';
-  lastSeenMs?: number;
-  best_basit?: number;
-  best_orta?: number;
-  best_zor?: number;
-  total_completed?: number;
-  variantScores?: Record<SudokuVariant, number>;
-  variantLevels?: Record<SudokuVariant, number>;
-}
-
-export interface ProfileStats {
-  uid?: string;
-  username: string;
-  level: number;
-  gold: number;
-  avatar: string;
-  title: string;
-  notificationsEnabled: boolean;
-  totalCompleted: number;
-  duelWins: number;
-  duelLosses: number;
-  duelMmr: number;
-  botMmr: number;
-  bestBasit?: number;
-  bestOrta?: number;
-  bestZor?: number;
-  bestBasitFormatted: string;
-  bestOrtaFormatted: string;
-  bestZorFormatted: string;
-  variantScores: Record<SudokuVariant, number>;
-  variantLevels: Record<SudokuVariant, number>;
-  dominantVariant: SudokuVariant;
-  hasRemoteDoc?: boolean;
-}
-
-export const VARIANT_MULTIPLIERS: Record<SudokuVariant, number> = {
-  classic: 1.0,
-  wordoku: 1.2,
-  irregular: 1.5,
-  killer: 1.8,
-  samurai: 2.5
-};
-
-export function computeNextJourneyLevel(completedLevel: number, currentVariantLevel: number): number {
-  const next = completedLevel >= currentVariantLevel ? completedLevel + 1 : currentVariantLevel;
-  return Math.min(1000, next);
-}
+export type { GameCategory, CompletedByCategory, GameCompletionDetails, UserData, ProfileStats };
+export { VARIANT_MULTIPLIERS, computeNextJourneyLevel };
 
 export const UserManager = {
   calculatePlayerTitle(
@@ -106,18 +37,7 @@ export const UserManager = {
     duelMmr: number = 1000,
     totalCompleted: number = 0
   ): string {
-    const tierProgress = level >= 701 ? (level - 701) : (level >= 301 ? (level - 301) : (level - 1));
-    const effectiveCompleted = Math.max(totalCompleted, Math.max(0, tierProgress));
-    const mmrBonus = Math.max(0, duelMmr - 1000) * 2;
-    const tierBonus = level >= 701 ? 120 : (level >= 301 ? 50 : 0);
-
-    const rankScore = (effectiveCompleted * 15) + (duelWins * 45) + mmrBonus + tierBonus;
-
-    if (rankScore >= 1500) return '🔥 Büyükusta';
-    if (rankScore >= 700) return '💎 Üstat';
-    if (rankScore >= 300) return '🥇 Zihin Ustası';
-    if (rankScore >= 100) return '🥈 Kaşif';
-    return '🥉 Çırak';
+    return calculatePlayerTitle(level, duelWins, duelMmr, totalCompleted);
   },
 
   async setPresence(status: 'available' | 'in_game' | 'in_duel'): Promise<void> {
@@ -137,9 +57,7 @@ export const UserManager = {
   },
 
   getVariantLevel(variant: SudokuVariant = 'classic'): number {
-    if (typeof localStorage === 'undefined') return 1;
-    const raw = localStorage.getItem(`sudoku_level_${variant}`);
-    return raw ? parseInt(raw) : (variant === 'classic' ? this.getCurrentLevel() : 1);
+    return userStorage.getVariantLevel(variant);
   },
 
   async updateVariantLevel(variant: SudokuVariant, newLevel: number, addedGold: number = 0): Promise<void> {
@@ -186,9 +104,7 @@ export const UserManager = {
   },
 
   getVariantScore(variant: SudokuVariant = 'classic'): number {
-    if (typeof localStorage === 'undefined') return 0;
-    const raw = localStorage.getItem(`sudoku_score_${variant}`);
-    return raw ? parseInt(raw) : 0;
+    return userStorage.getVariantScore(variant);
   },
 
   async updateVariantProgress(variant: SudokuVariant, level: number, pointsGained: number) {
@@ -234,43 +150,11 @@ export const UserManager = {
   },
 
   validateAndRepairLocalState(): void {
-    if (typeof localStorage === 'undefined') return;
-
-    (['classic', 'irregular', 'killer', 'wordoku', 'samurai'] as SudokuVariant[]).forEach(v => {
-      const raw = localStorage.getItem(`sudoku_level_${v}`);
-      let lvl = raw ? parseInt(raw) : (v === 'classic' ? this.getCurrentLevel() : 1);
-      if (isNaN(lvl) || lvl < 1) lvl = 1;
-      if (lvl > 1000) lvl = 1000;
-      localStorage.setItem(`sudoku_level_${v}`, lvl.toString());
-    });
-
-    const classicLvl = this.getVariantLevel('classic');
-    const currentLvl = this.getCurrentLevel();
-    const safeClassic = Math.max(1, Math.min(1000, Math.max(classicLvl, currentLvl)));
-    localStorage.setItem('sudoku_level', safeClassic.toString());
-    localStorage.setItem('sudoku_level_classic', safeClassic.toString());
-
-    let gold = parseInt(localStorage.getItem('sudoku_gold') || '100');
-    if (isNaN(gold) || gold < 0) gold = 0;
-    localStorage.setItem('sudoku_gold', gold.toString());
-
-    let totalComp = parseInt(localStorage.getItem('sudoku_total_completed') || '0');
-    if (isNaN(totalComp) || totalComp < 0) totalComp = 0;
-    localStorage.setItem('sudoku_total_completed', totalComp.toString());
+    userStorage.validateAndRepairLocalState();
   },
 
   getOfflineFallbackUser(): UserData | null {
-    this.validateAndRepairLocalState();
-    const localUsername = this.getUsername();
-    if (!localUsername) return null;
-    const level = this.getCurrentLevel();
-    return {
-      username: localUsername,
-      gold: this.getGold(),
-      level,
-      avatar: this.getAvatar(),
-      title: this.getTitle()
-    };
+    return userStorage.getOfflineFallbackUser();
   },
 
   async syncFullEconomyToCloud(): Promise<void> {
@@ -626,88 +510,13 @@ export const UserManager = {
     return null;
   },
 
-  getUsername(): string | null { if (typeof localStorage === 'undefined') return null; return localStorage.getItem('sudoku_username'); },
-  getGold(): number { if (typeof localStorage === 'undefined') return 100; return parseInt(localStorage.getItem('sudoku_gold') || '100'); },
-  getCurrentLevel(): number { if (typeof localStorage === 'undefined') return 1; return parseInt(localStorage.getItem('sudoku_level') || '1'); },
-
-  getDailyStreak(): number {
-    if (typeof localStorage === 'undefined') return 1;
-    const raw = localStorage.getItem('sudoku_daily_streak');
-    const val = raw ? parseInt(raw) : 1;
-    return isNaN(val) || val < 1 ? 1 : val;
-  },
-
-  getDailyStreakDates(): string[] {
-    if (typeof localStorage === 'undefined') return [];
-    try {
-      const raw = localStorage.getItem('sudoku_streak_dates');
-      const now = new Date();
-      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      if (!raw) {
-        localStorage.setItem('sudoku_streak_dates', JSON.stringify([todayStr]));
-        return [todayStr];
-      }
-      const arr = JSON.parse(raw);
-      if (!Array.isArray(arr) || !arr.includes(todayStr)) {
-        const safeArr = Array.isArray(arr) ? arr : [];
-        if (!safeArr.includes(todayStr)) safeArr.push(todayStr);
-        localStorage.setItem('sudoku_streak_dates', JSON.stringify(safeArr));
-        return safeArr;
-      }
-      return arr;
-    } catch {
-      return [];
-    }
-  },
-
-  updateDailyStreak(): number {
-    if (typeof localStorage === 'undefined') return 1;
-    const now = new Date();
-    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    const lastDate = localStorage.getItem('sudoku_last_streak_date');
-    this.getDailyStreakDates();
-
-    if (!lastDate) {
-      localStorage.setItem('sudoku_daily_streak', '1');
-      localStorage.setItem('sudoku_last_streak_date', todayStr);
-      return 1;
-    }
-
-    if (lastDate === todayStr) {
-      return this.getDailyStreak();
-    }
-
-    const yesterday = new Date(now);
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
-
-    let newStreak = 1;
-    if (lastDate === yesterdayStr) {
-      newStreak = this.getDailyStreak() + 1;
-    }
-
-    localStorage.setItem('sudoku_daily_streak', newStreak.toString());
-    localStorage.setItem('sudoku_last_streak_date', todayStr);
-    return newStreak;
-  },
-
-  isStreakBroken(): boolean {
-    if (typeof localStorage === 'undefined') return false;
-    const now = new Date();
-    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    const lastDate = localStorage.getItem('sudoku_last_streak_date');
-    if (!lastDate) return false;
-
-    if (lastDate === todayStr) return false;
-
-    const yesterday = new Date(now);
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
-
-    if (lastDate === yesterdayStr) return false;
-
-    return true;
-  },
+  getUsername(): string | null { return userStorage.getUsername(); },
+  getGold(): number { return userStorage.getGold(); },
+  getCurrentLevel(): number { return userStorage.getCurrentLevel(); },
+  getDailyStreak(): number { return userStorage.getDailyStreak(); },
+  getDailyStreakDates(): string[] { return userStorage.getDailyStreakDates(); },
+  updateDailyStreak(): number { return userStorage.updateDailyStreak(); },
+  isStreakBroken(): boolean { return userStorage.isStreakBroken(); },
 
   repairDailyStreak(): number {
     if (typeof localStorage === 'undefined') return this.getDailyStreak();
@@ -733,13 +542,7 @@ export const UserManager = {
   },
 
   getTemporaryAbilityInfo(): { id: AbilityId | null; endsAtMs: number } {
-    if (typeof localStorage === 'undefined') return { id: null, endsAtMs: 0 };
-    const id = localStorage.getItem('sudoku_temp_ability_id') as AbilityId | null;
-    const endsAt = parseInt(localStorage.getItem('sudoku_temp_ability_ends_at') || '0');
-    if (!id || isNaN(endsAt) || endsAt <= Date.now()) {
-      return { id: null, endsAtMs: 0 };
-    }
-    return { id, endsAtMs: endsAt };
+    return userStorage.getTemporaryAbilityInfo();
   },
 
   grantTemporaryAbilityReward(): { id: AbilityId; endsAtMs: number } {
@@ -764,82 +567,21 @@ export const UserManager = {
   },
 
   getCompletedByCategory(): CompletedByCategory {
-    const fallback: CompletedByCategory = { map: 0, custom: 0, pvp: 0, ai: 0 };
-    if (typeof localStorage === 'undefined') return fallback;
-
-    let catData: CompletedByCategory = fallback;
-    const rawCat = localStorage.getItem('sudoku_completed_by_category');
-    if (rawCat) {
-      try {
-        const parsed = JSON.parse(rawCat);
-        if (parsed && typeof parsed === 'object') {
-          catData = {
-            map: typeof parsed.map === 'number' ? parsed.map : 0,
-            custom: typeof parsed.custom === 'number' ? parsed.custom : 0,
-            pvp: typeof parsed.pvp === 'number' ? parsed.pvp : 0,
-            ai: typeof parsed.ai === 'number' ? parsed.ai : 0
-          };
-        }
-      } catch {
-        // ignore
-      }
-    }
-
-    const legacyTotal = parseInt(localStorage.getItem('sudoku_total_completed') || '0');
-    const catSum = catData.map + catData.custom + catData.pvp + catData.ai;
-
-    if (legacyTotal > catSum) {
-      catData.map += (legacyTotal - catSum);
-      try {
-        localStorage.setItem('sudoku_completed_by_category', JSON.stringify(catData));
-      } catch {
-        // ignore
-      }
-    }
-
-    return catData;
+    return userStorage.getCompletedByCategory();
   },
 
   incrementCompletedCategory(category: GameCategory = 'map'): number {
-    const cats = this.getCompletedByCategory();
-    cats[category] = (cats[category] || 0) + 1;
-    const newTotal = cats.map + cats.custom + cats.pvp + cats.ai;
-
-    if (typeof localStorage !== 'undefined') {
-      try {
-        localStorage.setItem('sudoku_completed_by_category', JSON.stringify(cats));
-        const legacyTotal = parseInt(localStorage.getItem('sudoku_total_completed') || '0');
-        const safeTotal = Math.max(legacyTotal, newTotal);
-        localStorage.setItem('sudoku_total_completed', safeTotal.toString());
-      } catch {
-        // ignore
-      }
-    }
-
-    return newTotal;
+    return userStorage.incrementCompletedCategory(category);
   },
 
   getTotalCompleted(): number {
-    const cats = this.getCompletedByCategory();
-    const sum = cats.map + cats.custom + cats.pvp + cats.ai;
-    if (typeof localStorage === 'undefined') return sum;
-    const legacyTotal = parseInt(localStorage.getItem('sudoku_total_completed') || '0');
-    return Math.max(legacyTotal, sum);
+    return userStorage.getTotalCompleted();
   },
-  getAvatar(): string { if (typeof localStorage === 'undefined') return '🎮'; return localStorage.getItem('sudoku_avatar') || '🎮'; },
-  getTitle(): string {
-    const level = this.getCurrentLevel();
-    const totalCompleted = this.getTotalCompleted();
-    if (typeof localStorage === 'undefined') return this.calculatePlayerTitle(level, 0, 1000, totalCompleted);
-    return localStorage.getItem('sudoku_title') || this.calculatePlayerTitle(level, 0, 1000, totalCompleted);
-  },
-  getNotificationsEnabled(): boolean { if (typeof localStorage === 'undefined') return false; return localStorage.getItem('sudoku_notifications_enabled') === 'true'; },
 
-  saveNotificationsEnabled(enabled: boolean) {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem('sudoku_notifications_enabled', enabled ? 'true' : 'false');
-    }
-  },
+  getAvatar(): string { return userStorage.getAvatar(); },
+  getTitle(): string { return userStorage.getTitle(); },
+  getNotificationsEnabled(): boolean { return userStorage.getNotificationsEnabled(); },
+  saveNotificationsEnabled(enabled: boolean) { userStorage.saveNotificationsEnabled(enabled); },
 
   async saveUser(username: string): Promise<UserData> {
     const currentGold = this.getGold();
@@ -1188,9 +930,9 @@ export const UserManager = {
         duelLosses,
         duelMmr,
         botMmr,
-        bestBasitFormatted: this.formatTime(bestBasit),
-        bestOrtaFormatted: this.formatTime(bestOrta),
-        bestZorFormatted: this.formatTime(bestZor),
+        bestBasitFormatted: formatTime(bestBasit),
+        bestOrtaFormatted: formatTime(bestOrta),
+        bestZorFormatted: formatTime(bestZor),
         variantScores,
         variantLevels,
         dominantVariant
@@ -1268,9 +1010,9 @@ export const UserManager = {
       duelLosses,
       duelMmr,
       botMmr,
-      bestBasitFormatted: this.formatTime(bestBasit),
-      bestOrtaFormatted: this.formatTime(bestOrta),
-      bestZorFormatted: this.formatTime(bestZor),
+      bestBasitFormatted: formatTime(bestBasit),
+      bestOrtaFormatted: formatTime(bestOrta),
+      bestZorFormatted: formatTime(bestZor),
       variantScores,
       variantLevels,
       dominantVariant
@@ -1278,18 +1020,10 @@ export const UserManager = {
   },
 
   formatTime(seconds?: number): string {
-    if (typeof seconds !== 'number' || seconds <= 0) return '--:--';
-    const m = Math.floor(seconds / 60).toString().padStart(2, '0');
-    const s = (seconds % 60).toString().padStart(2, '0');
-    return `${m}:${s}`;
+    return formatTime(seconds);
   },
 
-  getCrystals(): number {
-    if (typeof localStorage === 'undefined') return 0;
-    const raw = localStorage.getItem('sudoku_crystals');
-    const parsed = raw ? parseInt(raw) : 0;
-    return isNaN(parsed) || parsed < 0 ? 0 : parsed;
-  },
+  getCrystals(): number { return userStorage.getCrystals(); },
 
   async addCrystals(amount: number): Promise<number> {
     if (amount <= 0) return this.getCrystals();
@@ -1334,22 +1068,8 @@ export const UserManager = {
     return true;
   },
 
-  getLevelCollectedCrystalsMap(): Record<string, number> {
-    try {
-      if (typeof localStorage === 'undefined') return {};
-      const raw = localStorage.getItem('sudoku_level_crystals');
-      if (!raw) return {};
-      const obj = JSON.parse(raw);
-      return typeof obj === 'object' && obj !== null ? obj : {};
-    } catch {
-      return {};
-    }
-  },
-
-  getLevelCollectedCrystals(variant: SudokuVariant, level: number): number {
-    const map = this.getLevelCollectedCrystalsMap();
-    return Math.max(0, Math.floor(map[`${variant}_${level}`] || 0));
-  },
+  getLevelCollectedCrystalsMap(): Record<string, number> { return userStorage.getLevelCollectedCrystalsMap(); },
+  getLevelCollectedCrystals(variant: SudokuVariant, level: number): number { return userStorage.getLevelCollectedCrystals(variant, level); },
 
   async recordLevelCrystals(
     variant: SudokuVariant,
@@ -1376,65 +1096,14 @@ export const UserManager = {
     return { delta, bestCollected, totalCrystals: this.getCrystals() };
   },
 
-  getUnlockedRelics(): RelicId[] {
-    const playerLevel = this.getCurrentLevel();
-    return RELICS.filter(r => isRelicUnlocked(r.id, playerLevel)).map(r => r.id);
-  },
+  getUnlockedRelics(): RelicId[] { return userStorage.getUnlockedRelics(); },
+  getEquippedRelic(): RelicId | null { return userStorage.getEquippedRelic(); },
+  equipRelic(id: RelicId | null): void { userStorage.equipRelic(id); },
+  getLevelBranchChoice(level: number): 'risk' | 'speed' { return userStorage.getLevelBranchChoice(level); },
+  setLevelBranchChoice(level: number, choice: 'risk' | 'speed'): void { userStorage.setLevelBranchChoice(level, choice); },
 
-  getEquippedRelic(): RelicId | null {
-    if (typeof localStorage === 'undefined') return 'golden_compass';
-    const raw = localStorage.getItem('sudoku_equipped_relic');
-    if (!raw) return 'golden_compass';
-    const unlocked = this.getUnlockedRelics();
-    return unlocked.includes(raw as RelicId) ? (raw as RelicId) : 'golden_compass';
-  },
-
-  equipRelic(id: RelicId | null): void {
-    if (typeof localStorage === 'undefined') return;
-    if (id) {
-      localStorage.setItem('sudoku_equipped_relic', id);
-    } else {
-      localStorage.removeItem('sudoku_equipped_relic');
-    }
-  },
-  getLevelBranchChoice(level: number): 'risk' | 'speed' {
-    if (typeof localStorage === 'undefined') return 'speed';
-    const choice = localStorage.getItem('sudoku_branch_' + level);
-    return choice === 'risk' ? 'risk' : 'speed';
-  },
-
-  setLevelBranchChoice(level: number, choice: 'risk' | 'speed'): void {
-    if (typeof localStorage === 'undefined') return;
-    localStorage.setItem('sudoku_branch_' + level, choice);
-  },
-
-
-  getAbilitiesState(): Record<AbilityId, AbilityProgress> {
-    try {
-      if (typeof localStorage === 'undefined') return createDefaultAbilitiesState();
-      const raw = localStorage.getItem('sudoku_abilities');
-      const defaults = createDefaultAbilitiesState();
-      if (!raw) return defaults;
-      const parsed = JSON.parse(raw);
-      if (typeof parsed !== 'object' || parsed === null) return defaults;
-      Object.keys(defaults).forEach(k => {
-        const id = k as AbilityId;
-        if (!parsed[id] || typeof parsed[id].level !== 'number') {
-          parsed[id] = defaults[id];
-        } else {
-          parsed[id].cooldownEndsAtMs = typeof parsed[id].cooldownEndsAtMs === 'number' ? parsed[id].cooldownEndsAtMs : 0;
-        }
-      });
-      return parsed;
-    } catch {
-      return createDefaultAbilitiesState();
-    }
-  },
-
-  getAbilityProgress(id: AbilityId): AbilityProgress {
-    const state = this.getAbilitiesState();
-    return state[id] || { level: 0, cooldownEndsAtMs: 0 };
-  },
+  getAbilitiesState(): Record<AbilityId, AbilityProgress> { return userStorage.getAbilitiesState(); },
+  getAbilityProgress(id: AbilityId): AbilityProgress { return userStorage.getAbilityProgress(id); },
 
   async saveAbilitiesState(state: Record<AbilityId, AbilityProgress>): Promise<void> {
     if (typeof localStorage !== 'undefined') {
@@ -1517,30 +1186,9 @@ export const UserManager = {
     return { ok: true };
   },
 
-  getClaimedMapGates(): string[] {
-    try {
-      if (typeof localStorage === 'undefined') return [];
-      const raw = localStorage.getItem('sudoku_claimed_gates');
-      if (!raw) return [];
-      const arr = JSON.parse(raw);
-      return Array.isArray(arr) ? arr : [];
-    } catch {
-      return [];
-    }
-  },
-
-  isMapGateClaimed(variant: SudokuVariant, gateLevel: number): boolean {
-    const key = getMapGateKey(variant, gateLevel);
-    return this.getClaimedMapGates().includes(key);
-  },
-
-  getBlockCollectedCrystals(variant: SudokuVariant, startLevel: number, endLevel: number): number {
-    let total = 0;
-    for (let lvl = startLevel; lvl <= endLevel; lvl++) {
-      total += this.getLevelCollectedCrystals(variant, lvl);
-    }
-    return total;
-  },
+  getClaimedMapGates(): string[] { return userStorage.getClaimedMapGates(); },
+  isMapGateClaimed(variant: SudokuVariant, gateLevel: number): boolean { return userStorage.isMapGateClaimed(variant, gateLevel); },
+  getBlockCollectedCrystals(variant: SudokuVariant, startLevel: number, endLevel: number): number { return userStorage.getBlockCollectedCrystals(variant, startLevel, endLevel); },
 
   async claimMapGate(
     variant: SudokuVariant,
