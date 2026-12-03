@@ -8,7 +8,7 @@ export const multiplayerModalTemplate = `
       <!-- Modal Üst Başlık & Kapat Butonu -->
       <div class="w-full flex justify-between items-center mb-4 z-10">
         <div class="flex items-center gap-2.5 text-left">
-          <div class="w-10 h-10 rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-xl shrink-0 shadow-inner">
+          <div class="flex items-center justify-center text-2xl shrink-0 drop-shadow-md">
             ⚔️
           </div>
           <div>
@@ -27,8 +27,8 @@ export const multiplayerModalTemplate = `
           <div class="absolute inset-0 bg-gradient-to-r from-[var(--bg-app)]/90 via-[var(--bg-app)]/75 to-transparent pointer-events-none"></div>
 
           <div class="flex items-center gap-3 z-10 min-w-0 flex-1">
-            <div class="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-500/40 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-110 transition-transform">
-              <svg class="w-5 h-5 text-[var(--accent-gold-bright)] drop-shadow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <div class="flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+              <svg class="w-7 h-7 text-[var(--accent-gold-bright)] drop-shadow-md" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
             </div>
             <div class="min-w-0 flex-1">
               <span class="text-sm font-black text-[var(--accent-gold-bright)] tracking-wide block drop-shadow-md truncate" data-i18n="menu_arena_card_title">Arena</span>
@@ -46,8 +46,8 @@ export const multiplayerModalTemplate = `
           <div class="absolute inset-0 bg-gradient-to-r from-[var(--bg-app)]/90 via-[var(--bg-app)]/75 to-transparent pointer-events-none"></div>
 
           <div class="flex items-center gap-3 z-10 min-w-0 flex-1">
-            <div class="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-110 transition-transform">
-              <span class="text-xl">⛩️</span>
+            <div class="flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+              <span class="text-2xl drop-shadow-md">⛩️</span>
             </div>
             <div class="min-w-0 flex-1">
               <span id="menu-clan-pill-text" class="text-sm font-black text-rose-400 tracking-wide block drop-shadow-md truncate" data-i18n="menu_clan_title">Klan Zindanı</span>
@@ -65,8 +65,8 @@ export const multiplayerModalTemplate = `
           <div class="absolute inset-0 bg-gradient-to-r from-[var(--bg-app)]/90 via-[var(--bg-app)]/75 to-transparent pointer-events-none"></div>
 
           <div class="flex items-center gap-3 z-10 min-w-0 flex-1">
-            <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-110 transition-transform">
-              <span class="text-xl">🏆</span>
+            <div class="flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+              <span class="text-2xl drop-shadow-md">🏆</span>
             </div>
             <div class="min-w-0 flex-1">
               <span class="text-sm font-black text-amber-400 tracking-wide block drop-shadow-md truncate" data-i18n="multiplayer_leagues_title">Ligler & Sıralama</span>

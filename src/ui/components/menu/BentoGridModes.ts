@@ -11,8 +11,8 @@ export function renderBentoGridModes(): string {
                 <div class="absolute inset-0 bg-gradient-to-r from-[var(--bg-app)]/90 via-[var(--bg-app)]/75 to-transparent pointer-events-none"></div>
 
                 <div class="flex items-center gap-3 z-10 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 border-0 flex items-center justify-center text-lg shadow-inner group-hover:scale-110 transition-transform shrink-0">
-                        🗺️
+                    <div class="flex items-center justify-center shrink-0 z-10 group-hover:scale-110 transition-transform">
+                        <span class="text-xl sm:text-2xl drop-shadow-md">🗺️</span>
                     </div>
                     <span class="text-sm font-black text-[var(--accent-gold-text)] tracking-wide drop-shadow-md truncate" data-i18n="menu_map_card_title">Macera Haritası</span>
                 </div>
@@ -25,8 +25,8 @@ export function renderBentoGridModes(): string {
                 <div class="absolute inset-0 bg-gradient-to-r from-[var(--bg-app)]/90 via-[var(--bg-app)]/75 to-transparent pointer-events-none"></div>
 
                 <div class="flex items-center gap-3 z-10 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border-0 flex items-center justify-center shrink-0 shadow-inner text-emerald-400 font-black text-sm group-hover:scale-110 transition-transform">
-                        +
+                    <div class="flex items-center justify-center shrink-0 z-10 group-hover:scale-110 transition-transform">
+                        <svg class="w-7 h-7 text-emerald-400 drop-shadow-md" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" d="M12 4v16m8-8H4"/></svg>
                     </div>
                     <span class="text-sm font-black text-emerald-400 tracking-wide drop-shadow-md truncate" data-i18n="menu_new_game_title">+ Yeni Oyun</span>
                 </div>
@@ -40,8 +40,8 @@ export function renderBentoGridModes(): string {
             <div class="absolute inset-0 bg-gradient-to-r from-[var(--bg-app)]/90 via-[var(--bg-app)]/75 to-transparent pointer-events-none"></div>
 
             <div class="flex items-center gap-3 z-10 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-rose-500/20 border-0 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-110 transition-transform text-lg">
-                    ⚔️
+                <div class="flex items-center justify-center shrink-0 z-10 group-hover:scale-110 transition-transform">
+                    <span class="text-xl sm:text-2xl drop-shadow-md">⚔️</span>
                 </div>
                 <div class="min-w-0 flex-1">
                     <span class="text-sm font-black text-rose-400 tracking-wide drop-shadow-md block truncate" data-i18n="menu_multiplayer_title">Çok Oyunculu</span>
