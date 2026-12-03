@@ -59,7 +59,11 @@ export function openAcademyLesson(regionId: number, isAutoIntro: boolean = false
     const regionIdStr = region.id.toString().padStart(2, '0');
     const slugs: Record<number, string> = { 1:'basics', 2:'singles', 3:'pairs', 4:'triples', 5:'xwing', 6:'ywing', 7:'swordfish', 8:'jellyfish', 9:'xywing', 10:'xyzwing', 11:'bug', 12:'ur', 13:'skyscrapers', 14:'kites', 15:'empty_rect', 16:'finned', 17:'sashimi', 18:'als', 19:'chain', 20:'master' };
     const slug = slugs[region.id] || 'basics';
+    coverImg.style.display = 'block';
     coverImg.src = `/assets/ui/regions/region_${regionIdStr}_${slug}.webp`;
+    coverImg.onerror = () => {
+      coverImg.style.display = 'none';
+    };
   }
 
   isSimulatingElimination = false;

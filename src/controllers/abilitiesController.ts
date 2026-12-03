@@ -29,6 +29,7 @@ export function updateCrystalDisplays(): void {
   const detailC = document.getElementById('ability-detail-crystal-balance');
   const detailG = document.getElementById('ability-detail-gold-balance');
   const vaultC = document.getElementById('crystal-vault-balance');
+  const menuC = document.getElementById('menu-crystal-count');
 
   if (mapC) mapC.innerText = c.toString();
   if (modalC) modalC.innerText = c.toString();
@@ -36,6 +37,7 @@ export function updateCrystalDisplays(): void {
   if (detailC) detailC.innerText = c.toString();
   if (detailG) detailG.innerText = g.toString();
   if (vaultC) vaultC.innerText = `${c} 💎`;
+  if (menuC) menuC.innerText = c.toString();
 }
 
 function getDailyAdCountInfo(): { count: number; left: number; todayStr: string } {

@@ -70,13 +70,6 @@ export function renderSlideDrawerMenu(): string {
                 <span class="font-black text-sm text-[var(--accent-gold-bright)] tracking-wide z-10 drop-shadow-md" data-i18n="menu_shop">Mağaza & Temalar</span>
             </button>
 
-            <div class="h-px w-full bg-[var(--border-subtle)]/80 my-1"></div>
-
-            <button id="btn-drawer-saved-games" class="w-full min-h-[48px] flex items-center gap-3.5 p-3.5 rounded-xl bg-[#131F37]/90 hover:bg-[#1C2C4E] border border-rose-500/40 hover:border-rose-400 active:scale-[0.98] transition-all cursor-pointer group text-left shadow-md hidden">
-                <span class="text-xl text-rose-400 group-hover:scale-110 transition-transform">${Icons.target}</span>
-                <span id="drawer-saved-games-count-label" class="font-black text-sm text-rose-300 tracking-wide" data-i18n="menu_active_games_title">Kayıtlı Oyunlarım</span>
-            </button>
-
             <!-- Hızlı Ayarlar (Dil, Ses ve Gece/Gündüz Tema Seçimi) -->
             <div class="mt-auto flex gap-2 pt-4 border-t border-[var(--border-subtle)] z-10">
                 <!-- Dil Seçici -->
