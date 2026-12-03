@@ -13,8 +13,8 @@ export const clanModalTemplate = `
                 <div id="clan-modal-icon" class="w-12 h-12 bg-rose-500/30 border border-rose-400/60 text-rose-400 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-1.5 shadow-xl animate-pulse">
                     ⛩️
                 </div>
-                <h3 id="clan-modal-name" class="text-lg font-black text-rose-400 drop-shadow mb-0.5" data-i18n="menu_clan_title">Clan Dungeon</h3>
-                <p id="clan-modal-desc" class="text-xs text-[var(--text-secondary)] drop-shadow font-medium" data-i18n="menu_clan_sub">Weekly Samurai Dungeon & Clan Rune Vault</p>
+                <h3 id="clan-modal-name" class="text-lg font-black text-rose-400 drop-shadow mb-0.5" data-i18n="menu_clan_title">Guild</h3>
+                <p id="clan-modal-desc" class="text-xs text-[var(--text-secondary)] drop-shadow font-medium" data-i18n="menu_clan_sub">Weekly Samurai Challenge & Guild Rune Vault</p>
             </div>
         </div>
 
@@ -70,7 +70,7 @@ export const clanModalTemplate = `
         <div id="clan-member-view" class="w-full flex flex-col gap-3 hidden">
             <!-- 3-Sekmeli Geçiş Barı -->
             <div class="flex p-1 bg-[var(--bg-elevated)] rounded-2xl border border-[var(--border-subtle)] gap-1">
-                <button id="clan-tab-dungeon" class="flex-1 py-2 rounded-xl text-xs font-black transition-all bg-[var(--accent-gold)] text-[var(--text-on-gold)] shadow-sm cursor-pointer" data-i18n="clan_tab_dungeon">Zindan</button>
+                <button id="clan-tab-dungeon" class="flex-1 py-2 rounded-xl text-xs font-black transition-all bg-[var(--accent-gold)] text-[var(--text-on-gold)] shadow-sm cursor-pointer" data-i18n="clan_tab_dungeon">Lonca</button>
                 <button id="clan-tab-members" class="flex-1 py-2 rounded-xl text-xs font-bold transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer" data-i18n="clan_tab_members">Üyeler</button>
                 <button id="clan-tab-manage" class="flex-1 py-2 rounded-xl text-xs font-bold transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer relative hidden flex items-center justify-center gap-1">
                     <span data-i18n="clan_tab_manage">Yönet</span>
@@ -83,7 +83,7 @@ export const clanModalTemplate = `
                 <!-- Rün Tozu Kapısı İlerlemesi -->
                 <div class="w-full spatial-inner-panel rounded-2xl p-3 text-center">
                     <div class="flex justify-between items-center mb-1">
-                        <span class="text-xs font-black uppercase text-[var(--accent-cyan)] tracking-wider" data-i18n="clan_gate_title">Dungeon Rune Gate</span>
+                        <span class="text-xs font-black uppercase text-[var(--accent-cyan)] tracking-wider" data-i18n="clan_gate_title">Guild Rune Gate</span>
                         <span id="clan-dust-progress-label" class="text-xs font-mono font-black text-[var(--accent-cyan)]">0 / 500 ✨</span>
                     </div>
                     <div class="w-full bg-[#070D19]/50 h-2 rounded-full overflow-hidden flex border border-[var(--border-subtle)] shadow-inner">
@@ -94,7 +94,7 @@ export const clanModalTemplate = `
                 <!-- Haftalık Canavar Durumu -->
                 <div class="w-full spatial-inner-panel border-rose-500/30 rounded-2xl p-3 text-center">
                     <div class="flex justify-between items-center mb-1">
-                        <span class="text-xs font-black uppercase text-rose-400 tracking-wider" data-i18n="clan_boss_title">Weekly Dungeon Boss</span>
+                        <span class="text-xs font-black uppercase text-rose-400 tracking-wider" data-i18n="clan_boss_title">Weekly Guild Goal</span>
                         <span id="clan-boss-hp-label" class="text-xs font-mono font-black text-[var(--accent-gold-text)]">5000 / 5000 HP</span>
                     </div>
                     <div class="w-full bg-[#070D19]/50 h-2.5 rounded-full overflow-hidden flex border border-rose-950/50 shadow-inner">

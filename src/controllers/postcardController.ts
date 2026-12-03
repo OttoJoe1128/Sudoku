@@ -11,7 +11,6 @@ import { UserManager } from '../store/userState';
 import { SeasonalUI } from '../ui/modules/seasonalUI';
 import { Icons } from '../design/icons';
 
-
 export function openPostcardModal(): void {
   UIManager.toggleModal('postcard-modal', true);
   applyStaticTranslations();
@@ -39,7 +38,7 @@ export function renderPostcardModalUI(): void {
   const overlay = document.getElementById('postcard-completed-overlay');
 
   if (titleEl) titleEl.innerText = t(currentSeason.nameKey);
-  if (subEl) subEl.innerText = `${remDays} Gün Kaldı • ${t(currentSeason.descKey)}`;
+  if (subEl) subEl.innerText = `${t('season_days_left', { days: remDays })} • ${t(currentSeason.descKey)}`;
 
   if (countLabel) countLabel.innerText = `${collected.length} / 9`;
   if (progressBar) progressBar.style.width = `${Math.min(100, Math.round((collected.length / 9) * 100))}%`;
@@ -64,11 +63,6 @@ export function renderPostcardModalUI(): void {
   const particlesContainer = document.getElementById('postcard-particles');
   if (particlesContainer) {
       particlesContainer.innerHTML = SeasonalUI.renderParticles();
-  }
-
-  const seasonIcon = document.getElementById('postcard-season-icon');
-  if (seasonIcon) {
-      seasonIcon.innerHTML = uiDef.stampIcon;
   }
 
   if (gridEl) {
@@ -126,9 +120,10 @@ export function renderPostcardModalUI(): void {
       claimBtn.setAttribute('disabled', 'true');
       claimBtn.className = 'w-full bg-[var(--bg-elevated)] text-[var(--text-secondary)] opacity-50 border border-[var(--border-subtle)] font-bold py-3 rounded-2xl text-xs cursor-not-allowed';
       claimBtn.innerText = t('season_reward_claimed');
+      claimBtn.onclick = null;
     } else if (isCompleted) {
       claimBtn.removeAttribute('disabled');
-      claimBtn.className = 'w-full bg-[var(--accent-gold)] hover:brightness-110 text-[var(--text-on-gold)] font-black py-3 rounded-2xl shadow-lg active:scale-95 transition-all text-xs cursor-pointer animate-pulse';
+      claimBtn.className = 'w-full btn-3d-gold animate-pulse font-black py-3 rounded-2xl active:scale-95 transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer';
       claimBtn.innerText = t('season_btn_claim');
       claimBtn.onclick = async () => {
         SoundManager.playNumber();
@@ -139,9 +134,14 @@ export function renderPostcardModalUI(): void {
         }
       };
     } else {
-      claimBtn.setAttribute('disabled', 'true');
-      claimBtn.className = 'w-full bg-[var(--bg-elevated)] text-[var(--text-secondary)] opacity-50 border border-[var(--border-subtle)] font-bold py-3 rounded-2xl text-xs cursor-not-allowed';
-      claimBtn.innerText = `${t('season_stamps_progress', { current: collected.length })}`;
+      claimBtn.removeAttribute('disabled');
+      claimBtn.className = 'w-full btn-3d-gold font-black py-3 rounded-2xl active:scale-95 transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer';
+      claimBtn.innerText = t('season_btn_go_map');
+      claimBtn.onclick = () => {
+        SoundManager.playTap();
+        closePostcardModal();
+        UIManager.navigate('map');
+      };
     }
   }
 }
@@ -156,7 +156,6 @@ export function initPostcardController(): void {
       closePostcardModal();
     }
   });
-
 
   document.getElementById('btn-close-postcard')?.addEventListener('click', () => {
     closePostcardModal();

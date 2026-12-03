@@ -41,7 +41,7 @@ export function renderBentoGridModes(): string {
 
             <div class="flex items-center gap-3 z-10 min-w-0">
                 <div class="flex items-center justify-center shrink-0 z-10 group-hover:scale-110 transition-transform">
-                    <span class="text-xl sm:text-2xl drop-shadow-md">⚔️</span>
+                    <img src="/assets/ui/icons/ability_shield.webp" alt="Multiplayer" class="w-8 h-8 object-contain drop-shadow-md">
                 </div>
                 <div class="min-w-0 flex-1">
                     <span class="text-sm font-black text-rose-400 tracking-wide drop-shadow-md block truncate" data-i18n="menu_multiplayer_title">Çok Oyunculu</span>

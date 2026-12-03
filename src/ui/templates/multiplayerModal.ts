@@ -8,8 +8,8 @@ export const multiplayerModalTemplate = `
       <!-- Modal Üst Başlık & Kapat Butonu -->
       <div class="w-full flex justify-between items-center mb-4 z-10">
         <div class="flex items-center gap-2.5 text-left">
-          <div class="flex items-center justify-center text-2xl shrink-0 drop-shadow-md">
-            ⚔️
+          <div class="flex items-center justify-center shrink-0 drop-shadow-md">
+            <img src="/assets/ui/icons/ability_shield.webp" alt="Multiplayer" class="w-8 h-8 object-contain drop-shadow-md">
           </div>
           <div>
             <h3 class="text-[var(--text-primary)] font-black text-base leading-tight" data-i18n="multiplayer_hub_title">Çok Oyunculu</h3>
@@ -28,7 +28,7 @@ export const multiplayerModalTemplate = `
 
           <div class="flex items-center gap-3 z-10 min-w-0 flex-1">
             <div class="flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-              <svg class="w-7 h-7 text-[var(--accent-gold-bright)] drop-shadow-md" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              <img src="/assets/ui/icons/icon_arena.webp" alt="Arena" class="w-9 h-9 object-contain drop-shadow-md">
             </div>
             <div class="min-w-0 flex-1">
               <span class="text-sm font-black text-[var(--accent-gold-bright)] tracking-wide block drop-shadow-md truncate" data-i18n="menu_arena_card_title">Arena</span>
@@ -47,10 +47,10 @@ export const multiplayerModalTemplate = `
 
           <div class="flex items-center gap-3 z-10 min-w-0 flex-1">
             <div class="flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-              <span class="text-2xl drop-shadow-md">⛩️</span>
+              <img src="/assets/ui/icons/icon_clan.webp" alt="Guild" class="w-9 h-9 object-contain drop-shadow-md">
             </div>
             <div class="min-w-0 flex-1">
-              <span id="menu-clan-pill-text" class="text-sm font-black text-rose-400 tracking-wide block drop-shadow-md truncate" data-i18n="menu_clan_title">Klan Zindanı</span>
+              <span id="menu-clan-pill-text" class="text-sm font-black text-rose-400 tracking-wide block drop-shadow-md truncate" data-i18n="menu_clan_title">Lonca</span>
               <span class="text-[11px] font-medium text-[var(--text-secondary)] block truncate mt-0.5" data-i18n="multiplayer_clan_desc">Lonca kur, Rün Kapısı aç ve haftalık bossu devir</span>
             </div>
           </div>
@@ -66,7 +66,7 @@ export const multiplayerModalTemplate = `
 
           <div class="flex items-center gap-3 z-10 min-w-0 flex-1">
             <div class="flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-              <span class="text-2xl drop-shadow-md">🏆</span>
+              <img src="/assets/ui/icons/icon_leaderboard.webp" alt="Leagues" class="w-9 h-9 object-contain drop-shadow-md">
             </div>
             <div class="min-w-0 flex-1">
               <span class="text-sm font-black text-amber-400 tracking-wide block drop-shadow-md truncate" data-i18n="multiplayer_leagues_title">Ligler & Sıralama</span>

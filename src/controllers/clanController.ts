@@ -162,7 +162,7 @@ function renderMemberViewUI(clan: ClanDef): void {
 
   if (iconEl) iconEl.innerText = clan.icon || '⛩️';
   if (nameEl) nameEl.innerText = `[${clan.tag}] ${clan.name}`;
-  if (descEl) descEl.innerText = clan.description || 'Haftalık Samuray Zindanı & Klan Kasası';
+  if (descEl) descEl.innerText = clan.description || 'Haftalık Lonca Mücadelesi & Lonca Kasası';
 
   const actorUid = getActorUid();
   const actorMember = clan.members?.find(m => m.uid === actorUid);
