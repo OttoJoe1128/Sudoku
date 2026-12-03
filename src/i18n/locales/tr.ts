@@ -850,5 +850,13 @@ export const tr: Record<string, string> = {
   crystal_vault_reward_toast: '💎 +5 Rün Kristali kazandın!',
   crystal_vault_web_only: '📱 Ödüllü reklamlar Android uygulamasında aktiftir.',
   crystal_vault_ad_failed: 'Reklam şu an yüklenemedi. Biraz sonra tekrar dene.',
-  crystal_vault_open_abilities: '✨ Yetenek Ağacına Git ➔'
+  crystal_vault_open_abilities: '✨ Yetenek Ağacına Git ➔',
+
+  // Faz 25 — Mağaza Altın ➔ Rün Kristali Takası
+  shop_section_crystals: 'Rün Kristali Takası',
+  shop_section_themes: 'Tahta Temaları',
+  shop_pack_small_title: 'Küçük Rün Kesesi',
+  shop_pack_large_title: 'Büyük Rün Sandığı',
+  shop_pack_crystal_desc: 'Yetenek ağacında kullanmak için anında kristal',
+  shop_crystal_bought: '+{amount} Rün Kristali hesabına eklendi!'
 };

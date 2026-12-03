@@ -11,6 +11,18 @@ export interface ShopItem {
   accentColor: string;
 }
 
+export interface CrystalPack {
+  id: string;
+  crystals: number;
+  price: number;
+  titleKey: string;
+}
+
+export const ShopCrystalPacks: CrystalPack[] = [
+  { id: 'pack-crystal-10', crystals: 10, price: 150, titleKey: 'shop_pack_small_title' },
+  { id: 'pack-crystal-25', crystals: 25, price: 350, titleKey: 'shop_pack_large_title' }
+];
+
 export const ShopItems: ShopItem[] = [
   { id: 'theme-ivory', name: 'Fildişi & Mermer (Gündüz)', nameEn: 'Ivory & Marble (Daylight)', price: 0, type: 'theme', previewColor: '#F7F3EA', accentColor: '#A67C2E' },
   { id: 'theme-obsidian', name: 'Obsidyen & Altın', nameEn: 'Obsidian & Gold', price: 0, type: 'theme', previewColor: '#070D19', accentColor: '#C89B3C' },
@@ -89,5 +101,25 @@ export const ShopManager = {
     localStorage.setItem('sudoku_active_theme', itemId);
 
     return { success: true, msg: t('shop_theme_bought', { name: itemName }) };
+  },
+
+  async buyCrystalPack(packId: string): Promise<{ success: boolean; msg: string; crystalsAdded?: number }> {
+    const pack = ShopCrystalPacks.find(p => p.id === packId);
+    if (!pack) return { success: false, msg: t('shop_item_not_found') };
+
+    const currentGold = UserManager.getGold();
+    if (currentGold < pack.price) {
+      return { success: false, msg: t('shop_buy_insufficient', { cost: pack.price }) };
+    }
+
+    const newGold = currentGold - pack.price;
+    await UserManager.updateProgress(UserManager.getCurrentLevel(), newGold);
+    await UserManager.addCrystals(pack.crystals);
+
+    return {
+      success: true,
+      msg: t('shop_crystal_bought', { amount: pack.crystals }),
+      crystalsAdded: pack.crystals
+    };
   }
 };

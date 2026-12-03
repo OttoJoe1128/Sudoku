@@ -848,5 +848,13 @@ export const en: Record<string, string> = {
   crystal_vault_reward_toast: '💎 Earned +5 Rune Crystals!',
   crystal_vault_web_only: '📱 Rewarded ads are available on the Android app.',
   crystal_vault_ad_failed: 'Ad could not be loaded right now. Try again later.',
-  crystal_vault_open_abilities: '✨ Go to Abilities ➔'
+  crystal_vault_open_abilities: '✨ Go to Abilities ➔',
+
+  // Faz 25 — Shop Gold ➔ Rune Crystal Exchange
+  shop_section_crystals: 'Rune Crystal Exchange',
+  shop_section_themes: 'Board Themes',
+  shop_pack_small_title: 'Small Rune Pouch',
+  shop_pack_large_title: 'Grand Rune Chest',
+  shop_pack_crystal_desc: 'Instant crystals for your Ability Tree',
+  shop_crystal_bought: '+{amount} Rune Crystals added to your vault!'
 };

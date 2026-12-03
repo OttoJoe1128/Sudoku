@@ -496,16 +496,32 @@ export function initModalsController(callbacks: {
 
   // 4. Mağaza Modalı
   const openAndRenderShop = () => {
-    UIManager.renderShop(async (itemId) => {
-      const result = await ShopManager.buyItem(itemId);
-      UIManager.showToast(result.msg, result.success ? "success" : "error");
-      if (result.success) {
-        onUpdateGoldDisplay();
-        UIManager.updateHeaderGold(UserManager.getGold());
-        UIManager.applyTheme(ShopManager.getActiveTheme());
-        openAndRenderShop();
+    UIManager.renderShop(
+      async (itemId) => {
+        const result = await ShopManager.buyItem(itemId);
+        UIManager.showToast(result.msg, result.success ? "success" : "error");
+        if (result.success) {
+          onUpdateGoldDisplay();
+          UIManager.updateHeaderGold(UserManager.getGold());
+          UIManager.applyTheme(ShopManager.getActiveTheme());
+          openAndRenderShop();
+        }
+      },
+      async (packId) => {
+        const res = await ShopManager.buyCrystalPack(packId);
+        UIManager.showToast(res.msg, res.success ? 'success' : 'error');
+        if (res.success) {
+          onUpdateGoldDisplay();
+          UIManager.updateHeaderGold(UserManager.getGold());
+          const crystalsStr = UserManager.getCrystals().toString();
+          ['menu-crystal-count', 'abilities-crystal-balance', 'vault-crystal-balance', 'crystal-vault-balance'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.innerText = crystalsStr;
+          });
+          openAndRenderShop();
+        }
       }
-    });
+    );
   };
 
   document.getElementById('btn-shop')?.addEventListener('click', () => {

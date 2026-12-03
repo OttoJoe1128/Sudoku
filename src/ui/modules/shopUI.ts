@@ -31,7 +31,7 @@ import { getLevelConfig, getRegionForLevel } from '../../engine/rhythmConfig';
 import { BoardMechanicsState, SpecialCellRuntime } from '../../engine/boardMechanics';
 import { getAbilityDef, AbilityId } from '../../engine/abilities';
 import { Player, SpeedRecord } from '../../engine/leaderboard';
-import { ShopItems, ShopManager } from '../../engine/shop';
+import { ShopItems, ShopCrystalPacks, ShopManager } from '../../engine/shop';
 import { BadgeStatus } from '../../engine/achievements';
 import { ProfileStats, UserManager } from '../../store/userState';
 import { ChallengeRequest } from '../../engine/matchEngine';
@@ -44,7 +44,7 @@ import { SavedGameRecord } from '../types';
 import { utilsUI } from './utilsUI';
 
 export const shopUI = {
-  renderShop(onBuyOrSelect: (itemId: string) => void) {
+  renderShop(onBuyOrSelect: (itemId: string) => void, onBuyCrystalPack?: (packId: string) => void) {
     const listEl = document.getElementById('shop-list');
     if (!listEl) return;
 
@@ -52,7 +52,28 @@ export const shopUI = {
     const active = ShopManager.getActiveTheme();
     const isEn = getLang() === 'en';
 
-    listEl.innerHTML = ShopItems.map(item => {
+    const crystalPacksHTML = ShopCrystalPacks.map(pack => {
+      const packTitle = t(pack.titleKey);
+      return `
+        <div class="p-3.5 spatial-glass-card rounded-2xl flex justify-between items-center border border-cyan-500/20 bg-gradient-to-r from-cyan-950/30 to-transparent">
+          <div class="flex items-center gap-3">
+            <img src="/assets/ui/icons/icon_crystal.webp" class="w-7 h-7 object-contain drop-shadow-md shrink-0" alt="Crystal" />
+            <div>
+              <p class="font-black text-[var(--text-primary)] text-sm flex items-center gap-1.5">
+                <span>${packTitle}</span>
+                <span class="text-xs text-cyan-400 font-mono font-bold">(+${pack.crystals} 💎)</span>
+              </p>
+              <p class="text-[10px] text-[var(--text-secondary)] font-bold">${t('shop_pack_crystal_desc')}</p>
+            </div>
+          </div>
+          <button data-crystal-pack-id="${pack.id}" class="shop-crystal-buy-btn btn-3d-gold px-4 py-2 rounded-xl font-black text-xs transition-all active:scale-95 shrink-0 whitespace-nowrap cursor-pointer">
+            ${pack.price} ${t('label_gold')}
+          </button>
+        </div>
+      `;
+    }).join('');
+
+    const themesHTML = ShopItems.map(item => {
       const isPurchased = purchased.includes(item.id);
       const isActive = active === item.id;
       const name = isEn && item.nameEn ? item.nameEn : item.name;
@@ -85,6 +106,29 @@ export const shopUI = {
         </div>
       `;
     }).join('');
+
+    listEl.innerHTML = `
+      <div class="space-y-3">
+        <div class="text-xs font-black text-[var(--accent-gold-text)] uppercase tracking-wider mb-2 flex items-center gap-1.5">
+          <span>💎</span>
+          <span>${t('shop_section_crystals')}</span>
+        </div>
+        ${crystalPacksHTML}
+
+        <div class="text-xs font-black text-[var(--accent-gold-text)] uppercase tracking-wider mt-5 mb-2 flex items-center gap-1.5">
+          <span>🎨</span>
+          <span>${t('shop_section_themes')}</span>
+        </div>
+        ${themesHTML}
+      </div>
+    `;
+
+    listEl.querySelectorAll('.shop-crystal-buy-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const packId = (e.currentTarget as HTMLElement).getAttribute('data-crystal-pack-id');
+        if (packId && onBuyCrystalPack) onBuyCrystalPack(packId);
+      });
+    });
 
     listEl.querySelectorAll('.shop-action-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
