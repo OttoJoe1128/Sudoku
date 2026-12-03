@@ -2,131 +2,134 @@ import { Icons } from '../../design/icons';
 
 export const matchModalTemplate = `
 <!-- Eşleşme Arama Modalı (Spatial Glass & 3 Katmanlı Arena Vitrini) -->
-<div id="match-search-modal" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-end sm:justify-center z-[80] sm:p-4">
-    <div class="spatial-modal-shell max-h-[85dvh] overflow-y-auto panel-obsidian text-white drop-shadow-md rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative hidden-scrollbar">
-        <!-- Sinematik Arena Üst Katmanı -->
-        <div class="relative -mx-5 -mt-5 px-5 pt-5 pb-3 mb-2.5 overflow-hidden rounded-t-3xl border-b border-[var(--border-subtle)] pr-12">
-            <img src="/assets/ui/backgrounds/bg_arena.webp" alt="Arena Background" class="absolute inset-0 w-full h-full object-cover opacity-50 pointer-events-none" onerror="this.onerror=null; this.src='/assets/menu/bg_arena.png';">
+<div id="match-search-modal" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-end sm:justify-center z-[80] p-3 sm:p-4">
+    <div class="spatial-modal-shell max-h-[88dvh] text-[var(--text-primary)] drop-shadow-2xl rounded-3xl w-full max-w-[480px] sm:max-w-sm animate-slide-up flex flex-col relative overflow-hidden">
+        <!-- Sabit Üst Başlık Katmanı (shrink-0) -->
+        <div class="relative shrink-0 px-5 pt-4 pb-3 border-b border-[var(--border-subtle)] overflow-hidden rounded-t-3xl bg-[var(--glass-elevated)]">
+            <img src="/assets/ui/backgrounds/bg_arena.webp" alt="Arena Background" class="absolute inset-0 w-full h-full object-cover opacity-40 pointer-events-none" onerror="this.onerror=null; this.src='/assets/menu/bg_arena.png';">
             <div class="absolute inset-0 spatial-vignette-vertical pointer-events-none"></div>
-            <button id="close-match-search" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-12 h-12 min-w-[48px] min-h-[48px] flex items-center justify-center text-sm font-bold z-20 cursor-pointer">✕</button>
+            <button id="close-match-search" class="absolute top-3 right-3 spatial-close-btn rounded-full w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-sm font-bold z-20 cursor-pointer active:scale-95 transition-transform text-[var(--text-primary)]">✕</button>
 
-            <div class="relative z-10 flex flex-col items-center">
-                <div class="w-12 h-12 spatial-inner-panel border-[var(--border-strong)] text-[var(--accent-gold-bright)] rounded-2xl flex items-center justify-center text-xl mx-auto mb-1.5 shadow-lg">
+            <div class="relative z-10 flex flex-col items-center pr-8 sm:pr-0">
+                <div class="w-10 h-10 spatial-inner-panel border-[var(--border-strong)] text-[var(--accent-gold-bright)] rounded-2xl flex items-center justify-center text-xl mx-auto mb-1 shadow-lg">
                     ${Icons.sword}
                 </div>
                 <div class="flex items-center justify-center gap-1.5 mb-0.5">
-                    <h3 class="text-xl font-black text-[var(--accent-gold-bright)] drop-shadow" data-i18n="arena_modal_title">Düello Arenası</h3>
-                    <button id="btn-arena-info" title="Puan & Ödül Bilgisi" data-i18n-title="tooltip_info_rewards" class="text-[var(--accent-gold)] spatial-inner-panel p-1.5 rounded-xl border-[var(--border-strong)] text-xs font-black transition-transform active:scale-95 cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center">
+                    <h3 class="text-lg font-black text-[var(--accent-gold-bright)] drop-shadow" data-i18n="arena_modal_title">Düello Arenası</h3>
+                    <button id="btn-arena-info" title="Puan & Ödül Bilgisi" data-i18n-title="tooltip_info_rewards" class="text-[var(--accent-gold)] spatial-inner-panel p-1.5 rounded-xl border border-[var(--border-strong)] text-xs font-black transition-transform active:scale-95 cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center shrink-0">
                         ${Icons.info}
                     </button>
                 </div>
-                <p class="text-xs text-amber-100/80 drop-shadow font-medium text-center" data-i18n="arena_modal_desc">Canlı oyuncularla yarış veya Seviyeli YZ Karakterlere meydan oku!</p>
+                <p class="text-[11px] text-[var(--text-secondary)] font-medium text-center leading-tight drop-shadow" data-i18n="arena_modal_desc">Canlı oyuncularla yarış veya Seviyeli YZ Karakterlere meydan oku!</p>
             </div>
         </div>
 
-        <!-- Ortak Ayarlar: Disiplin Seçimi (5 Sembol) -->
-        <div class="mb-2.5 w-full">
-            <p class="text-xs font-black text-amber-100/80 drop-shadow uppercase tracking-wider text-left mb-1 flex justify-between items-center">
-                <span data-i18n="select_discipline">Oyun Disiplini</span>
-                <span id="arena-variant-multiplier-badge" class="text-[var(--accent-gold-bright)] font-bold">1.0x Pts</span>
-            </p>
-            <div class="grid grid-cols-5 gap-1.5 spatial-pill-group p-1.5 rounded-2xl mb-1.5 relative z-10">
-                <button id="arena-variant-classic" data-variant="classic" class="arena-variant-btn min-h-[48px] p-1.5 rounded-xl spatial-inner-panel text-[var(--accent-gold)] border border-[var(--accent-gold)] shadow-sm flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform shrink-0" title="Klasik Sudoku" data-i18n-title="var_classic_full">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-md"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
-                    <span class="relative z-10 text-xs font-black leading-none text-white drop-shadow-md" data-i18n="var_classic">Klasik</span>
+        <!-- Kaydırılabilir Orta İçerik Gövdesi (flex-1 overflow-y-auto) -->
+        <div class="flex-1 overflow-y-auto min-h-0 px-4 pt-3 pb-5 space-y-3 hidden-scrollbar flex flex-col">
+            <!-- Ortak Ayarlar: Disiplin Seçimi (5 Sembol) -->
+            <div class="w-full">
+                <p class="text-xs font-black text-[var(--text-secondary)] uppercase tracking-wider text-left mb-1 flex justify-between items-center">
+                    <span data-i18n="select_discipline">Oyun Disiplini</span>
+                    <span id="arena-variant-multiplier-badge" class="text-[var(--accent-gold-bright)] font-bold">1.0x Pts</span>
+                </p>
+                <div class="grid grid-cols-5 gap-1.5 spatial-pill-group p-1.5 rounded-2xl mb-1.5 relative z-10">
+                    <button id="arena-variant-classic" data-variant="classic" class="arena-variant-btn min-h-[48px] p-1.5 rounded-xl bg-[var(--bg-card)] text-[var(--accent-gold-text)] border border-[var(--border-strong)] shadow-sm flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform shrink-0 cursor-pointer" title="Klasik Sudoku" data-i18n-title="var_classic_full">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-md"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+                        <span class="relative z-10 text-[11px] font-black leading-none drop-shadow-sm" data-i18n="var_classic">Klasik</span>
+                    </button>
+                    <button id="arena-variant-irregular" data-variant="irregular" class="arena-variant-btn min-h-[48px] p-1.5 rounded-xl bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/50 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform shrink-0 cursor-pointer" title="Parçalı Sudoku" data-i18n-title="var_irregular_full">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-md"><path d="M4 4h6v6H4zM10 10h6v6h-6zM14 4h6v6H4z"/></svg>
+                        <span class="relative z-10 text-[11px] font-bold leading-none drop-shadow-sm" data-i18n="var_irregular">Parçalı</span>
+                    </button>
+                    <button id="arena-variant-killer" data-variant="killer" class="arena-variant-btn min-h-[48px] p-1.5 rounded-xl bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/50 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform shrink-0 cursor-pointer" title="Hesap Sudoku" data-i18n-title="var_killer_full">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-md"><path stroke-dasharray="2 2" d="M3 3h18v18H3z"/><path d="M7 7h10L10 12l7 5H7"/></svg>
+                        <span class="relative z-10 text-[11px] font-bold leading-none drop-shadow-sm" data-i18n="var_killer">Hesap</span>
+                    </button>
+                    <button id="arena-variant-wordoku" data-variant="wordoku" class="arena-variant-btn min-h-[48px] p-1.5 rounded-xl bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/50 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform shrink-0 cursor-pointer" title="Harfli Sudoku" data-i18n-title="var_wordoku_full">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-md"><circle cx="12" cy="12" r="9"/><path d="M12 7l-4 10h8M9 13h6"/></svg>
+                        <span class="relative z-10 text-[11px] font-bold leading-none drop-shadow-sm" data-i18n="var_wordoku">Harfli</span>
+                    </button>
+                    <button id="arena-variant-samurai" data-variant="samurai" class="arena-variant-btn min-h-[48px] p-1.5 rounded-xl bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/50 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform shrink-0 cursor-pointer" title="Samurai 5-Grid" data-i18n-title="var_samurai_full">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-md"><rect x="8" y="8" width="8" height="8" rx="1"/><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="16" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/></svg>
+                        <span class="relative z-10 text-[11px] font-bold leading-none drop-shadow-sm" data-i18n="var_samurai">Samurai</span>
+                    </button>
+                </div>
+                <!-- Sade Kural Açıklama Kutusu -->
+                <div id="arena-variant-rule-desc" class="spatial-inner-panel rounded-xl p-2.5 text-left text-xs font-medium text-[var(--text-primary)] leading-snug drop-shadow-sm" data-i18n="rule_classic">
+                    Her satır, sütun ve 3x3 karede 1-9 rakamları birer kez yer almalıdır.
+                </div>
+            </div>
+
+            <!-- Ortak Ayarlar: Süre Modu -->
+            <div class="w-full">
+                <p class="text-xs font-black text-[var(--text-secondary)] uppercase tracking-wider text-left mb-1" data-i18n="select_time_mode">Süre Modu</p>
+                <div class="flex gap-1 p-1 spatial-pill-group rounded-xl">
+                    <button id="btn-match-time-3m" data-time="180" class="match-time-btn flex-1 min-h-[48px] py-1 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold-text)] border border-[var(--border-strong)] shadow-sm flex items-center justify-center gap-1 cursor-pointer">
+                        <span>${Icons.zap}</span>
+                        <span data-i18n="time_3m">3 Dk</span>
+                    </button>
+                    <button id="btn-match-time-7m" data-time="420" class="match-time-btn flex-1 min-h-[48px] py-1 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent bg-transparent flex items-center justify-center gap-1 cursor-pointer">
+                        <span>${Icons.timer}</span>
+                        <span data-i18n="time_7m">7 Dk</span>
+                    </button>
+                    <button id="btn-match-time-no-limit" data-time="0" class="match-time-btn flex-1 min-h-[48px] py-1 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent bg-transparent flex items-center justify-center gap-1 cursor-pointer">
+                        <span>${Icons.infinity}</span>
+                        <span data-i18n="time_unlimited">Süresiz</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ortak Ayarlar: Zorluk Modu -->
+            <div class="w-full">
+                <p class="text-xs font-black text-[var(--text-secondary)] uppercase tracking-wider text-left mb-1" data-i18n="diff_level_label">Zorluk Seviyesi</p>
+                <div class="flex gap-1 p-1 spatial-pill-group rounded-xl">
+                    <button id="btn-diff-basit" data-diff="basit" class="arena-diff-btn flex-1 min-h-[48px] py-1 rounded-xl font-black text-xs transition-all bg-emerald-600 text-white shadow-sm cursor-pointer flex items-center justify-center">
+                        <span data-i18n="diff_basit">Basit</span>
+                    </button>
+                    <button id="btn-diff-orta" data-diff="orta" class="arena-diff-btn flex-1 min-h-[48px] py-1 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent bg-transparent cursor-pointer flex items-center justify-center">
+                        <span data-i18n="diff_orta">Orta</span>
+                    </button>
+                    <button id="btn-diff-zor" data-diff="zor" class="arena-diff-btn flex-1 min-h-[48px] py-1 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent bg-transparent cursor-pointer flex items-center justify-center">
+                        <span data-i18n="diff_zor">Zor</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- İkili Ana Sekme: Canlı Oyuncu Lobisi vs. Yapay Zekâ Botları -->
+            <div class="flex gap-1 p-1 spatial-pill-group rounded-2xl w-full">
+                <button id="tab-arena-lobby" class="flex-1 min-h-[48px] py-2 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold-text)] border border-[var(--border-strong)] shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>${Icons.user}</span>
+                    <span data-i18n="tab_player_lobby">Oyuncu Lobisi</span>
                 </button>
-                <button id="arena-variant-irregular" data-variant="irregular" class="arena-variant-btn min-h-[48px] p-1.5 rounded-xl spatial-inner-panel text-[var(--text-secondary)] grayscale opacity-60 hover:opacity-80 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform shrink-0" title="Parçalı Sudoku" data-i18n-title="var_irregular_full">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-md"><path d="M4 4h6v6H4zM10 10h6v6h-6zM14 4h6v6H4z"/></svg>
-                    <span class="relative z-10 text-xs font-bold leading-none text-white drop-shadow-md" data-i18n="var_irregular">Parçalı</span>
-                </button>
-                <button id="arena-variant-killer" data-variant="killer" class="arena-variant-btn min-h-[48px] p-1.5 rounded-xl spatial-inner-panel text-[var(--text-secondary)] grayscale opacity-60 hover:opacity-80 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform shrink-0" title="Hesap Sudoku" data-i18n-title="var_killer_full">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-md"><path stroke-dasharray="2 2" d="M3 3h18v18H3z"/><path d="M7 7h10L10 12l7 5H7"/></svg>
-                    <span class="relative z-10 text-xs font-bold leading-none text-white drop-shadow-md" data-i18n="var_killer">Hesap</span>
-                </button>
-                <button id="arena-variant-wordoku" data-variant="wordoku" class="arena-variant-btn min-h-[48px] p-1.5 rounded-xl spatial-inner-panel text-[var(--text-secondary)] grayscale opacity-60 hover:opacity-80 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform shrink-0" title="Harfli Sudoku" data-i18n-title="var_wordoku_full">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-md"><circle cx="12" cy="12" r="9"/><path d="M12 7l-4 10h8M9 13h6"/></svg>
-                    <span class="relative z-10 text-xs font-bold leading-none text-white drop-shadow-md" data-i18n="var_wordoku">Harfli</span>
-                </button>
-                <button id="arena-variant-samurai" data-variant="samurai" class="arena-variant-btn min-h-[48px] p-1.5 rounded-xl spatial-inner-panel text-[var(--text-secondary)] grayscale opacity-60 hover:opacity-80 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform shrink-0" title="Samurai 5-Grid" data-i18n-title="var_samurai_full">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-md"><rect x="8" y="8" width="8" height="8" rx="1"/><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="16" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/></svg>
-                    <span class="relative z-10 text-xs font-bold leading-none text-white drop-shadow-md" data-i18n="var_samurai">Samurai</span>
+                <button id="tab-arena-bots" class="flex-1 min-h-[48px] py-2 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>${Icons.bot}</span>
+                    <span data-i18n="tab_ai_rivals">YZ Rakipler</span>
                 </button>
             </div>
-            <!-- Sade Kural Açıklama Kutusu -->
-            <div id="arena-variant-rule-desc" class="spatial-inner-panel rounded-xl p-2 text-left text-xs font-medium text-white drop-shadow-md leading-snug" data-i18n="rule_classic">
-                Her satır, sütun ve 3x3 karede 1-9 rakamları birer kez yer almalıdır.
-            </div>
-        </div>
 
-        <!-- Ortak Ayarlar: Süre Modu -->
-        <div class="mb-2.5 w-full">
-            <p class="text-xs font-black text-amber-100/80 drop-shadow uppercase tracking-wider text-left mb-1" data-i18n="select_time_mode">Süre Modu</p>
-            <div class="flex gap-1 p-1 spatial-pill-group rounded-xl">
-                <button id="btn-match-time-3m" data-time="180" class="match-time-btn flex-1 min-h-[48px] py-1 rounded-lg font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold)] border border-[var(--border-strong)] shadow-sm flex items-center justify-center gap-1 cursor-pointer">
-                    <span>${Icons.zap}</span>
-                    <span data-i18n="time_3m">3 Dk</span>
-                </button>
-                <button id="btn-match-time-7m" data-time="420" class="match-time-btn flex-1 min-h-[48px] py-1 rounded-lg font-bold text-xs transition-all text-amber-100/80 drop-shadow hover:text-white drop-shadow-md flex items-center justify-center gap-1 cursor-pointer">
-                    <span>${Icons.timer}</span>
-                    <span data-i18n="time_7m">7 Dk</span>
-                </button>
-                <button id="btn-match-time-no-limit" data-time="0" class="match-time-btn flex-1 min-h-[48px] py-1 rounded-lg font-bold text-xs transition-all text-amber-100/80 drop-shadow hover:text-white drop-shadow-md flex items-center justify-center gap-1 cursor-pointer">
-                    <span>${Icons.infinity}</span>
-                    <span data-i18n="time_unlimited">Süresiz</span>
+            <!-- SEKME 1: CANLI OYUNCU LOBİSİ -->
+            <div id="section-arena-lobby" class="w-full flex flex-col gap-2">
+                <div id="lobby-players-list" class="flex flex-col gap-2 max-h-[220px] overflow-y-auto hidden-scrollbar pr-0.5">
+                    <!-- Canlı Oyuncular Render Edilecek -->
+                </div>
+                <button id="btn-quick-online-match" class="w-full min-h-[48px] btn-3d-gold font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs flex items-center justify-center gap-2 mt-1 cursor-pointer">
+                    <span>${Icons.dice}</span>
+                    <span data-i18n="btn_quick_online">Rastgele Çevrimiçi Rakip Ara</span>
                 </button>
             </div>
-        </div>
 
-        <!-- Ortak Ayarlar: Zorluk Modu -->
-        <div class="mb-3 w-full">
-            <p class="text-xs font-black text-amber-100/80 drop-shadow uppercase tracking-wider text-left mb-1" data-i18n="diff_level_label">Zorluk Seviyesi</p>
-            <div class="flex gap-1 p-1 spatial-pill-group rounded-xl">
-                <button id="btn-diff-basit" data-diff="basit" class="arena-diff-btn flex-1 min-h-[48px] py-1 rounded-lg font-black text-xs transition-all bg-emerald-900/60 border border-emerald-500/50 text-emerald-200 shadow-sm cursor-pointer flex items-center justify-center">
-                    <span data-i18n="diff_basit">Basit</span>
-                </button>
-                <button id="btn-diff-orta" data-diff="orta" class="arena-diff-btn flex-1 min-h-[48px] py-1 rounded-lg font-bold text-xs transition-all text-amber-100/80 drop-shadow hover:text-white drop-shadow-md cursor-pointer flex items-center justify-center">
-                    <span data-i18n="diff_orta">Orta</span>
-                </button>
-                <button id="btn-diff-zor" data-diff="zor" class="arena-diff-btn flex-1 min-h-[48px] py-1 rounded-lg font-bold text-xs transition-all text-amber-100/80 drop-shadow hover:text-white drop-shadow-md cursor-pointer flex items-center justify-center">
-                    <span data-i18n="diff_zor">Zor</span>
-                </button>
+            <!-- SEKME 2: YAPAY ZEKÂ BOT RAKİPLERİ -->
+            <div id="section-arena-bots" class="hidden w-full flex-col gap-2">
+                <div id="bot-characters-list" class="flex flex-col gap-2 max-h-[240px] overflow-y-auto hidden-scrollbar pr-0.5">
+                    <!-- Bot Kartları Render Edilecek -->
+                </div>
             </div>
-        </div>
 
-        <!-- İkili Ana Sekme: Canlı Oyuncu Lobisi vs. Yapay Zekâ Botları -->
-        <div class="flex gap-1 p-1 spatial-pill-group rounded-2xl mb-3 w-full">
-            <button id="tab-arena-lobby" class="flex-1 min-h-[48px] py-2 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold)] border border-[var(--border-strong)] shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
-                <span>${Icons.user}</span>
-                <span data-i18n="tab_player_lobby">Oyuncu Lobisi</span>
-            </button>
-            <button id="tab-arena-bots" class="flex-1 min-h-[48px] py-2 rounded-xl font-bold text-xs transition-all text-amber-100/80 drop-shadow hover:text-white drop-shadow-md flex items-center justify-center gap-1.5 cursor-pointer">
-                <span>${Icons.bot}</span>
-                <span data-i18n="tab_ai_rivals">YZ Rakipler</span>
-            </button>
-        </div>
-
-        <!-- SEKME 1: CANLI OYUNCU LOBİSİ -->
-        <div id="section-arena-lobby" class="w-full flex flex-col gap-2">
-            <div id="lobby-players-list" class="flex flex-col gap-2 max-h-[220px] overflow-y-auto hidden-scrollbar pr-0.5">
-                <!-- Canlı Oyuncular Render Edilecek -->
+            <!-- Arama Durum Göstergesi -->
+            <div id="match-search-status-box" class="hidden flex-col items-center gap-2 py-3 spatial-inner-panel border-[var(--border-strong)] rounded-2xl mt-2">
+                <div class="w-6 h-6 border-2 border-[var(--accent-gold)] border-t-transparent rounded-full animate-spin"></div>
+                <p id="match-search-status-text" class="text-xs font-bold text-[var(--accent-gold)] animate-pulse" data-i18n="match_searching">Searching open matches...</p>
             </div>
-            <button id="btn-quick-online-match" class="w-full min-h-[48px] btn-3d-gold font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs flex items-center justify-center gap-2 mt-1 cursor-pointer">
-                <span>${Icons.dice}</span>
-                <span data-i18n="btn_quick_online">Rastgele Çevrimiçi Rakip Ara</span>
-            </button>
-        </div>
-
-        <!-- SEKME 2: YAPAY ZEKÂ BOT RAKİPLERİ -->
-        <div id="section-arena-bots" class="hidden w-full flex-col gap-2">
-            <div id="bot-characters-list" class="flex flex-col gap-2 max-h-[240px] overflow-y-auto hidden-scrollbar pr-0.5">
-                <!-- Bot Kartları Render Edilecek -->
-            </div>
-        </div>
-
-        <!-- Arama Durum Göstergesi -->
-        <div id="match-search-status-box" class="hidden flex-col items-center gap-2 py-3 spatial-inner-panel border-[var(--border-strong)] rounded-2xl mt-2">
-            <div class="w-6 h-6 border-2 border-[var(--accent-gold)] border-t-transparent rounded-full animate-spin"></div>
-            <p id="match-search-status-text" class="text-xs font-bold text-[var(--accent-gold)] animate-pulse" data-i18n="match_searching">Searching open matches...</p>
         </div>
     </div>
 </div>

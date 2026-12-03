@@ -242,9 +242,9 @@ export function loadBotCharactersUI(
         let bgClass = "bg-emerald-600";
         if (d === 'orta') bgClass = "bg-amber-600";
         if (d === 'zor') bgClass = "bg-rose-600";
-        btn.className = `arena-diff-btn flex-1 py-1 rounded-lg font-black text-[10px] transition-all ${bgClass} text-white shadow-sm`;
+        btn.className = `arena-diff-btn flex-1 min-h-[48px] py-1 rounded-xl font-black text-xs transition-all ${bgClass} text-white shadow-sm cursor-pointer flex items-center justify-center`;
       } else {
-        btn.className = "arena-diff-btn flex-1 py-1 rounded-lg font-bold text-[10px] transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent bg-transparent";
+        btn.className = "arena-diff-btn flex-1 min-h-[48px] py-1 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent bg-transparent cursor-pointer flex items-center justify-center";
       }
     }
   });
@@ -263,9 +263,9 @@ export function setupMatchTimeButtons(): void {
       if (!btn) return;
       const sec = parseInt(btn.getAttribute('data-time') || '0');
       if (sec === activeSec) {
-        btn.className = "match-time-btn flex-1 py-1 rounded-lg font-black text-[10px] transition-all bg-[var(--bg-card)] text-[var(--accent-gold)] border border-[var(--border-strong)] shadow-sm flex items-center justify-center gap-1";
+        btn.className = "match-time-btn flex-1 min-h-[48px] py-1 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold-text)] border border-[var(--border-strong)] shadow-sm flex items-center justify-center gap-1 cursor-pointer";
       } else {
-        btn.className = "match-time-btn flex-1 py-1 rounded-lg font-bold text-[10px] transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent bg-transparent flex items-center justify-center gap-1";
+        btn.className = "match-time-btn flex-1 min-h-[48px] py-1 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent bg-transparent flex items-center justify-center gap-1 cursor-pointer";
       }
     });
   };
@@ -356,9 +356,9 @@ export function initArenaController(callbacks: {
         const btn = document.getElementById(`arena-variant-${other}`);
         if (btn) {
           if (other === v) {
-            btn.className = "arena-variant-btn p-1.5 rounded-xl bg-[var(--bg-card)] text-[var(--accent-gold)] border border-[var(--border-strong)] shadow-sm flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform";
+            btn.className = "arena-variant-btn min-h-[48px] p-1.5 rounded-xl bg-[var(--bg-card)] text-[var(--accent-gold-text)] border border-[var(--border-strong)] shadow-sm flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform cursor-pointer";
           } else {
-            btn.className = "arena-variant-btn p-1.5 rounded-xl bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform";
+            btn.className = "arena-variant-btn min-h-[48px] p-1.5 rounded-xl bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/50 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform cursor-pointer";
           }
         }
       });
@@ -379,8 +379,8 @@ export function initArenaController(callbacks: {
 
     const tabLobby = document.getElementById('tab-arena-lobby');
     const tabBots = document.getElementById('tab-arena-bots');
-    if (tabLobby) tabLobby.className = "flex-1 py-2 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold)] border border-[var(--border-strong)] shadow-sm flex items-center justify-center gap-1.5";
-    if (tabBots) tabBots.className = "flex-1 py-2 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent flex items-center justify-center gap-1.5";
+    if (tabLobby) tabLobby.className = "flex-1 min-h-[48px] py-2 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold-text)] border border-[var(--border-strong)] shadow-sm flex items-center justify-center gap-1.5 cursor-pointer";
+    if (tabBots) tabBots.className = "flex-1 min-h-[48px] py-2 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent flex items-center justify-center gap-1.5 cursor-pointer";
     loadArenaLobbyPlayers(onStartMatchGame, onBotMatchProgress);
   });
 
@@ -393,8 +393,8 @@ export function initArenaController(callbacks: {
 
     const tabLobby = document.getElementById('tab-arena-lobby');
     const tabBots = document.getElementById('tab-arena-bots');
-    if (tabBots) tabBots.className = "flex-1 py-2 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold)] border border-[var(--border-strong)] shadow-sm flex items-center justify-center gap-1.5";
-    if (tabLobby) tabLobby.className = "flex-1 py-2 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent flex items-center justify-center gap-1.5";
+    if (tabBots) tabBots.className = "flex-1 min-h-[48px] py-2 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold-text)] border border-[var(--border-strong)] shadow-sm flex items-center justify-center gap-1.5 cursor-pointer";
+    if (tabLobby) tabLobby.className = "flex-1 min-h-[48px] py-2 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent flex items-center justify-center gap-1.5 cursor-pointer";
     loadBotCharactersUI(currentArenaDiff, onStartMatchGame, onBotMatchProgress);
   });
 
