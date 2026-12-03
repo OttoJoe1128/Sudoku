@@ -9,7 +9,7 @@ export const multiplayerModalTemplate = `
       <div class="w-full flex justify-between items-center mb-4 z-10">
         <div class="flex items-center gap-2.5 text-left">
           <div class="flex items-center justify-center shrink-0 drop-shadow-md">
-            <img src="/assets/ui/icons/ability_shield.webp" alt="Multiplayer" class="w-8 h-8 object-contain drop-shadow-md">
+            <svg class="w-8 h-8 text-[var(--accent-gold-bright)] drop-shadow-md" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2L4.2 5.4v5.7c0 5.1 3.3 9.7 7.8 11.1 4.5-1.4 7.8-6 7.8-11.1V5.4L12 2.2zm0 2.3l5.6 2.3v4.3c0 3.9-2.4 7.5-5.6 8.8-3.2-1.3-5.6-4.9-5.6-8.8V6.8L12 4.5z"/><path d="M12 6.6L8.2 8.2v2.9c0 2.7 1.6 5.2 3.8 6.2 2.2-1 3.8-3.5 3.8-6.2V8.2L12 6.6z" opacity="0.35"/></svg>
           </div>
           <div>
             <h3 class="text-[var(--text-primary)] font-black text-base leading-tight" data-i18n="multiplayer_hub_title">Çok Oyunculu</h3>
@@ -28,7 +28,7 @@ export const multiplayerModalTemplate = `
 
           <div class="flex items-center gap-3 z-10 min-w-0 flex-1">
             <div class="flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-              <img src="/assets/ui/icons/icon_arena.webp" alt="Arena" class="w-9 h-9 object-contain drop-shadow-md">
+              <img src="/logo.png" alt="Arena" class="w-9 h-9 rounded-xl object-contain drop-shadow-md">
             </div>
             <div class="min-w-0 flex-1">
               <span class="text-sm font-black text-[var(--accent-gold-bright)] tracking-wide block drop-shadow-md truncate" data-i18n="menu_arena_card_title">Arena</span>

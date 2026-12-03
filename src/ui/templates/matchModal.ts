@@ -11,7 +11,7 @@ export const matchModalTemplate = `
             <button id="close-match-search" class="absolute top-3 right-3 spatial-close-btn rounded-full w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-sm font-bold z-20 cursor-pointer active:scale-95 transition-transform text-[var(--text-primary)]">✕</button>
 
             <div class="relative z-10 flex flex-col items-center pr-8 sm:pr-0">
-                <img src="/assets/ui/icons/icon_arena.webp" alt="Arena" class="w-11 h-11 object-contain mx-auto mb-1 drop-shadow-lg">
+                <img src="/logo.png" alt="Arena" class="w-11 h-11 rounded-2xl object-contain mx-auto mb-1 drop-shadow-lg">
                 <div class="flex items-center justify-center gap-1.5 mb-0.5">
                     <h3 class="text-lg font-black text-[var(--accent-gold-bright)] drop-shadow" data-i18n="arena_modal_title">Düello Arenası</h3>
                     <button id="btn-arena-info" title="Puan & Ödül Bilgisi" data-i18n-title="tooltip_info_rewards" class="text-[var(--accent-gold)] spatial-inner-panel p-1.5 rounded-xl border border-[var(--border-strong)] text-xs font-black transition-transform active:scale-95 cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center shrink-0">

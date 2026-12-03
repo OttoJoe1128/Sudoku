@@ -4,10 +4,10 @@ export const postcardModalTemplate = `
 <div id="postcard-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[89] p-4 font-sans">
     <div class="spatial-modal-shell relative overflow-hidden text-[var(--text-primary)] drop-shadow-md rounded-t-3xl sm:rounded-3xl w-full max-w-[480px] sm:max-w-sm flex flex-col animate-slide-up">
         <!-- Tüm Modalı Kaplayan Atmosferik Arka Plan Katmanları (z-0) -->
-        <div class="absolute inset-0 bg-gradient-to-b from-[var(--season-primary)]/20 via-[var(--bg-app)]/80 to-[var(--bg-app)]/95 pointer-events-none z-0"></div>
-        <img id="postcard-header-bg" src="" alt="" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none z-0" onerror="this.style.display='none'">
+        <img id="postcard-header-bg" alt="" class="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none z-0">
+        <div class="absolute inset-0 bg-gradient-to-b from-[var(--bg-app)]/35 via-[var(--bg-app)]/55 to-[var(--bg-app)]/80 pointer-events-none z-0"></div>
+        <div class="absolute inset-0 bg-gradient-to-tr from-[var(--season-primary)]/15 via-transparent to-[var(--season-primary)]/20 pointer-events-none z-0"></div>
         <div id="postcard-particles" class="absolute inset-0 pointer-events-none z-0"></div>
-        <div class="absolute inset-0 spatial-vignette-vertical pointer-events-none z-0"></div>
 
         <!-- Kapatma Düğmesi (Sabit Üst Sağ) -->
         <button id="btn-close-postcard" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-12 h-12 min-w-[48px] min-h-[48px] flex items-center justify-center text-sm font-bold cursor-pointer z-30">✕</button>

@@ -53,9 +53,13 @@ export function renderPostcardModalUI(): void {
 
   const headerBg = document.getElementById('postcard-header-bg') as HTMLImageElement | null;
   if (headerBg) {
+      headerBg.style.display = '';
       headerBg.src = `/assets/season/${uiDef.bgImageId}.webp`;
       headerBg.onerror = () => {
-          headerBg.onerror = null;
+          headerBg.onerror = () => {
+            headerBg.onerror = null;
+            headerBg.src = `/assets/season/season_kyoto_bg.svg`;
+          };
           headerBg.src = `/assets/season/${uiDef.bgImageId}.png`;
       };
   }
