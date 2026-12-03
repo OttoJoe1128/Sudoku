@@ -24,7 +24,7 @@ export function renderSlideDrawerMenu(): string {
                 <div class="absolute inset-0 bg-gradient-to-r from-[#131F37]/95 via-[#131F37]/80 to-[#131F37]/40 pointer-events-none"></div>
 
                 <div class="w-9 h-9 rounded-xl bg-[var(--accent-gold)]/10 border border-[var(--accent-gold)]/20 flex items-center justify-center shrink-0 z-10 group-hover:scale-110 transition-transform">
-                    <span class="text-lg text-[var(--accent-gold-bright)]">${Icons.trophy}</span>
+                    <img src="/assets/ui/icons/icon_leaderboard.webp" class="w-6 h-6 object-contain drop-shadow-md" alt="Sıralama" />
                 </div>
                 <span class="font-black text-sm text-[var(--accent-gold-bright)] tracking-wide z-10 drop-shadow-md" data-i18n="nav_rank">Sıralama</span>
             </button>
@@ -34,7 +34,11 @@ export function renderSlideDrawerMenu(): string {
                 <div class="absolute inset-0 bg-gradient-to-r from-[#131F37]/95 via-[#131F37]/80 to-[#131F37]/40 pointer-events-none"></div>
 
                 <div class="w-9 h-9 rounded-xl bg-[var(--accent-gold)]/10 border border-[var(--accent-gold)]/20 flex items-center justify-center shrink-0 z-10 group-hover:scale-110 transition-transform">
-                    <span class="text-lg text-[var(--accent-gold-bright)]">${Icons.crown}</span>
+                    <svg class="w-6 h-6 drop-shadow-md" viewBox="0 0 24 24" fill="none">
+                      <path d="M8.5 14.5L7 22l5-2.5L17 22l-1.5-7.5" fill="#B45309" stroke="#FDE68A" stroke-width="1.2" stroke-linejoin="round"/>
+                      <circle cx="12" cy="9.5" r="6.5" fill="#D97706" stroke="#FEF08A" stroke-width="1.5"/>
+                      <polygon points="12,5.5 13.3,8.1 16.2,8.5 14.1,10.5 14.6,13.4 12,12 9.4,13.4 9.9,10.5 7.8,8.5 10.7,8.1" fill="#FEF9C3"/>
+                    </svg>
                 </div>
                 <span class="font-black text-sm text-[var(--accent-gold-bright)] tracking-wide z-10 drop-shadow-md" data-i18n="menu_badges">Rozetler</span>
                 <span id="badge-notify-dot" class="hidden absolute top-3.5 right-4 w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse shadow-md border border-white/20 z-10"></span>
@@ -45,7 +49,11 @@ export function renderSlideDrawerMenu(): string {
                 <div class="absolute inset-0 bg-gradient-to-r from-[#131F37]/95 via-[#131F37]/80 to-[#131F37]/40 pointer-events-none"></div>
 
                 <div class="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center shrink-0 z-10 group-hover:scale-110 transition-transform">
-                    <span class="text-lg text-[var(--accent-cyan)]">🎓</span>
+                    <svg class="w-6 h-6 drop-shadow-md" viewBox="0 0 24 24" fill="none">
+                      <path d="M2 5.5C2 4.67 2.67 4 3.5 4H9c1.66 0 3 1.34 3 3v13c0-1.1-.9-2-2-2H3.5C2.67 18 2 17.33 2 16.5v-11z" fill="#0E7490" stroke="#67E8F9" stroke-width="1.4" stroke-linejoin="round"/>
+                      <path d="M22 5.5C22 4.67 21.33 4 20.5 4H15c-1.66 0-3 1.34-3 3v13c0-1.1.9-2 2-2h6.5c.83 0 1.5-.67 1.5-1.5v-11z" fill="#155E75" stroke="#FDE68A" stroke-width="1.4" stroke-linejoin="round"/>
+                      <path d="M5.5 8h3M5.5 11.5h3M15.5 8h3M15.5 11.5h3" stroke="#E0F2FE" stroke-width="1.2" stroke-linecap="round"/>
+                    </svg>
                 </div>
                 <span class="font-black text-sm text-[var(--accent-gold-bright)] tracking-wide z-10 drop-shadow-md" data-i18n="menu_academy_card_title">Akademi</span>
             </button>
@@ -55,7 +63,7 @@ export function renderSlideDrawerMenu(): string {
                 <div class="absolute inset-0 bg-gradient-to-r from-[#131F37]/95 via-[#131F37]/80 to-[#131F37]/40 pointer-events-none"></div>
 
                 <div class="w-9 h-9 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center shrink-0 z-10 group-hover:scale-110 transition-transform">
-                    <span class="text-lg text-purple-400">🎒</span>
+                    <img src="/assets/ui/icons/ability_eye.webp" class="w-6 h-6 object-contain drop-shadow-md" alt="Yetenekler" />
                 </div>
                 <span class="font-black text-sm text-[var(--accent-gold-bright)] tracking-wide z-10 drop-shadow-md" data-i18n="menu_abilities_card_title">Yetenekler</span>
             </button>
@@ -65,7 +73,7 @@ export function renderSlideDrawerMenu(): string {
                 <div class="absolute inset-0 bg-gradient-to-r from-[#131F37]/95 via-[#131F37]/80 to-[#131F37]/40 pointer-events-none"></div>
 
                 <div class="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center shrink-0 z-10 group-hover:scale-110 transition-transform">
-                    <span class="text-lg text-[var(--accent-cyan)]">${Icons.dice}</span>
+                    <img src="/assets/ui/icons/icon_shop.webp" class="w-6 h-6 object-contain drop-shadow-md" alt="Mağaza" />
                 </div>
                 <span class="font-black text-sm text-[var(--accent-gold-bright)] tracking-wide z-10 drop-shadow-md" data-i18n="menu_shop">Mağaza & Temalar</span>
             </button>

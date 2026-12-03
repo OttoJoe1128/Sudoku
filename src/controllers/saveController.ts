@@ -10,6 +10,8 @@ import { getRelicDef } from '../engine/relics';
 import { getLeagueByRating } from '../engine/leagueSystem';
 import { getLevelModifierProfile } from '../engine/levelModifiers';
 import { ClanManager } from '../engine/clanSystem';
+import { getLevelConfig, getRegionForLevel } from '../engine/rhythmConfig';
+import { getRegionImagePath } from '../ui/modules/mapUI';
 import { renderMiniStampsGridHTML } from '../ui/components/menu/LiveOpsPromoCard';
 
 
@@ -375,6 +377,13 @@ export function updateSavedGamesCountUI(): void {
 
   const journeyLabel = document.getElementById('menu-journey-btn-label');
   const target = getPrimaryJourneyTarget();
+
+  const region = getRegionForLevel(target.level);
+  const heroBg = document.getElementById('hero-region-bg') as HTMLImageElement | null;
+  if (heroBg) {
+    heroBg.style.display = 'block';
+    heroBg.src = getRegionImagePath(region.id);
+  }
 
   if (totalCount === 0) {
     savedGamesBtns.forEach(btn => {

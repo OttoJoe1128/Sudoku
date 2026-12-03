@@ -61,9 +61,9 @@ export function renderHeaderStatusMatrix(): string {
             ${goldCapsule}
 
             <!-- Bildirim Gelen Kutusu -->
-            <button id="btn-open-inbox" title="Düello Gelen Kutusu" data-i18n-title="inbox_title" class="h-9 min-h-[36px] min-w-[36px] px-2.5 relative bg-[var(--surface-pill)] text-[var(--text-primary)] rounded-xl active:scale-95 transition-transform border border-[var(--border-subtle)] flex items-center justify-center text-xs cursor-pointer shadow-sm shrink-0">
-                ${Icons.inbox}
-                <span id="inbox-badge-count" class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center animate-bounce shadow">0</span>
+            <button id="btn-open-inbox" title="Düello Gelen Kutusu" data-i18n-title="inbox_title" class="relative bg-transparent border-0 p-1 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl hover:scale-105 active:scale-95 transition-transform cursor-pointer shrink-0">
+                <img src="/assets/ui/icons/icon_inbox.webp" class="w-7 h-7 sm:w-8 sm:h-8 object-contain drop-shadow-md" alt="Inbox" />
+                <span id="inbox-badge-count" class="hidden absolute -top-0.5 -right-0.5 bg-rose-500 text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center animate-bounce shadow">0</span>
             </button>
         </div>
     </div>

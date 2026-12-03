@@ -42,6 +42,35 @@ import { SoundManager } from '../../engine/soundManager';
 import { escapeHTML, formatDisplayName } from '../../utils/sanitize';
 import { SavedGameRecord } from '../types';
 
+export const REGION_IMAGE_SLUGS: Record<number, string> = {
+  1: 'basics',
+  2: 'singles',
+  3: 'pairs',
+  4: 'triples',
+  5: 'xwing',
+  6: 'ywing',
+  7: 'swordfish',
+  8: 'jellyfish',
+  9: 'xywing',
+  10: 'xyzwing',
+  11: 'bug',
+  12: 'ur',
+  13: 'skyscrapers',
+  14: 'kites',
+  15: 'empty_rect',
+  16: 'finned',
+  17: 'sashimi',
+  18: 'als',
+  19: 'chain',
+  20: 'master'
+};
+
+export function getRegionImagePath(regionId: number): string {
+  const regionIdStr = regionId.toString().padStart(2, '0');
+  const slug = REGION_IMAGE_SLUGS[regionId] || 'basics';
+  return `/assets/ui/regions/region_${regionIdStr}_${slug}.webp`;
+}
+
 export const mapUI = {
   renderMap(
     currentLevel: number,
@@ -86,36 +115,6 @@ export const mapUI = {
         scrollArea.className = 'w-full h-full overflow-y-auto hidden-scrollbar relative z-10 pt-4 pb-28 bg-gradient-to-b from-rose-950/25 via-transparent to-indigo-950/20 transition-colors duration-500';
       }
     }
-
-
-const REGION_IMAGE_SLUGS: Record<number, string> = {
-  1: 'basics',
-  2: 'singles',
-  3: 'pairs',
-  4: 'triples',
-  5: 'xwing',
-  6: 'ywing',
-  7: 'swordfish',
-  8: 'jellyfish',
-  9: 'xywing',
-  10: 'xyzwing',
-  11: 'bug',
-  12: 'ur',
-  13: 'skyscrapers',
-  14: 'kites',
-  15: 'empty_rect',
-  16: 'finned',
-  17: 'sashimi',
-  18: 'als',
-  19: 'chain',
-  20: 'master'
-};
-
-function getRegionImagePath(regionId: number): string {
-  const regionIdStr = regionId.toString().padStart(2, '0');
-  const slug = REGION_IMAGE_SLUGS[regionId] || 'basics';
-  return `/assets/ui/regions/region_${regionIdStr}_${slug}.webp`;
-}
 
     // 20 Bölge × 50 Bölüm Kartı Güncellemesi
     const currentRegion = getRegionForLevel(currentLevel);

@@ -8,8 +8,8 @@ export function renderHeroAdventureCard(): string {
         <button id="btn-quick-play" class="w-full min-h-[64px] panel-tactile rounded-2xl p-4 flex justify-between items-center cursor-pointer relative overflow-hidden group text-left border border-[var(--accent-gold)]/40 shadow-xl">
 
             <!-- Canlı Diorama Arka Planı -->
-            <img src="/assets/menu/bg_hero.png" alt="Hero Background" class="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-700 pointer-events-none" onerror="this.src='/assets/menu/bg_hero.svg'">
-            <div class="absolute inset-0 bg-gradient-to-r from-[var(--bg-app)]/95 via-[var(--bg-app)]/75 to-transparent pointer-events-none"></div>
+            <img id="hero-region-bg" src="/assets/ui/regions/region_01_basics.webp" alt="" class="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-50 group-hover:scale-105 transition-all duration-700 pointer-events-none" onerror="this.style.display='none'" />
+            <div class="absolute inset-0 bg-gradient-to-r from-[var(--bg-app)]/95 via-[var(--bg-app)]/78 to-[var(--bg-app)]/25 pointer-events-none"></div>
 
             <!-- Ambient Işımalar (Sağ tarafta yoğunlaşıyor) -->
             <div class="absolute top-0 right-0 w-48 h-full bg-gradient-to-l from-[var(--accent-gold)]/20 to-transparent mix-blend-overlay pointer-events-none"></div>
