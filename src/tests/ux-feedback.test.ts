@@ -91,7 +91,7 @@ describe('UX & Live Feedback Verification Test Suite', () => {
 
     expect(UserManager.getGold()).toBe(100); // Altın düşmedi
     expect(state.freeHintsGranted).toBe(0);
-    expect(hintBtn?.textContent).toContain('İpucu (10)'); // Normal haline döndü
+    expect(hintBtn?.textContent).toContain('İpucu (10 🪙)'); // Normal haline döndü
   });
 
   it('4. Harita Rün Kapısı Gerçek DOM Tıklaması E2E: Gate butonuna .click() yapılınca altın ve kristal otomatik güncellenmeli', async () => {
