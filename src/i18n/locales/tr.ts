@@ -83,7 +83,7 @@ export const tr: Record<string, string> = {
 
   // Oyun Ekranı & Samurai Radar & Genel Etiketler
   game_errors: 'Hata: {count}/3',
-  btn_hint: 'İpucu (10)',
+  btn_hint: 'İpucu (10 🪙)',
   btn_hint_free: 'Ücretsiz İpucu ({count})',
   hint_btn_apply_free: 'Yerleştir (Ücretsiz)',
   sprint_missed: '⏱️ Süre Doldu',
@@ -858,5 +858,15 @@ export const tr: Record<string, string> = {
   shop_pack_small_title: 'Küçük Rün Kesesi',
   shop_pack_large_title: 'Büyük Rün Sandığı',
   shop_pack_crystal_desc: 'Yetenek ağacında kullanmak için anında kristal',
-  shop_crystal_bought: '+{amount} Rün Kristali hesabına eklendi!'
+  shop_crystal_bought: '+{amount} Rün Kristali hesabına eklendi!',
+
+  // Faz 26 — Ödüllü Altın Teklifi & Mağaza Ücretsiz Altın Kartı
+  gold_ad_modal_title: 'Altın Takviyesi',
+  gold_ad_modal_desc: 'Yeterli altının yok! Kısa bir reklam izleyerek anında +50 Altın kazanabilirsin.',
+  gold_ad_btn_watch: '🎬 Reklam İzle (+50 🪙)',
+  gold_ad_daily_limit: 'Bugünkü hak: {used} / {max}',
+  gold_ad_limit_reached: 'Bugünkü ücretsiz altın reklam hakkın doldu. Yarın tekrar dene!',
+  gold_ad_reward_success: '+50 Altın hesabına eklendi!',
+  shop_free_gold_title: 'Ücretsiz Altın Kazan',
+  shop_free_gold_desc: 'Kısa bir reklam izle, anında +50 Altın kap'
 };

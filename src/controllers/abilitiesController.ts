@@ -206,7 +206,11 @@ function renderAbilityDetailModal(id: AbilityId): void {
     } else if (res.reason === 'insufficient_crystals') {
       UIManager.showToast(t('ability_toast_no_crystals'), "error");
     } else if (res.reason === 'insufficient_gold') {
-      UIManager.showToast(t('ability_toast_no_gold'), "error");
+      UIManager.showGoldRewardAdModal(() => {
+        updateCrystalDisplays();
+        renderAbilityDetailModal(id);
+        renderAbilitiesList(Date.now());
+      });
     }
   });
 }
@@ -338,7 +342,10 @@ function renderAbilitiesList(nowMs: number = Date.now()): void {
       } else if (res.reason === 'insufficient_crystals') {
         UIManager.showToast(t('ability_toast_no_crystals'), "error");
       } else if (res.reason === 'insufficient_gold') {
-        UIManager.showToast(t('ability_toast_no_gold'), "error");
+        UIManager.showGoldRewardAdModal(() => {
+          updateCrystalDisplays();
+          renderAbilitiesList(Date.now());
+        });
       }
     });
   });
@@ -355,7 +362,10 @@ function renderAbilitiesList(nowMs: number = Date.now()): void {
         UIManager.showToast(t('ability_toast_recharged', { name: t('ability_name_' + id) }), "success");
         renderAbilitiesList(Date.now());
       } else if (res.reason === 'insufficient_gold') {
-        UIManager.showToast(t('ability_toast_no_gold'), "error");
+        UIManager.showGoldRewardAdModal(() => {
+          updateCrystalDisplays();
+          renderAbilitiesList(Date.now());
+        });
       }
     });
   });

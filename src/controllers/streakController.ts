@@ -21,6 +21,28 @@ export function refreshStreakLanguageUI(): void {
   renderStreakModalUI();
 }
 
+function getMissedWeekDates(): string[] {
+  const now = new Date();
+  const jsDay = now.getDay();
+  const currentMondayIdx = jsDay === 0 ? 6 : jsDay - 1;
+
+  const mondayDate = new Date(now);
+  mondayDate.setDate(now.getDate() - currentMondayIdx);
+
+  const loggedInDates = UserManager.getDailyStreakDates();
+  const missed: string[] = [];
+
+  for (let dayIdx = 0; dayIdx < currentMondayIdx; dayIdx++) {
+    const targetDate = new Date(mondayDate);
+    targetDate.setDate(mondayDate.getDate() + dayIdx);
+    const dateStr = `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, '0')}-${String(targetDate.getDate()).padStart(2, '0')}`;
+    if (!loggedInDates.includes(dateStr)) {
+      missed.push(dateStr);
+    }
+  }
+  return missed;
+}
+
 function renderStreakModalUI(): void {
   const streak = UserManager.getDailyStreak();
   const subEl = document.getElementById('streak-modal-subtitle');
@@ -100,27 +122,16 @@ function renderStreakModalUI(): void {
     UIManager.showToast(t('streak_toast_reward_granted', { ability: t('ability_' + granted.id) }), 'success');
   }
 
-  const isBroken = UserManager.isStreakBroken();
-  const btnGold = document.getElementById('btn-streak-repair-gold') as HTMLButtonElement | null;
+  const hasRepairableDay = UserManager.isStreakBroken() || getMissedWeekDates().length > 0;
   const btnAd = document.getElementById('btn-streak-repair-ad') as HTMLButtonElement | null;
 
-  if (btnGold) {
-    if (isBroken) {
-      btnGold.removeAttribute('disabled');
-      btnGold.className = "w-full bg-[var(--accent-gold)] hover:brightness-110 text-[var(--text-on-gold)] font-black py-3 rounded-2xl shadow-md active:scale-95 transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer";
-    } else {
-      btnGold.setAttribute('disabled', 'true');
-      btnGold.className = "w-full bg-[var(--bg-elevated)] text-[var(--text-secondary)] opacity-40 border border-[var(--border-subtle)] font-black py-3 rounded-2xl text-xs flex items-center justify-center gap-1.5 pointer-events-none cursor-not-allowed";
-    }
-  }
-
   if (btnAd) {
-    if (isBroken) {
+    if (hasRepairableDay) {
       btnAd.removeAttribute('disabled');
-      btnAd.className = "w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-2xl shadow-md active:scale-95 transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer";
+      btnAd.className = "w-full min-h-[48px] bg-gradient-to-b from-emerald-500 to-emerald-700 hover:brightness-110 text-white font-black py-3 rounded-2xl shadow-lg active:scale-95 transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer";
     } else {
       btnAd.setAttribute('disabled', 'true');
-      btnAd.className = "w-full bg-[var(--bg-elevated)] text-[var(--text-secondary)] opacity-40 border border-[var(--border-subtle)] font-black py-3 rounded-2xl text-xs flex items-center justify-center gap-1.5 pointer-events-none cursor-not-allowed";
+      btnAd.className = "w-full min-h-[48px] bg-[var(--bg-elevated)] text-[var(--text-secondary)] opacity-40 border border-[var(--border-subtle)] font-black py-3 rounded-2xl text-xs flex items-center justify-center gap-1.5 pointer-events-none cursor-not-allowed";
     }
   }
 }
@@ -135,38 +146,44 @@ export function initStreakController(callbacks?: { onUpdateGoldDisplay?: () => v
     closeStreakModal();
   });
 
-  document.getElementById('btn-streak-repair-gold')?.addEventListener('click', async () => {
-    if (!UserManager.isStreakBroken()) {
-      UIManager.showToast(t('streak_status_perfect'), "info");
-      return;
-    }
-    SoundManager.playNumber();
-    const currentGold = UserManager.getGold();
-    const cost = 50;
-
-    if (currentGold >= cost) {
-      await UserManager.updateProgress(UserManager.getCurrentLevel(), currentGold - cost);
-      const newStreak = UserManager.repairDailyStreak();
-      if (callbacks?.onUpdateGoldDisplay) callbacks.onUpdateGoldDisplay();
-      UIManager.showToast(t('streak_toast_repaired', { count: newStreak }), 'success');
-      renderStreakModalUI();
-    } else {
-      UIManager.showToast(t('streak_toast_no_gold'), 'error');
-    }
-  });
-
   document.getElementById('btn-streak-repair-ad')?.addEventListener('click', async () => {
-    if (!UserManager.isStreakBroken()) {
+    const missedDates = getMissedWeekDates();
+    const isBroken = UserManager.isStreakBroken();
+
+    if (!isBroken && missedDates.length === 0) {
       UIManager.showToast(t('streak_status_perfect'), "info");
       return;
     }
+
     const adRes = await AdService.showRewardedReviveAd();
     if (adRes.rewarded) {
-      const newStreak = UserManager.repairDailyStreak();
-      UIManager.showToast(t('streak_toast_repaired', { count: newStreak }), 'success');
+      if (isBroken) {
+        UserManager.repairDailyStreak();
+      }
+      if (missedDates.length > 0) {
+        const targetDate = missedDates[missedDates.length - 1];
+        const loggedInDates = UserManager.getDailyStreakDates();
+        if (!loggedInDates.includes(targetDate)) {
+          loggedInDates.push(targetDate);
+          loggedInDates.sort();
+          localStorage.setItem('sudoku_streak_dates', JSON.stringify(loggedInDates));
+        }
+        const newStreakCount = UserManager.getDailyStreak() + 1;
+        localStorage.setItem('sudoku_daily_streak', newStreakCount.toString());
+        const streakEl = document.getElementById('menu-streak-count');
+        if (streakEl) streakEl.innerText = newStreakCount.toString();
+      }
+
+      UIManager.showToast(t('streak_toast_repaired', { count: UserManager.getDailyStreak() }), 'success');
       renderStreakModalUI();
     } else {
-      UIManager.showToast(t('toast_ad_failed'), 'error');
+      if (adRes.reason === 'web_unsupported') {
+        UIManager.showToast(t('crystal_vault_web_only'), 'info');
+      } else if (adRes.reason === 'offline') {
+        UIManager.showToast(t('sc_toast_ad_offline'), 'error');
+      } else {
+        UIManager.showToast(t('toast_ad_failed'), 'error');
+      }
     }
   });
 }

@@ -44,13 +44,30 @@ import { SavedGameRecord } from '../types';
 import { utilsUI } from './utilsUI';
 
 export const shopUI = {
-  renderShop(onBuyOrSelect: (itemId: string) => void, onBuyCrystalPack?: (packId: string) => void) {
+  renderShop(onBuyOrSelect: (itemId: string) => void, onBuyCrystalPack?: (packId: string) => void, onWatchGoldAd?: () => void) {
     const listEl = document.getElementById('shop-list');
     if (!listEl) return;
 
     const purchased = ShopManager.getPurchasedThemes();
     const active = ShopManager.getActiveTheme();
     const isEn = getLang() === 'en';
+
+    const freeGoldHTML = `
+      <div class="p-3.5 spatial-glass-card rounded-2xl flex justify-between items-center border border-amber-500/20 bg-gradient-to-r from-amber-950/30 to-transparent mb-3">
+        <div class="flex items-center gap-3">
+          <img src="/assets/ui/icons/icon_gold.webp" class="w-7 h-7 object-contain drop-shadow-md shrink-0" alt="Gold" />
+          <div>
+            <p class="font-black text-[var(--text-primary)] text-sm flex items-center gap-1.5">
+              <span>${t('shop_free_gold_title')}</span>
+            </p>
+            <p class="text-[10px] text-[var(--text-secondary)] font-bold">${t('shop_free_gold_desc')}</p>
+          </div>
+        </div>
+        <button id="shop-free-gold-ad-btn" class="btn-3d-gold px-4 py-2 rounded-xl font-black text-xs transition-all active:scale-95 shrink-0 whitespace-nowrap cursor-pointer">
+          +50 🪙
+        </button>
+      </div>
+    `;
 
     const crystalPacksHTML = ShopCrystalPacks.map(pack => {
       const packTitle = t(pack.titleKey);
@@ -109,6 +126,8 @@ export const shopUI = {
 
     listEl.innerHTML = `
       <div class="space-y-3">
+        ${freeGoldHTML}
+
         <div class="text-xs font-black text-[var(--accent-gold-text)] uppercase tracking-wider mb-2 flex items-center gap-1.5">
           <span>💎</span>
           <span>${t('shop_section_crystals')}</span>
@@ -122,6 +141,10 @@ export const shopUI = {
         ${themesHTML}
       </div>
     `;
+
+    listEl.querySelector('#shop-free-gold-ad-btn')?.addEventListener('click', () => {
+      if (onWatchGoldAd) onWatchGoldAd();
+    });
 
     listEl.querySelectorAll('.shop-crystal-buy-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {

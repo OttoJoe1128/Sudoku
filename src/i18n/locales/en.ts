@@ -83,7 +83,7 @@ export const en: Record<string, string> = {
 
   // Game View & Samurai Radar & General Labels
   game_errors: 'Errors: {count}/3',
-  btn_hint: 'Hint (10)',
+  btn_hint: 'Hint (10 🪙)',
   btn_hint_free: 'Free Hint ({count})',
   hint_btn_apply_free: 'Place (Free)',
   sprint_missed: '⏱️ Missed',
@@ -856,5 +856,15 @@ export const en: Record<string, string> = {
   shop_pack_small_title: 'Small Rune Pouch',
   shop_pack_large_title: 'Grand Rune Chest',
   shop_pack_crystal_desc: 'Instant crystals for your Ability Tree',
-  shop_crystal_bought: '+{amount} Rune Crystals added to your vault!'
+  shop_crystal_bought: '+{amount} Rune Crystals added to your vault!',
+
+  // Faz 26 — Ödüllü Altın Teklifi & Mağaza Ücretsiz Altın Kartı
+  gold_ad_modal_title: 'Gold Boost',
+  gold_ad_modal_desc: 'Not enough gold! Watch a short ad to earn +50 Gold instantly.',
+  gold_ad_btn_watch: '🎬 Watch Ad (+50 🪙)',
+  gold_ad_daily_limit: 'Today\'s limit: {used} / {max}',
+  gold_ad_limit_reached: 'Daily free gold ad limit reached. Try again tomorrow!',
+  gold_ad_reward_success: '+50 Gold added to your balance!',
+  shop_free_gold_title: 'Earn Free Gold',
+  shop_free_gold_desc: 'Watch a short ad for +50 Gold instantly'
 };

@@ -21,6 +21,7 @@ import { abilityDetailModalTemplate } from '../templates/abilityDetailModal';
 import { postcardModalTemplate } from '../templates/postcardModal';
 import { clanModalTemplate } from '../templates/clanModal';
 import { leagueModalTemplate } from '../templates/leagueModal';
+import { AdService } from '../../services/adService';
 import { getLevelModifierProfile, isBranchingLevel } from '../../engine/levelModifiers';
 import { getRelicDef } from '../../engine/relics';
 import { getMapGateDef } from '../../engine/mapGates';
@@ -277,5 +278,98 @@ export const modalsUI = {
   showVariantSymbolInfo(variant: SudokuVariant) {
     const info = getVariantSymbolInfoDef(variant);
     coreUI.showToast(`💠 ${info.title}\n${info.desc} (${info.mult})`, "info");
+  },
+
+  showGoldRewardAdModal(onGoldEarned?: () => void) {
+    if (typeof document === 'undefined') return;
+
+    const MAX_DAILY_GOLD_ADS = 5;
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const savedDate = localStorage.getItem('sudoku_gold_ad_day_date');
+    if (savedDate !== todayStr) {
+      localStorage.setItem('sudoku_gold_ad_day_date', todayStr);
+      localStorage.setItem('sudoku_gold_ad_day_count', '0');
+    }
+    const used = parseInt(localStorage.getItem('sudoku_gold_ad_day_count') || '0', 10);
+
+    const existing = document.getElementById('gold-reward-ad-modal');
+    if (existing) existing.remove();
+
+    const modal = document.createElement('div');
+    modal.id = 'gold-reward-ad-modal';
+    modal.className = "fixed inset-0 spatial-modal-backdrop z-[96] flex items-center justify-center p-4";
+
+    modal.innerHTML = `
+      <div class="spatial-modal-shell text-[var(--text-primary)] rounded-3xl p-6 w-full max-w-sm text-center relative">
+        <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-44 h-12 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
+        <button id="btn-close-gold-ad-modal" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold z-20 cursor-pointer">✕</button>
+
+        <img src="/assets/ui/icons/icon_gold.webp" class="w-12 h-12 object-contain mx-auto mb-2 drop-shadow-md" alt="Gold" />
+        <h3 class="text-lg font-black text-[var(--accent-gold-text)] mb-1">${t('gold_ad_modal_title')}</h3>
+        <p class="text-xs text-[var(--text-secondary)] font-medium mb-3 leading-relaxed">${t('gold_ad_modal_desc')}</p>
+        <p class="text-[11px] font-bold text-[var(--accent-gold-text)] mb-4">${t('gold_ad_daily_limit', { used, max: MAX_DAILY_GOLD_ADS })}</p>
+
+        <button id="btn-watch-gold-ad" class="w-full btn-3d-gold font-black py-3 rounded-2xl active:scale-95 transition-all text-sm mb-2.5 cursor-pointer flex items-center justify-center gap-2 ${used >= MAX_DAILY_GOLD_ADS ? 'opacity-50 pointer-events-none' : ''}">
+          ${t('gold_ad_btn_watch')}
+        </button>
+
+        <button id="btn-cancel-gold-ad" class="text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors py-1 cursor-pointer">
+          ${t('btn_cancel')}
+        </button>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    const closeModal = () => modal.remove();
+    document.getElementById('btn-close-gold-ad-modal')?.addEventListener('click', closeModal);
+    document.getElementById('btn-cancel-gold-ad')?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.getElementById('btn-watch-gold-ad')?.addEventListener('click', async () => {
+      const freshTodayStr = new Date().toISOString().slice(0, 10);
+      const freshSavedDate = localStorage.getItem('sudoku_gold_ad_day_date');
+      if (freshSavedDate !== freshTodayStr) {
+        localStorage.setItem('sudoku_gold_ad_day_date', freshTodayStr);
+        localStorage.setItem('sudoku_gold_ad_day_count', '0');
+      }
+      const currentUsed = parseInt(localStorage.getItem('sudoku_gold_ad_day_count') || '0', 10);
+      if (currentUsed >= MAX_DAILY_GOLD_ADS) {
+        coreUI.showToast(t('gold_ad_limit_reached'), 'info');
+        return;
+      }
+
+      const res = await AdService.showRewardedReviveAd();
+      if (res.rewarded) {
+        const newCount = currentUsed + 1;
+        localStorage.setItem('sudoku_gold_ad_day_count', newCount.toString());
+        await UserManager.updateProgress(UserManager.getCurrentLevel(), UserManager.getGold() + 50);
+
+        ['menu-gold', 'abilities-gold-balance', 'ability-detail-gold-balance', 'profile-gold-badge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            if (id === 'profile-gold-badge') {
+              el.innerText = `${UserManager.getGold()} ${t('label_gold')}`;
+            } else {
+              el.innerText = UserManager.getGold().toString();
+            }
+          }
+        });
+
+        coreUI.showToast(t('gold_ad_reward_success'), 'success');
+        modal.remove();
+        if (onGoldEarned) onGoldEarned();
+      } else {
+        if (res.reason === 'web_unsupported') {
+          coreUI.showToast(t('crystal_vault_web_only'), 'info');
+        } else if (res.reason === 'offline') {
+          coreUI.showToast(t('sc_toast_ad_offline'), 'error');
+        } else {
+          coreUI.showToast(t('crystal_vault_ad_failed'), 'error');
+        }
+      }
+    });
   }
 };

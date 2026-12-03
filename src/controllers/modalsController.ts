@@ -1,7 +1,7 @@
 import { SudokuVariant } from '../engine/sudoku';
 import { UIManager } from '../ui';
 import { UserManager } from '../store/userState';
-import { ShopManager } from '../engine/shop';
+import { ShopManager, ShopItems, ShopCrystalPacks } from '../engine/shop';
 import { AchievementManager } from '../engine/achievements';
 import { Leaderboard } from '../engine/leaderboard';
 import { Rewards } from '../engine/rewards';
@@ -498,19 +498,31 @@ export function initModalsController(callbacks: {
   const openAndRenderShop = () => {
     UIManager.renderShop(
       async (itemId) => {
+        const item = ShopItems.find(i => i.id === itemId);
         const result = await ShopManager.buyItem(itemId);
-        UIManager.showToast(result.msg, result.success ? "success" : "error");
         if (result.success) {
+          UIManager.showToast(result.msg, "success");
           onUpdateGoldDisplay();
           UIManager.updateHeaderGold(UserManager.getGold());
           UIManager.applyTheme(ShopManager.getActiveTheme());
           openAndRenderShop();
+        } else {
+          if (item && UserManager.getGold() < item.price) {
+            UIManager.showGoldRewardAdModal(() => {
+              onUpdateGoldDisplay();
+              UIManager.updateHeaderGold(UserManager.getGold());
+              openAndRenderShop();
+            });
+          } else {
+            UIManager.showToast(result.msg, "error");
+          }
         }
       },
       async (packId) => {
+        const pack = ShopCrystalPacks.find(p => p.id === packId);
         const res = await ShopManager.buyCrystalPack(packId);
-        UIManager.showToast(res.msg, res.success ? 'success' : 'error');
         if (res.success) {
+          UIManager.showToast(res.msg, 'success');
           onUpdateGoldDisplay();
           UIManager.updateHeaderGold(UserManager.getGold());
           const crystalsStr = UserManager.getCrystals().toString();
@@ -519,7 +531,24 @@ export function initModalsController(callbacks: {
             if (el) el.innerText = crystalsStr;
           });
           openAndRenderShop();
+        } else {
+          if (pack && UserManager.getGold() < pack.price) {
+            UIManager.showGoldRewardAdModal(() => {
+              onUpdateGoldDisplay();
+              UIManager.updateHeaderGold(UserManager.getGold());
+              openAndRenderShop();
+            });
+          } else {
+            UIManager.showToast(res.msg, 'error');
+          }
         }
+      },
+      () => {
+        UIManager.showGoldRewardAdModal(() => {
+          onUpdateGoldDisplay();
+          UIManager.updateHeaderGold(UserManager.getGold());
+          openAndRenderShop();
+        });
       }
     );
   };
