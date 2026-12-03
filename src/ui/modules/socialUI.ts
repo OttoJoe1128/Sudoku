@@ -46,6 +46,8 @@ import { coreUI } from './coreUI';
 import { ClanManager } from '../../engine/clanSystem';
 import { updateSavedGamesCountUI } from '../../controllers/saveController';
 
+let currentInboxTab: 'all' | 'duels' | 'clans' = 'all';
+
 export const socialUI = {
   renderLeaderboard(
     players: (Player | SpeedRecord)[],
@@ -399,16 +401,52 @@ export const socialUI = {
 
     coreUI.updateInboxBadge(challenges.length + clanInvites.length);
 
-    if (challenges.length === 0 && clanInvites.length === 0) {
-      listEl.innerHTML = `
-        <div class="flex flex-col items-center justify-center py-10 text-center">
-          <svg class="w-10 h-10 text-[var(--text-secondary)] opacity-50 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
-          <p class="text-xs font-bold text-[var(--text-primary)] mb-0.5">${t('inbox_empty')}</p>
-          <p class="text-[10px] text-[var(--text-secondary)]">${t('inbox_empty_desc')}</p>
-        </div>
-      `;
-      return;
+    // Update tab badges
+    const duelsCountEl = document.getElementById('inbox-tab-duels-count');
+    const clansCountEl = document.getElementById('inbox-tab-clans-count');
+
+    if (duelsCountEl) {
+      if (challenges.length > 0) {
+        duelsCountEl.classList.remove('hidden');
+        duelsCountEl.innerText = challenges.length.toString();
+      } else {
+        duelsCountEl.classList.add('hidden');
+      }
     }
+
+    if (clansCountEl) {
+      if (clanInvites.length > 0) {
+        clansCountEl.classList.remove('hidden');
+        clansCountEl.innerText = clanInvites.length.toString();
+      } else {
+        clansCountEl.classList.add('hidden');
+      }
+    }
+
+    // Tab buttons active/passive class updates
+    const updateTabButtons = () => {
+      ['all', 'duels', 'clans'].forEach(tab => {
+        const btn = document.getElementById(`inbox-tab-${tab}`);
+        if (btn) {
+          if (tab === currentInboxTab) {
+            btn.className = "inbox-tab-btn flex-1 min-h-[38px] py-1.5 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold-text)] border border-[var(--border-strong)] shadow-sm flex items-center justify-center gap-1 cursor-pointer";
+          } else {
+            btn.className = "inbox-tab-btn flex-1 min-h-[38px] py-1.5 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent bg-transparent flex items-center justify-center gap-1 cursor-pointer";
+          }
+        }
+      });
+    };
+
+    ['all', 'duels', 'clans'].forEach(tab => {
+      const btn = document.getElementById(`inbox-tab-${tab}`);
+      if (btn) {
+        btn.onclick = () => {
+          currentInboxTab = tab as any;
+          this.renderInbox(challenges, onAccept, onDecline, onRefreshInbox);
+        };
+      }
+    });
+    updateTabButtons();
 
     const clanCardsHTML = clanInvites.map(inv => `
       <div class="p-3 spatial-glass-card rounded-2xl flex flex-col gap-2 border border-[var(--accent-gold)]/30">
@@ -457,7 +495,27 @@ export const socialUI = {
       </div>
     `).join('');
 
-    listEl.innerHTML = clanCardsHTML + challengeCardsHTML;
+    let activeHTML = '';
+    if (currentInboxTab === 'all') {
+      activeHTML = clanCardsHTML + challengeCardsHTML;
+    } else if (currentInboxTab === 'duels') {
+      activeHTML = challengeCardsHTML;
+    } else if (currentInboxTab === 'clans') {
+      activeHTML = clanCardsHTML;
+    }
+
+    if (activeHTML.trim() === '') {
+      listEl.innerHTML = `
+        <div class="flex flex-col items-center justify-center py-10 text-center">
+          <svg class="w-10 h-10 text-[var(--text-secondary)] opacity-50 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
+          <p class="text-xs font-bold text-[var(--text-primary)] mb-0.5" data-i18n="inbox_empty">${t('inbox_empty')}</p>
+          <p class="text-[10px] text-[var(--text-secondary)]" data-i18n="inbox_empty_desc">${t('inbox_empty_desc')}</p>
+        </div>
+      `;
+      return;
+    }
+
+    listEl.innerHTML = activeHTML;
 
     listEl.querySelectorAll('.clan-invite-accept-btn').forEach(btn => {
       btn.addEventListener('click', async (e) => {
