@@ -559,7 +559,7 @@ describe('Faz 2.4-QA2 Tam Uygulama İnteraktif E2E Test Paketi', () => {
       const tourTitle = document.getElementById('tour-step-title');
       const tourSkip = document.getElementById('btn-tour-skip');
 
-      expect(tourTitle?.innerText).toBe('Sound Toggle');
+      expect(tourTitle?.innerText).toBe('Adventure & Quick Resume');
       expect(tourSkip?.innerText).toBe('Skip ✕');
       finishAppTour();
     });

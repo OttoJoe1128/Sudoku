@@ -364,6 +364,18 @@ export const tr: Record<string, string> = {
   tour_step16_title: 'Mağaza & Temalar',
   tour_step16_desc: 'Kazandığın altınlarla yeni renk paletleri ve görsel temalar satın al.',
 
+  // Faz 24A — Yeni 5 Adımlık Tur Anahtarları
+  tour_v2_step1_title: 'Macera & Hızlı Devam',
+  tour_v2_step1_desc: 'Tek dokunuşla sıradaki bölümden başla ve 20 temalı bölge boyunca ustalaş.',
+  tour_v2_step2_title: 'Sezon Kartpostalı',
+  tour_v2_step2_desc: 'Her bulmacada sezon pulları toplayarak büyük altın ve kristal ödüllerini aç.',
+  tour_v2_step3_title: 'Rün Kristalleri',
+  tour_v2_step3_desc: 'Kristallerini burada biriktir, yeteneklerini güçlendir veya günlük reklamla ücretsiz kristal kazan.',
+  tour_v2_step4_title: 'Çok Oyunculu Merkezi',
+  tour_v2_step4_desc: '1v1 Arena düelloları, Klan Zindanı ve haftalık Ligler tek merkezde.',
+  tour_v2_step5_title: 'Yan Menü & Ayarlar',
+  tour_v2_step5_desc: 'Sıralama, Rozetler, Sudoku Akademisi, Yetenekler, Mağaza ile dil ve tema ayarları burada.',
+
   // FAZ 2.4-QA2 Anahtarları
   match_searching: 'Açık maçlar taranıyor...',
   btn_view_on_map: 'Haritada Gör ➔',

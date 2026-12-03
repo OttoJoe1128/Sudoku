@@ -29,9 +29,7 @@ const mockLocalStorage = {
   get length() { return Object.keys(storageMap).length; }
 };
 
-if (typeof globalThis.localStorage === 'undefined' || typeof globalThis.localStorage.getItem !== 'function') {
-  (globalThis as any).localStorage = mockLocalStorage;
-}
+(globalThis as any).localStorage = mockLocalStorage;
 
 describe('Faz 2.3b İşlevsel & DOM Entegrasyon Test Paketi', () => {
   beforeEach(() => {
@@ -51,8 +49,21 @@ describe('Faz 2.3b İşlevsel & DOM Entegrasyon Test Paketi', () => {
 
     it('kayıtlı oyun eklendiğinde getSavedGamesList en güncel kaydı getirmeli', () => {
       mockLocalStorage.clear();
+      const validSol: number[][] = [
+        [1, 2, 3, 4, 5, 6, 7, 8, 9],
+        [4, 5, 6, 7, 8, 9, 1, 2, 3],
+        [7, 8, 9, 1, 2, 3, 4, 5, 6],
+        [2, 3, 1, 5, 6, 4, 8, 9, 7],
+        [5, 6, 4, 8, 9, 7, 2, 3, 1],
+        [8, 9, 7, 2, 3, 1, 5, 6, 4],
+        [3, 1, 2, 6, 4, 5, 9, 7, 8],
+        [6, 4, 5, 9, 7, 8, 3, 1, 2],
+        [9, 7, 8, 3, 1, 2, 6, 4, 5]
+      ];
+      const uBoard1 = Array.from({length:9},()=>Array(9).fill(0));
+      uBoard1[0][0] = 1;
 
-      saveActiveGameRecord({ isMatchMode: false, isCustomGameMode: false, variant: 'classic', level: 5, diff: 'basit', timeElapsed: 10, userBoard: Array.from({length:9},()=>Array(9).fill(0)), initialBoard: Array.from({length:9},()=>Array(9).fill(0)), currentSolution: Array.from({length:9},()=>Array(9).fill(1)), errors: 0, notesBoard: Array.from({length:9},()=>Array.from({length:9},()=>new Set<number>())) });
+      saveActiveGameRecord({ isMatchMode: false, isCustomGameMode: false, variant: 'classic', level: 5, diff: 'basit', timeElapsed: 10, userBoard: uBoard1, initialBoard: Array.from({length:9},()=>Array(9).fill(0)), currentSolution: validSol, errors: 0, notesBoard: Array.from({length:9},()=>Array.from({length:9},()=>new Set<number>())) });
       const key1 = 'sudoku_map_save_classic_5';
       const raw1 = mockLocalStorage.getItem(key1);
       if (raw1) {
@@ -61,8 +72,8 @@ describe('Faz 2.3b İşlevsel & DOM Entegrasyon Test Paketi', () => {
         mockLocalStorage.setItem(key1, JSON.stringify(item1));
       }
 
-      saveActiveGameRecord({ isMatchMode: false, isCustomGameMode: false, variant: 'irregular', level: 20, diff: 'basit', timeElapsed: 10, userBoard: Array.from({length:9},()=>Array(9).fill(0)), initialBoard: Array.from({length:9},()=>Array(9).fill(0)), currentSolution: Array.from({length:9},()=>Array(9).fill(1)), errors: 0, notesBoard: Array.from({length:9},()=>Array.from({length:9},()=>new Set<number>())) });
-      const key2 = 'sudoku_map_save_irregular_20';
+      saveActiveGameRecord({ isMatchMode: false, isCustomGameMode: false, variant: 'wordoku', level: 20, diff: 'basit', timeElapsed: 10, userBoard: uBoard1, initialBoard: Array.from({length:9},()=>Array(9).fill(0)), currentSolution: validSol, errors: 0, notesBoard: Array.from({length:9},()=>Array.from({length:9},()=>new Set<number>())) });
+      const key2 = 'sudoku_map_save_wordoku_20';
       const raw2 = mockLocalStorage.getItem(key2);
       if (raw2) {
         const item2 = JSON.parse(raw2);
@@ -74,7 +85,7 @@ describe('Faz 2.3b İşlevsel & DOM Entegrasyon Test Paketi', () => {
       expect(list.length).toBeGreaterThanOrEqual(1);
 
       const sorted = [...list].sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
-      expect(sorted[0].variant).toBe('irregular');
+      expect(sorted[0].variant).toBe('wordoku');
       expect(sorted[0].level).toBe(20);
     });
   });
@@ -176,7 +187,21 @@ describe('Faz 2.3b İşlevsel & DOM Entegrasyon Test Paketi', () => {
   describe('6. Master Mute & Seviye Tespit Aktif Oyun Akışı', () => {
     it('saveActiveGameRecord timeElapsed 0 olarak kaydetmeli', () => {
       mockLocalStorage.clear();
-      saveActiveGameRecord({ isMatchMode: false, isCustomGameMode: false, variant: 'classic', level: 150, diff: 'basit', timeElapsed: 0, userBoard: Array.from({length:9},()=>Array(9).fill(0)), initialBoard: Array.from({length:9},()=>Array(9).fill(0)), currentSolution: Array.from({length:9},()=>Array(9).fill(1)), errors: 0, notesBoard: Array.from({length:9},()=>Array.from({length:9},()=>new Set<number>())) });
+      const validSol: number[][] = [
+        [1, 2, 3, 4, 5, 6, 7, 8, 9],
+        [4, 5, 6, 7, 8, 9, 1, 2, 3],
+        [7, 8, 9, 1, 2, 3, 4, 5, 6],
+        [2, 3, 1, 5, 6, 4, 8, 9, 7],
+        [5, 6, 4, 8, 9, 7, 2, 3, 1],
+        [8, 9, 7, 2, 3, 1, 5, 6, 4],
+        [3, 1, 2, 6, 4, 5, 9, 7, 8],
+        [6, 4, 5, 9, 7, 8, 3, 1, 2],
+        [9, 7, 8, 3, 1, 2, 6, 4, 5]
+      ];
+      const uBoard = Array.from({length:9},()=>Array(9).fill(0));
+      uBoard[0][0] = 1;
+
+      saveActiveGameRecord({ isMatchMode: false, isCustomGameMode: false, variant: 'classic', level: 150, diff: 'basit', timeElapsed: 0, userBoard: uBoard, initialBoard: Array.from({length:9},()=>Array(9).fill(0)), currentSolution: validSol, errors: 0, notesBoard: Array.from({length:9},()=>Array.from({length:9},()=>new Set<number>())) });
 
       const saves = getSavedGamesList();
       expect(saves.length).toBe(1);
@@ -289,8 +314,8 @@ describe('Faz 2.3b İşlevsel & DOM Entegrasyon Test Paketi', () => {
   });
 
   describe('9. Spotlight Uygulama Turu & Bayrak Yönetimi', () => {
-    it('APP_TOUR_STEPS 17 adımı eksiksiz içermeli ve tüm çeviri anahtarları tanımlı olmalı', () => {
-      expect(APP_TOUR_STEPS.length).toBe(17);
+    it('APP_TOUR_STEPS 5 adımı eksiksiz içermeli ve tüm çeviri anahtarları tanımlı olmalı', () => {
+      expect(APP_TOUR_STEPS.length).toBe(5);
 
       setLang('tr');
       APP_TOUR_STEPS.forEach(step => {

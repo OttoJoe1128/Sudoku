@@ -8,7 +8,7 @@ export const academyModalTemplate = `
 
         <!-- Modal Üst Başlık -->
         <div class="text-center mb-4 relative z-10 pr-12">
-            <div class="w-12 h-12 spatial-inner-panel panel-obsidian border-[var(--border-strong)] text-[var(--accent-gold-text)] rounded-2xl flex items-center justify-center text-xl mx-auto mb-2 shadow-lg">
+            <div class="w-12 h-12 spatial-inner-panel border-[var(--border-strong)] text-[var(--accent-gold-text)] rounded-2xl flex items-center justify-center text-xl mx-auto mb-2 shadow-lg">
                 📖
             </div>
             <h3 id="academy-modal-title" class="text-xl font-black text-[var(--accent-gold-text)] drop-shadow mb-0.5" data-i18n="academy_title">Sudoku Academy</h3>
@@ -38,12 +38,12 @@ export const academyModalTemplate = `
             </div>
 
             <!-- 3x3 Mini Görsel Diyagram -->
-            <div id="academy-lesson-diagram" class="hidden grid grid-cols-3 gap-1.5 w-44 h-44 mx-auto my-2 p-2 spatial-inner-panel panel-obsidian border-2 border-[var(--border-strong)] rounded-2xl shadow-inner">
+            <div id="academy-lesson-diagram" class="hidden grid grid-cols-3 gap-1.5 w-44 h-44 mx-auto my-2 p-2 spatial-inner-panel border-2 border-[var(--border-strong)] rounded-2xl shadow-inner">
                 <!-- 9 Hücre academyController tarafından doldurulur -->
             </div>
 
             <!-- İnteraktif Adım Simülatörü Butonu -->
-            <button id="btn-academy-simulate-step" class="hidden min-h-[48px] spatial-inner-panel panel-obsidian border-[var(--border-strong)] hover:border-[var(--accent-gold)] text-[var(--accent-gold-text)] font-black py-2.5 px-3 rounded-xl text-xs mb-2 items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer">
+            <button id="btn-academy-simulate-step" class="hidden min-h-[48px] spatial-inner-panel border-[var(--border-strong)] hover:border-[var(--accent-gold)] text-[var(--accent-gold-text)] font-black py-2.5 px-3 rounded-xl text-xs mb-2 items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer">
                 <span>⚡</span>
                 <span id="academy-simulate-step-label" data-i18n="academy_btn_simulate">Eleme Adımını Simüle Et ➔</span>
             </button>
@@ -52,17 +52,17 @@ export const academyModalTemplate = `
             <p id="academy-lesson-summary" class="text-xs text-[var(--text-secondary)] drop-shadow font-medium leading-relaxed mb-3"></p>
 
             <!-- Nasıl Görülür Kutusu -->
-            <div id="academy-lesson-tip-box" class="w-full spatial-inner-panel panel-obsidian rounded-2xl p-3 text-left mb-4">
-                <p class="text-xs font-black uppercase tracking-wider text-[var(--accent-gold-bright)] mb-1 flex items-center gap-1">
+            <div id="academy-lesson-tip-box" class="w-full spatial-inner-panel rounded-2xl p-3 text-left mb-4">
+                <p class="text-xs font-black uppercase tracking-wider text-[var(--accent-gold-text)] mb-1 flex items-center gap-1">
                     <span>💡</span>
                     <span data-i18n="academy_how_to_spot">How to Spot</span>
                 </p>
-                <p id="academy-lesson-tip" class="text-xs text-white drop-shadow-md font-bold leading-snug"></p>
+                <p id="academy-lesson-tip" class="text-xs text-[var(--text-primary)] drop-shadow-md font-bold leading-snug"></p>
             </div>
 
             <!-- Alt Düğmeler -->
             <div class="flex gap-2 w-full pt-1 border-t border-[var(--border-subtle)]">
-                <button id="btn-academy-back-list" class="flex-1 min-h-[48px] spatial-inner-panel panel-obsidian hover:border-[var(--border-strong)] text-white drop-shadow-md font-bold py-3 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer">
+                <button id="btn-academy-back-list" class="flex-1 min-h-[48px] spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-primary)] drop-shadow-md font-bold py-3 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer">
                     <span data-i18n="academy_back_list">← All Techniques</span>
                 </button>
                 <button id="btn-academy-got-it" class="flex-1 min-h-[48px] btn-3d-gold font-black py-3 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer">

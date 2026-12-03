@@ -2,7 +2,7 @@ import { Icons } from '../../design/icons';
 
 export const clanModalTemplate = `
 <div id="clan-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[89] p-4 font-sans">
-    <div class="spatial-modal-shell max-h-[85dvh] overflow-y-auto panel-obsidian border-rose-500/50 text-white drop-shadow-md rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative hidden-scrollbar">
+    <div class="spatial-modal-shell max-h-[85dvh] overflow-y-auto border-rose-500/50 text-[var(--text-primary)] drop-shadow-md rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative hidden-scrollbar">
         <!-- 1. Üst Sinematik Header -->
         <div class="relative -mx-5 -mt-5 px-5 pt-5 pb-3.5 mb-3 overflow-hidden rounded-t-3xl border-b border-rose-500/30 pr-12">
             <img src="/assets/menu/bg_clan.png" alt="Clan Background" class="absolute inset-0 w-full h-full object-cover opacity-40 pointer-events-none" onerror="this.src='/assets/menu/bg_clan.svg'">
@@ -14,7 +14,7 @@ export const clanModalTemplate = `
                     ⛩️
                 </div>
                 <h3 id="clan-modal-name" class="text-lg font-black text-rose-400 drop-shadow mb-0.5" data-i18n="menu_clan_title">Clan Dungeon</h3>
-                <p id="clan-modal-desc" class="text-xs text-amber-100/80 drop-shadow font-medium" data-i18n="menu_clan_sub">Weekly Samurai Dungeon & Clan Rune Vault</p>
+                <p id="clan-modal-desc" class="text-xs text-[var(--text-secondary)] drop-shadow font-medium" data-i18n="menu_clan_sub">Weekly Samurai Dungeon & Clan Rune Vault</p>
             </div>
         </div>
 
@@ -81,7 +81,7 @@ export const clanModalTemplate = `
             <!-- Zindan Paneli (#clan-dungeon-panel) -->
             <div id="clan-dungeon-panel" class="w-full flex flex-col gap-2">
                 <!-- Rün Tozu Kapısı İlerlemesi -->
-                <div class="w-full spatial-inner-panel panel-obsidian rounded-2xl p-3 text-center">
+                <div class="w-full spatial-inner-panel rounded-2xl p-3 text-center">
                     <div class="flex justify-between items-center mb-1">
                         <span class="text-xs font-black uppercase text-[var(--accent-cyan)] tracking-wider" data-i18n="clan_gate_title">Dungeon Rune Gate</span>
                         <span id="clan-dust-progress-label" class="text-xs font-mono font-black text-[var(--accent-cyan)]">0 / 500 ✨</span>
@@ -92,10 +92,10 @@ export const clanModalTemplate = `
                 </div>
 
                 <!-- Haftalık Canavar Durumu -->
-                <div class="w-full spatial-inner-panel panel-obsidian border-rose-500/30 rounded-2xl p-3 text-center">
+                <div class="w-full spatial-inner-panel border-rose-500/30 rounded-2xl p-3 text-center">
                     <div class="flex justify-between items-center mb-1">
                         <span class="text-xs font-black uppercase text-rose-400 tracking-wider" data-i18n="clan_boss_title">Weekly Dungeon Boss</span>
-                        <span id="clan-boss-hp-label" class="text-xs font-mono font-black text-[var(--accent-gold-bright)]">5000 / 5000 HP</span>
+                        <span id="clan-boss-hp-label" class="text-xs font-mono font-black text-[var(--accent-gold-text)]">5000 / 5000 HP</span>
                     </div>
                     <div class="w-full bg-[#070D19]/50 h-2.5 rounded-full overflow-hidden flex border border-rose-950/50 shadow-inner">
                         <div id="clan-boss-hp-bar" class="bg-gradient-to-r from-rose-500 to-amber-500 h-full transition-all duration-300 rounded-full" style="width: 100%"></div>

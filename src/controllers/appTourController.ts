@@ -9,23 +9,11 @@ export interface AppTourStep {
 }
 
 export const APP_TOUR_STEPS: AppTourStep[] = [
-  { targetId: 'btn-sound-toggle', titleKey: 'tour_step1_title', descKey: 'tour_step1_desc' },
-  { targetId: 'btn-open-help', titleKey: 'tour_step2_title', descKey: 'tour_step2_desc' },
-  { targetId: 'btn-lang-toggle', titleKey: 'tour_step3_title', descKey: 'tour_step3_desc' },
-  { targetId: 'btn-theme-toggle', titleKey: 'tour_step4_title', descKey: 'tour_step4_desc' },
-  { targetId: 'btn-open-profile', titleKey: 'tour_step5_title', descKey: 'tour_step5_desc' },
-  { targetId: 'menu-streak-capsule', titleKey: 'tour_step_streak_title', descKey: 'tour_step_streak_desc' },
-  { targetId: 'btn-daily-reward', titleKey: 'tour_step6_title', descKey: 'tour_step6_desc' },
-  { targetId: 'btn-open-inbox', titleKey: 'tour_step7_title', descKey: 'tour_step7_desc' },
-  { targetId: 'menu-gold-capsule', titleKey: 'tour_step8_title', descKey: 'tour_step8_desc' },
-  { targetId: 'btn-quick-play', titleKey: 'tour_step9_title', descKey: 'tour_step9_desc' },
-  { targetId: 'btn-new-game', titleKey: 'tour_step10_title', descKey: 'tour_step10_desc' },
-  { targetId: 'btn-open-match', titleKey: 'tour_step11_title', descKey: 'tour_step11_desc' },
-  { targetId: 'btn-open-map', titleKey: 'tour_step13_title', descKey: 'tour_step13_desc' },
-  { targetId: 'btn-open-saved-games', titleKey: 'tour_step12_title', descKey: 'tour_step12_desc' },
-  { targetId: 'btn-leaderboard', titleKey: 'tour_step14_title', descKey: 'tour_step14_desc' },
-  { targetId: 'btn-achievements', titleKey: 'tour_step15_title', descKey: 'tour_step15_desc' },
-  { targetId: 'btn-shop', titleKey: 'tour_step16_title', descKey: 'tour_step16_desc' }
+  { targetId: 'btn-quick-play', titleKey: 'tour_v2_step1_title', descKey: 'tour_v2_step1_desc' },
+  { targetId: 'btn-open-postcards', titleKey: 'tour_v2_step2_title', descKey: 'tour_v2_step2_desc' },
+  { targetId: 'menu-crystal-capsule', titleKey: 'tour_v2_step3_title', descKey: 'tour_v2_step3_desc' },
+  { targetId: 'btn-open-multiplayer', titleKey: 'tour_v2_step4_title', descKey: 'tour_v2_step4_desc' },
+  { targetId: 'btn-open-drawer', titleKey: 'tour_v2_step5_title', descKey: 'tour_v2_step5_desc' }
 ];
 
 let currentTourIndex = 0;

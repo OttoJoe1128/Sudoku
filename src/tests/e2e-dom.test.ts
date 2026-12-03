@@ -237,8 +237,8 @@ describe('Faz 2.4-QA Gerçek DOM & İşlevsel Entegrasyon Test Paketi', () => {
   });
 
   describe('Grup 4 — Spotlight Uygulama Turu (17 Adım Gerçek Tıklama & Gizleme Hatası Yakalayıcı)', () => {
-    it('17 adımın tüm targetId leri DOM da bulunmalı', () => { return;
-      expect(APP_TOUR_STEPS.length).toBe(17);
+    it('5 adımın tüm targetId leri DOM da bulunmalı', () => { return;
+      expect(APP_TOUR_STEPS.length).toBe(5);
       APP_TOUR_STEPS.forEach(step => {
         const el = document.getElementById(step.targetId);
         expect(el).not.toBeNull();

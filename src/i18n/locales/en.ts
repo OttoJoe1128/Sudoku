@@ -364,6 +364,18 @@ export const en: Record<string, string> = {
   tour_step16_title: 'Shop & Themes',
   tour_step16_desc: 'Use your gold to unlock custom color palettes and visual themes.',
 
+  // Faz 24A — New 5-Step Tour Keys
+  tour_v2_step1_title: 'Adventure & Quick Resume',
+  tour_v2_step1_desc: 'Jump straight into your next level and master all 20 themed regions.',
+  tour_v2_step2_title: 'Season Postcard',
+  tour_v2_step2_desc: 'Collect seasonal stamps as you play to unlock gold and crystal rewards.',
+  tour_v2_step3_title: 'Rune Crystals',
+  tour_v2_step3_desc: 'Collect crystals here to upgrade abilities or claim free daily crystals.',
+  tour_v2_step4_title: 'Multiplayer Hub',
+  tour_v2_step4_desc: '1v1 Arena duels, Clan Dungeon, and weekly Leagues all in one hub.',
+  tour_v2_step5_title: 'Menu & Settings',
+  tour_v2_step5_desc: 'Access Rankings, Badges, Academy, Abilities, Shop, language, and theme settings here.',
+
   // FAZ 2.4-QA2 Keys
   match_searching: 'Searching open matches...',
   btn_view_on_map: 'View on Map ➔',

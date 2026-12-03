@@ -381,7 +381,7 @@ export const coreUI = {
     if (!container) return;
 
     const toast = document.createElement('div');
-    let bgClass = 'bg-[#0E1729]/95 text-white border-[var(--border-strong)]';
+    let bgClass = 'spatial-inner-panel bg-[var(--bg-elevated)]/95 text-[var(--text-primary)] border-[var(--border-strong)]';
     if (type === 'success') bgClass = 'bg-emerald-950/95 text-emerald-50 border-emerald-400/80';
     if (type === 'error') bgClass = 'bg-rose-950/95 text-rose-50 border-rose-400/80';
 

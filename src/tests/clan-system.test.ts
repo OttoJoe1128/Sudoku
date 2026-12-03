@@ -206,6 +206,7 @@ describe('Faz 15 — MMORPG Klan Motoru ve Gerçek Davranış Testleri', () => {
   });
 
   it('6. Klan Daveti Gönder & Kabul Et Akışı', async () => {
+    localStorage.clear();
     await UserManager.updateVariantLevel('classic', 100);
     await UserManager.updateProgress(100, 600);
     localStorage.setItem('sudoku_crystals', '60');

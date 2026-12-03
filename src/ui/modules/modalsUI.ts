@@ -205,44 +205,44 @@ export const modalsUI = {
     const contentHTML = isArena ? `
       <div class="text-left text-xs space-y-3 font-medium text-[var(--text-secondary)] leading-relaxed">
         <div class="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-2xl p-3">
-          <p class="font-black text-[var(--accent-gold)] text-sm mb-1">${t('gold_rewards')}</p>
+          <p class="font-black text-[var(--accent-gold-text)] text-sm mb-1">${t('gold_rewards')}</p>
           <p>• <span class="w-2 h-2 rounded-full inline-block bg-emerald-500 mr-1"></span>${t('diff_basit')}: <strong class="text-[var(--text-primary)]">+50 ${t('label_gold')}</strong></p>
           <p>• <span class="w-2 h-2 rounded-full inline-block bg-amber-500 mr-1"></span>${t('diff_orta')}: <strong class="text-[var(--text-primary)]">+100 ${t('label_gold')}</strong></p>
           <p>• <span class="w-2 h-2 rounded-full inline-block bg-rose-500 mr-1"></span>${t('diff_zor')}: <strong class="text-[var(--text-primary)]">+200 ${t('label_gold')}</strong></p>
         </div>
 
         <div class="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-2xl p-3">
-          <p class="font-black text-[var(--accent-gold)] text-sm mb-1">${t('mmr_rank_pts')}</p>
+          <p class="font-black text-[var(--accent-gold-text)] text-sm mb-1">${t('mmr_rank_pts')}</p>
           <p>• PvP: <strong class="text-[var(--accent-cyan)]">+25 MMR</strong> (Flawless: <strong class="text-[var(--accent-cyan)]">+30 MMR</strong>)</p>
           <p>• Bot: <strong class="text-[var(--accent-cyan)]">+15 ${t('lb_tab_bot')} MMR</strong></p>
         </div>
 
         <div class="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-2xl p-3">
-          <p class="font-black text-[var(--accent-gold)] text-sm mb-1">${t('discipline_mults')}</p>
+          <p class="font-black text-[var(--accent-gold-text)] text-sm mb-1">${t('discipline_mults')}</p>
           <p>• ${t('var_classic')}: <strong>1.0x</strong> | ${t('var_wordoku')}: <strong>1.2x</strong> | ${t('var_irregular')}: <strong>1.5x</strong></p>
           <p>• ${t('var_killer')}: <strong>1.8x</strong> | ${t('var_samurai')}: <strong>2.5x</strong></p>
         </div>
 
         <div class="bg-[var(--bg-elevated)] border border-rose-500/40 rounded-2xl p-3">
           <p class="font-black text-rose-400 text-sm mb-1">${t('forfeit_rule_title')}</p>
-          <p>• <strong class="text-rose-300">-50 ${t('label_gold')} & -30 MMR</strong></p>
+          <p>• <strong class="text-rose-500">-50 ${t('label_gold')} & -30 MMR</strong></p>
         </div>
       </div>
     ` : `
       <div class="text-left text-xs space-y-3 font-medium text-[var(--text-secondary)] leading-relaxed">
         <div class="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-2xl p-3">
-          <p class="font-black text-[var(--accent-gold)] text-sm mb-1">${t('custom_mode_purpose')}</p>
+          <p class="font-black text-[var(--accent-gold-text)] text-sm mb-1">${t('custom_mode_purpose')}</p>
           <p>${t('custom_mode_purpose_desc')}</p>
         </div>
 
         <div class="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-2xl p-3">
-          <p class="font-black text-[var(--accent-gold)] text-sm mb-1">${t('gold_and_blitz')}</p>
+          <p class="font-black text-[var(--accent-gold-text)] text-sm mb-1">${t('gold_and_blitz')}</p>
           <p>• <span class="w-2 h-2 rounded-full inline-block bg-emerald-500 mr-1"></span>${t('diff_basit')}: +10 ${t('label_gold')} | <span class="w-2 h-2 rounded-full inline-block bg-amber-500 mr-1"></span>${t('diff_orta')}: +20 ${t('label_gold')} | <span class="w-2 h-2 rounded-full inline-block bg-rose-500 mr-1"></span>${t('diff_zor')}: +35 ${t('label_gold')}</p>
           <p>• <span class="mr-1">${Icons.zap}</span>${t('time_3m')} Blitz: <strong class="text-[var(--accent-cyan)]">+%50 ${t('label_gold')}</strong></p>
         </div>
 
         <div class="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-2xl p-3">
-          <p class="font-black text-[var(--accent-gold)] text-sm mb-1">${t('mastery_and_rp')}</p>
+          <p class="font-black text-[var(--accent-gold-text)] text-sm mb-1">${t('mastery_and_rp')}</p>
           <p>• ${t('mastery_and_rp_desc')}</p>
         </div>
       </div>
@@ -256,7 +256,7 @@ export const modalsUI = {
       <div class="spatial-modal-shell text-[var(--text-primary)] rounded-3xl p-6 w-full max-w-sm text-center relative max-h-[85vh] flex flex-col overflow-hidden">
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-44 h-12 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
         <button id="close-rules-scoring-modal" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold z-20 cursor-pointer">✕</button>
-        <h3 class="text-lg font-black text-[var(--accent-gold-bright)] mb-3 text-left border-b border-[var(--border-subtle)] pb-2.5 shrink-0 flex items-center gap-1.5 relative z-10 pr-8">
+        <h3 class="text-lg font-black text-[var(--accent-gold-text)] mb-3 text-left border-b border-[var(--border-subtle)] pb-2.5 shrink-0 flex items-center gap-1.5 relative z-10 pr-8">
           ${title}
         </h3>
         <div class="flex-1 overflow-y-auto hidden-scrollbar pr-0.5 relative z-10">
