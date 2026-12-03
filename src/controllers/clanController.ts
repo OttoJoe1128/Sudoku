@@ -46,6 +46,14 @@ export function renderClanModalUI(): void {
 }
 
 function renderNoClanViewUI(): void {
+  const iconEl = document.getElementById('clan-modal-icon');
+  const nameEl = document.getElementById('clan-modal-name');
+  const descEl = document.getElementById('clan-modal-desc');
+
+  if (iconEl) iconEl.innerText = '⛩️';
+  if (nameEl) nameEl.innerText = t('menu_clan_title');
+  if (descEl) descEl.innerText = t('menu_clan_sub');
+
   const tabBrowse = document.getElementById('clan-tab-browse');
   const tabCreate = document.getElementById('clan-tab-create');
   const panelBrowse = document.getElementById('clan-browse-panel');
@@ -465,9 +473,39 @@ function renderManagePanelUI(clan: ClanDef): void {
 }
 
 export function initClanController(): void {
+  // Çok Oyunculu Merkezi Modalı Olay Dinleyicileri
+  document.getElementById('btn-open-multiplayer')?.addEventListener('click', () => {
+    SoundManager.playTap();
+    UIManager.toggleModal('multiplayer-hub-modal', true);
+    applyStaticTranslations();
+  });
+
+  document.getElementById('btn-close-multiplayer')?.addEventListener('click', () => {
+    SoundManager.playTap();
+    UIManager.toggleModal('multiplayer-hub-modal', false);
+  });
+
+  document.getElementById('multiplayer-hub-modal')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) {
+      SoundManager.playTap();
+      UIManager.toggleModal('multiplayer-hub-modal', false);
+    }
+  });
+
+  document.getElementById('btn-open-match')?.addEventListener('click', () => {
+    UIManager.toggleModal('multiplayer-hub-modal', false);
+  });
+
   document.getElementById('btn-open-clan')?.addEventListener('click', () => {
     SoundManager.playTap();
+    UIManager.toggleModal('multiplayer-hub-modal', false);
     openClanModal();
+  });
+
+  document.getElementById('btn-multiplayer-open-leagues')?.addEventListener('click', () => {
+    SoundManager.playTap();
+    UIManager.toggleModal('multiplayer-hub-modal', false);
+    document.getElementById('btn-leaderboard')?.click();
   });
 
   document.getElementById('btn-close-clan')?.addEventListener('click', () => {

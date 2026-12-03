@@ -242,10 +242,12 @@ export const ClanManager = {
     try {
       const snap = await getDocs(collection(db, 'clans'));
       const clans: ClanDef[] = [];
-      let dirty = false;
       snap.forEach(d => {
         const clan = d.data() as ClanDef;
-        if (checkAndResetClanWeek(clan)) dirty = true;
+        const wasReset = checkAndResetClanWeek(clan);
+        if (wasReset) {
+          setDoc(doc(db, 'clans', clan.id), clan, { merge: true }).catch(() => {});
+        }
         clans.push(clan);
       });
       saveLocalClans(clans);

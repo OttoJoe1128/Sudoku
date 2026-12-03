@@ -350,13 +350,17 @@ export function updateSavedGamesCountUI(): void {
 
   const clanPillText = document.getElementById('menu-clan-pill-text');
   const clanDustCount = document.getElementById('menu-clan-dust-count');
+  const multiplayerBadge = document.getElementById('menu-multiplayer-badge');
   const clan = ClanManager.getUserClan();
   if (clan) {
+    const statusText = clan.isBossDefeated ? '🎁' : clan.isDungeonUnlocked ? `⚔️ ${Math.round((clan.weeklyBossCurrentHealth / clan.weeklyBossMaxHealth) * 100)}%` : `✨ ${clan.runeDustBank}/${clan.runeDustGoal}`;
     if (clanPillText) clanPillText.innerText = `[${clan.tag}] ${clan.name}`;
-    if (clanDustCount) clanDustCount.innerText = clan.isBossDefeated ? '🎁' : clan.isDungeonUnlocked ? `⚔️ ${Math.round((clan.weeklyBossCurrentHealth / clan.weeklyBossMaxHealth) * 100)}%` : `✨ ${clan.runeDustBank}/${clan.runeDustGoal}`;
+    if (clanDustCount) clanDustCount.innerText = statusText;
+    if (multiplayerBadge) multiplayerBadge.innerText = clan.isBossDefeated ? '🎁' : clan.isDungeonUnlocked ? `[${clan.tag}] ⚔️ ${Math.round((clan.weeklyBossCurrentHealth / clan.weeklyBossMaxHealth) * 100)}%` : `[${clan.tag}] ✨ ${clan.runeDustBank}/${clan.runeDustGoal}`;
   } else {
     if (clanPillText) clanPillText.innerText = t('menu_clan_title');
     if (clanDustCount) clanDustCount.innerText = t('clan_status_join_or_create');
+    if (multiplayerBadge) multiplayerBadge.innerText = '➔';
   }
 
   if (btnDaily && dailyDot) {

@@ -2,19 +2,19 @@ export function renderBentoGridModes(): string {
   return `
     <!-- KATMAN 4: ASİMETRİK KİNETİK OYUN MODLARI MERKEZİ -->
     <div class="w-full flex flex-col gap-3 sm:gap-4 mt-1 z-10 mb-4">
-        <!-- 1. ⚔️ Arena & 🌀 Yeni Oyun (Yan Yana Çift Bento Kartı) -->
+        <!-- 1. 🗺️ Macera Haritası & 🌀 Yeni Oyun (Yan Yana Çift Bento Kartı) -->
         <div class="flex gap-3 sm:gap-4">
-            <!-- Arena Kartı -->
-            <button id="btn-open-match" class="flex-1 min-h-[56px] panel-tactile hover:border-[var(--accent-gold)] p-4 flex items-center justify-between text-left cursor-pointer group min-w-0 relative overflow-hidden rounded-2xl">
+            <!-- Macera Haritası Kartı -->
+            <button id="btn-open-map" class="flex-1 min-h-[56px] panel-tactile border-amber-500/40 hover:border-amber-400 p-4 flex items-center justify-between text-left cursor-pointer group min-w-0 relative overflow-hidden rounded-2xl">
                 <!-- Tematik Arka Plan Katmanı -->
-                <img src="/assets/menu/bg_arena.png" alt="Arena Background" class="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-50 transition-opacity pointer-events-none" onerror="this.src='/assets/menu/bg_arena.svg'">
+                <img src="/assets/menu/bg_map.png" alt="Map Background" class="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-50 transition-opacity pointer-events-none" onerror="this.src='/assets/menu/bg_map.svg'">
                 <div class="absolute inset-0 bg-gradient-to-r from-[var(--bg-app)]/90 via-[var(--bg-app)]/75 to-transparent pointer-events-none"></div>
 
                 <div class="flex items-center gap-3 z-10 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-blue-500/20 border-0 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-110 transition-transform">
-                        <svg class="w-4 h-4 text-[var(--accent-gold-bright)] drop-shadow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 border-0 flex items-center justify-center text-lg shadow-inner group-hover:scale-110 transition-transform shrink-0">
+                        🗺️
                     </div>
-                    <span class="text-sm font-black text-[var(--accent-gold-bright)] tracking-wide drop-shadow-md truncate" data-i18n="menu_arena_card_title">Arena</span>
+                    <span class="text-sm font-black text-[var(--accent-gold-bright)] tracking-wide drop-shadow-md truncate" data-i18n="menu_map_card_title">Macera Haritası</span>
                 </div>
             </button>
 
@@ -33,39 +33,24 @@ export function renderBentoGridModes(): string {
             </button>
         </div>
 
-        <!-- 2. ⛩️ Klan Zindanı Kartı -->
-        <button id="btn-open-clan" class="w-full min-h-[56px] panel-tactile border-rose-500/40 hover:border-rose-400 p-4 flex items-center justify-between cursor-pointer relative overflow-hidden group text-left rounded-2xl">
+        <!-- 2. ⚔️ Birleşik Çok Oyunculu Kartı (Tek Tam-Genişlik Bento Kartı) -->
+        <button id="btn-open-multiplayer" class="w-full min-h-[60px] panel-tactile border-rose-500/40 hover:border-[var(--accent-gold)] p-4 flex items-center justify-between cursor-pointer relative overflow-hidden group text-left rounded-2xl">
             <!-- Tematik Arka Plan Katmanı -->
-            <img src="/assets/menu/bg_clan.png" alt="Clan Background" class="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-50 transition-opacity pointer-events-none" onerror="this.src='/assets/menu/bg_clan.svg'">
+            <img src="/assets/menu/bg_arena.png" alt="Multiplayer Background" class="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-50 transition-opacity pointer-events-none" onerror="this.src='/assets/menu/bg_arena.svg'">
             <div class="absolute inset-0 bg-gradient-to-r from-[var(--bg-app)]/90 via-[var(--bg-app)]/75 to-transparent pointer-events-none"></div>
 
-            <div class="flex items-center gap-3 z-10">
-                <div class="w-9 h-9 rounded-xl bg-rose-500/20 border-0 flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform">
-                    <img src="/assets/clan/clan_boss_shogun.svg" class="w-7 h-7 object-contain drop-shadow" alt="Clan Boss" onerror="this.style.display='none'">
+            <div class="flex items-center gap-3 z-10 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-rose-500/20 border-0 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-110 transition-transform text-lg">
+                    ⚔️
                 </div>
-                <span id="menu-clan-pill-text" class="text-sm font-black text-rose-400 tracking-wide drop-shadow-md" data-i18n="menu_clan_title">Klan Zindanı</span>
-            </div>
-
-            <div class="z-10 bg-[var(--surface-pill)] border border-[var(--border-subtle)] px-2.5 py-1 rounded-xl text-center shadow-inner">
-                <span id="menu-clan-dust-count" class="text-xs font-mono font-black text-rose-400 drop-shadow">—</span>
-            </div>
-        </button>
-
-        <!-- 3. 🗺️ Macera Haritası Kartı (En Alt Bento Kartı) -->
-        <button id="btn-open-map" class="w-full min-h-[56px] spatial-glass-card border-amber-500/40 hover:border-amber-400 p-4 flex items-center justify-between active:scale-[0.98] transition-all cursor-pointer shadow-xl relative overflow-hidden group text-left rounded-2xl">
-            <!-- Tematik Arka Plan Katmanı -->
-            <img src="/assets/menu/bg_map.png" alt="Map Background" class="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-50 transition-opacity pointer-events-none" onerror="this.src='/assets/menu/bg_map.svg'">
-            <div class="absolute inset-0 bg-gradient-to-r from-[var(--bg-app)]/90 via-[var(--bg-app)]/75 to-transparent pointer-events-none"></div>
-
-            <div class="flex items-center gap-3 z-10">
-                <div class="w-9 h-9 rounded-xl bg-amber-500/20 border-0 flex items-center justify-center text-lg shadow-inner group-hover:scale-110 transition-transform">
-                    🗺️
+                <div class="min-w-0 flex-1">
+                    <span class="text-sm font-black text-rose-400 tracking-wide drop-shadow-md block truncate" data-i18n="menu_multiplayer_title">Çok Oyunculu</span>
+                    <span class="text-[11px] font-medium text-[var(--text-secondary)] block truncate" data-i18n="menu_multiplayer_sub">Arena • Klanlar • Ligler</span>
                 </div>
-                <span class="text-sm font-black text-[var(--accent-gold-bright)] tracking-wide drop-shadow-md" data-i18n="menu_map_card_title">Macera Haritası</span>
             </div>
 
-            <div class="z-10 w-8 h-8 rounded-xl bg-[var(--accent-gold)]/20 text-[var(--accent-gold-bright)] flex items-center justify-center text-sm font-black shrink-0 border-0 group-hover:translate-x-0.5 transition-transform">
-                ➔
+            <div class="z-10 bg-[var(--surface-pill)] border border-[var(--border-subtle)] px-2.5 py-1 rounded-xl text-center shadow-inner shrink-0 ml-2">
+                <span id="menu-multiplayer-badge" class="text-xs font-mono font-black text-[var(--accent-gold-bright)] drop-shadow">➔</span>
             </div>
         </button>
     </div>

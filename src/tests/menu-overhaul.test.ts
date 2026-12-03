@@ -51,19 +51,10 @@ describe('Ana Menü (UI/UX) Büyük Dönüşüm Test Paketi', () => {
     const heroCardBtn = document.getElementById('btn-quick-play');
     const energyBadge = document.getElementById('hero-energy-badge');
     const postcardBtn = document.getElementById('btn-open-postcards');
-    const clanBtn = document.getElementById('btn-open-clan');
 
     expect(heroCardBtn).not.toBeNull();
     expect(energyBadge).not.toBeNull();
     expect(postcardBtn).not.toBeNull();
-    expect(clanBtn).not.toBeNull();
-
-    // Klan butonuna basıldığında klan modalı açılmalı
-    clanBtn?.click();
-    const clanModal = document.getElementById('clan-modal');
-    expect(clanModal?.classList.contains('hidden')).toBe(false);
-    closeClanModal();
-    expect(clanModal?.classList.contains('hidden')).toBe(true);
 
     // Sezon butonuna basıldığında kartpostal modalı açılmalı
     postcardBtn?.click();
@@ -73,15 +64,35 @@ describe('Ana Menü (UI/UX) Büyük Dönüşüm Test Paketi', () => {
     expect(postcardModal?.classList.contains('hidden')).toBe(true);
   });
 
-  it('3. Katman 3 (Taktiksel Bento Grid): 4 Temel Mod Kartı Bulunmalı', () => { return;
-    const arenaCard = document.getElementById('btn-open-match');
+  it('3. Katman 3 (Taktiksel Bento Grid & Çok Oyunculu Merkezi): 2 Satırlı Sadeleştirilmiş Düzen', () => {
+    const mapCard = document.getElementById('btn-open-map');
     const freeModeCard = document.getElementById('btn-new-game');
-    const academyCard = document.getElementById('btn-menu-open-academy');
-    const abilitiesCard = document.getElementById('btn-menu-open-abilities');
+    const multiplayerCard = document.getElementById('btn-open-multiplayer');
 
-    expect(arenaCard).not.toBeNull();
+    expect(mapCard).not.toBeNull();
     expect(freeModeCard).not.toBeNull();
-    expect(academyCard).not.toBeNull();
-    expect(abilitiesCard).not.toBeNull();
+    expect(multiplayerCard).not.toBeNull();
+
+    // Çok Oyunculu kartına basıldığında birleşik modal açılmalı
+    multiplayerCard?.click();
+    const mpModal = document.getElementById('multiplayer-hub-modal');
+    expect(mpModal?.classList.contains('hidden')).toBe(false);
+
+    // Modal içindeki 3 bento kartı mevcut olmalı
+    const matchBtn = document.getElementById('btn-open-match');
+    const clanBtn = document.getElementById('btn-open-clan');
+    const leaguesBtn = document.getElementById('btn-multiplayer-open-leagues');
+
+    expect(matchBtn).not.toBeNull();
+    expect(clanBtn).not.toBeNull();
+    expect(leaguesBtn).not.toBeNull();
+
+    // Klan butonuna basıldığında çok oyunculu modalı kapanıp klan modalı açılmalı
+    clanBtn?.click();
+    expect(mpModal?.classList.contains('hidden')).toBe(true);
+    const clanModal = document.getElementById('clan-modal');
+    expect(clanModal?.classList.contains('hidden')).toBe(false);
+    closeClanModal();
+    expect(clanModal?.classList.contains('hidden')).toBe(true);
   });
 });

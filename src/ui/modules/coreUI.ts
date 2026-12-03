@@ -20,6 +20,7 @@ import { streakModalTemplate } from '../templates/streakModal';
 import { abilityDetailModalTemplate } from '../templates/abilityDetailModal';
 import { postcardModalTemplate } from '../templates/postcardModal';
 import { clanModalTemplate } from '../templates/clanModal';
+import { multiplayerModalTemplate } from '../templates/multiplayerModal';
 import { leagueModalTemplate } from '../templates/leagueModal';
 import { getLevelModifierProfile, isBranchingLevel } from '../../engine/levelModifiers';
 import { getRelicDef } from '../../engine/relics';
@@ -111,6 +112,7 @@ export const coreUI = {
         ${abilityDetailModalTemplate}
         ${postcardModalTemplate}
         ${clanModalTemplate}
+        ${multiplayerModalTemplate}
         ${leagueModalTemplate}
 
 
