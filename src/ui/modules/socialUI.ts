@@ -43,6 +43,8 @@ import { escapeHTML, formatDisplayName } from '../../utils/sanitize';
 import { SavedGameRecord } from '../types';
 import { utilsUI } from './utilsUI';
 import { coreUI } from './coreUI';
+import { ClanManager } from '../../engine/clanSystem';
+import { updateSavedGamesCountUI } from '../../controllers/saveController';
 
 export const socialUI = {
   renderLeaderboard(
@@ -379,17 +381,25 @@ export const socialUI = {
     });
   },
 
-  renderInbox(
+  async renderInbox(
     challenges: ChallengeRequest[],
     onAccept: (c: ChallengeRequest) => void,
-    onDecline: (c: ChallengeRequest) => void
+    onDecline: (c: ChallengeRequest) => void,
+    onRefreshInbox?: () => void
   ) {
     const listEl = document.getElementById('inbox-list');
     if (!listEl) return;
 
-    coreUI.updateInboxBadge(challenges.length);
+    let clanInvites: any[] = [];
+    try {
+      clanInvites = await ClanManager.fetchIncomingInvites();
+    } catch {
+      clanInvites = [];
+    }
 
-    if (challenges.length === 0) {
+    coreUI.updateInboxBadge(challenges.length + clanInvites.length);
+
+    if (challenges.length === 0 && clanInvites.length === 0) {
       listEl.innerHTML = `
         <div class="flex flex-col items-center justify-center py-10 text-center">
           <svg class="w-10 h-10 text-[var(--text-secondary)] opacity-50 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
@@ -400,7 +410,30 @@ export const socialUI = {
       return;
     }
 
-    listEl.innerHTML = challenges.map(c => `
+    const clanCardsHTML = clanInvites.map(inv => `
+      <div class="p-3 spatial-glass-card rounded-2xl flex flex-col gap-2 border border-[var(--accent-gold)]/30">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-2">
+            <span class="text-base">⛩️</span>
+            <div class="text-left">
+              <p class="font-black text-[var(--accent-gold-bright)] text-xs">${t('clan_invite_title')}</p>
+              <p class="text-[11px] font-medium text-[var(--text-primary)] mt-0.5">${t('clan_invite_from', { username: escapeHTML(inv.fromUsername), tag: escapeHTML(inv.clanTag), clanName: escapeHTML(inv.clanName) })}</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex gap-2 mt-1">
+          <button data-invite-id="${inv.id}" class="clan-invite-accept-btn flex-1 btn-3d-gold font-black py-2 rounded-xl text-xs active:scale-95 transition-transform flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>⛩️</span>
+            <span>${t('btn_accept_play')}</span>
+          </button>
+          <button data-invite-id="${inv.id}" class="clan-invite-decline-btn spatial-inner-panel hover:border-rose-400/50 text-[var(--text-secondary)] hover:text-rose-300 font-bold px-3 py-2 rounded-xl text-xs active:scale-95 transition-transform cursor-pointer">
+            ✕ ${t('btn_decline')}
+          </button>
+        </div>
+      </div>
+    `).join('');
+
+    const challengeCardsHTML = challenges.map(c => `
       <div class="p-3 spatial-glass-card rounded-2xl flex flex-col gap-2">
         <div class="flex justify-between items-center">
           <div class="flex items-center gap-2">
@@ -423,6 +456,37 @@ export const socialUI = {
         </div>
       </div>
     `).join('');
+
+    listEl.innerHTML = clanCardsHTML + challengeCardsHTML;
+
+    listEl.querySelectorAll('.clan-invite-accept-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        const id = (e.currentTarget as HTMLElement).getAttribute('data-invite-id');
+        if (!id) return;
+        const res = await ClanManager.acceptClanInvite(id);
+        if (res.success) {
+          const { UIManager } = await import('../index');
+          UIManager.showToast(t('clan_invite_accepted'), 'success');
+          updateSavedGamesCountUI();
+          if (onRefreshInbox) onRefreshInbox(); else this.renderInbox(challenges, onAccept, onDecline, onRefreshInbox);
+        } else {
+          const { UIManager } = await import('../index');
+          const errText = res.error === 'already_in_clan' ? (getLang() === 'en' ? 'Already in a clan!' : 'Zaten bir klandasınız!') : (getLang() === 'en' ? 'Clan is full!' : 'Klan dolu!');
+          UIManager.showToast(errText, 'error');
+        }
+      });
+    });
+
+    listEl.querySelectorAll('.clan-invite-decline-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        const id = (e.currentTarget as HTMLElement).getAttribute('data-invite-id');
+        if (!id) return;
+        await ClanManager.declineClanInvite(id);
+        const { UIManager } = await import('../index');
+        UIManager.showToast(t('clan_invite_declined'), 'info');
+        if (onRefreshInbox) onRefreshInbox(); else this.renderInbox(challenges, onAccept, onDecline, onRefreshInbox);
+      });
+    });
 
     listEl.querySelectorAll('.inbox-accept-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {

@@ -7,6 +7,7 @@ import { AchievementManager } from '../engine/achievements';
 import { saveActiveGameRecord, clearSavedGame, updateSavedGamesCountUI, clearVariantJourneySaves, clearDuelSavedGame, setLastJourneyVariant } from './saveController';
 import { validateSavedGameRecord } from '../engine/saveValidator';
 import { t, getLang } from '../i18n/translations';
+import { ClanManager } from '../engine/clanSystem';
 import { auth } from '../api/firebase';
 import { getLevelConfig } from '../engine/rhythmConfig';
 import { SoundManager } from '../engine/soundManager';
@@ -236,6 +237,22 @@ const applyPendingSmartHint = async (hint: SmartHint) => {
   } else {
     stopTimer();
     clearCurrentSavedGame();
+
+    ClanManager.recordPuzzleContribution(currentDifficulty, currentVariant, errors === 0)
+      .then((clanRes) => {
+        if (!clanRes.contributed) return;
+        if (clanRes.bossDefeatedNow) {
+          UIManager.showToast(t('clan_boss_defeated'), 'success');
+        } else if (clanRes.dungeonUnlockedNow) {
+          UIManager.showToast(t('clan_dungeon_unlocked'), 'success');
+        } else if (clanRes.damageDealt) {
+          UIManager.showToast(t('clan_toast_boss_damage', { amount: clanRes.damageDealt }), 'info');
+        } else if (clanRes.dustGained) {
+          UIManager.showToast(t('clan_toast_dust_earned', { amount: clanRes.dustGained }), 'info');
+        }
+        updateSavedGamesCountUI();
+      })
+      .catch(() => {});
 
     if (isMatchMode) {
       const reward = currentDifficulty === 'basit' ? 50 : currentDifficulty === 'orta' ? 100 : 200;
@@ -1117,6 +1134,22 @@ export function startGame(
 
         stopTimer();
         clearCurrentSavedGame();
+
+        ClanManager.recordPuzzleContribution(diff, currentVariant, errors === 0)
+          .then((clanRes) => {
+            if (!clanRes.contributed) return;
+            if (clanRes.bossDefeatedNow) {
+              UIManager.showToast(t('clan_boss_defeated'), 'success');
+            } else if (clanRes.dungeonUnlockedNow) {
+              UIManager.showToast(t('clan_dungeon_unlocked'), 'success');
+            } else if (clanRes.damageDealt) {
+              UIManager.showToast(t('clan_toast_boss_damage', { amount: clanRes.damageDealt }), 'info');
+            } else if (clanRes.dustGained) {
+              UIManager.showToast(t('clan_toast_dust_earned', { amount: clanRes.dustGained }), 'info');
+            }
+            updateSavedGamesCountUI();
+          })
+          .catch(() => {});
 
         if (isMatchMode) {
           const isBot = !!activeMatch?.player2?.isBot;

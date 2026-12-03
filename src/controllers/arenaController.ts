@@ -336,7 +336,8 @@ export function loadInboxData(
         await MatchEngine.respondToChallenge(challenge.challengeId, false, challenge);
         UIManager.showToast(t('toast_challenge_declined'), 'info');
         loadInboxData(onStartMatchGame);
-      }
+      },
+      () => loadInboxData(onStartMatchGame)
     );
   });
 }

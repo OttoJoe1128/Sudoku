@@ -47,7 +47,7 @@ export function renderBentoGridModes(): string {
             </div>
 
             <div class="z-10 bg-[var(--surface-pill)] border border-[var(--border-subtle)] px-2.5 py-1 rounded-xl text-center shadow-inner">
-                <span id="menu-clan-dust-count" class="text-xs font-mono font-black text-rose-400 drop-shadow">350/500</span>
+                <span id="menu-clan-dust-count" class="text-xs font-mono font-black text-rose-400 drop-shadow">—</span>
             </div>
         </button>
 

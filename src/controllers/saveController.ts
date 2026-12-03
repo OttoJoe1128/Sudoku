@@ -350,9 +350,14 @@ export function updateSavedGamesCountUI(): void {
 
   const clanPillText = document.getElementById('menu-clan-pill-text');
   const clanDustCount = document.getElementById('menu-clan-dust-count');
-  const clan = ClanManager.getUserClan() || ClanManager.getPublicClans()[0];
-  if (clanPillText) clanPillText.innerText = t('menu_clan_title');
-  if (clanDustCount) clanDustCount.innerText = clan ? `${clan.runeDustBank}/${clan.runeDustGoal}` : '350/500';
+  const clan = ClanManager.getUserClan();
+  if (clan) {
+    if (clanPillText) clanPillText.innerText = `[${clan.tag}] ${clan.name}`;
+    if (clanDustCount) clanDustCount.innerText = clan.isBossDefeated ? '🎁' : clan.isDungeonUnlocked ? `⚔️ ${Math.round((clan.weeklyBossCurrentHealth / clan.weeklyBossMaxHealth) * 100)}%` : `✨ ${clan.runeDustBank}/${clan.runeDustGoal}`;
+  } else {
+    if (clanPillText) clanPillText.innerText = t('menu_clan_title');
+    if (clanDustCount) clanDustCount.innerText = t('clan_status_join_or_create');
+  }
 
   if (btnDaily && dailyDot) {
     if (Rewards.isClaimedToday()) {

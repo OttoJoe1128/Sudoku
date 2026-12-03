@@ -26,6 +26,7 @@ import { initStreakController, refreshStreakLanguageUI, closeStreakModal } from 
 import { initPostcardController, openPostcardModal, closePostcardModal } from './controllers/postcardController';
 import { initClanController, openClanModal, closeClanModal } from './controllers/clanController';
 import { initLeagueController, openLeagueModal, closeLeagueModal } from './controllers/leagueController';
+import { ClanManager } from './engine/clanSystem';
 import { AbilityId } from './engine/abilities';
 
 // UI Binişi & Öz-Teşhis
@@ -407,6 +408,7 @@ const checkUser = async () => {
         updateProfileUI(syncedUser);
         startChallengeListeners();
       }
+      ClanManager.fetchUserClan().then(() => updateSavedGamesCountUI()).catch(() => {});
     }).catch(e => {
       console.warn("Bulut senkronizasyonu hatası:", e);
     });
