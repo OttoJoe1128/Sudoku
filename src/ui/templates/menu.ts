@@ -11,13 +11,13 @@ export const menuTemplate = `
     ${renderSlideDrawerMenu()}
     ${renderHeaderStatusMatrix()}
 
+    ${renderLiveOpsPromoCard()}
+
     <div class="w-full flex flex-col shrink-0 mt-1">
         ${renderHeroAdventureCard()}
     </div>
 
     ${renderSavedGamesStrip()}
-
-    ${renderLiveOpsPromoCard()}
 
     ${renderBentoGridModes()}
 </div>

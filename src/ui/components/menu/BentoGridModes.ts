@@ -14,7 +14,7 @@ export function renderBentoGridModes(): string {
                     <div class="w-9 h-9 rounded-xl bg-amber-500/20 border-0 flex items-center justify-center text-lg shadow-inner group-hover:scale-110 transition-transform shrink-0">
                         🗺️
                     </div>
-                    <span class="text-sm font-black text-[var(--accent-gold-bright)] tracking-wide drop-shadow-md truncate" data-i18n="menu_map_card_title">Macera Haritası</span>
+                    <span class="text-sm font-black text-[var(--accent-gold-text)] tracking-wide drop-shadow-md truncate" data-i18n="menu_map_card_title">Macera Haritası</span>
                 </div>
             </button>
 
@@ -50,7 +50,7 @@ export function renderBentoGridModes(): string {
             </div>
 
             <div class="z-10 bg-[var(--surface-pill)] border border-[var(--border-subtle)] px-2.5 py-1 rounded-xl text-center shadow-inner shrink-0 ml-2">
-                <span id="menu-multiplayer-badge" class="text-xs font-mono font-black text-[var(--accent-gold-bright)] drop-shadow">➔</span>
+                <span id="menu-multiplayer-badge" class="text-xs font-mono font-black text-[var(--accent-gold-text)] drop-shadow">➔</span>
             </div>
         </button>
     </div>

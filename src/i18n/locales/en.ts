@@ -822,5 +822,16 @@ export const en: Record<string, string> = {
   repair_btn_gold: 'Repair (-15 🪙)',
   repair_btn_ad: '🎬 Ad Repair',
   repair_toast_success: '💎 Crystal restored! Collect it without mistakes.',
-  repair_toast_no_gold: '🪙 15 Gold required for repair.'
+  repair_toast_no_gold: '🪙 15 Gold required for repair.',
+
+  // Faz 17 — Crystal Vault & Ad Translations
+  crystal_vault_title: 'Rune Crystal Vault',
+  crystal_vault_desc: 'Used to unlock & upgrade abilities and donate Rune Dust to the Clan Dungeon.',
+  crystal_vault_watch_ad: '🎬 Watch Ad (+5 💎)',
+  crystal_vault_daily_left: 'Daily left: {left}/5',
+  crystal_vault_limit_reached: 'Daily ad limit reached. Come back tomorrow!',
+  crystal_vault_reward_toast: '💎 Earned +5 Rune Crystals!',
+  crystal_vault_web_only: '📱 Rewarded ads are available on the Android app.',
+  crystal_vault_ad_failed: 'Ad could not be loaded right now. Try again later.',
+  crystal_vault_open_abilities: '✨ Go to Abilities ➔'
 };

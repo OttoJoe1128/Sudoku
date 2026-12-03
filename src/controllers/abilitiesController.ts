@@ -28,12 +28,41 @@ export function updateCrystalDisplays(): void {
   const modalG = document.getElementById('abilities-gold-balance');
   const detailC = document.getElementById('ability-detail-crystal-balance');
   const detailG = document.getElementById('ability-detail-gold-balance');
+  const vaultC = document.getElementById('crystal-vault-balance');
 
   if (mapC) mapC.innerText = c.toString();
   if (modalC) modalC.innerText = c.toString();
   if (modalG) modalG.innerText = g.toString();
   if (detailC) detailC.innerText = c.toString();
   if (detailG) detailG.innerText = g.toString();
+  if (vaultC) vaultC.innerText = `${c} 💎`;
+}
+
+function getDailyAdCountInfo(): { count: number; left: number; todayStr: string } {
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const savedDate = localStorage.getItem('sudoku_crystal_ad_day_date');
+  if (savedDate !== todayStr) {
+    localStorage.setItem('sudoku_crystal_ad_day_date', todayStr);
+    localStorage.setItem('sudoku_crystal_ad_day_count', '0');
+  }
+  const count = parseInt(localStorage.getItem('sudoku_crystal_ad_day_count') || '0', 10);
+  const left = Math.max(0, 5 - count);
+  return { count, left, todayStr };
+}
+
+export function openCrystalVaultModal(): void {
+  UIManager.toggleModal('crystal-vault-modal', true);
+  applyStaticTranslations();
+  updateCrystalDisplays();
+  const info = getDailyAdCountInfo();
+  const dailyLabel = document.getElementById('crystal-vault-daily-label');
+  if (dailyLabel) {
+    dailyLabel.innerText = t('crystal_vault_daily_left', { left: info.left });
+  }
+}
+
+export function closeCrystalVaultModal(): void {
+  UIManager.toggleModal('crystal-vault-modal', false);
 }
 
 export function closeAbilityDetailModal(): void {
@@ -115,7 +144,6 @@ function renderAbilityDetailModal(id: AbilityId): void {
     const targetLvl = tierDef.level;
     const isUnlocked = prog.level >= targetLvl;
     const isNextUpgrade = targetLvl === prog.level + 1;
-    const isLockedFuture = targetLvl > prog.level + 1;
 
     const card = document.createElement('div');
     let classes = 'w-full rounded-2xl p-3 flex justify-between items-center gap-2.5 shadow-sm border text-left transition-all relative ';
@@ -351,14 +379,19 @@ function renderAbilitiesList(nowMs: number = Date.now()): void {
 }
 
 export function initAbilitiesController(): void {
-  const openHandler = () => {
+  const openAbilitiesHandler = () => {
     SoundManager.playNumber();
     openAbilitiesModal();
   };
 
-  document.getElementById('btn-open-abilities')?.addEventListener('click', openHandler);
-  document.getElementById('btn-menu-open-abilities')?.addEventListener('click', openHandler);
-  document.getElementById('menu-crystal-capsule')?.addEventListener('click', openHandler);
+  const openVaultHandler = () => {
+    SoundManager.playNumber();
+    openCrystalVaultModal();
+  };
+
+  document.getElementById('btn-open-abilities')?.addEventListener('click', openAbilitiesHandler);
+  document.getElementById('btn-menu-open-abilities')?.addEventListener('click', openAbilitiesHandler);
+  document.getElementById('menu-crystal-capsule')?.addEventListener('click', openVaultHandler);
 
   document.getElementById('btn-close-abilities')?.addEventListener('click', () => {
     closeAbilitiesModal();
@@ -367,5 +400,48 @@ export function initAbilitiesController(): void {
   document.getElementById('btn-close-ability-detail')?.addEventListener('click', () => {
     closeAbilityDetailModal();
   });
-}
 
+  document.getElementById('btn-close-crystal-vault')?.addEventListener('click', () => {
+    closeCrystalVaultModal();
+  });
+
+  document.getElementById('crystal-vault-modal')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) {
+      closeCrystalVaultModal();
+    }
+  });
+
+  document.getElementById('btn-crystal-vault-open-abilities')?.addEventListener('click', () => {
+    SoundManager.playNumber();
+    closeCrystalVaultModal();
+    openAbilitiesModal();
+  });
+
+  document.getElementById('btn-crystal-vault-ad')?.addEventListener('click', async () => {
+    SoundManager.playNumber();
+    const info = getDailyAdCountInfo();
+    if (info.count >= 5) {
+      UIManager.showToast(t('crystal_vault_limit_reached'), "info");
+      return;
+    }
+
+    const res = await AdService.showRewardedReviveAd();
+    if (res.rewarded === true) {
+      await UserManager.addCrystals(5);
+      const newCount = info.count + 1;
+      localStorage.setItem('sudoku_crystal_ad_day_count', newCount.toString());
+      updateCrystalDisplays();
+      const dailyLabel = document.getElementById('crystal-vault-daily-label');
+      if (dailyLabel) {
+        dailyLabel.innerText = t('crystal_vault_daily_left', { left: Math.max(0, 5 - newCount) });
+      }
+      UIManager.showToast(t('crystal_vault_reward_toast'), "success");
+    } else if (res.reason === 'web_unsupported') {
+      UIManager.showToast(t('crystal_vault_web_only'), "info");
+    } else if (res.reason === 'offline') {
+      UIManager.showToast(t('sc_toast_ad_offline'), "error");
+    } else {
+      UIManager.showToast(t('crystal_vault_ad_failed'), "error");
+    }
+  });
+}

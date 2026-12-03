@@ -61,7 +61,7 @@ export const multiplayerModalTemplate = `
 
         <!-- 3. Ligler & Sıralama Kartı -->
         <button id="btn-multiplayer-open-leagues" class="w-full min-h-[68px] spatial-glass-card hover:border-amber-400 p-3.5 flex items-center justify-between text-left cursor-pointer group relative overflow-hidden rounded-2xl transition-all border border-[var(--border-subtle)]">
-          <img src="/assets/menu/bg_main_lobby.webp" alt="Leagues Background" class="absolute inset-0 w-full h-full object-cover opacity-25 group-hover:opacity-40 transition-opacity pointer-events-none">
+          <img src="/assets/ui/backgrounds/bg_main_lobby.webp" alt="Leagues Background" class="absolute inset-0 w-full h-full object-cover opacity-25 group-hover:opacity-40 transition-opacity pointer-events-none" onerror="this.style.display='none'">
           <div class="absolute inset-0 bg-gradient-to-r from-[var(--bg-app)]/90 via-[var(--bg-app)]/75 to-transparent pointer-events-none"></div>
 
           <div class="flex items-center gap-3 z-10 min-w-0 flex-1">

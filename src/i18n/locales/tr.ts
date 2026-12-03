@@ -824,5 +824,16 @@ export const tr: Record<string, string> = {
   repair_btn_gold: 'Altınla Onar (-15 🪙)',
   repair_btn_ad: '🎬 Reklamla Onar',
   repair_toast_success: '💎 Kristal onarıldı! Şimdi hatasız toplayabilirsin.',
-  repair_toast_no_gold: '🪙 Onarım için 15 Altın gerekli.'
+  repair_toast_no_gold: '🪙 Onarım için 15 Altın gerekli.',
+
+  // Faz 17 — Kristal Kasası & Reklam Çevirileri
+  crystal_vault_title: 'Rün Kristali Kasası',
+  crystal_vault_desc: 'Yetenekleri açmak, geliştirmek ve Klan Zindanı\'na Rün Tozu bağışlamak için kullanılır.',
+  crystal_vault_watch_ad: '🎬 Reklam İzle (+5 💎)',
+  crystal_vault_daily_left: 'Günlük hak: {left}/5',
+  crystal_vault_limit_reached: 'Bugünkü reklam hakkın doldu. Yarın tekrar gel!',
+  crystal_vault_reward_toast: '💎 +5 Rün Kristali kazandın!',
+  crystal_vault_web_only: '📱 Ödüllü reklamlar Android uygulamasında aktiftir.',
+  crystal_vault_ad_failed: 'Reklam şu an yüklenemedi. Biraz sonra tekrar dene.',
+  crystal_vault_open_abilities: '✨ Yetenek Ağacına Git ➔'
 };
