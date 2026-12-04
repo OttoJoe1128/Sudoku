@@ -869,5 +869,6 @@ export const en: Record<string, string> = {
   gold_ad_limit_reached: 'Daily free gold ad limit reached. Try again tomorrow!',
   gold_ad_reward_success: '+50 Gold added to your balance!',
   shop_free_gold_title: 'Earn Free Gold',
-  shop_free_gold_desc: 'Watch a short ad for +50 Gold instantly'
+  shop_free_gold_desc: 'Watch a short ad for +50 Gold instantly',
+  btn_cancel: 'Cancel'
 };

@@ -76,11 +76,13 @@ export const shopUI = {
           <div class="flex items-center gap-3">
             <img src="/assets/ui/icons/icon_crystal.webp" class="w-7 h-7 object-contain drop-shadow-md shrink-0" alt="Crystal" />
             <div>
-              <p class="font-black text-[var(--text-primary)] text-sm flex items-center gap-1.5">
-                <span>${packTitle}</span>
-                <span class="text-xs text-cyan-400 font-mono font-bold">(+${pack.crystals} 💎)</span>
-              </p>
-              <p class="text-[10px] text-[var(--text-secondary)] font-bold">${t('shop_pack_crystal_desc')}</p>
+              <p class="font-black text-[var(--text-primary)] text-sm whitespace-nowrap">${packTitle}</p>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="text-[10px] text-cyan-400 font-bold whitespace-nowrap inline-flex items-center bg-cyan-950/60 border border-cyan-500/30 px-1.5 py-0.5 rounded-md">
+                  +${pack.crystals} 💎
+                </span>
+                <span class="text-[10px] text-[var(--text-secondary)] font-bold">${t('shop_pack_crystal_desc')}</span>
+              </div>
             </div>
           </div>
           <button data-crystal-pack-id="${pack.id}" class="shop-crystal-buy-btn btn-3d-gold px-4 py-2 rounded-xl font-black text-xs transition-all active:scale-95 shrink-0 whitespace-nowrap cursor-pointer">

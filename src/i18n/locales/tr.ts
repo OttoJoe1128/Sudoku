@@ -871,5 +871,6 @@ export const tr: Record<string, string> = {
   gold_ad_limit_reached: 'Bugünkü ücretsiz altın reklam hakkın doldu. Yarın tekrar dene!',
   gold_ad_reward_success: '+50 Altın hesabına eklendi!',
   shop_free_gold_title: 'Ücretsiz Altın Kazan',
-  shop_free_gold_desc: 'Kısa bir reklam izle, anında +50 Altın kap'
+  shop_free_gold_desc: 'Kısa bir reklam izle, anında +50 Altın kap',
+  btn_cancel: 'Vazgeç'
 };
