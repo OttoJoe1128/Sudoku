@@ -41,27 +41,27 @@ export function renderHeaderStatusMatrix(): string {
         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-10 bg-[var(--accent-gold)]/15 blur-xl pointer-events-none"></div>
 
         <!-- Sol Taraf: Hamburger Menü & Logo -->
-        <div class="flex items-center gap-1.5 sm:gap-2 z-10 min-w-0">
-            <button id="btn-open-drawer" class="min-w-[40px] min-h-[40px] flex items-center justify-center text-[var(--text-primary)] drop-shadow-md hover:text-[var(--accent-gold)] rounded-xl hover:bg-[var(--surface-pill)] active:scale-95 transition-all cursor-pointer shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 z-10 min-w-0 flex-1">
+            <button id="btn-open-drawer" class="min-w-[36px] min-h-[40px] flex items-center justify-center text-[var(--text-primary)] drop-shadow-md hover:text-[var(--accent-gold)] rounded-xl hover:bg-[var(--surface-pill)] active:scale-95 transition-all cursor-pointer shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"></path></svg>
             </button>
-            <div id="btn-open-profile" class="min-h-[40px] px-1 flex items-center gap-2 cursor-pointer active:scale-95 transition-transform min-w-0">
+            <div id="btn-open-profile" class="min-h-[40px] px-1 flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform min-w-0">
                 <div id="menu-avatar-box" class="w-8 h-8 rounded-lg shadow-sm border border-[var(--accent-gold)] flex items-center justify-center bg-[var(--bg-elevated)] overflow-hidden shrink-0"></div>
                 <div class="flex flex-col justify-center min-w-0">
-                    <p id="menu-player-title" class="text-xs text-[var(--accent-gold-text)] font-black uppercase tracking-wider block truncate max-w-full leading-none drop-shadow-md">Çırak</p>
-                    <p id="menu-player-name" class="font-black text-[var(--text-primary)] text-xs sm:text-sm tracking-wide truncate max-w-full drop-shadow-md leading-none mt-0.5" data-i18n="menu_guest">Misafir</p>
+                    <p id="menu-player-title" class="text-[10px] sm:text-xs text-[var(--accent-gold-text)] font-black uppercase tracking-tight whitespace-nowrap leading-tight block">Çırak</p>
+                    <p id="menu-player-name" class="font-black text-[var(--text-primary)] text-xs sm:text-sm tracking-wide truncate max-w-full leading-none mt-0.5">Misafir</p>
                 </div>
             </div>
         </div>
 
         <!-- Sağ Taraf: İksir Tüpü Formatında Ekonomi Kapsülleri (Tek Hizada Kapsüller) -->
-        <div class="flex items-center gap-1.5 shrink-0 z-10">
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 z-10">
             ${streakCapsule}
             ${crystalCapsule}
             ${goldCapsule}
 
             <!-- Bildirim Gelen Kutusu -->
-            <button id="btn-open-inbox" title="Düello Gelen Kutusu" data-i18n-title="inbox_title" class="relative bg-transparent border-0 p-1 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl hover:scale-105 active:scale-95 transition-transform cursor-pointer shrink-0">
+            <button id="btn-open-inbox" title="Düello Gelen Kutusu" data-i18n-title="inbox_title" class="relative bg-transparent border-0 p-1 min-w-[36px] min-h-[40px] flex items-center justify-center rounded-xl hover:scale-105 active:scale-95 transition-transform cursor-pointer shrink-0">
                 <img src="/assets/ui/icons/icon_inbox.webp" class="w-7 h-7 sm:w-8 sm:h-8 object-contain drop-shadow-md" alt="Inbox" />
                 <span id="inbox-badge-count" class="hidden absolute -top-0.5 -right-0.5 bg-rose-500 text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center animate-bounce shadow">0</span>
             </button>

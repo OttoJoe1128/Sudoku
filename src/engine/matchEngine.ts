@@ -179,6 +179,7 @@ let outgoingChallengesUnsub: (() => void) | null = null;
 let incomingChallengesUnsub: (() => void) | null = null;
 let botTimerInterval: any = null;
 let matchSearchBotTimeout: ReturnType<typeof setTimeout> | null = null;
+const handledOutgoingChallengeIds = new Set<string>();
 
 export const MatchEngine = {
   clearActiveMatch() {
@@ -416,9 +417,15 @@ export const MatchEngine = {
           snap.docChanges().forEach((change) => {
             if (change.type === 'added' || change.type === 'modified') {
               const data = deserializeChallengeFromFirestore(change.doc.data());
+              const chalId = change.doc.id || data.challengeId;
+              if (!chalId || handledOutgoingChallengeIds.has(chalId)) return;
+              if (data.matchData?.status === 'completed') return;
+
               const createdAt = data.createdAtMs || 0;
               const isRecent = createdAt > 0 ? (createdAt > now - 300000) : (change.type === 'modified');
               if (data.status === 'accepted' && data.matchData && isRecent) {
+                handledOutgoingChallengeIds.add(chalId);
+                updateDoc(doc(db, 'challenges', chalId), { status: 'started' }).catch(() => {});
                 onChallengeAccepted(data);
               }
             }

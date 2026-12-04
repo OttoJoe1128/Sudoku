@@ -124,7 +124,7 @@ export const profileModalTemplate = `
             <!-- Hesap & Bulut Yedekleme Bölümü -->
             <div id="profile-account-section" class="spatial-inner-panel rounded-2xl p-3 flex flex-col gap-2 text-left">
                 <p class="text-xs font-black text-[var(--accent-gold-text)] uppercase tracking-wider block" data-i18n="auth_section_title">Hesap & Bulut Yedekleme</p>
-                <p id="profile-auth-status" class="text-xs font-extrabold text-[var(--text-primary)]" data-i18n="auth_status_guest">Misafir Modu (Yalnızca bu cihaz)</p>
+                <p id="profile-auth-status" class="text-xs font-extrabold text-[var(--text-primary)]">Misafir Modu (Yalnızca bu cihaz)</p>
 
                 <button id="btn-profile-open-auth" class="w-full min-h-[48px] btn-3d-gold font-black py-2.5 rounded-xl text-xs active:scale-95 transition-all cursor-pointer flex items-center justify-center">
                     <span data-i18n="auth_btn_open_modal">E-posta ile Giriş / Kayıt</span>

@@ -105,6 +105,7 @@ function pushNoteUndoStep(snapshots: { r: number; c: number; prevNotes: number[]
   }
 }
 
+const settledMatchIds = new Set<string>();
 let isMatchMode = false;
 let activeMatch: MatchState | null = null;
 let matchUserFilled = 0;
@@ -266,6 +267,10 @@ const applyPendingSmartHint = async (hint: SmartHint) => {
       .catch(() => {});
 
     if (isMatchMode) {
+      const mid = activeMatch?.matchId;
+      if (mid && settledMatchIds.has(mid)) return;
+      if (mid) settledMatchIds.add(mid);
+
       const reward = currentDifficulty === 'basit' ? 50 : currentDifficulty === 'orta' ? 100 : 200;
       const finalGold = UserManager.getGold() + reward;
       await UserManager.updateProgress(UserManager.getCurrentLevel(), finalGold);
@@ -502,6 +507,10 @@ const showMatchResult = (isWin: boolean, rewardGold: number, enemyName: string) 
 
 const handleMatchTimeExpired = async () => {
   if (isMatchMode) {
+    const mid = activeMatch?.matchId;
+    if (mid && settledMatchIds.has(mid)) return;
+    if (mid) settledMatchIds.add(mid);
+
     isMatchMode = false;
     MatchEngine.clearActiveMatch();
     UIManager.hideMatchHeader();
@@ -535,6 +544,10 @@ export async function handleBotMatchProgress(botProgress: number, enemyName: str
   UIManager.renderMatchProgress(matchUserFilled, matchEnemyFilled, enemyName, matchTotalEmpty);
 
   if (matchEnemyFilled >= matchTotalEmpty && isMatchMode) {
+    const mid = activeMatch?.matchId;
+    if (mid && settledMatchIds.has(mid)) return;
+    if (mid) settledMatchIds.add(mid);
+
     stopTimer();
     isMatchMode = false;
     MatchEngine.clearActiveMatch();
@@ -632,6 +645,12 @@ export function startGame(
   customTimeLimitSec: number = 0,
   equippedAbilities: AbilityId[] = []
 ) {
+  if (matchData) {
+    if ((matchData.matchId && settledMatchIds.has(matchData.matchId)) || matchData.status === 'completed') {
+      return;
+    }
+  }
+
   UIManager.setDynamicBackground('board', variant);
   activeEquippedAbilities = equippedAbilities;
   stopTimer();
@@ -894,6 +913,10 @@ export function startGame(
       MatchEngine.listenMatchUpdates(activeMatch.matchId, async (updatedMatch) => {
         if (updatedMatch.status === 'completed' && updatedMatch.forfeitBy && isMatchMode) {
           if (updatedMatch.winnerUid === myUid) {
+            const mid = activeMatch?.matchId;
+            if (mid && settledMatchIds.has(mid)) return;
+            if (mid) settledMatchIds.add(mid);
+
             stopTimer();
             isMatchMode = false;
             MatchEngine.clearActiveMatch();
@@ -915,6 +938,10 @@ export function startGame(
           UIManager.renderMatchProgress(matchUserFilled, matchEnemyFilled, opp.username || enemyName, matchTotalEmpty);
 
           if (matchEnemyFilled >= matchTotalEmpty && isMatchMode) {
+            const mid = activeMatch?.matchId;
+            if (mid && settledMatchIds.has(mid)) return;
+            if (mid) settledMatchIds.add(mid);
+
             stopTimer();
             isMatchMode = false;
             MatchEngine.clearActiveMatch();
@@ -1167,6 +1194,10 @@ export function startGame(
           .catch(() => {});
 
         if (isMatchMode) {
+          const mid = activeMatch?.matchId;
+          if (mid && settledMatchIds.has(mid)) return;
+          if (mid) settledMatchIds.add(mid);
+
           const isBot = !!activeMatch?.player2?.isBot;
           let reward = diff === 'basit' ? 50 : diff === 'orta' ? 100 : 200;
           let gainedMmr = 25;
@@ -1338,6 +1369,10 @@ export function startGame(
             stopTimer();
             clearCurrentSavedGame();
             if (isMatchMode) {
+              const mid = activeMatch?.matchId;
+              if (mid && settledMatchIds.has(mid)) return;
+              if (mid) settledMatchIds.add(mid);
+
               const myUid = auth.currentUser ? auth.currentUser.uid : '';
               const isP1 = activeMatch?.player1.uid === myUid;
               const enemyUid = isP1 ? (activeMatch?.player2?.uid || '') : (activeMatch?.player1.uid || '');

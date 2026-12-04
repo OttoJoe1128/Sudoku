@@ -63,8 +63,9 @@ describe('FAZ 34 — Gerçek 2 Oyunculu Arena PvP E2E Test Paketi', () => {
       }
     });
 
+    const currentTestMatchId = 'test_match_' + Math.random().toString(36).substring(2, 9);
     mockMatchData = {
-      matchId: 'test_match_123',
+      matchId: currentTestMatchId,
       difficulty: 'basit',
       durationSec: 180,
       variant: 'classic',
@@ -158,7 +159,7 @@ describe('FAZ 34 — Gerçek 2 Oyunculu Arena PvP E2E Test Paketi', () => {
     enterDigitAtCell(0, 0, 1);
     await new Promise((resolve) => setTimeout(resolve, 50));
 
-    expect(MatchEngine.updateProgress).toHaveBeenCalledWith('test_match_123', true, 1, 0);
+    expect(MatchEngine.updateProgress).toHaveBeenCalledWith(mockMatchData2Empty.matchId, true, 1, 0);
 
     const matchResultModal = document.getElementById('match-result-modal');
     expect(matchResultModal?.classList.contains('hidden')).toBe(true);
@@ -212,7 +213,7 @@ describe('FAZ 34 — Gerçek 2 Oyunculu Arena PvP E2E Test Paketi', () => {
     const secondChanceModal = document.getElementById('second-chance-modal');
     expect(secondChanceModal?.classList.contains('hidden') !== false).toBe(true);
 
-    expect(MatchEngine.notifyMatchForfeit).toHaveBeenCalledWith('test_match_123', 'user_p1_uid', 'user_p2_uid');
+    expect(MatchEngine.notifyMatchForfeit).toHaveBeenCalledWith(mockMatchData.matchId, 'user_p1_uid', 'user_p2_uid');
 
     const matchResultModal = document.getElementById('match-result-modal');
     expect(matchResultModal?.classList.contains('hidden')).toBe(false);
@@ -249,9 +250,13 @@ describe('FAZ 34 — Gerçek 2 Oyunculu Arena PvP E2E Test Paketi', () => {
 
   it('6. Süre Bitimi (durationSec): Oyuncu 1 daha fazla hücre doldurduğunda Zafer, rakip fazla doldurduğunda Yenilgi', async () => {
     // 6A: Oyuncu 1 = 1 hücre, Rakip = 0 hücre -> Zafer
+    const matchData6A: MatchState = {
+      ...mockMatchData2Empty,
+      matchId: 'test_match_6a_' + Math.random().toString(36).substring(2, 9)
+    };
     vi.useFakeTimers();
     try {
-      startGame(1, 'basit', mockMatchData2Empty, 'classic');
+      startGame(1, 'basit', matchData6A, 'classic');
 
       enterDigitAtCell(0, 0, 1);
       await Promise.resolve();
@@ -269,6 +274,10 @@ describe('FAZ 34 — Gerçek 2 Oyunculu Arena PvP E2E Test Paketi', () => {
     }
 
     // 6B: Oyuncu 1 = 0 hücre, Rakip = 1 hücre -> Yenilgi
+    const matchData6B: MatchState = {
+      ...mockMatchData2Empty,
+      matchId: 'test_match_6b_' + Math.random().toString(36).substring(2, 9)
+    };
     vi.useFakeTimers();
     try {
       let matchUpdateCallback: ((updated: MatchState) => void) | null = null;
@@ -279,11 +288,11 @@ describe('FAZ 34 — Gerçek 2 Oyunculu Arena PvP E2E Test Paketi', () => {
       document.body.innerHTML = '<div id="app"></div>';
       UIManager.mountUI();
 
-      startGame(1, 'basit', mockMatchData2Empty, 'classic');
+      startGame(1, 'basit', matchData6B, 'classic');
 
       if (matchUpdateCallback) {
         (matchUpdateCallback as any)({
-          ...mockMatchData2Empty,
+          ...matchData6B,
           player2: {
             uid: 'user_p2_uid',
             username: 'Mehmet (P2)',
@@ -305,5 +314,31 @@ describe('FAZ 34 — Gerçek 2 Oyunculu Arena PvP E2E Test Paketi', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('7. İki Kez Forfeit Bildirimi Gelse Bile recordDuelResult Yalnızca 1 Kez Çağrılmalı', async () => {
+    const recordDuelSpy = vi.spyOn(UserManager, 'recordDuelResult');
+    let matchUpdateCallback: ((updated: MatchState) => void) | null = null;
+    vi.mocked(MatchEngine.listenMatchUpdates).mockImplementation((matchId, cb) => {
+      matchUpdateCallback = cb;
+    });
+
+    startGame(1, 'basit', mockMatchData, 'classic');
+
+    expect(matchUpdateCallback).not.toBeNull();
+
+    if (matchUpdateCallback) {
+      const forfeitUpdate: MatchState = {
+        ...mockMatchData,
+        status: 'completed',
+        forfeitBy: 'user_p2_uid',
+        winnerUid: 'user_p1_uid'
+      };
+
+      await (matchUpdateCallback as any)(forfeitUpdate);
+      await (matchUpdateCallback as any)(forfeitUpdate);
+    }
+
+    expect(recordDuelSpy).toHaveBeenCalledTimes(1);
   });
 });
