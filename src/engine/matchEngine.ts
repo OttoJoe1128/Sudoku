@@ -178,6 +178,7 @@ let challengeSnapshotUnsubscribe: (() => void) | null = null;
 let outgoingChallengesUnsub: (() => void) | null = null;
 let incomingChallengesUnsub: (() => void) | null = null;
 let botTimerInterval: any = null;
+let matchSearchBotTimeout: ReturnType<typeof setTimeout> | null = null;
 
 export const MatchEngine = {
   clearActiveMatch() {
@@ -188,6 +189,10 @@ export const MatchEngine = {
     if (botTimerInterval) {
       clearInterval(botTimerInterval);
       botTimerInterval = null;
+    }
+    if (matchSearchBotTimeout) {
+      clearTimeout(matchSearchBotTimeout);
+      matchSearchBotTimeout = null;
     }
   },
 
@@ -250,6 +255,7 @@ export const MatchEngine = {
       durationSec,
       variant,
       status: 'pending',
+      createdAtMs: Date.now(),
       matchData: {
         matchId: `match_${Date.now()}`,
         difficulty,
@@ -410,7 +416,9 @@ export const MatchEngine = {
           snap.docChanges().forEach((change) => {
             if (change.type === 'added' || change.type === 'modified') {
               const data = deserializeChallengeFromFirestore(change.doc.data());
-              if (data.status === 'accepted' && data.matchData && data.createdAtMs && data.createdAtMs > now - 10000) {
+              const createdAt = data.createdAtMs || 0;
+              const isRecent = createdAt > 0 ? (createdAt > now - 300000) : (change.type === 'modified');
+              if (data.status === 'accepted' && data.matchData && isRecent) {
                 onChallengeAccepted(data);
               }
             }
@@ -490,7 +498,8 @@ export const MatchEngine = {
     difficulty: 'basit' | 'orta' | 'zor',
     onMatchFound: (match: MatchState) => void,
     onStatusUpdate?: (statusText: string) => void,
-    variant: SudokuVariant = 'classic'
+    variant: SudokuVariant = 'classic',
+    durationSec: number = 180
   ) {
     this.clearActiveMatch();
     const currentUsername = UserManager.getUsername() || 'Oyuncu';
@@ -545,6 +554,7 @@ export const MatchEngine = {
     const initialMatch: MatchState = {
       matchId,
       difficulty,
+      durationSec,
       variant,
       puzzle: generated.puzzle,
       solution: generated.solution,
@@ -568,7 +578,8 @@ export const MatchEngine = {
       console.warn("Firestore maç oluşturma atlandı:", e);
     }
 
-    let botTimeout = setTimeout(() => {
+    matchSearchBotTimeout = setTimeout(() => {
+      matchSearchBotTimeout = null;
       if (onStatusUpdate) onStatusUpdate("Rakip bulunamadı. Yapay Zekâ (Bot) ile maç başlatılıyor!");
 
       const botNames = ['SudokuBot Alpha', 'Usta Çözücü AI', 'Akıllı Bot', 'Matrix Solver'];
@@ -609,7 +620,10 @@ export const MatchEngine = {
           if (docSnap.exists()) {
             const data = deserializeMatchFromFirestore(docSnap.data());
             if (data.status === 'in_progress' && data.player2 && !data.player2.isBot) {
-              clearTimeout(botTimeout);
+              if (matchSearchBotTimeout) {
+                clearTimeout(matchSearchBotTimeout);
+                matchSearchBotTimeout = null;
+              }
               onMatchFound(data);
             }
           }

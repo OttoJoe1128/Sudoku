@@ -277,7 +277,8 @@ export function setupMatchTimeButtons(): void {
 
 export function startMatchWithDiff(
   diff: 'basit' | 'orta' | 'zor',
-  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void
+  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void,
+  onBotMatchProgress?: (botProgress: number, enemyName: string) => Promise<void>
 ) {
   const box = document.getElementById('match-search-status-box');
   const textEl = document.getElementById('match-search-status-text');
@@ -290,11 +291,18 @@ export function startMatchWithDiff(
       UIManager.toggleModal('match-search-modal', false);
       if (box) box.classList.add('hidden');
       onStartMatchGame(1, diff, match, selectedArenaVariant);
+
+      if (match.player2?.isBot && onBotMatchProgress) {
+        MatchEngine.startBotAI(diff, async (botProgress) => {
+          await onBotMatchProgress(botProgress, match.player2?.username || 'SudokuBot AI');
+        });
+      }
     },
     (statusText) => {
       if (textEl) textEl.innerText = statusText;
     },
-    selectedArenaVariant
+    selectedArenaVariant,
+    selectedMatchTimeSec
   );
 }
 
@@ -417,7 +425,7 @@ export function initArenaController(callbacks: {
   });
 
   document.getElementById('btn-quick-online-match')?.addEventListener('click', () => {
-    startMatchWithDiff(currentArenaDiff, onStartMatchGame);
+    startMatchWithDiff(currentArenaDiff, onStartMatchGame, onBotMatchProgress);
   });
 
   setupMatchTimeButtons();

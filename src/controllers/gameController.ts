@@ -134,7 +134,17 @@ const getSamuraiCompletionStatuses = () => {
   return getSamuraiCompletionStatusesHelper(samuraiBoards);
 };
 
+const getMatchEnemyName = (match: MatchState | null): string => {
+  if (!match) return 'Rakip';
+  const myUid = auth.currentUser ? auth.currentUser.uid : '';
+  if (match.player1 && match.player1.uid === myUid) {
+    return match.player2?.username || 'Rakip';
+  }
+  return match.player1?.username || 'Rakip';
+};
+
 const applyPendingSmartHint = async (hint: SmartHint) => {
+  if (isMatchMode) return;
   if (activeBoardMechanics && isCellSealed(activeBoardMechanics, hint.row, hint.col)) {
     UIManager.showToast(t('toast_cell_sealed'), "info");
     pendingSmartHint = null;
@@ -205,7 +215,7 @@ const applyPendingSmartHint = async (hint: SmartHint) => {
     matchUserFilled++;
     const isP1 = activeMatch.player1.uid === (auth.currentUser ? auth.currentUser.uid : '');
     MatchEngine.updateProgress(activeMatch.matchId, isP1, matchUserFilled, errors);
-    const enemyName = activeMatch?.player2?.username || 'Rakip';
+    const enemyName = getMatchEnemyName(activeMatch);
     UIManager.renderMatchProgress(matchUserFilled, matchEnemyFilled, enemyName, matchTotalEmpty);
   }
 
@@ -273,7 +283,7 @@ const applyPendingSmartHint = async (hint: SmartHint) => {
       isMatchMode = false;
       MatchEngine.clearActiveMatch();
       UIManager.hideMatchHeader();
-      showMatchResult(true, reward, activeMatch?.player2?.username || 'Rakip');
+      showMatchResult(true, reward, getMatchEnemyName(activeMatch));
     } else if (isCustomGameMode) {
       let baseReward = currentDifficulty === 'basit' ? 10 : currentDifficulty === 'orta' ? 20 : 35;
       if (currentTimeLimitSec === 180) {
@@ -496,7 +506,7 @@ const handleMatchTimeExpired = async () => {
     MatchEngine.clearActiveMatch();
     UIManager.hideMatchHeader();
 
-    const enemyName = activeMatch?.player2?.username || 'Rakip';
+    const enemyName = getMatchEnemyName(activeMatch);
 
     if (matchUserFilled > matchEnemyFilled) {
       const reward = currentDifficulty === 'basit' ? 50 : currentDifficulty === 'orta' ? 100 : 200;
@@ -874,7 +884,7 @@ export function startGame(
       });
     });
 
-    const enemyName = activeMatch.player2?.username || 'Rakip';
+    const enemyName = getMatchEnemyName(activeMatch);
     UIManager.renderMatchProgress(0, 0, enemyName, matchTotalEmpty);
 
     if (!activeMatch.player2?.isBot) {
@@ -921,7 +931,11 @@ export function startGame(
 
   const hintBtnEl = document.getElementById('btn-hint');
   if (hintBtnEl) {
-    hintBtnEl.classList.remove('hidden');
+    if (isMatchMode) {
+      hintBtnEl.classList.add('hidden');
+    } else {
+      hintBtnEl.classList.remove('hidden');
+    }
   }
 
   const title = document.getElementById('game-title');
@@ -1180,7 +1194,7 @@ export function startGame(
           isMatchMode = false;
           MatchEngine.clearActiveMatch();
           UIManager.hideMatchHeader();
-          showMatchResult(true, reward, activeMatch?.player2?.username || 'Rakip');
+          showMatchResult(true, reward, getMatchEnemyName(activeMatch));
           return;
         }
 
@@ -1324,11 +1338,20 @@ export function startGame(
             stopTimer();
             clearCurrentSavedGame();
             if (isMatchMode) {
+              const myUid = auth.currentUser ? auth.currentUser.uid : '';
+              const isP1 = activeMatch?.player1.uid === myUid;
+              const enemyUid = isP1 ? (activeMatch?.player2?.uid || '') : (activeMatch?.player1.uid || '');
+
+              if (!activeMatch?.player2?.isBot && activeMatch?.matchId) {
+                await MatchEngine.notifyMatchForfeit(activeMatch.matchId, myUid, enemyUid);
+              }
+
+              const enemyName = getMatchEnemyName(activeMatch);
               isMatchMode = false;
               MatchEngine.clearActiveMatch();
               UIManager.hideMatchHeader();
               await UserManager.recordDuelResult(false);
-              showMatchResult(false, 0, activeMatch?.player2?.username || 'Rakip');
+              showMatchResult(false, 0, enemyName);
             } else {
               UIManager.showToast(t('toast_game_over'), "error");
               UIManager.navigate('menu');
@@ -1455,7 +1478,7 @@ export function startGame(
         matchUserFilled++;
         const isP1 = activeMatch.player1.uid === (auth.currentUser ? auth.currentUser.uid : '');
         MatchEngine.updateProgress(activeMatch.matchId, isP1, matchUserFilled, errors);
-        const enemyName = activeMatch?.player2?.username || 'Rakip';
+        const enemyName = getMatchEnemyName(activeMatch);
         UIManager.renderMatchProgress(matchUserFilled, matchEnemyFilled, enemyName, matchTotalEmpty);
       }
 
@@ -1557,9 +1580,14 @@ export function startGame(
 
   const hintBtn = document.getElementById('btn-hint');
   if (hintBtn) {
-    hintBtn.classList.remove('hidden');
+    if (isMatchMode) {
+      hintBtn.classList.add('hidden');
+    } else {
+      hintBtn.classList.remove('hidden');
+    }
 
     hintBtn.onclick = async () => {
+      if (isMatchMode) return;
       if (pendingSmartHint) {
         await applyPendingSmartHint(pendingSmartHint);
         return;
