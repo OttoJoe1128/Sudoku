@@ -164,6 +164,8 @@ export function initAuthController(callbacks?: { onAuthSynced?: () => void }): v
         UIManager.showToast(t('auth_err_invalid_email'), 'error');
       } else if (res.code === 'weak_password') {
         UIManager.showToast(t('auth_err_weak_password'), 'error');
+      } else if (res.code === 'auth/email-already-in-use') {
+        UIManager.showToast(t('auth_err_email_in_use'), 'error');
       } else {
         UIManager.showToast(t('auth_err_generic'), 'error');
       }

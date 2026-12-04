@@ -483,6 +483,12 @@ document.getElementById('save-username')?.addEventListener('click', async () => 
   const input = document.getElementById('username-input') as HTMLInputElement;
   const newName = sanitizeUsername(input?.value || '');
   if (newName.length >= 3) {
+    const check = await UserManager.checkUsernameAvailability(newName);
+    if (!check.available) {
+      UIManager.showToast(t('toast_username_taken', { suggestion: check.suggestion || `${newName.slice(0, 9)}99` }), 'error');
+      if (input) input.value = check.suggestion || input.value;
+      return;
+    }
     const user = await UserManager.saveUser(newName);
     const profileNameEl = document.getElementById('profile-username');
     if (profileNameEl) profileNameEl.innerText = user.username;

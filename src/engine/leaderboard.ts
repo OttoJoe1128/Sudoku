@@ -49,8 +49,35 @@ export const Leaderboard = {
       if (saved) {
         let parsed: Player[] = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          parsed = parsed.filter(p => p && !p.isSimulated);
+          parsed = parsed.filter(p => p && !p.isSimulated && p.username && p.username.trim() !== '' && p.username !== 'Guest' && p.username !== 'Misafir');
           if (parsed.length > 0) {
+            const dedupMap = new Map<string, Player>();
+            parsed.forEach(p => {
+              const key = p.username.trim().toLowerCase();
+              const existing = dedupMap.get(key);
+              if (!existing) {
+                dedupMap.set(key, p);
+              } else {
+                const pLvl = p.level || 0;
+                const exLvl = existing.level || 0;
+                if (pLvl > exLvl) {
+                  dedupMap.set(key, p);
+                } else if (pLvl === exLvl) {
+                  const pGold = p.gold || 0;
+                  const exGold = existing.gold || 0;
+                  if (pGold > exGold) {
+                    dedupMap.set(key, p);
+                  } else if (pGold === exGold) {
+                    const pSeen = p.lastSeenMs || 0;
+                    const exSeen = existing.lastSeenMs || 0;
+                    if (pSeen > exSeen) {
+                      dedupMap.set(key, p);
+                    }
+                  }
+                }
+              }
+            });
+            parsed = Array.from(dedupMap.values());
             if (sortBy === 'level') {
               parsed.sort((a, b) => b.level !== a.level ? b.level - a.level : b.gold - a.gold);
             } else if (sortBy === 'gold') {
@@ -129,8 +156,12 @@ export const Leaderboard = {
         const list: Player[] = [];
 
         if (!snapshot.empty) {
+          const dedupMap = new Map<string, Player>();
           snapshot.docs.forEach((docSnap) => {
             const d = docSnap.data();
+            const rawName = (d.username || '').trim();
+            if (!rawName || rawName === 'Guest' || rawName === 'Misafir') return;
+
             const uid = d.uid || docSnap.id;
             const level = typeof d.level === 'number' ? d.level : parseInt(d.level) || 1;
             const duelWins = typeof d.duel_wins === 'number' ? d.duel_wins : 0;
@@ -156,7 +187,7 @@ export const Leaderboard = {
               }
             });
 
-            list.push({
+            const playerItem: Player = {
               uid,
               username: safeUsername,
               gold: typeof d.gold === 'number' ? d.gold : parseInt(d.gold) || 0,
@@ -173,9 +204,35 @@ export const Leaderboard = {
               best_orta: d.best_orta,
               best_zor: d.best_zor,
               dominantVariant,
-              variantScores
-            });
+              variantScores,
+              lastSeenMs: typeof d.lastSeenMs === 'number' ? d.lastSeenMs : 0
+            };
+
+            const key = safeUsername.trim().toLowerCase();
+            const existing = dedupMap.get(key);
+            if (!existing) {
+              dedupMap.set(key, playerItem);
+            } else {
+              const pLvl = playerItem.level || 0;
+              const exLvl = existing.level || 0;
+              if (pLvl > exLvl) {
+                dedupMap.set(key, playerItem);
+              } else if (pLvl === exLvl) {
+                const pGold = playerItem.gold || 0;
+                const exGold = existing.gold || 0;
+                if (pGold > exGold) {
+                  dedupMap.set(key, playerItem);
+                } else if (pGold === exGold) {
+                  const pSeen = playerItem.lastSeenMs || 0;
+                  const exSeen = existing.lastSeenMs || 0;
+                  if (pSeen > exSeen) {
+                    dedupMap.set(key, playerItem);
+                  }
+                }
+              }
+            }
           });
+          list.push(...dedupMap.values());
         }
 
         if (sortBy === 'level') {

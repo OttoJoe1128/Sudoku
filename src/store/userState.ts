@@ -1,5 +1,5 @@
 import { signInAnonymously } from 'firebase/auth';
-import { doc, getDoc, setDoc, addDoc, collection, query, where, getDocs, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, addDoc, collection, query, where, getDocs, limit, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../api/firebase';
 import { SudokuVariant } from '../engine/sudoku';
 import { formatDisplayName, sanitizeUsername } from '../utils/sanitize';
@@ -38,6 +38,50 @@ export const UserManager = {
     totalCompleted: number = 0
   ): string {
     return calculatePlayerTitle(level, duelWins, duelMmr, totalCompleted);
+  },
+
+  async checkUsernameAvailability(username: string): Promise<{ available: boolean; suggestion?: string }> {
+    if (isTestRuntime() || (typeof navigator !== 'undefined' && navigator.onLine === false)) return { available: true };
+    try {
+      const clean = username.trim();
+      const lower = clean.toLowerCase();
+      const myUid = auth.currentUser?.uid || '';
+
+      const colRef = collection(db, 'leaderboard');
+      const qLower = query(colRef, where('usernameLower', '==', lower), limit(5));
+      const qClean = query(colRef, where('username', '==', clean), limit(5));
+
+      const [snapLower, snapClean] = await Promise.all([
+        getDocs(qLower),
+        getDocs(qClean)
+      ]);
+
+      let taken = false;
+      const checkDocs = (docs: Array<any>) => {
+        for (const docSnap of docs) {
+          const data = docSnap.data();
+          if (docSnap.id !== myUid && data.uid !== myUid) {
+            taken = true;
+            break;
+          }
+        }
+      };
+
+      checkDocs(snapLower.docs);
+      if (!taken) {
+        checkDocs(snapClean.docs);
+      }
+
+      if (taken) {
+        const base = clean.slice(0, 9);
+        const suggestion = `${base}${Math.floor(10 + Math.random() * 89)}`;
+        return { available: false, suggestion };
+      }
+
+      return { available: true };
+    } catch {
+      return { available: true };
+    }
   },
 
   async setPresence(status: 'available' | 'in_game' | 'in_duel' | 'offline'): Promise<void> {
@@ -200,6 +244,7 @@ export const UserManager = {
 
         if (localName && localName !== 'Guest' && localName !== 'Misafir') {
           fullData.username = localName;
+          fullData.usernameLower = localName.trim().toLowerCase();
         }
 
         await setDoc(doc(db, 'leaderboard', uid), fullData, { merge: true });
@@ -356,6 +401,7 @@ export const UserManager = {
         const dirtyUpdates: Record<string, any> = {};
         if (username && username !== rawRemoteName) {
           dirtyUpdates.username = username;
+          dirtyUpdates.usernameLower = username.trim().toLowerCase();
         }
         if (finalGold !== remoteGold) {
           dirtyUpdates.gold = finalGold;
@@ -659,6 +705,7 @@ export const UserManager = {
       await setDoc(userDocRef, {
         uid,
         username,
+        usernameLower: username.trim().toLowerCase(),
         gold: currentGold,
         crystals: this.getCrystals(),
         level: currentLevel,

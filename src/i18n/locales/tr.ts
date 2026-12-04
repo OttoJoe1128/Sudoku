@@ -879,5 +879,9 @@ export const tr: Record<string, string> = {
   gold_ad_reward_success: '+50 Altın hesabına eklendi!',
   shop_free_gold_title: 'Ücretsiz Altın Kazan',
   shop_free_gold_desc: 'Kısa bir reklam izle, anında +50 Altın kap',
-  btn_cancel: 'Vazgeç'
+  btn_cancel: 'Vazgeç',
+
+  // Faz 43 — Benzersiz Kullanıcı Adı & E-posta Çakışma
+  toast_username_taken: 'Bu kullanıcı adı kullanılıyor. Öneri: {suggestion}',
+  auth_err_email_in_use: 'Bu e-posta zaten kayıtlı. Lütfen Giriş Yap sekmesini kullanın.'
 };

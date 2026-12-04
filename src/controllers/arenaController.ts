@@ -241,7 +241,7 @@ export function loadArenaLobbyPlayers(
       limit(50)
     );
     arenaUnsubLobby = onSnapshot(q, (snap) => {
-      const list: Player[] = [];
+      const seenNames = new Map<string, Player>();
       const myUsername = UserManager.getUsername();
       const myUid = auth.currentUser?.uid || '';
       const now = Date.now();
@@ -263,7 +263,7 @@ export function loadArenaLobbyPlayers(
             resolvedStatus = (d.onlineStatus as any) || 'available';
           }
 
-          list.push({
+          const playerItem: Player = {
             uid: docUid,
             username: rawName,
             gold: d.gold || 100,
@@ -274,13 +274,25 @@ export function loadArenaLobbyPlayers(
             duel_mmr: mmr,
             total_completed: completed,
             onlineStatus: resolvedStatus,
-            lastSeenMs: d.lastSeenMs,
+            lastSeenMs: d.lastSeenMs || 0,
             isSimulated: false
-          } as any);
+          };
+
+          const key = rawName.toLowerCase();
+          const existing = seenNames.get(key);
+          if (!existing) {
+            seenNames.set(key, playerItem);
+          } else {
+            const newSeen = playerItem.lastSeenMs || 0;
+            const exSeen = existing.lastSeenMs || 0;
+            if (newSeen > exSeen) {
+              seenNames.set(key, playerItem);
+            }
+          }
         }
       });
 
-      cachedLobbyPlayers = list;
+      cachedLobbyPlayers = Array.from(seenNames.values());
       renderFilteredLobbyPlayers();
     }, (err) => console.warn('Lobi dinleme hatası:', err));
   } catch (e) {
