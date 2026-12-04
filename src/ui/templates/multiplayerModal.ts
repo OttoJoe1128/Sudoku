@@ -1,6 +1,6 @@
 export const multiplayerModalTemplate = `
   <!-- BİRLEŞİK ÇOK OYUNCULU (MULTIPLAYER) MERKEZİ MODALI -->
-  <div id="multiplayer-hub-modal" class="hidden absolute inset-0 spatial-modal-backdrop flex flex-col items-center justify-center z-[100] p-4 transition-opacity duration-300">
+  <div id="multiplayer-hub-modal" class="hidden fixed inset-0 spatial-modal-backdrop flex-col items-center justify-center z-[100] p-4 transition-opacity duration-300">
     <div class="spatial-modal-shell rounded-3xl p-5 w-full max-w-sm flex flex-col items-center text-center relative overflow-hidden max-h-[90vh] overflow-y-auto">
       <!-- Glow Arka Plan Vurgusu -->
       <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-12 bg-rose-500/20 blur-xl pointer-events-none z-0"></div>

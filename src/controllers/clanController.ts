@@ -492,10 +492,6 @@ export function initClanController(): void {
     }
   });
 
-  document.getElementById('btn-open-match')?.addEventListener('click', () => {
-    UIManager.toggleModal('multiplayer-hub-modal', false);
-  });
-
   document.getElementById('btn-open-clan')?.addEventListener('click', () => {
     SoundManager.playTap();
     UIManager.toggleModal('multiplayer-hub-modal', false);

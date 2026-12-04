@@ -473,7 +473,9 @@ export function initArenaController(callbacks: {
   document.getElementById('btn-diff-orta')?.addEventListener('click', () => loadBotCharactersUI('orta', onStartMatchGame, onBotMatchProgress));
   document.getElementById('btn-diff-zor')?.addEventListener('click', () => loadBotCharactersUI('zor', onStartMatchGame, onBotMatchProgress));
 
-  document.getElementById('btn-open-match')?.addEventListener('click', () => {
+  document.getElementById('btn-open-match')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    UIManager.toggleModal('multiplayer-hub-modal', false);
     const searchEl = document.getElementById('arena-lobby-search') as HTMLInputElement | null;
     if (searchEl) searchEl.value = '';
     UIManager.toggleModal('match-search-modal', true);
