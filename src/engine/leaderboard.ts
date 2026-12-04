@@ -18,7 +18,7 @@ export interface Player {
   duel_losses?: number;
   duel_mmr?: number;
   bot_mmr?: number;
-  onlineStatus?: 'available' | 'in_game' | 'in_duel';
+  onlineStatus?: 'available' | 'in_game' | 'in_duel' | 'offline';
   lastSeenMs?: number;
   best_basit?: number;
   best_orta?: number;

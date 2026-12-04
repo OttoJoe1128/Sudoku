@@ -12,7 +12,7 @@ import { App } from '@capacitor/app';
 
 import { initSaveController, updateSavedGamesCountUI, reconcileLevelsWithSavedGames, getSavedGamesList, getPrimaryJourneyTarget } from './controllers/saveController';
 import { initMapController, getSelectedMapVariant, openMapAtLevel, refreshMapLanguageUI } from './controllers/mapController';
-import { initArenaController, getSelectedArenaVariant, handleIncomingChallenge, triggerExpertBotMatch } from './controllers/arenaController';
+import { initArenaController, getSelectedArenaVariant, handleIncomingChallenge, triggerExpertBotMatch, cleanupArenaLobby } from './controllers/arenaController';
 import { initModalsController, getSelectedCustomVariant, getSelectedCustomTimeSec, openPlayerProfile } from './controllers/modalsController';
 import { initGameController, startGame, handleBotMatchProgress, handleExitGameRequest, getGameRuntimeState, refreshGameLanguageUI, pauseGameTimer, resumeGameTimer } from './controllers/gameController';
 import { AdService } from './services/adService';
@@ -61,9 +61,17 @@ if (!isAppStateListenerBound) {
       if (document.hidden) {
         SoundManager.pauseForBackground();
         pauseGameTimer();
+        UserManager.setPresence('offline');
       } else {
         SoundManager.resumeFromBackground();
         resumeGameTimer();
+        const runtimeState = getGameRuntimeState();
+        const isGameVisible = document.getElementById('game-view')?.classList.contains('flex');
+        if (isGameVisible) {
+          UserManager.setPresence(runtimeState.isMatchMode ? 'in_duel' : 'in_game');
+        } else {
+          UserManager.setPresence('available');
+        }
       }
     });
   }
@@ -72,6 +80,7 @@ if (!isAppStateListenerBound) {
     window.addEventListener('pagehide', () => {
       SoundManager.pauseForBackground();
       pauseGameTimer();
+      UserManager.setPresence('offline');
     });
   }
 }
@@ -383,7 +392,11 @@ const startChallengeListeners = () => {
   MatchEngine.listenOutgoingChallenges((acceptedChal) => {
     if (acceptedChal.matchData) {
       UIManager.showToast(t('toast_challenge_accepted', { username: acceptedChal.targetUsername || 'Rakip' }), 'success');
-      startGame(1, acceptedChal.difficulty, acceptedChal.matchData);
+      UIManager.toggleModal('match-search-modal', false);
+      UIManager.toggleModal('multiplayer-hub-modal', false);
+      UIManager.toggleModal('view-inbox', false);
+      cleanupArenaLobby();
+      startGame(1, acceptedChal.difficulty, acceptedChal.matchData, undefined, acceptedChal.variant || 'classic');
     }
   });
 

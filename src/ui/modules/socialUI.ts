@@ -213,6 +213,11 @@ export const socialUI = {
         btnText = t('btn_in_match');
         btnClass = `bg-[var(--bg-elevated)] text-[var(--text-secondary)] opacity-60 cursor-not-allowed`;
         isDisabled = true;
+      } else if (status === 'offline') {
+        statusBadge = `<span class="text-[9px] font-black text-slate-400 bg-slate-950/60 border border-slate-500/40 px-1.5 py-0.5 rounded-md">${t('status_offline')}</span>`;
+        btnText = t('status_offline');
+        btnClass = `bg-[var(--bg-elevated)] text-[var(--text-secondary)] opacity-50 cursor-not-allowed pointer-events-none`;
+        isDisabled = true;
       }
 
       const calculatedTitle = UserManager.calculatePlayerTitle(p.level, p.duel_wins || 0, p.duel_mmr || 1000);
@@ -569,19 +574,19 @@ export const socialUI = {
 
     const popup = document.createElement('div');
     popup.id = 'challenge-popup';
-    popup.className = "fixed bottom-5 right-5 z-[95] spatial-modal-shell text-[var(--text-primary)] p-4 rounded-3xl flex flex-col gap-2 w-72 animate-bounce overflow-hidden";
+    popup.className = "fixed bottom-5 right-5 z-[95] spatial-modal-shell text-[var(--text-primary)] p-4 rounded-3xl flex flex-col gap-2 w-72 animate-slide-up overflow-hidden";
 
     popup.innerHTML = `
       <img src="/assets/menu/bg_arena.png" alt="Challenge" class="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none" onerror="this.src='/assets/menu/bg_arena.svg'">
       <div class="absolute inset-0 spatial-vignette-overlay pointer-events-none"></div>
       <div class="flex justify-between items-center relative z-10">
-        <span class="text-xs font-black text-[var(--accent-gold-bright)] uppercase tracking-wider">⚔️ Canlı Düello İsteği!</span>
+        <span class="text-xs font-black text-[var(--accent-gold-bright)] uppercase tracking-wider">${t('challenge_popup_title')}</span>
         <span id="challenge-popup-timer" class="text-xs font-mono font-bold spatial-inner-panel px-2 py-0.5 rounded-lg text-rose-400">15s</span>
       </div>
       <p class="text-xs font-medium text-[var(--text-secondary)] relative z-10"><span class="font-black text-[var(--text-primary)]">${escapeHTML(challenge.fromUsername)}</span> seni <strong>${challenge.difficulty.toUpperCase()}</strong> düelloya davet ediyor!</p>
       <div class="flex gap-2 mt-1 relative z-10">
-        <button id="btn-accept-challenge" class="flex-1 btn-3d-gold font-black py-2 rounded-xl text-xs active:scale-95 transition-transform cursor-pointer">Kabul Et</button>
-        <button id="btn-decline-challenge" class="flex-1 spatial-inner-panel text-[var(--text-primary)] font-bold py-2 rounded-xl text-xs active:scale-95 transition-transform cursor-pointer">Reddet</button>
+        <button id="btn-accept-challenge" class="flex-1 btn-3d-gold font-black min-h-[44px] py-2 rounded-xl text-xs active:scale-95 transition-transform cursor-pointer">${t('btn_accept')}</button>
+        <button id="btn-decline-challenge" class="flex-1 spatial-inner-panel text-[var(--text-primary)] font-bold min-h-[44px] py-2 rounded-xl text-xs active:scale-95 transition-transform cursor-pointer">${t('btn_decline')}</button>
       </div>
     `;
 

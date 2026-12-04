@@ -9,10 +9,12 @@ import { Player, Leaderboard } from '../engine/leaderboard';
 import { collection, query, limit, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '../api/firebase';
 
+const ONLINE_THRESHOLD_MS = 90_000;
 let selectedArenaVariant: SudokuVariant = 'classic';
 let currentArenaDiff: 'basit' | 'orta' | 'zor' = 'basit';
 let selectedMatchTimeSec = 180;
 let arenaUnsubLobby: (() => void) | null = null;
+let cachedLobbyPlayers: Player[] = [];
 
 export function getSelectedArenaVariant(): SudokuVariant {
   return selectedArenaVariant;
@@ -131,6 +133,83 @@ export function startSimulatedMatch(
   }, simSpeed);
 }
 
+export function renderFilteredLobbyPlayers() {
+  const searchInput = document.getElementById('arena-lobby-search') as HTMLInputElement | null;
+  const queryText = (searchInput?.value || '').trim().toLowerCase();
+
+  const getStatusPriority = (status?: string) => {
+    if (status === 'available') return 1;
+    if (status === 'in_game') return 2;
+    if (status === 'in_duel') return 3;
+    return 4; // offline
+  };
+
+  let filtered: Player[] = [];
+
+  if (!queryText) {
+    filtered = cachedLobbyPlayers.filter(p => p.onlineStatus !== 'offline');
+    filtered.sort((a, b) => getStatusPriority(a.onlineStatus) - getStatusPriority(b.onlineStatus));
+  } else {
+    filtered = cachedLobbyPlayers.filter(p => (p.username || '').toLowerCase().includes(queryText));
+    filtered.sort((a, b) => {
+      const aOffline = a.onlineStatus === 'offline' ? 1 : 0;
+      const bOffline = b.onlineStatus === 'offline' ? 1 : 0;
+      if (aOffline !== bOffline) return aOffline - bOffline;
+      return getStatusPriority(a.onlineStatus) - getStatusPriority(b.onlineStatus);
+    });
+  }
+
+  UIManager.renderLobbyPlayers(filtered, async (targetPlayer) => {
+    if (targetPlayer.onlineStatus === 'offline') {
+      UIManager.showToast(t('status_offline'), 'info');
+      return;
+    }
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      UIManager.showToast(t('toast_offline_duel'), 'error');
+      return;
+    }
+
+    if (!UserManager.getNotificationsEnabled()) {
+      await UIManager.promptNotificationPermission('duel');
+    }
+
+    try {
+      let timeoutId: ReturnType<typeof setTimeout>;
+      const sendPromise = MatchEngine.sendDirectChallenge(
+        targetPlayer.uid || targetPlayer.username,
+        targetPlayer.username,
+        currentArenaDiff,
+        selectedMatchTimeSec,
+        selectedArenaVariant
+      ).catch((e) => { throw e; });
+
+      const timeoutPromise = new Promise((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error('TIMEOUT')), 5000);
+      });
+
+      try {
+        await Promise.race([sendPromise, timeoutPromise]);
+      } finally {
+        clearTimeout(timeoutId!);
+      }
+
+      const isEn = getLang() === 'en';
+      const modeText = selectedMatchTimeSec > 0 ? (isEn ? `${Math.floor(selectedMatchTimeSec / 60)} Min` : `${Math.floor(selectedMatchTimeSec / 60)} Dk`) : t('time_unlimited');
+      UIManager.showToast(t('toast_challenge_sent', { username: targetPlayer.username, mode: modeText }), 'success');
+    } catch (err: any) {
+      console.warn('Düello daveti gönderilemedi:', err);
+      if (err.message === 'PENDING_EXISTS') {
+        UIManager.showToast(t('toast_pending_exists'), 'info');
+      } else if (err.message === 'TIMEOUT') {
+        UIManager.showToast(t('toast_timeout_slow'), 'error');
+      } else {
+        UIManager.showToast(t('toast_challenge_failed'), 'error');
+      }
+    }
+  });
+}
+
 export function loadArenaLobbyPlayers(
   onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void,
   onBotMatchProgress: (botProgress: number, enemyName: string) => Promise<void>
@@ -139,7 +218,11 @@ export function loadArenaLobbyPlayers(
 
   if (isTestRuntime()) {
     const list = Leaderboard.getCachedPlayers('level');
-    UIManager.renderLobbyPlayers(list, () => {});
+    cachedLobbyPlayers = list.map(p => ({
+      ...p,
+      onlineStatus: (p.onlineStatus as any) || 'available'
+    }));
+    renderFilteredLobbyPlayers();
     return;
   }
 
@@ -151,6 +234,8 @@ export function loadArenaLobbyPlayers(
     arenaUnsubLobby = onSnapshot(q, (snap) => {
       const list: Player[] = [];
       const myUsername = UserManager.getUsername();
+      const now = Date.now();
+
       snap.docs.forEach((docSnap) => {
         const d = docSnap.data();
         if (d.username && d.username.trim() !== '' && d.username !== myUsername) {
@@ -159,6 +244,11 @@ export function loadArenaLobbyPlayers(
           const mmr = typeof d.duel_mmr === 'number' ? d.duel_mmr : 1000;
           const completed = typeof d.total_completed === 'number' ? d.total_completed : 0;
           const title = UserManager.calculatePlayerTitle(level, wins, mmr, completed);
+
+          let resolvedStatus: 'available' | 'in_game' | 'in_duel' | 'offline' = 'offline';
+          if (typeof d.lastSeenMs === 'number' && (now - d.lastSeenMs) <= ONLINE_THRESHOLD_MS && d.onlineStatus !== 'offline') {
+            resolvedStatus = (d.onlineStatus as any) || 'available';
+          }
 
           list.push({
             uid: d.uid || docSnap.id,
@@ -170,57 +260,15 @@ export function loadArenaLobbyPlayers(
             duel_wins: wins,
             duel_mmr: mmr,
             total_completed: completed,
-            onlineStatus: d.onlineStatus || 'available',
+            onlineStatus: resolvedStatus,
             lastSeenMs: d.lastSeenMs,
             isSimulated: false
           } as any);
         }
       });
 
-      UIManager.renderLobbyPlayers(list, async (targetPlayer) => {
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-          UIManager.showToast(t('toast_offline_duel'), 'error');
-          return;
-        }
-
-        if (!UserManager.getNotificationsEnabled()) {
-          await UIManager.promptNotificationPermission('duel');
-        }
-
-        try {
-          let timeoutId: ReturnType<typeof setTimeout>;
-          const sendPromise = MatchEngine.sendDirectChallenge(
-            targetPlayer.uid || targetPlayer.username,
-            targetPlayer.username,
-            currentArenaDiff,
-            selectedMatchTimeSec,
-            selectedArenaVariant
-          ).catch((e) => { throw e; });
-
-          const timeoutPromise = new Promise((_, reject) => {
-            timeoutId = setTimeout(() => reject(new Error('TIMEOUT')), 5000);
-          });
-
-          try {
-            await Promise.race([sendPromise, timeoutPromise]);
-          } finally {
-            clearTimeout(timeoutId!);
-          }
-
-          const isEn = getLang() === 'en';
-          const modeText = selectedMatchTimeSec > 0 ? (isEn ? `${Math.floor(selectedMatchTimeSec / 60)} Min` : `${Math.floor(selectedMatchTimeSec / 60)} Dk`) : t('time_unlimited');
-          UIManager.showToast(t('toast_challenge_sent', { username: targetPlayer.username, mode: modeText }), 'success');
-        } catch (err: any) {
-          console.warn('Düello daveti gönderilemedi:', err);
-          if (err.message === 'PENDING_EXISTS') {
-            UIManager.showToast(t('toast_pending_exists'), 'info');
-          } else if (err.message === 'TIMEOUT') {
-            UIManager.showToast(t('toast_timeout_slow'), 'error');
-          } else {
-            UIManager.showToast(t('toast_challenge_failed'), 'error');
-          }
-        }
-      });
+      cachedLobbyPlayers = list;
+      renderFilteredLobbyPlayers();
     });
   } catch (e) {
     console.warn("Lobi oyuncuları dinlenemedi:", e);
@@ -315,6 +363,10 @@ export function handleIncomingChallenge(
     async () => {
       const match = await MatchEngine.respondToChallenge(challenge.challengeId, true, challenge);
       if (match) {
+        UIManager.toggleModal('match-search-modal', false);
+        UIManager.toggleModal('multiplayer-hub-modal', false);
+        UIManager.toggleModal('view-inbox', false);
+        cleanupArenaLobby();
         UIManager.showToast(t('toast_match_started'), 'success');
         onStartMatchGame(1, challenge.difficulty, match, challenge.variant || 'classic');
       }
@@ -335,7 +387,10 @@ export function loadInboxData(
       async (challenge) => {
         const match = await MatchEngine.respondToChallenge(challenge.challengeId, true, challenge);
         if (match) {
+          UIManager.toggleModal('match-search-modal', false);
+          UIManager.toggleModal('multiplayer-hub-modal', false);
           UIManager.toggleModal('view-inbox', false);
+          cleanupArenaLobby();
           UIManager.showToast(t('toast_challenge_accepted_with', { username: challenge.fromUsername }), 'success');
           onStartMatchGame(1, challenge.difficulty, match, challenge.variant || 'classic');
         }
@@ -379,11 +434,19 @@ export function initArenaController(callbacks: {
     });
   });
 
+  const searchInput = document.getElementById('arena-lobby-search') as HTMLInputElement | null;
+  searchInput?.addEventListener('input', () => {
+    renderFilteredLobbyPlayers();
+  });
+
   document.getElementById('tab-arena-lobby')?.addEventListener('click', () => {
     document.getElementById('section-arena-lobby')?.classList.remove('hidden');
     document.getElementById('section-arena-lobby')?.classList.add('flex');
     document.getElementById('section-arena-bots')?.classList.add('hidden');
     document.getElementById('section-arena-bots')?.classList.remove('flex');
+
+    const searchEl = document.getElementById('arena-lobby-search') as HTMLInputElement | null;
+    if (searchEl) searchEl.value = '';
 
     const tabLobby = document.getElementById('tab-arena-lobby');
     const tabBots = document.getElementById('tab-arena-bots');
@@ -411,6 +474,8 @@ export function initArenaController(callbacks: {
   document.getElementById('btn-diff-zor')?.addEventListener('click', () => loadBotCharactersUI('zor', onStartMatchGame, onBotMatchProgress));
 
   document.getElementById('btn-open-match')?.addEventListener('click', () => {
+    const searchEl = document.getElementById('arena-lobby-search') as HTMLInputElement | null;
+    if (searchEl) searchEl.value = '';
     UIManager.toggleModal('match-search-modal', true);
     loadArenaLobbyPlayers(onStartMatchGame, onBotMatchProgress);
     loadBotCharactersUI(currentArenaDiff, onStartMatchGame, onBotMatchProgress);

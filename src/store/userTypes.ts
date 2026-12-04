@@ -35,7 +35,7 @@ export interface UserData {
   duel_mmr?: number;
   bot_mmr?: number;
   notifications_enabled?: boolean;
-  onlineStatus?: 'available' | 'in_game' | 'in_duel';
+  onlineStatus?: 'available' | 'in_game' | 'in_duel' | 'offline';
   lastSeenMs?: number;
   best_basit?: number;
   best_orta?: number;

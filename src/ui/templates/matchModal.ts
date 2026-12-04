@@ -107,6 +107,9 @@ export const matchModalTemplate = `
 
             <!-- SEKME 1: CANLI OYUNCU LOBİSİ -->
             <div id="section-arena-lobby" class="w-full flex flex-col gap-2">
+                <div class="relative w-full">
+                    <input id="arena-lobby-search" type="search" placeholder="Oyuncu ara..." data-i18n-placeholder="arena_lobby_search_placeholder" class="w-full min-h-[42px] px-3.5 py-2 rounded-xl spatial-inner-panel border border-[var(--border-subtle)] focus:border-[var(--accent-gold)] outline-none text-xs font-semibold text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70" autocomplete="off" />
+                </div>
                 <div id="lobby-players-list" class="flex flex-col gap-2 max-h-[220px] overflow-y-auto hidden-scrollbar pr-0.5">
                     <!-- Canlı Oyuncular Render Edilecek -->
                 </div>

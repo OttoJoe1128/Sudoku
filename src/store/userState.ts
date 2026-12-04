@@ -40,7 +40,7 @@ export const UserManager = {
     return calculatePlayerTitle(level, duelWins, duelMmr, totalCompleted);
   },
 
-  async setPresence(status: 'available' | 'in_game' | 'in_duel'): Promise<void> {
+  async setPresence(status: 'available' | 'in_game' | 'in_duel' | 'offline'): Promise<void> {
     if (isTestRuntime()) return;
     try {
       if (auth.currentUser) {
