@@ -155,7 +155,7 @@ describe('Faz 2.5c Sudoku Akademisi Ders Kartları, Mini Diyagramlar & Kitapçı
   });
 
   describe('6. İnteraktif Adım Simülatörü (Laboratuvar Modu)', () => {
-    it('X-Wing gibi eleme içeren derslerde #btn-academy-simulate-step adımı simüle etmeli', () => {
+    it('20 bölgenin tamamında #btn-academy-simulate-step canlı demo animasyonunu başlatıp durdurabilmeli', () => {
       // 15. Bölge: X-Wing
       openAcademyLesson(15, false);
 
@@ -163,19 +163,19 @@ describe('Faz 2.5c Sudoku Akademisi Ders Kartları, Mini Diyagramlar & Kitapçı
       const label = document.getElementById('academy-simulate-step-label');
 
       expect(simulateBtn?.classList.contains('hidden')).toBe(false);
-      expect(label?.innerText).toContain('Simüle');
+      expect(label?.innerText).toContain('Örneği Oynat');
 
       // Simülasyonu çalıştır
       simulateBtn?.click();
-      expect(label?.innerText).toContain('Orijinal');
+      expect(label?.innerText).toContain('Durdur');
 
       const diagramCells = document.querySelectorAll('#academy-lesson-diagram > div');
       const hasElimMark = Array.from(diagramCells).some(c => (c as HTMLElement).innerText === '✕');
       expect(hasElimMark).toBe(true);
 
-      // Tekrar tıkla -> Orijinale dön
+      // Tekrar tıkla -> Durdur
       simulateBtn?.click();
-      expect(label?.innerText).toContain('Simüle');
+      expect(label?.innerText).toContain('Örneği Oynat');
     });
   });
 });

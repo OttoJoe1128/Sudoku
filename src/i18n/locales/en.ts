@@ -83,9 +83,12 @@ export const en: Record<string, string> = {
 
   // Game View & Samurai Radar & General Labels
   game_errors: 'Errors: {count}/3',
-  btn_hint: 'Hint (10 🪙)',
+  btn_hint: 'Hint',
   btn_hint_free: 'Free Hint ({count})',
+  hint_badge_free: 'Free',
   hint_btn_apply_free: 'Place (Free)',
+  academy_btn_play_demo: '▶ Play Example',
+  academy_btn_stop_demo: '⏸ Stop',
   sprint_missed: '⏱️ Missed',
   btn_notes_off: 'Notes: Off',
   btn_notes_on: 'Notes: On',

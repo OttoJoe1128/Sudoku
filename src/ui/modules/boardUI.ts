@@ -316,9 +316,31 @@ export const boardUI = {
     });
   },
 
-  updateHintButtonLabel(freeHints: number = 0) {
+  updateHintButtonLabel(freeHints: number = 0, hintsUsed: number = 0) {
     const hintSpan = document.querySelector('#btn-hint [data-i18n="btn_hint"]');
     const applySpan = document.querySelector('#btn-apply-smart-hint [data-i18n="hint_btn_apply"]');
+    const costBadge = document.getElementById('hint-cost-badge');
+    const remainingBadge = document.getElementById('hint-remaining-badge');
+
+    const remaining = Math.max(0, 5 - hintsUsed);
+    if (remainingBadge) {
+      remainingBadge.textContent = `${remaining}/5`;
+      if (remaining === 0) {
+        remainingBadge.classList.add('opacity-50');
+      } else {
+        remainingBadge.classList.remove('opacity-50');
+      }
+    }
+
+    if (costBadge) {
+      if (freeHints > 0) {
+        costBadge.textContent = t('hint_badge_free');
+        costBadge.className = 'text-[10px] font-mono font-black px-1.5 py-0.5 rounded-lg bg-emerald-500/30 text-emerald-100 whitespace-nowrap shrink-0';
+      } else {
+        costBadge.textContent = '10 🪙';
+        costBadge.className = 'text-[10px] font-mono font-black px-1.5 py-0.5 rounded-lg bg-black/20 whitespace-nowrap shrink-0';
+      }
+    }
 
     if (freeHints > 0) {
       if (hintSpan) hintSpan.textContent = t('btn_hint_free', { count: freeHints });

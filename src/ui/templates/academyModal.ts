@@ -38,14 +38,14 @@ export const academyModalTemplate = `
             </div>
 
             <!-- 3x3 Mini Görsel Diyagram -->
-            <div id="academy-lesson-diagram" class="hidden grid grid-cols-3 gap-1.5 w-44 h-44 mx-auto my-2 p-2 spatial-inner-panel border-2 border-[var(--border-strong)] rounded-2xl shadow-inner">
+            <div id="academy-lesson-diagram" class="grid grid-cols-3 gap-1.5 w-44 h-44 mx-auto my-2 p-2 spatial-inner-panel border-2 border-[var(--border-strong)] rounded-2xl shadow-inner">
                 <!-- 9 Hücre academyController tarafından doldurulur -->
             </div>
 
             <!-- İnteraktif Adım Simülatörü Butonu -->
-            <button id="btn-academy-simulate-step" class="hidden min-h-[48px] spatial-inner-panel border-[var(--border-strong)] hover:border-[var(--accent-gold)] text-[var(--accent-gold-text)] font-black py-2.5 px-3 rounded-xl text-xs mb-2 items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer">
+            <button id="btn-academy-simulate-step" class="flex min-h-[48px] spatial-inner-panel border-[var(--border-strong)] hover:border-[var(--accent-gold)] text-[var(--accent-gold-text)] font-black py-2.5 px-3 rounded-xl text-xs mb-2 items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer">
                 <span>⚡</span>
-                <span id="academy-simulate-step-label" data-i18n="academy_btn_simulate">Eleme Adımını Simüle Et ➔</span>
+                <span id="academy-simulate-step-label" data-i18n="academy_btn_play_demo">▶ Örneği Oynat</span>
             </button>
 
             <!-- Özet Açıklama -->

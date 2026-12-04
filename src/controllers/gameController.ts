@@ -163,6 +163,7 @@ const applyPendingSmartHint = async (hint: SmartHint) => {
   userBoard[targetR][targetC] = correctNum;
   selectedCell = { r: targetR, c: targetC };
   hintsUsed++;
+  UIManager.updateHintButtonLabel(activeBoardMechanics ? activeBoardMechanics.freeHintsGranted : 0, hintsUsed);
 
   notesBoard[targetR][targetC].clear();
 
@@ -603,7 +604,7 @@ export async function handleExitGameRequest(): Promise<boolean> {
 
   activeRefreshFn = null;
   activeBoardMechanics = null;
-  UIManager.updateHintButtonLabel(0);
+  UIManager.updateHintButtonLabel(0, 0);
   UIManager.renderGameMechanicsBar(null, { onUseOracle: () => {}, onUseSealBreaker: () => {} });
   stopTimer();
   UIManager.hideSamuraiSpace();
@@ -1041,7 +1042,7 @@ export function startGame(
       }
     }, timeElapsed);
 
-    UIManager.updateHintButtonLabel(activeBoardMechanics ? activeBoardMechanics.freeHintsGranted : 0);
+    UIManager.updateHintButtonLabel(activeBoardMechanics ? activeBoardMechanics.freeHintsGranted : 0, hintsUsed);
 
     const selectedVal = (selectedCell && userBoard[selectedCell.r] && userBoard[selectedCell.r][selectedCell.c] > 0)
       ? userBoard[selectedCell.r][selectedCell.c]

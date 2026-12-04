@@ -83,9 +83,12 @@ export const tr: Record<string, string> = {
 
   // Oyun Ekranı & Samurai Radar & Genel Etiketler
   game_errors: 'Hata: {count}/3',
-  btn_hint: 'İpucu (10 🪙)',
+  btn_hint: 'İpucu',
   btn_hint_free: 'Ücretsiz İpucu ({count})',
+  hint_badge_free: 'Ücretsiz',
   hint_btn_apply_free: 'Yerleştir (Ücretsiz)',
+  academy_btn_play_demo: '▶ Örneği Oynat',
+  academy_btn_stop_demo: '⏸ Durdur',
   sprint_missed: '⏱️ Süre Doldu',
   btn_notes_off: 'Not: Kapalı',
   btn_notes_on: 'Not: Açık',

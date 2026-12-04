@@ -15,12 +15,23 @@ import {
 } from '../engine/academyData';
 
 let currentLessonRegionId: number | null = null;
+let academyDemoInterval: ReturnType<typeof setInterval> | null = null;
+let currentDemoStep: 0 | 1 | 2 = 0;
+
+export function stopAcademyDemo(): void {
+  if (academyDemoInterval !== null) {
+    clearInterval(academyDemoInterval);
+    academyDemoInterval = null;
+  }
+}
 
 export function closeAcademyModal(): void {
+  stopAcademyDemo();
   UIManager.toggleModal('academy-modal', false);
 }
 
 export function openAcademyLesson(regionId: number, isAutoIntro: boolean = false): void {
+  stopAcademyDemo();
   currentLessonRegionId = regionId;
   const lesson = getAcademyLessonForRegion(regionId);
   const region = REGIONS.find(r => r.id === lesson.regionId) || REGIONS[0];
@@ -34,7 +45,6 @@ export function openAcademyLesson(regionId: number, isAutoIntro: boolean = false
   const lessonTitle = document.getElementById('academy-lesson-title');
   const lessonSummary = document.getElementById('academy-lesson-summary');
   const lessonTip = document.getElementById('academy-lesson-tip');
-  const diagramGrid = document.getElementById('academy-lesson-diagram');
 
   if (listView) {
     listView.classList.add('hidden');
@@ -66,40 +76,41 @@ export function openAcademyLesson(regionId: number, isAutoIntro: boolean = false
     };
   }
 
-  isSimulatingElimination = false;
-  renderDiagramGrid(lesson, false);
+  currentDemoStep = 0;
+  renderDiagramGrid(lesson, currentDemoStep);
 
   const simulateBtn = document.getElementById('btn-academy-simulate-step');
   const simulateLabel = document.getElementById('academy-simulate-step-label');
-  const hasEliminations = lesson.diagramCells.some(c => c.role === 'eliminated');
 
   if (simulateBtn) {
-    if (hasEliminations) {
-      simulateBtn.classList.remove('hidden');
-      simulateBtn.classList.add('flex');
-      if (simulateLabel) simulateLabel.innerText = t('academy_btn_simulate');
-      simulateBtn.onclick = () => {
-        SoundManager.playNumber();
-        isSimulatingElimination = !isSimulatingElimination;
-        renderDiagramGrid(lesson, isSimulatingElimination);
-        if (simulateLabel) {
-          simulateLabel.innerText = isSimulatingElimination
-            ? t('academy_btn_reset_diagram')
-            : t('academy_btn_simulate');
-        }
-      };
-    } else {
-      simulateBtn.classList.add('hidden');
-      simulateBtn.classList.remove('flex');
-    }
+    simulateBtn.classList.remove('hidden');
+    simulateBtn.classList.add('flex');
+    if (simulateLabel) simulateLabel.innerText = t('academy_btn_play_demo');
+
+    simulateBtn.onclick = () => {
+      SoundManager.playNumber();
+      if (academyDemoInterval !== null) {
+        stopAcademyDemo();
+        currentDemoStep = 0;
+        renderDiagramGrid(lesson, currentDemoStep);
+        if (simulateLabel) simulateLabel.innerText = t('academy_btn_play_demo');
+      } else {
+        if (simulateLabel) simulateLabel.innerText = t('academy_btn_stop_demo');
+        currentDemoStep = 1;
+        renderDiagramGrid(lesson, currentDemoStep);
+
+        academyDemoInterval = setInterval(() => {
+          currentDemoStep = ((currentDemoStep + 1) % 3) as 0 | 1 | 2;
+          renderDiagramGrid(lesson, currentDemoStep);
+        }, 1100);
+      }
+    };
   }
 
   markRegionLessonSeen(regionId);
 }
 
-let isSimulatingElimination = false;
-
-function renderDiagramGrid(lesson: AcademyLesson, simulated: boolean): void {
+function renderDiagramGrid(lesson: AcademyLesson, step: 0 | 1 | 2): void {
   const diagramGrid = document.getElementById('academy-lesson-diagram');
   if (!diagramGrid) return;
   diagramGrid.innerHTML = '';
@@ -109,15 +120,21 @@ function renderDiagramGrid(lesson: AcademyLesson, simulated: boolean): void {
     let cellValue = cell.value;
 
     if (cell.role === 'target') {
-      if (simulated) {
+      if (step === 2) {
         cellClasses += 'bg-emerald-500/30 text-emerald-300 border-emerald-400 shadow-lg scale-105 ring-2 ring-emerald-400/50';
-      } else {
+      } else if (step === 1) {
         cellClasses += 'bg-[var(--accent-gold)] text-[var(--text-on-gold)] border-[var(--accent-gold-bright)] shadow-md animate-pulse';
+      } else {
+        cellClasses += 'bg-[var(--accent-gold)] text-[var(--text-on-gold)] border-[var(--accent-gold-bright)] shadow-md';
       }
     } else if (cell.role === 'highlight') {
-      cellClasses += 'bg-[var(--accent-cyan)]/20 text-[var(--accent-cyan)] border-[var(--accent-cyan)]/60';
+      if (step === 0) {
+        cellClasses += 'bg-[var(--accent-cyan)]/20 text-[var(--accent-cyan)] border-[var(--accent-cyan)]/60 animate-pulse';
+      } else {
+        cellClasses += 'bg-[var(--accent-cyan)]/20 text-[var(--accent-cyan)] border-[var(--accent-cyan)]/60';
+      }
     } else if (cell.role === 'eliminated') {
-      if (simulated) {
+      if (step === 1 || step === 2) {
         cellClasses += 'bg-rose-950/70 text-rose-500 border-rose-500 line-through opacity-40 scale-95';
         cellValue = '✕';
       } else {
@@ -136,6 +153,7 @@ function renderDiagramGrid(lesson: AcademyLesson, simulated: boolean): void {
 }
 
 export function openAcademyBooklet(maxUnlockedLevel?: number): void {
+  stopAcademyDemo();
   const variants: SudokuVariant[] = ['classic', 'irregular', 'killer', 'wordoku', 'samurai'];
   const maxLvl = maxUnlockedLevel !== undefined
     ? maxUnlockedLevel

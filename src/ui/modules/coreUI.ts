@@ -199,9 +199,11 @@ export const coreUI = {
 
             <!-- Oyun Kontrol Araç Çubuğu (Tactile 3D) -->
             <div class="flex gap-1.5 sm:gap-2 mb-2.5 w-full max-w-[380px] justify-center min-w-0">
-                <button id="btn-hint" class="flex-1 btn-3d-gold min-h-[48px] py-2 px-2 rounded-2xl font-black text-xs flex items-center justify-center gap-1 min-w-0 cursor-pointer">
+                <button id="btn-hint" class="flex-1 btn-3d-gold min-h-[48px] py-1.5 px-2.5 rounded-2xl font-black text-xs flex items-center justify-center gap-1.5 min-w-0 cursor-pointer">
                     ${Icons.hint}
-                    <span data-i18n="btn_hint" class="truncate">İpucu (10)</span>
+                    <span data-i18n="btn_hint" class="truncate">İpucu</span>
+                    <span id="hint-cost-badge" class="text-[10px] font-mono font-black px-1.5 py-0.5 rounded-lg bg-black/20 whitespace-nowrap shrink-0">10 🪙</span>
+                    <span id="hint-remaining-badge" class="text-[10px] font-mono font-black px-1.5 py-0.5 rounded-lg bg-black/25 whitespace-nowrap shrink-0">5/5</span>
                 </button>
                 <button id="btn-toggle-notes" class="panel-tactile-notes min-h-[48px] py-2 px-2.5 rounded-2xl font-black text-xs text-[var(--text-primary)] flex items-center justify-center gap-1 shrink-0 cursor-pointer">
                     ${Icons.pen}
