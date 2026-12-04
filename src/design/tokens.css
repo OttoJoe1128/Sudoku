@@ -531,7 +531,7 @@
 }
 
 .spatial-modal-backdrop {
-  background: rgba(4, 9, 20, 0.94);
+  background: rgba(4, 9, 20, 0.76);
   padding-top: max(var(--safe-top, 0px), 16px);
   padding-bottom: max(var(--safe-bottom, 0px), 16px);
 }
@@ -540,7 +540,7 @@
   background: var(--glass-bg);
   border: 1.5px solid var(--border-strong);
   box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.18);
-  max-height: 85dvh;
+  max-height: 88vh;
 }
 
 .spatial-inner-panel {
@@ -654,17 +654,15 @@
 
 @keyframes slideUpModal {
   from {
-    transform: translateY(100%);
     opacity: 0;
   }
   to {
-    transform: translateY(0);
     opacity: 1;
   }
 }
 
 .animate-slide-up {
-  animation: slideUpModal 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slideUpModal 0.14s ease-out forwards;
 }
 
 @keyframes popIn {

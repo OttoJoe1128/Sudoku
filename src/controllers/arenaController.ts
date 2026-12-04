@@ -6,7 +6,7 @@ import { MatchEngine, MatchState, ChallengeRequest } from '../engine/matchEngine
 import { t, getLang } from '../i18n/translations';
 import { BotCharacters, BotCharacter } from '../engine/botData';
 import { Player, Leaderboard } from '../engine/leaderboard';
-import { collection, query, limit, onSnapshot } from 'firebase/firestore';
+import { collection, query, orderBy, limit, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '../api/firebase';
 
 const ONLINE_THRESHOLD_MS = 90_000;
@@ -237,16 +237,21 @@ export function loadArenaLobbyPlayers(
   try {
     const q = query(
       collection(db, 'leaderboard'),
-      limit(30)
+      orderBy('lastSeenMs', 'desc'),
+      limit(50)
     );
     arenaUnsubLobby = onSnapshot(q, (snap) => {
       const list: Player[] = [];
       const myUsername = UserManager.getUsername();
+      const myUid = auth.currentUser?.uid || '';
       const now = Date.now();
 
       snap.docs.forEach((docSnap) => {
         const d = docSnap.data();
-        if (d.username && d.username.trim() !== '' && d.username !== myUsername) {
+        const rawName = (d.username || '').trim();
+        const docUid = d.uid || docSnap.id;
+
+        if (rawName && rawName !== 'Guest' && rawName !== 'Misafir' && rawName !== myUsername && docUid !== myUid) {
           const level = typeof d.level === 'number' ? d.level : 1;
           const wins = typeof d.duel_wins === 'number' ? d.duel_wins : 0;
           const mmr = typeof d.duel_mmr === 'number' ? d.duel_mmr : 1000;
@@ -259,8 +264,8 @@ export function loadArenaLobbyPlayers(
           }
 
           list.push({
-            uid: d.uid || docSnap.id,
-            username: d.username,
+            uid: docUid,
+            username: rawName,
             gold: d.gold || 100,
             level,
             avatar: d.avatar || 'av_prism',
@@ -277,7 +282,7 @@ export function loadArenaLobbyPlayers(
 
       cachedLobbyPlayers = list;
       renderFilteredLobbyPlayers();
-    });
+    }, (err) => console.warn('Lobi dinleme hatası:', err));
   } catch (e) {
     console.warn("Lobi oyuncuları dinlenemedi:", e);
   }
@@ -442,9 +447,43 @@ export function initArenaController(callbacks: {
     });
   });
 
+  let searchDebounceTimeout: ReturnType<typeof setTimeout> | null = null;
   const searchInput = document.getElementById('arena-lobby-search') as HTMLInputElement | null;
   searchInput?.addEventListener('input', () => {
     renderFilteredLobbyPlayers();
+
+    if (searchDebounceTimeout) {
+      clearTimeout(searchDebounceTimeout);
+      searchDebounceTimeout = null;
+    }
+
+    const rawQuery = (searchInput.value || '').trim();
+    if (rawQuery.length >= 2) {
+      searchDebounceTimeout = setTimeout(async () => {
+        const queryLower = rawQuery.toLowerCase();
+        const hasMatch = cachedLobbyPlayers.some(p => (p.username || '').toLowerCase().includes(queryLower));
+        if (!hasMatch) {
+          const found = await UserManager.findUserByName(rawQuery);
+          if (found && found.username) {
+            const myUsername = UserManager.getUsername();
+            const myUid = auth.currentUser?.uid || '';
+            const foundUid = found.uid || found.username;
+
+            if (found.username !== myUsername && foundUid !== myUid && found.username !== 'Guest' && found.username !== 'Misafir') {
+              const alreadyAdded = cachedLobbyPlayers.some(p => p.username === found.username || p.uid === foundUid);
+              if (!alreadyAdded) {
+                cachedLobbyPlayers.push({
+                  ...found,
+                  onlineStatus: found.onlineStatus || 'offline'
+                } as any);
+                lastLobbyRenderKey = '';
+                renderFilteredLobbyPlayers();
+              }
+            }
+          }
+        }
+      }, 350);
+    }
   });
 
   document.getElementById('tab-arena-lobby')?.addEventListener('click', () => {
@@ -483,6 +522,7 @@ export function initArenaController(callbacks: {
 
   document.getElementById('btn-open-match')?.addEventListener('click', (e) => {
     e.stopPropagation();
+    UserManager.setPresence('available');
     UIManager.toggleModal('multiplayer-hub-modal', false);
     const searchEl = document.getElementById('arena-lobby-search') as HTMLInputElement | null;
     if (searchEl) searchEl.value = '';

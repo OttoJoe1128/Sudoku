@@ -1,11 +1,11 @@
 import { Icons, renderAvatarSVG } from '../../design/icons';
 
 export const profileModalTemplate = `
-<div id="view-profile" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-end sm:justify-center z-[70] sm:p-4">
-    <div class="spatial-modal-shell max-h-[85dvh] overflow-y-auto text-[var(--text-primary)] drop-shadow-md rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative overflow-y-auto hidden-scrollbar">
+<div id="view-profile" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[90] p-3 sm:p-4">
+    <div class="spatial-modal-shell max-h-[88vh] overflow-y-auto hidden-scrollbar text-[var(--text-primary)] rounded-3xl p-5 w-full max-w-sm flex flex-col relative">
         <!-- Üst Başlık ve Kapat Butonu -->
         <div class="flex justify-between items-center mb-3 border-b border-[var(--border-subtle)] pb-2.5 shrink-0 gap-2">
-            <h3 class="text-lg font-black text-[var(--accent-gold-text)] flex items-center gap-2 drop-shadow">
+            <h3 class="text-lg font-black text-[var(--accent-gold-text)] flex items-center gap-2">
                 <span>${Icons.user}</span>
                 <span data-i18n="profile_title">Oyuncu Profili</span>
             </h3>
@@ -27,10 +27,10 @@ export const profileModalTemplate = `
             </div>
 
             <div class="flex flex-col z-10 min-w-0 flex-1">
-                <p id="profile-player-title" class="text-xs font-black text-[var(--accent-gold-text)] uppercase tracking-wider block mb-0.5 truncate drop-shadow-sm">Çırak</p>
+                <p id="profile-player-title" class="text-xs font-black text-[var(--accent-gold-text)] uppercase tracking-wider block mb-0.5 truncate">Çırak</p>
                 <div class="flex items-center gap-1.5 mb-1">
-                    <span id="profile-username" class="font-black text-[var(--text-primary)] drop-shadow-md text-base drop-shadow truncate">Oyuncu</span>
-                    <button id="btn-profile-edit-name" title="Kullanıcı Adını Düzenle" data-i18n-title="tooltip_edit_name" class="text-[var(--text-secondary)] drop-shadow hover:text-[var(--accent-gold)] p-1 rounded-lg hover:bg-[var(--bg-card-hover)] transition-colors cursor-pointer shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center">
+                    <span id="profile-username" class="font-black text-[var(--text-primary)] text-base truncate">Oyuncu</span>
+                    <button id="btn-profile-edit-name" title="Kullanıcı Adını Düzenle" data-i18n-title="tooltip_edit_name" class="text-[var(--text-secondary)] hover:text-[var(--accent-gold)] p-1 rounded-lg hover:bg-[var(--bg-card-hover)] transition-colors cursor-pointer shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center">
                         ${Icons.pen}
                     </button>
                 </div>
@@ -43,16 +43,16 @@ export const profileModalTemplate = `
 
         <!-- Düello ve Oyun İstatistikleri -->
         <div class="mb-3">
-            <h4 class="text-xs font-black text-[var(--text-secondary)] drop-shadow uppercase tracking-wider mb-2 text-left" data-i18n="profile_stats_header">Oyun & Düello İstatistikleri</h4>
+            <h4 class="text-xs font-black text-[var(--text-secondary)] uppercase tracking-wider mb-2 text-left" data-i18n="profile_stats_header">Oyun & Düello İstatistikleri</h4>
             <div class="grid grid-cols-2 gap-2 mb-2">
                 <div class="spatial-inner-panel rounded-2xl p-2.5 text-center">
-                    <p class="text-xs text-[var(--text-secondary)] drop-shadow font-bold uppercase" data-i18n="profile_stat_completed">Tamamlanan</p>
-                    <p id="profile-stat-completed" class="text-base font-black text-[var(--text-primary)] drop-shadow-md">0</p>
-                    <p class="text-xs text-[var(--text-secondary)] drop-shadow font-medium" data-i18n="profile_stat_puzzles">Bulmaca</p>
+                    <p class="text-xs text-[var(--text-secondary)] font-bold uppercase" data-i18n="profile_stat_completed">Tamamlanan</p>
+                    <p id="profile-stat-completed" class="text-base font-black text-[var(--text-primary)]">0</p>
+                    <p class="text-xs text-[var(--text-secondary)] font-medium" data-i18n="profile_stat_puzzles">Bulmaca</p>
                 </div>
                 <div class="spatial-inner-panel border-[var(--border-strong)] rounded-2xl p-2.5 text-center">
                     <p class="text-xs text-[var(--accent-gold-text)] font-bold uppercase" data-i18n="profile_stat_duel_card">Düello Karnesi</p>
-                    <p id="profile-stat-duel" class="text-xs font-black text-[var(--text-primary)] drop-shadow-md">0 G / 0 M</p>
+                    <p id="profile-stat-duel" class="text-xs font-black text-[var(--text-primary)]">0 G / 0 M</p>
                     <div class="flex justify-between items-center text-xs font-black text-[var(--accent-cyan)] mt-1 px-0.5">
                         <span id="profile-stat-pvp-mmr">1000 MMR</span>
                         <span id="profile-stat-bot-mmr">1000 YZ</span>
@@ -80,13 +80,13 @@ export const profileModalTemplate = `
         <!-- Rozet Vitrini -->
         <div id="profile-badges-section" class="spatial-inner-panel rounded-2xl p-3 mb-3 flex flex-col gap-2">
             <div class="flex justify-between items-center">
-                <span class="text-xs font-black text-[var(--text-primary)] drop-shadow-md" data-i18n="profile_badges_showcase">Rozet Vitrini</span>
+                <span class="text-xs font-black text-[var(--text-primary)]" data-i18n="profile_badges_showcase">Rozet Vitrini</span>
                 <span id="profile-badges-count" class="text-xs font-bold text-[var(--accent-gold-text)]">0 / 10 Rozet</span>
             </div>
             <div id="profile-badges-preview" class="flex gap-2 overflow-x-auto py-1 hidden-scrollbar">
                 <!-- Son kazanılan rozetler -->
             </div>
-            <button id="btn-profile-open-achievements" class="w-full min-h-[48px] spatial-glass-card text-[var(--text-primary)] drop-shadow-md font-bold py-2 rounded-xl text-xs transition-all text-center cursor-pointer flex items-center justify-center">
+            <button id="btn-profile-open-achievements" class="w-full min-h-[48px] spatial-glass-card text-[var(--text-primary)] font-bold py-2 rounded-xl text-xs transition-all text-center cursor-pointer flex items-center justify-center">
                 <span data-i18n="btn_view_all_badges">Tüm Rozetleri Gör ➔</span>
             </button>
         </div>
@@ -96,7 +96,7 @@ export const profileModalTemplate = `
             <!-- Avatar Seçici -->
             <div class="spatial-inner-panel rounded-2xl p-3 text-left">
                 <div class="flex justify-between items-center mb-2">
-                    <p class="text-xs font-black text-[var(--text-secondary)] drop-shadow uppercase tracking-wider" data-i18n="profile_avatar_select">Avatar Seç</p>
+                    <p class="text-xs font-black text-[var(--text-secondary)] uppercase tracking-wider" data-i18n="profile_avatar_select">Avatar Seç</p>
                     <button id="btn-open-avatar-gallery" class="text-xs min-h-[44px] px-2 font-black text-[var(--accent-gold-text)] hover:underline flex items-center gap-0.5 cursor-pointer">
                         <span data-i18n="btn_view_all">Tümünü Gör ➔</span>
                     </button>
@@ -111,8 +111,8 @@ export const profileModalTemplate = `
                 <div class="flex items-center gap-2">
                     <span class="text-base text-[var(--accent-gold)]">${Icons.bell}</span>
                     <div class="text-left">
-                        <p class="text-xs font-black text-[var(--text-primary)] drop-shadow-md" data-i18n="profile_live_alerts">Canlı Düello Bildirimleri</p>
-                        <p class="text-xs text-[var(--text-secondary)] drop-shadow font-medium" data-i18n="profile_live_alerts_desc">Anlık meydan okuma istekleri al</p>
+                        <p class="text-xs font-black text-[var(--text-primary)]" data-i18n="profile_live_alerts">Canlı Düello Bildirimleri</p>
+                        <p class="text-xs text-[var(--text-secondary)] font-medium" data-i18n="profile_live_alerts_desc">Anlık meydan okuma istekleri al</p>
                     </div>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer min-w-[48px] min-h-[48px]">
@@ -124,13 +124,13 @@ export const profileModalTemplate = `
             <!-- Hesap & Bulut Yedekleme Bölümü -->
             <div id="profile-account-section" class="spatial-inner-panel rounded-2xl p-3 flex flex-col gap-2 text-left">
                 <p class="text-xs font-black text-[var(--accent-gold-text)] uppercase tracking-wider block" data-i18n="auth_section_title">Hesap & Bulut Yedekleme</p>
-                <p id="profile-auth-status" class="text-xs font-extrabold text-[var(--text-primary)] drop-shadow-md" data-i18n="auth_status_guest">Misafir Modu (Yalnızca bu cihaz)</p>
+                <p id="profile-auth-status" class="text-xs font-extrabold text-[var(--text-primary)]" data-i18n="auth_status_guest">Misafir Modu (Yalnızca bu cihaz)</p>
 
                 <button id="btn-profile-open-auth" class="w-full min-h-[48px] btn-3d-gold font-black py-2.5 rounded-xl text-xs active:scale-95 transition-all cursor-pointer flex items-center justify-center">
                     <span data-i18n="auth_btn_open_modal">E-posta ile Giriş / Kayıt</span>
                 </button>
 
-                <button id="btn-profile-logout" class="hidden w-full min-h-[48px] spatial-glass-card text-[var(--text-primary)] drop-shadow-md font-bold py-2 rounded-xl text-xs transition-all cursor-pointer flex items-center justify-center">
+                <button id="btn-profile-logout" class="hidden w-full min-h-[48px] spatial-glass-card text-[var(--text-primary)] font-bold py-2 rounded-xl text-xs transition-all cursor-pointer flex items-center justify-center">
                     <span data-i18n="auth_btn_logout">Çıkış Yap</span>
                 </button>
 
@@ -151,8 +151,8 @@ export const profileModalTemplate = `
 </div>
 
 <!-- Avatar Galerisi Modalı -->
-<div id="avatar-gallery-modal" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-end sm:justify-center z-[80] sm:p-4">
-    <div class="spatial-modal-shell max-h-[85dvh] overflow-y-auto text-[var(--text-primary)] drop-shadow-md rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative">
+<div id="avatar-gallery-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[95] p-3 sm:p-4">
+    <div class="spatial-modal-shell max-h-[88vh] overflow-y-auto hidden-scrollbar text-[var(--text-primary)] rounded-3xl p-5 w-full max-w-sm flex flex-col relative">
         <div class="flex justify-between items-center mb-3 pb-2 border-b border-[var(--border-subtle)] shrink-0 gap-2">
             <h3 class="text-base font-black text-[var(--accent-gold-text)] flex items-center gap-2">
                 <span>${Icons.user}</span>
