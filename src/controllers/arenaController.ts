@@ -15,6 +15,7 @@ let currentArenaDiff: 'basit' | 'orta' | 'zor' = 'basit';
 let selectedMatchTimeSec = 180;
 let arenaUnsubLobby: (() => void) | null = null;
 let cachedLobbyPlayers: Player[] = [];
+let lastLobbyRenderKey = '';
 
 export function getSelectedArenaVariant(): SudokuVariant {
   return selectedArenaVariant;
@@ -29,6 +30,7 @@ export function cleanupArenaLobby(): void {
     arenaUnsubLobby();
     arenaUnsubLobby = null;
   }
+  lastLobbyRenderKey = '';
 }
 
 export function startBotMatch(
@@ -158,6 +160,12 @@ export function renderFilteredLobbyPlayers() {
       return getStatusPriority(a.onlineStatus) - getStatusPriority(b.onlineStatus);
     });
   }
+
+  const renderKey = filtered.map(p => `${p.uid}:${p.onlineStatus}`).join('|');
+  if (renderKey === lastLobbyRenderKey && renderKey !== '') {
+    return;
+  }
+  lastLobbyRenderKey = renderKey;
 
   UIManager.renderLobbyPlayers(filtered, async (targetPlayer) => {
     if (targetPlayer.onlineStatus === 'offline') {
@@ -479,8 +487,15 @@ export function initArenaController(callbacks: {
     const searchEl = document.getElementById('arena-lobby-search') as HTMLInputElement | null;
     if (searchEl) searchEl.value = '';
     UIManager.toggleModal('match-search-modal', true);
-    loadArenaLobbyPlayers(onStartMatchGame, onBotMatchProgress);
-    loadBotCharactersUI(currentArenaDiff, onStartMatchGame, onBotMatchProgress);
+    lastLobbyRenderKey = '';
+    requestAnimationFrame(() => {
+      try {
+        loadArenaLobbyPlayers(onStartMatchGame, onBotMatchProgress);
+        loadBotCharactersUI(currentArenaDiff, onStartMatchGame, onBotMatchProgress);
+      } catch (err) {
+        console.warn('Arena init err:', err);
+      }
+    });
   });
 
   document.getElementById('close-match-search')?.addEventListener('click', () => {
