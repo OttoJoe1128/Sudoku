@@ -2,7 +2,7 @@ import { signInAnonymously } from 'firebase/auth';
 import { doc, getDoc, setDoc, addDoc, collection, query, where, getDocs, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../api/firebase';
 import { SudokuVariant } from '../engine/sudoku';
-import { formatDisplayName } from '../utils/sanitize';
+import { formatDisplayName, sanitizeUsername } from '../utils/sanitize';
 import {
   AbilityId,
   AbilityProgress,
@@ -165,10 +165,10 @@ export const UserManager = {
         const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
         const tempInfo = this.getTemporaryAbilityInfo();
+        const localName = (this.getUsername() || '').trim();
 
         const fullData: Record<string, any> = {
           uid,
-          username: this.getUsername() || 'Guest',
           gold: this.getGold(),
           goldUpdatedAtMs: userStorage.getGoldUpdatedAt(),
           crystals: this.getCrystals(),
@@ -197,6 +197,10 @@ export const UserManager = {
           lastSeenMs: Date.now(),
           updatedAt: serverTimestamp()
         };
+
+        if (localName && localName !== 'Guest' && localName !== 'Misafir') {
+          fullData.username = localName;
+        }
 
         await setDoc(doc(db, 'leaderboard', uid), fullData, { merge: true });
       }
@@ -227,7 +231,23 @@ export const UserManager = {
 
       if (userDocSnap.exists()) {
         const data = userDocSnap.data();
-        const username = data.username || 'Oyuncu';
+
+        const rawRemoteName = typeof data.username === 'string' ? data.username.trim() : '';
+        const isRemotePlaceholder = !rawRemoteName || rawRemoteName === 'Guest' || rawRemoteName === 'Misafir' || rawRemoteName === 'Oyuncu';
+        const localExistingName = (this.getUsername() || '').trim();
+        const isLocalValid = Boolean(localExistingName && localExistingName !== 'Guest' && localExistingName !== 'Misafir');
+
+        let username = rawRemoteName;
+        if (isRemotePlaceholder) {
+          if (isLocalValid) {
+            username = localExistingName;
+          } else if (auth.currentUser?.email) {
+            username = sanitizeUsername(auth.currentUser.email.split('@')[0]) || 'Oyuncu';
+          } else {
+            username = 'Oyuncu';
+          }
+        }
+
         const level = typeof data.level === 'number' ? data.level : 1;
         const avatar = data.avatar || '🎮';
         const duelWins = typeof data.duel_wins === 'number' ? data.duel_wins : 0;
@@ -334,6 +354,9 @@ export const UserManager = {
 
         // 2-Way Sync: write back to Firestore if local levels/scores are higher
         const dirtyUpdates: Record<string, any> = {};
+        if (username && username !== rawRemoteName) {
+          dirtyUpdates.username = username;
+        }
         if (finalGold !== remoteGold) {
           dirtyUpdates.gold = finalGold;
           dirtyUpdates.goldUpdatedAtMs = finalGoldTs;

@@ -10,6 +10,7 @@ import {
 import { doc, deleteDoc } from 'firebase/firestore';
 import { auth, db } from '../api/firebase';
 import { UserManager } from '../store/userState';
+import { sanitizeUsername } from '../utils/sanitize';
 
 export function validateAuthInput(
   email: string,
@@ -58,6 +59,13 @@ export async function registerOrLinkWithEmail(
       await linkWithCredential(auth.currentUser, cred);
     } else {
       await createUserWithEmailAndPassword(auth, cleanEmail, password);
+    }
+
+    if (!UserManager.getUsername()) {
+      const fallbackName = sanitizeUsername(cleanEmail.split('@')[0]) || 'Oyuncu';
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('sudoku_username', fallbackName);
+      }
     }
 
     await UserManager.syncFullEconomyToCloud();

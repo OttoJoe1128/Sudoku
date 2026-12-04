@@ -7,6 +7,9 @@ import { UserManager } from './store/userState';
 import { ShopManager } from './engine/shop';
 import { SoundManager } from './engine/soundManager';
 import { MatchEngine } from './engine/matchEngine';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth } from './api/firebase';
+import { isTestRuntime } from './store/userTypes';
 import { sanitizeUsername } from './utils/sanitize';
 import { App } from '@capacitor/app';
 
@@ -93,6 +96,12 @@ const updateGoldDisplay = () => {
 
 // Profil UI Güncelleme Yardımcısı
 const updateProfileUI = (user: { username: string; title?: string; avatar?: string }) => {
+  if (user.username && user.username !== 'Guest' && user.username !== 'Misafir') {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('sudoku_username', user.username);
+    }
+  }
+
   const nameEl = document.getElementById('menu-player-name');
   const titleEl = document.getElementById('menu-player-title');
   const avatarBox = document.getElementById('menu-avatar-box');
@@ -403,6 +412,22 @@ const startChallengeListeners = () => {
   MatchEngine.listenIncomingChallenges((chal) => handleIncomingChallenge(chal, (level, diff, matchData, variant) => startGame(level, diff, matchData, undefined, variant)));
 };
 
+if (!isTestRuntime()) {
+  onAuthStateChanged(auth, (firebaseUser) => {
+    refreshAuthProfileUI();
+    if (firebaseUser && !firebaseUser.isAnonymous) {
+      const currentLocalName = UserManager.getUsername();
+      if (!currentLocalName || currentLocalName === 'Guest' || currentLocalName === 'Misafir') {
+        UserManager.initUser().then(syncedUser => {
+          if (syncedUser) {
+            updateProfileUI(syncedUser);
+          }
+        });
+      }
+    }
+  });
+}
+
 // Kullanıcı Profil Giriş Akışı (Optimistic Local Boot)
 const checkUser = async () => {
   const existingUsername = UserManager.getUsername();
@@ -417,6 +442,7 @@ const checkUser = async () => {
     }
 
     UserManager.initUser().then(syncedUser => {
+      refreshAuthProfileUI();
       if (syncedUser) {
         updateProfileUI(syncedUser);
         startChallengeListeners();
@@ -433,6 +459,7 @@ const checkUser = async () => {
     }, 1200);
   } else {
     const user = await UserManager.initUser();
+    refreshAuthProfileUI();
     reconcileLevelsWithSavedGames();
     UserManager.validateAndRepairLocalState();
     if (!user || !UserManager.getUsername()) {

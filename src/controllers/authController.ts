@@ -152,6 +152,11 @@ export function initAuthController(callbacks?: { onAuthSynced?: () => void }): v
       const res = await registerOrLinkWithEmail(email, pass);
       if (res.ok) {
         UIManager.showToast(t('auth_toast_register_ok'), 'success');
+        if (!UserManager.getUsername()) {
+          const defaultName = sanitizeUsername(email.split('@')[0]) || 'Oyuncu';
+          await UserManager.saveUser(defaultName);
+          UIManager.navigate('menu');
+        }
         closeAuthModal();
         refreshAuthProfileUI();
         if (onAuthSyncedCallback) onAuthSyncedCallback();
