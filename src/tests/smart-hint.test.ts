@@ -118,16 +118,17 @@ describe('Faz 2.5d Açıklamalı Akıllı İpucu Motoru & Faz 2.5c Bağlantı Te
   });
 
   describe('4. DOM 2 Aşamalı İpucu Akışı & Sıfır Dil Sızıntısı', () => {
-    it('#btn-hint 1. tıkta şerit açılmalı (altın düşmemeli), 2. tıkta altın düşüp hücre dolmalı', async () => {
+    it('#btn-hint 1. tıkta 10 altın düşmeli ve şerit açılmalı, 2. tıkta/uygula tıkında hücre dolmalı ve ikinci kez altın düşmemeli', async () => {
       localStorage.setItem('sudoku_gold', '100');
       startGame(1, 'basit', undefined, undefined, 'classic', false);
 
       const hintBtn = document.getElementById('btn-hint');
       expect(hintBtn).not.toBeNull();
 
-      // 1. Tıklama (Ücretsiz mantık şeridi gösterimi)
-      hintBtn?.click();
-      expect(UserManager.getGold()).toBe(100);
+      // 1. Tıklama (Altın 100 -> 90 düşer ve şerit açılır)
+      (hintBtn as HTMLElement)?.click();
+      await new Promise(r => setTimeout(r, 60));
+      expect(UserManager.getGold()).toBe(90);
 
       const banner = document.getElementById('smart-hint-banner');
       expect(banner?.classList.contains('hidden')).toBe(false);
@@ -135,7 +136,7 @@ describe('Faz 2.5d Açıklamalı Akıllı İpucu Motoru & Faz 2.5c Bağlantı Te
       const targetCell = document.querySelector('[data-hint-target="true"]');
       expect(targetCell).not.toBeNull();
 
-      // 2. Tıklama (#btn-apply-smart-hint tıklaması - async)
+      // 2. Tıklama (#btn-apply-smart-hint tıklaması - async, ikinci kez altın düşmemeli)
       const applyBtn = document.getElementById('btn-apply-smart-hint');
       (applyBtn as HTMLElement)?.click();
 
@@ -145,13 +146,28 @@ describe('Faz 2.5d Açıklamalı Akıllı İpucu Motoru & Faz 2.5c Bağlantı Te
       expect(banner?.classList.contains('hidden')).toBe(true);
     });
 
-    it('EN modunda ipucu şeridinde Türkçe karakter, TR modunda İngilizce kelime sızmamalı', () => {
+    it('Yetersiz altın durumunda 1. tıkta banner açılmamalı ve hata verilmeli', async () => {
+      localStorage.setItem('sudoku_gold', '5');
+      startGame(1, 'basit', undefined, undefined, 'classic', false);
+
+      const hintBtn = document.getElementById('btn-hint');
+      (hintBtn as HTMLElement)?.click();
+      await new Promise(r => setTimeout(r, 60));
+
+      expect(UserManager.getGold()).toBe(5);
+      const banner = document.getElementById('smart-hint-banner');
+      expect(banner?.classList.contains('hidden')).toBe(true);
+    });
+
+    it('EN modunda ipucu şeridinde Türkçe karakter, TR modunda İngilizce kelime sızmamalı', async () => {
+      localStorage.setItem('sudoku_gold', '100');
       setLang('en');
       applyStaticTranslations();
 
       startGame(1, 'basit', undefined, undefined, 'classic', false);
       const hintBtn = document.getElementById('btn-hint');
-      hintBtn?.click();
+      (hintBtn as HTMLElement)?.click();
+      await new Promise(r => setTimeout(r, 60));
 
       const banner = document.getElementById('smart-hint-banner');
       const text = banner?.textContent || '';
@@ -163,8 +179,9 @@ describe('Faz 2.5d Açıklamalı Akıllı İpucu Motoru & Faz 2.5c Bağlantı Te
       setLang('tr');
       applyStaticTranslations();
 
-      document.getElementById('btn-dismiss-smart-hint')?.click();
-      hintBtn?.click();
+      (document.getElementById('btn-dismiss-smart-hint') as HTMLElement)?.click();
+      (hintBtn as HTMLElement)?.click();
+      await new Promise(r => setTimeout(r, 60));
 
       const textTr = banner?.textContent || '';
       const forbiddenEnWords = /\b(Region|Level|Single|Pair|Row|Column|Box|Hint|Apply|Gold)\b/i;
@@ -203,7 +220,8 @@ describe('Faz 2.5d Açıklamalı Akıllı İpucu Motoru & Faz 2.5c Bağlantı Te
       lastCellEl?.click();
 
       const hintBtn = document.getElementById('btn-hint');
-      hintBtn?.click();
+      (hintBtn as HTMLElement)?.click();
+      await new Promise(r => setTimeout(r, 60));
 
       const banner = document.getElementById('smart-hint-banner');
       expect(banner?.classList.contains('hidden')).toBe(false);
@@ -232,10 +250,12 @@ describe('Faz 2.5d Açıklamalı Akıllı İpucu Motoru & Faz 2.5c Bağlantı Te
   });
 
   describe('6. İnteraktif Adım Adım Açıklamalı Çözücü UI', () => {
-    it('#btn-hint ile açılan ipucunda adım adım inceleme (#btn-step-smart-hint) çalışmalı', () => {
+    it('#btn-hint ile açılan ipucunda adım adım inceleme (#btn-step-smart-hint) çalışmalı', async () => {
+      localStorage.setItem('sudoku_gold', '100');
       startGame(1, 'basit', undefined, undefined, 'classic', false);
       const hintBtn = document.getElementById('btn-hint');
-      hintBtn?.click();
+      (hintBtn as HTMLElement)?.click();
+      await new Promise(r => setTimeout(r, 60));
 
       const banner = document.getElementById('smart-hint-banner');
       const stepBadge = document.getElementById('smart-hint-step-badge');

@@ -199,19 +199,23 @@ describe('Faz 2.4-QA2 Tam Uygulama İnteraktif E2E Test Paketi', () => {
       state = getGameRuntimeState();
       expect(state.isNotesMode).toBe(false);
 
-      // İpucu al -> 1. tıkta şerit açılmalı, altın 100 kalmalı. 2. tıkta yerleştirilip altın 90 a inmeli
+      // İpucu al -> 1. tıkta şerit açılmalı, 10 altın düşüp 90 kalmalı. 2. tıkta yerleştirilmeli.
       const hintBtn = document.getElementById('btn-hint');
-      hintBtn?.click();
-      expect(UserManager.getGold()).toBe(100);
+      (hintBtn as HTMLElement)?.click();
+      await new Promise(r => setTimeout(r, 60));
+      expect(UserManager.getGold()).toBe(90);
 
-      hintBtn?.click();
+      (hintBtn as HTMLElement)?.click();
+      await new Promise(r => setTimeout(r, 60));
       expect(UserManager.getGold()).toBe(90);
 
       // Altını 5 e düşür ve ipucu yerleştirmeyi dene -> reddedilmeli, altın 5 kalmalı
       localStorage.setItem('sudoku_gold', '5');
-      hintBtn?.click();
+      (hintBtn as HTMLElement)?.click();
+      await new Promise(r => setTimeout(r, 60));
       expect(UserManager.getGold()).toBe(5);
-      hintBtn?.click();
+      (hintBtn as HTMLElement)?.click();
+      await new Promise(r => setTimeout(r, 60));
       expect(UserManager.getGold()).toBe(5);
 
       // Altını 100 yap ve ipucunu temizle

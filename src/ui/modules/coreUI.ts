@@ -199,21 +199,25 @@ export const coreUI = {
 
             <!-- Oyun Kontrol Araç Çubuğu (Tactile 3D) -->
             <div class="flex gap-1.5 sm:gap-2 mb-2.5 w-full max-w-[380px] justify-center min-w-0">
-                <button id="btn-hint" class="flex-1 btn-3d-gold min-h-[48px] py-1.5 px-2.5 rounded-2xl font-black text-xs flex items-center justify-center gap-1.5 min-w-0 cursor-pointer">
-                    ${Icons.hint}
-                    <span data-i18n="btn_hint" class="truncate">İpucu</span>
-                    <span id="hint-cost-badge" class="text-[10px] font-mono font-black px-1.5 py-0.5 rounded-lg bg-black/20 whitespace-nowrap shrink-0">10 🪙</span>
-                    <span id="hint-remaining-badge" class="text-[10px] font-mono font-black px-1.5 py-0.5 rounded-lg bg-black/25 whitespace-nowrap shrink-0">5/5</span>
+                <button id="btn-hint" class="flex-1 btn-3d-gold min-h-[48px] py-1 px-2 rounded-2xl font-black text-xs flex flex-col items-center justify-center gap-0.5 min-w-0 cursor-pointer">
+                    <div class="flex items-center justify-center gap-1 leading-none">
+                        ${Icons.hint}
+                        <span data-i18n="btn_hint" class="text-[11px] font-black whitespace-nowrap">İpucu</span>
+                    </div>
+                    <div class="flex items-center justify-center gap-1 leading-none">
+                        <span id="hint-cost-badge" class="text-[9px] font-mono font-black px-1 py-0.5 rounded bg-black/20 whitespace-nowrap shrink-0">10 🪙</span>
+                        <span id="hint-remaining-badge" class="text-[9px] font-mono font-black px-1 py-0.5 rounded bg-black/25 whitespace-nowrap shrink-0">5/5</span>
+                    </div>
                 </button>
-                <button id="btn-toggle-notes" class="panel-tactile-notes min-h-[48px] py-2 px-2.5 rounded-2xl font-black text-xs text-[var(--text-primary)] flex items-center justify-center gap-1 shrink-0 cursor-pointer">
+                <button id="btn-toggle-notes" class="panel-tactile-notes min-h-[48px] py-2 px-2 text-[11px] sm:text-xs font-black text-[var(--text-primary)] flex items-center justify-center gap-1 shrink-0 cursor-pointer">
                     ${Icons.pen}
                     <span id="notes-status-text" data-i18n="btn_notes_off">Not: Kapalı</span>
                 </button>
-                <button id="btn-erase" class="btn-3d-danger min-h-[48px] py-2 px-2.5 rounded-2xl font-black text-xs flex items-center justify-center gap-1 shrink-0 cursor-pointer">
+                <button id="btn-erase" class="btn-3d-danger min-h-[48px] py-2 px-2 text-[11px] sm:text-xs font-black flex items-center justify-center gap-1 shrink-0 cursor-pointer">
                     ${Icons.trash}
                     <span data-i18n="btn_erase">Sil</span>
                 </button>
-                <button id="btn-undo" class="panel-tactile-notes min-h-[48px] py-2 px-2.5 rounded-2xl font-black text-xs text-[var(--text-primary)] flex items-center justify-center gap-1 shrink-0 cursor-pointer" title="Geri Al" data-i18n-title="btn_undo">
+                <button id="btn-undo" class="panel-tactile-notes min-h-[48px] py-2 px-2 text-[11px] sm:text-xs font-black text-[var(--text-primary)] flex items-center justify-center gap-1 shrink-0 cursor-pointer" title="Geri Al" data-i18n-title="btn_undo">
                     <svg class="w-3.5 h-3.5 text-[var(--accent-gold)] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 10h10a5 5 0 015 5v2M3 10l6-6M3 10l6 6"></path></svg>
                     <span data-i18n="btn_undo">Geri Al</span>
                 </button>

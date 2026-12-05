@@ -158,6 +158,29 @@ export const matchModalTemplate = `
     </div>
 </div>
 
+<!-- Geçmiş Bölüm Çıkış Onay Modalı -->
+<div id="past-level-exit-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center p-4 z-[95]">
+    <div class="spatial-modal-shell max-h-[88vh] rounded-3xl w-full max-w-sm p-6 text-center relative overflow-hidden">
+        <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-44 h-12 bg-amber-500/20 blur-xl pointer-events-none"></div>
+        <div class="w-14 h-14 bg-amber-950/60 border border-amber-500/50 text-amber-400 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3 shadow-inner relative z-10">
+            ${Icons.info}
+        </div>
+        <h3 class="text-xl font-black text-[var(--text-primary)] mb-1 relative z-10" data-i18n="past_exit_title">Geçmiş Bölümden Çıkılsın mı?</h3>
+        <p class="text-xs font-medium text-[var(--text-secondary)] mb-5 leading-relaxed relative z-10" data-i18n="past_exit_desc">
+            Geçmiş harita bölümleri yarım oyun olarak kaydedilmez. Şimdi çıkarsan bu bölümdeki ilerlemen sıfırlanır ve tekrar girdiğinde baştan başlarsın.
+        </p>
+
+        <div class="flex flex-col gap-2.5 w-full relative z-10">
+            <button id="btn-confirm-past-exit" class="w-full min-h-[48px] bg-gradient-to-b from-rose-500 to-rose-700 hover:brightness-110 text-white font-black py-3.5 rounded-2xl shadow-lg active:scale-95 transition-all text-xs tracking-wide cursor-pointer flex items-center justify-center">
+                <span data-i18n="past_exit_confirm">Sıfırla ve Çık</span>
+            </button>
+            <button id="btn-cancel-past-exit" class="w-full min-h-[48px] spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-primary)] font-bold py-3 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer flex items-center justify-center">
+                <span data-i18n="past_exit_cancel">Oynamaya Devam Et</span>
+            </button>
+        </div>
+    </div>
+</div>
+
 <!-- Düello Sonuç Modalı -->
 <div id="match-result-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[115] p-4">
     <div class="spatial-modal-shell max-h-[85vh] overflow-y-auto text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 flex flex-col items-center text-center relative overflow-hidden">

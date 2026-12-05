@@ -4,7 +4,7 @@ import { GameEngine } from '../engine/gameEngine';
 import { UserManager, computeNextJourneyLevel } from '../store/userState';
 import { MatchEngine, MatchState, calculateEloChange } from '../engine/matchEngine';
 import { AchievementManager } from '../engine/achievements';
-import { saveActiveGameRecord, clearSavedGame, updateSavedGamesCountUI, clearVariantJourneySaves, clearDuelSavedGame, setLastJourneyVariant } from './saveController';
+import { saveActiveGameRecord, clearSavedGame, updateSavedGamesCountUI, clearVariantJourneySaves, clearDuelSavedGame, setLastJourneyVariant, hasPlayerMadeAnyMove } from './saveController';
 import { validateSavedGameRecord } from '../engine/saveValidator';
 import { t, getLang } from '../i18n/translations';
 import { ClanManager } from '../engine/clanSystem';
@@ -70,6 +70,7 @@ export function resumeGameTimer(): void {
 }
 
 let pendingSmartHint: SmartHint | null = null;
+let pendingSmartHintIsFree = false;
 let activeBoardMechanics: BoardMechanicsState | null = null;
 let paceMetrics: PlayerPaceMetrics = createInitialPaceMetrics();
 
@@ -149,22 +150,9 @@ const applyPendingSmartHint = async (hint: SmartHint) => {
   if (activeBoardMechanics && isCellSealed(activeBoardMechanics, hint.row, hint.col)) {
     UIManager.showToast(t('toast_cell_sealed'), "info");
     pendingSmartHint = null;
+    pendingSmartHintIsFree = false;
     UIManager.hideSmartHintBanner();
     return;
-  }
-
-  const isFreeHintFromTreasure = activeBoardMechanics && activeBoardMechanics.freeHintsGranted > 0;
-  if (isFreeHintFromTreasure && activeBoardMechanics) {
-    activeBoardMechanics.freeHintsGranted -= 1;
-  } else {
-    const currentGold = UserManager.getGold();
-    if (currentGold < 10) {
-      return UIManager.showToast(t('toast_insufficient_gold_hint'), "error");
-    }
-
-    const newGold = currentGold - 10;
-    await UserManager.updateProgress(UserManager.getCurrentLevel(), newGold);
-    if (onUpdateGoldDisplayCallback) onUpdateGoldDisplayCallback();
   }
 
   const targetR = hint.row;
@@ -173,8 +161,6 @@ const applyPendingSmartHint = async (hint: SmartHint) => {
 
   userBoard[targetR][targetC] = correctNum;
   selectedCell = { r: targetR, c: targetC };
-  hintsUsed++;
-  UIManager.updateHintButtonLabel(activeBoardMechanics ? activeBoardMechanics.freeHintsGranted : 0, hintsUsed);
 
   notesBoard[targetR][targetC].clear();
 
@@ -221,6 +207,7 @@ const applyPendingSmartHint = async (hint: SmartHint) => {
   }
 
   pendingSmartHint = null;
+  pendingSmartHintIsFree = false;
   UIManager.hideSmartHintBanner();
 
   persistCurrentGame();
@@ -408,6 +395,8 @@ const switchSamuraiGrid = (idx: number, shouldFocusCamera: boolean = true) => {
 };
 
 const persistCurrentGame = () => {
+  if (!isMatchMode && !isCustomGameMode && currentLevelNumber < UserManager.getVariantLevel(currentVariant)) return;
+
   const mechanicsSnapshot = activeBoardMechanics ? {
     oracleChargesLeft: activeBoardMechanics.oracleChargesLeft,
     shieldChargesLeft: activeBoardMechanics.shieldChargesLeft,
@@ -619,6 +608,65 @@ export async function handleExitGameRequest(): Promise<boolean> {
         };
       }
     });
+  }
+
+  const isPastMapLevel = !isMatchMode && !isCustomGameMode && currentLevelNumber < UserManager.getVariantLevel(currentVariant);
+
+  if (isPastMapLevel) {
+    const hasMovedOrTimePassed = hasPlayerMadeAnyMove({
+      variant: currentVariant,
+      userBoard,
+      initialBoard,
+      notesBoard,
+      samuraiBoards,
+      errors
+    }) || timeElapsed >= 5;
+
+    const modalEl = typeof document !== 'undefined' ? document.getElementById('past-level-exit-modal') : null;
+
+    if (hasMovedOrTimePassed && modalEl) {
+      return new Promise((resolve) => {
+        UIManager.toggleModal('past-level-exit-modal', true);
+
+        const confirmBtn = document.getElementById('btn-confirm-past-exit');
+        const cancelBtn = document.getElementById('btn-cancel-past-exit');
+
+        const cleanup = () => {
+          UIManager.toggleModal('past-level-exit-modal', false);
+        };
+
+        if (confirmBtn) {
+          confirmBtn.onclick = () => {
+            cleanup();
+            activeRefreshFn = null;
+            activeBoardMechanics = null;
+            UIManager.updateHintButtonLabel(0, 0);
+            UIManager.renderGameMechanicsBar(null, { onUseOracle: () => {}, onUseSealBreaker: () => {} });
+            stopTimer();
+            UIManager.hideSamuraiSpace();
+            UIManager.navigate('menu');
+            resolve(true);
+          };
+        }
+
+        if (cancelBtn) {
+          cancelBtn.onclick = () => {
+            cleanup();
+            UIManager.setDynamicBackground('board', currentVariant);
+            resolve(false);
+          };
+        }
+      });
+    }
+
+    activeRefreshFn = null;
+    activeBoardMechanics = null;
+    UIManager.updateHintButtonLabel(0, 0);
+    UIManager.renderGameMechanicsBar(null, { onUseOracle: () => {}, onUseSealBreaker: () => {} });
+    stopTimer();
+    UIManager.hideSamuraiSpace();
+    UIManager.navigate('menu');
+    return true;
   }
 
   if (!isMatchMode) {
@@ -1083,7 +1131,7 @@ export function startGame(
       }
     }, timeElapsed);
 
-    UIManager.updateHintButtonLabel(activeBoardMechanics ? activeBoardMechanics.freeHintsGranted : 0, hintsUsed);
+    UIManager.updateHintButtonLabel(activeBoardMechanics ? activeBoardMechanics.freeHintsGranted : 0, hintsUsed, pendingSmartHintIsFree);
 
     const selectedVal = (selectedCell && userBoard[selectedCell.r] && userBoard[selectedCell.r][selectedCell.c] > 0)
       ? userBoard[selectedCell.r][selectedCell.c]
@@ -1101,6 +1149,7 @@ export function startGame(
   const handleNumpadInput = async (num: number) => {
     if (!selectedCell) return;
     pendingSmartHint = null;
+    pendingSmartHintIsFree = false;
     UIManager.hideSmartHintBanner();
     const { r, c } = selectedCell;
 
@@ -1651,6 +1700,29 @@ export function startGame(
         return UIManager.showToast(t('toast_no_empty_cells'), "info");
       }
 
+      const isFreeHintFromTreasure = activeBoardMechanics && activeBoardMechanics.freeHintsGranted > 0;
+      if (isFreeHintFromTreasure && activeBoardMechanics) {
+        activeBoardMechanics.freeHintsGranted -= 1;
+        pendingSmartHintIsFree = true;
+      } else {
+        pendingSmartHintIsFree = false;
+        const currentGold = UserManager.getGold();
+        if (currentGold < 10) {
+          return UIManager.showToast(t('toast_insufficient_gold_hint'), "error");
+        }
+        const newGold = currentGold - 10;
+        await UserManager.updateProgress(UserManager.getCurrentLevel(), newGold);
+        if (onUpdateGoldDisplayCallback) onUpdateGoldDisplayCallback();
+      }
+
+      hintsUsed++;
+      UIManager.updateHintButtonLabel(
+        activeBoardMechanics ? activeBoardMechanics.freeHintsGranted : 0,
+        hintsUsed,
+        pendingSmartHintIsFree
+      );
+      persistCurrentGame();
+
       pendingSmartHint = hint;
       selectedCell = { r: hint.row, c: hint.col };
       let hintStep = 1;
@@ -1766,6 +1838,7 @@ export function initGameController(callbacks?: {
 
   document.getElementById('btn-dismiss-smart-hint')?.addEventListener('click', () => {
     pendingSmartHint = null;
+    pendingSmartHintIsFree = false;
     UIManager.hideSmartHintBanner();
     if (activeRefreshFn) activeRefreshFn();
   });

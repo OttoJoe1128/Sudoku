@@ -81,7 +81,8 @@ describe('UX & Live Feedback Verification Test Suite', () => {
     expect(shieldBadge?.textContent).toContain('🛡️x1');
 
     // İpucu butonuna tıklayıp akıllı ipucu şeridini aç
-    hintBtn?.click();
+    (hintBtn as HTMLElement)?.click();
+    await new Promise(r => setTimeout(r, 60));
 
     const applyBtn = document.getElementById('btn-apply-smart-hint');
     expect(applyBtn?.textContent).toContain('Yerleştir (Ücretsiz)');

@@ -59,20 +59,16 @@ export function setLastJourneyVariant(v: SudokuVariant): void {
 }
 
 export function getPrimaryJourneyTarget(): { variant: SudokuVariant; level: number; savedRecord?: SavedGameRecord } {
+  const lastVar = getLastJourneyVariant();
+  const frontierLevel = UserManager.getVariantLevel(lastVar);
   const allMaps = getSavedGamesList().filter(r => !r.isCustomMode && !r.isMatchMode);
+  const matchingSave = allMaps.find(r => r.variant === lastVar && r.level === frontierLevel);
 
-  if (allMaps.length > 0) {
-    const lastVar = getLastJourneyVariant();
-    const matchingVar = allMaps.find(r => r.variant === lastVar);
-    if (matchingVar) {
-      return { variant: matchingVar.variant, level: matchingVar.level, savedRecord: matchingVar };
-    }
-    const sorted = [...allMaps].sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
-    return { variant: sorted[0].variant, level: sorted[0].level, savedRecord: sorted[0] };
+  if (matchingSave) {
+    return { variant: lastVar, level: frontierLevel, savedRecord: matchingSave };
   }
 
-  const lastVar = getLastJourneyVariant();
-  return { variant: lastVar, level: UserManager.getVariantLevel(lastVar) };
+  return { variant: lastVar, level: frontierLevel };
 }
 
 export function hasPlayerMadeAnyMove(snapshotOrRecord: any): boolean {
@@ -200,7 +196,11 @@ export function getSavedGamesList(): SavedGameRecord[] {
                 UserManager.updateVariantLevel(variant, level, 0);
               }
 
-              if (isWorthKeepingSave(p)) {
+              const unlockedLevel = UserManager.getVariantLevel(variant);
+
+              if (level < unlockedLevel) {
+                mapKeysToDelete.push(key);
+              } else if (isWorthKeepingSave(p)) {
                 const rec: SavedGameRecord = {
                   id: `saved_map_${variant}_${level}`,
                   variant,
@@ -547,6 +547,11 @@ export function saveActiveGameRecord(snapshot: ActiveGameSnapshot): void {
     })) : undefined;
 
     if (!snapshot.isCustomGameMode) {
+      const unlockedLevel = UserManager.getVariantLevel(snapshot.variant);
+      if (snapshot.level < unlockedLevel) {
+        return;
+      }
+
       // Single Map slot per variant: clear other map saves for this variant
       try {
         const prefix = `sudoku_map_save_${snapshot.variant}_`;

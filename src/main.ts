@@ -577,6 +577,7 @@ App.addListener('backButton', async () => {
     'match-search-modal',
     'match-result-modal',
     'duel-exit-modal',
+    'past-level-exit-modal',
     'crystal-repair-modal',
     'academy-modal',
     'second-chance-modal',

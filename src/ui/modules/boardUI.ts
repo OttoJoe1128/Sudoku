@@ -316,7 +316,7 @@ export const boardUI = {
     });
   },
 
-  updateHintButtonLabel(freeHints: number = 0, hintsUsed: number = 0) {
+  updateHintButtonLabel(freeHints: number = 0, hintsUsed: number = 0, isPendingHintFree: boolean = false) {
     const hintSpan = document.querySelector('#btn-hint [data-i18n="btn_hint"]');
     const applySpan = document.querySelector('#btn-apply-smart-hint [data-i18n="hint_btn_apply"]');
     const costBadge = document.getElementById('hint-cost-badge');
@@ -335,19 +335,25 @@ export const boardUI = {
     if (costBadge) {
       if (freeHints > 0) {
         costBadge.textContent = t('hint_badge_free');
-        costBadge.className = 'text-[10px] font-mono font-black px-1.5 py-0.5 rounded-lg bg-emerald-500/30 text-emerald-100 whitespace-nowrap shrink-0';
+        costBadge.className = 'text-[9px] font-mono font-black px-1 py-0.5 rounded bg-emerald-500/30 text-emerald-100 whitespace-nowrap shrink-0';
       } else {
         costBadge.textContent = '10 🪙';
-        costBadge.className = 'text-[10px] font-mono font-black px-1.5 py-0.5 rounded-lg bg-black/20 whitespace-nowrap shrink-0';
+        costBadge.className = 'text-[9px] font-mono font-black px-1 py-0.5 rounded bg-black/20 whitespace-nowrap shrink-0';
       }
     }
 
     if (freeHints > 0) {
       if (hintSpan) hintSpan.textContent = t('btn_hint_free', { count: freeHints });
-      if (applySpan) applySpan.textContent = t('hint_btn_apply_free');
     } else {
       if (hintSpan) hintSpan.textContent = t('btn_hint');
-      if (applySpan) applySpan.textContent = t('hint_btn_apply');
+    }
+
+    if (applySpan) {
+      if (isPendingHintFree) {
+        applySpan.textContent = t('hint_btn_apply_free');
+      } else {
+        applySpan.textContent = t('hint_btn_apply');
+      }
     }
   },
 
@@ -408,7 +414,7 @@ export const boardUI = {
         if (id === 'crystal_shield') charges = state.shieldChargesLeft;
 
         const btn = document.createElement('button');
-        let btnClasses = 'px-2 py-1 rounded-xl font-extrabold text-[10px] border shadow-sm flex items-center gap-1 transition-all active:scale-95 ';
+        let btnClasses = 'px-1.5 py-0.5 rounded-xl font-extrabold text-[10px] border shadow-sm flex items-center gap-1 transition-all active:scale-95 shrink-0 ';
 
         if (def.triggerType === 'active') {
           if (charges > 0) {
@@ -427,7 +433,7 @@ export const boardUI = {
           ? `<span class="text-[9px] font-mono font-black opacity-90">(${charges})</span>`
           : '';
 
-        btn.innerHTML = `<span>${def.icon}</span>${chargesBadge}`;
+        btn.innerHTML = `<span class="w-5 h-5 inline-flex items-center justify-center shrink-0 overflow-hidden">${def.icon}</span>${chargesBadge}`;
 
         if (def.triggerType === 'active' && charges > 0) {
           btn.onclick = () => {
