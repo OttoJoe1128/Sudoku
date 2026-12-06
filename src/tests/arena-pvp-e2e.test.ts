@@ -5,6 +5,7 @@ import { UserManager } from '../store/userState';
 import { MatchEngine, MatchState, ChallengeRequest } from '../engine/matchEngine';
 import { initGameController, startGame, getGameRuntimeState } from '../controllers/gameController';
 import { handleIncomingChallenge } from '../controllers/arenaController';
+import { Player } from '../engine/leaderboard';
 import { setLang, t } from '../i18n/translations';
 import { auth } from '../api/firebase';
 
@@ -385,5 +386,42 @@ describe('FAZ 34 — Gerçek 2 Oyunculu Arena PvP E2E Test Paketi', () => {
     expect(popup).toBeNull();
     expect(mockStartMatchGame).not.toHaveBeenCalled();
     expect(getGameRuntimeState().isMatchMode).toBe(true);
+  });
+
+  it('10. FAZ 48: Lobide Bekleyen Davette Buton "Bekleniyor ✕" Göstermeli ve İptal Callback\'i Çağrılmalı', () => {
+    const mockPlayers: Player[] = [
+      {
+        uid: 'user_target_1',
+        username: 'Zeynep',
+        level: 5,
+        onlineStatus: 'available',
+        gold: 100
+      }
+    ];
+
+    const pendingMap = new Map<string, string>();
+    pendingMap.set('user_target_1', 'chal_12345');
+
+    const onInviteClickSpy = vi.fn();
+    const onCancelInviteClickSpy = vi.fn();
+
+    document.body.innerHTML = '<div id="lobby-players-list"></div>';
+
+    UIManager.renderLobbyPlayers(
+      mockPlayers,
+      onInviteClickSpy,
+      pendingMap,
+      onCancelInviteClickSpy
+    );
+
+    const btn = document.querySelector('.lobby-invite-btn') as HTMLButtonElement | null;
+    expect(btn).not.toBeNull();
+    expect(btn?.innerText).toContain(t('btn_cancel_invite'));
+    expect(btn?.classList.contains('bg-rose-500/20')).toBe(true);
+
+    btn?.click();
+
+    expect(onInviteClickSpy).not.toHaveBeenCalled();
+    expect(onCancelInviteClickSpy).toHaveBeenCalledWith(mockPlayers[0], 'chal_12345');
   });
 });

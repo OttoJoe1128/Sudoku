@@ -16,6 +16,8 @@ let selectedArenaVariant: SudokuVariant = 'classic';
 let currentArenaDiff: 'basit' | 'orta' | 'zor' = 'basit';
 let selectedMatchTimeSec = 180;
 let arenaUnsubLobby: (() => void) | null = null;
+let arenaUnsubOutgoingPending: (() => void) | null = null;
+let pendingOutgoingMap = new Map<string, string>();
 let cachedLobbyPlayers: Player[] = [];
 let lastLobbyRenderKey = '';
 
@@ -32,6 +34,11 @@ export function cleanupArenaLobby(): void {
     arenaUnsubLobby();
     arenaUnsubLobby = null;
   }
+  if (arenaUnsubOutgoingPending) {
+    arenaUnsubOutgoingPending();
+    arenaUnsubOutgoingPending = null;
+  }
+  pendingOutgoingMap.clear();
   lastLobbyRenderKey = '';
 }
 
@@ -163,68 +170,89 @@ export function renderFilteredLobbyPlayers() {
     });
   }
 
-  const renderKey = filtered.map(p => `${p.uid}:${p.onlineStatus}`).join('|');
+  const renderKey = filtered.map(p => `${p.uid}:${p.onlineStatus}:${(p.uid && pendingOutgoingMap.has(p.uid)) || (p.username && pendingOutgoingMap.has(p.username)) ? '1' : '0'}`).join('|');
   if (renderKey === lastLobbyRenderKey && renderKey !== '') {
     return;
   }
   lastLobbyRenderKey = renderKey;
 
-  UIManager.renderLobbyPlayers(filtered, async (targetPlayer) => {
-    if (targetPlayer.onlineStatus === 'offline') {
-      UIManager.showToast(t('status_offline'), 'info');
-      return;
-    }
+  UIManager.renderLobbyPlayers(
+    filtered,
+    async (targetPlayer) => {
+      if (targetPlayer.onlineStatus === 'offline') {
+        UIManager.showToast(t('status_offline'), 'info');
+        return;
+      }
 
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      UIManager.showToast(t('toast_offline_duel'), 'error');
-      return;
-    }
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        UIManager.showToast(t('toast_offline_duel'), 'error');
+        return;
+      }
 
-    const targetKey = targetPlayer.uid || targetPlayer.username;
-    if (inFlightInvites.has(targetKey)) return;
+      const targetKey = targetPlayer.uid || targetPlayer.username;
+      if (inFlightInvites.has(targetKey)) return;
 
-    if (!UserManager.getNotificationsEnabled()) {
-      await UIManager.promptNotificationPermission('duel');
-    }
+      if (!UserManager.getNotificationsEnabled()) {
+        await UIManager.promptNotificationPermission('duel');
+      }
 
-    inFlightInvites.add(targetKey);
-
-    try {
-      let timeoutId: ReturnType<typeof setTimeout>;
-      const sendPromise = MatchEngine.sendDirectChallenge(
-        targetPlayer.uid || targetPlayer.username,
-        targetPlayer.username,
-        currentArenaDiff,
-        selectedMatchTimeSec,
-        selectedArenaVariant
-      ).catch((e) => { throw e; });
-
-      const timeoutPromise = new Promise((_, reject) => {
-        timeoutId = setTimeout(() => reject(new Error('TIMEOUT')), 12000);
-      });
+      inFlightInvites.add(targetKey);
 
       try {
-        await Promise.race([sendPromise, timeoutPromise]);
-      } finally {
-        clearTimeout(timeoutId!);
-      }
+        let timeoutId: ReturnType<typeof setTimeout>;
+        const sendPromise = MatchEngine.sendDirectChallenge(
+          targetPlayer.uid || targetPlayer.username,
+          targetPlayer.username,
+          currentArenaDiff,
+          selectedMatchTimeSec,
+          selectedArenaVariant
+        ).catch((e) => { throw e; });
 
-      const isEn = getLang() === 'en';
-      const modeText = selectedMatchTimeSec > 0 ? (isEn ? `${Math.floor(selectedMatchTimeSec / 60)} Min` : `${Math.floor(selectedMatchTimeSec / 60)} Dk`) : t('time_unlimited');
-      UIManager.showToast(t('toast_challenge_sent', { username: targetPlayer.username, mode: modeText }), 'success');
-    } catch (err: any) {
-      console.warn('Düello daveti gönderilemedi:', err);
-      if (err.message === 'PENDING_EXISTS') {
-        UIManager.showToast(t('toast_pending_exists'), 'info');
-      } else if (err.message === 'TIMEOUT') {
-        UIManager.showToast(t('toast_timeout_slow'), 'error');
-      } else {
-        UIManager.showToast(t('toast_challenge_failed'), 'error');
+        const timeoutPromise = new Promise((_, reject) => {
+          timeoutId = setTimeout(() => reject(new Error('TIMEOUT')), 12000);
+        });
+
+        let res: { challengeId: string } | undefined;
+        try {
+          res = (await Promise.race([sendPromise, timeoutPromise])) as { challengeId: string };
+        } finally {
+          clearTimeout(timeoutId!);
+        }
+
+        if (res?.challengeId) {
+          pendingOutgoingMap.set(targetKey, res.challengeId);
+          renderFilteredLobbyPlayers();
+        }
+
+        const isEn = getLang() === 'en';
+        const modeText = selectedMatchTimeSec > 0 ? (isEn ? `${Math.floor(selectedMatchTimeSec / 60)} Min` : `${Math.floor(selectedMatchTimeSec / 60)} Dk`) : t('time_unlimited');
+        UIManager.showToast(t('toast_challenge_sent', { username: targetPlayer.username, mode: modeText }), 'success');
+      } catch (err: any) {
+        console.warn('Düello daveti gönderilemedi:', err);
+        if (err.message === 'PENDING_EXISTS') {
+          UIManager.showToast(t('toast_pending_exists'), 'info');
+        } else if (err.message === 'TIMEOUT') {
+          UIManager.showToast(t('toast_timeout_slow'), 'error');
+        } else {
+          UIManager.showToast(t('toast_challenge_failed'), 'error');
+        }
+      } finally {
+        inFlightInvites.delete(targetKey);
       }
-    } finally {
-      inFlightInvites.delete(targetKey);
+    },
+    pendingOutgoingMap,
+    async (targetPlayer, chalId) => {
+      const targetKey = targetPlayer.uid || targetPlayer.username;
+      try {
+        await MatchEngine.cancelChallenge(chalId);
+      } catch (e) {
+        console.warn('Davet iptal edilirken hata:', e);
+      }
+      pendingOutgoingMap.delete(targetKey);
+      renderFilteredLobbyPlayers();
+      UIManager.showToast(t('toast_challenge_cancelled'), 'info');
     }
-  });
+  );
 }
 
 export function loadArenaLobbyPlayers(
@@ -242,6 +270,11 @@ export function loadArenaLobbyPlayers(
     renderFilteredLobbyPlayers();
     return;
   }
+
+  arenaUnsubOutgoingPending = MatchEngine.listenMyPendingOutgoingChallenges((map) => {
+    pendingOutgoingMap = map;
+    renderFilteredLobbyPlayers();
+  });
 
   try {
     const q = query(

@@ -41,11 +41,12 @@ export interface ChallengeRequest {
   difficulty: 'basit' | 'orta' | 'zor';
   variant?: SudokuVariant;
   durationSec?: number;
-  status: 'pending' | 'accepted' | 'declined' | 'expired';
+  status: 'pending' | 'accepted' | 'declined' | 'expired' | 'cancelled';
   matchId?: string;
   matchData?: MatchState;
   createdAt?: any;
   createdAtMs?: number;
+  expiresAtMs?: number;
 }
 
 // Chess ELO (MMR) Hesaplama Motoru
@@ -213,6 +214,52 @@ export const MatchEngine = {
     }
   },
 
+  async cancelChallenge(challengeId: string): Promise<void> {
+    try {
+      await updateDoc(doc(db, 'challenges', challengeId), { status: 'cancelled' });
+    } catch (e) {
+      console.warn('Davet iptal edilemedi:', e);
+    }
+  },
+
+  listenMyPendingOutgoingChallenges(onUpdate: (pendingMap: Map<string, string>) => void): (() => void) | null {
+    if (!auth.currentUser) return null;
+    const currentUid = auth.currentUser.uid;
+
+    const q = query(
+      collection(db, 'challenges'),
+      where('fromUid', '==', currentUid),
+      where('status', '==', 'pending')
+    );
+
+    try {
+      return onSnapshot(
+        q,
+        (snap) => {
+          const map = new Map<string, string>();
+          const now = Date.now();
+          snap.docs.forEach((d) => {
+            const data = d.data();
+            const createdAtMs = data.createdAtMs || 0;
+            const expiresAtMs = data.expiresAtMs;
+            const isExpired = (createdAtMs > 0 && (now - createdAtMs > 60_000)) || (expiresAtMs && now > expiresAtMs);
+            if (!isExpired) {
+              const target = data.targetUid || data.targetUsername;
+              if (target) {
+                map.set(target, d.id || data.challengeId);
+              }
+            }
+          });
+          onUpdate(map);
+        },
+        (err) => console.warn('Giden bekleyen davetler dinlenirken hata:', err)
+      );
+    } catch (e) {
+      console.warn('Giden bekleyen davetler dinlenemedi:', e);
+      return null;
+    }
+  },
+
   async sendDirectChallenge(
     targetUid: string,
     targetUsername: string,
@@ -223,6 +270,7 @@ export const MatchEngine = {
     const currentUsername = UserManager.getUsername() || 'Oyuncu';
     const currentUid = auth.currentUser ? auth.currentUser.uid : `user_${Date.now()}`;
     const safeTargetUid = targetUid || targetUsername || 'target_player';
+    const now = Date.now();
 
     // Zaten bekleyen bir davet var mı kontrolü
     try {
@@ -234,14 +282,28 @@ export const MatchEngine = {
       );
       const snap = await getDocs(q);
       if (!snap.empty) {
-        throw new Error('PENDING_EXISTS');
+        let hasValidPending = false;
+        for (const d of snap.docs) {
+          const data = d.data();
+          const createdAtMs = data.createdAtMs || 0;
+          const expiresAtMs = data.expiresAtMs;
+          const isExpired = (createdAtMs > 0 && (now - createdAtMs > 60_000)) || (expiresAtMs && now > expiresAtMs);
+          if (isExpired) {
+            updateDoc(doc(db, 'challenges', d.id), { status: 'expired' }).catch(() => {});
+          } else {
+            hasValidPending = true;
+          }
+        }
+        if (hasValidPending) {
+          throw new Error('PENDING_EXISTS');
+        }
       }
     } catch (e: any) {
       if (e.message === 'PENDING_EXISTS') throw e;
       // Index yoksa veya başka hata varsa devam et (opt-in)
     }
 
-    const challengeId = `chal_${Date.now()}`;
+    const challengeId = `chal_${now}`;
     const generated = SudokuGen.generateVariant(difficulty, variant);
 
     const safeTargetUsername = targetUsername || 'Oyuncu';
@@ -256,9 +318,10 @@ export const MatchEngine = {
       durationSec,
       variant,
       status: 'pending',
-      createdAtMs: Date.now(),
+      createdAtMs: now,
+      expiresAtMs: now + 60_000,
       matchData: {
-        matchId: `match_${Date.now()}`,
+        matchId: `match_${now}`,
         difficulty,
         durationSec,
         variant,
@@ -327,6 +390,7 @@ export const MatchEngine = {
 
     const q = query(
       collection(db, 'challenges'),
+      where('targetUid', '==', currentUid),
       where('status', '==', 'pending')
     );
 
@@ -335,14 +399,20 @@ export const MatchEngine = {
         q,
         (snap) => {
           const list: ChallengeRequest[] = [];
+          const now = Date.now();
           snap.docs.forEach((d) => {
             const data = deserializeChallengeFromFirestore(d.data());
-            if (
-              data.targetUid === currentUid ||
-              (currentUsername && data.targetUsername === currentUsername) ||
-              (data.targetUid && data.targetUid === currentUsername)
-            ) {
-              list.push(data);
+            const createdAtMs = data.createdAtMs || 0;
+            const expiresAtMs = data.expiresAtMs;
+            const isExpired = (createdAtMs > 0 && (now - createdAtMs > 60_000)) || (expiresAtMs && now > expiresAtMs);
+            if (!isExpired) {
+              if (
+                data.targetUid === currentUid ||
+                (currentUsername && data.targetUsername === currentUsername) ||
+                (data.targetUid && data.targetUid === currentUsername)
+              ) {
+                list.push(data);
+              }
             }
           });
           if (list.length > 0) {
@@ -481,6 +551,31 @@ export const MatchEngine = {
       const matchPayload = serializeMatchForFirestore(match);
       await setDoc(doc(db, 'matches', matchId), matchPayload);
       await updateDoc(chalRef, { status: 'accepted', matchId, matchData: matchPayload });
+
+      // Best-effort cross cleanup: cancel all other pending challenges between currentUid and challengeData.fromUid
+      const fromUid = challengeData?.fromUid;
+      if (fromUid && currentUid) {
+        try {
+          const q1 = query(
+            collection(db, 'challenges'),
+            where('fromUid', '==', currentUid),
+            where('targetUid', '==', fromUid),
+            where('status', '==', 'pending')
+          );
+          const q2 = query(
+            collection(db, 'challenges'),
+            where('fromUid', '==', fromUid),
+            where('targetUid', '==', currentUid),
+            where('status', '==', 'pending')
+          );
+          const [snap1, snap2] = await Promise.all([getDocs(q1), getDocs(q2)]);
+          const otherDocs = [...snap1.docs, ...snap2.docs].filter(d => d.id !== challengeId);
+          await Promise.all(otherDocs.map(d => updateDoc(doc(db, 'challenges', d.id), { status: 'cancelled' }).catch(() => {})));
+        } catch (cleanErr) {
+          console.warn('Çapraz davet temizliği esnasında hata (göz ardı edildi):', cleanErr);
+        }
+      }
+
       return match;
     } catch (e) {
       console.warn("Davete yanıt verilemedi:", e);

@@ -181,7 +181,9 @@ export const socialUI = {
 
   renderLobbyPlayers(
     players: Player[],
-    onInviteClick: (player: Player) => void
+    onInviteClick: (player: Player) => void,
+    pendingOutgoingMap?: Map<string, string>,
+    onCancelInviteClick?: (player: Player, challengeId: string) => void
   ) {
     const listEl = document.getElementById('lobby-players-list');
     if (!listEl) return;
@@ -198,13 +200,18 @@ export const socialUI = {
     }
 
     listEl.innerHTML = players.map(p => {
+      const pendingChalId = (p.uid ? pendingOutgoingMap?.get(p.uid) : undefined) || pendingOutgoingMap?.get(p.username);
       const status = p.onlineStatus || 'available';
       let statusBadge = `<span class="text-[9px] font-black text-emerald-400 bg-emerald-950/60 border border-emerald-500/40 px-1.5 py-0.5 rounded-md">${t('status_available')}</span>`;
       let btnText = `${Icons.sword} ${t('btn_send_duel')}`;
       let btnClass = `bg-[var(--accent-gold)] text-[var(--text-on-gold)] hover:brightness-110`;
       let isDisabled = false;
 
-      if (status === 'in_game') {
+      if (pendingChalId) {
+        btnText = t('btn_cancel_invite');
+        btnClass = `bg-rose-500/20 text-rose-300 border border-rose-500/50 hover:bg-rose-500/30`;
+        isDisabled = false;
+      } else if (status === 'in_game') {
         statusBadge = `<span class="text-[9px] font-black text-amber-400 bg-amber-950/60 border border-amber-500/40 px-1.5 py-0.5 rounded-md">${t('status_in_game')}</span>`;
         btnText = `${Icons.inbox} ${t('btn_send_invite')}`;
         btnClass = `bg-[var(--accent-cyan)] text-[var(--text-on-gold)] hover:brightness-110`;
@@ -247,7 +254,14 @@ export const socialUI = {
       btn.addEventListener('click', (e) => {
         const uid = (e.currentTarget as HTMLElement).getAttribute('data-player-uid');
         const selected = players.find(p => (p.uid || p.username) === uid);
-        if (selected) onInviteClick(selected);
+        if (selected) {
+          const pendingChalId = (selected.uid ? pendingOutgoingMap?.get(selected.uid) : undefined) || pendingOutgoingMap?.get(selected.username);
+          if (pendingChalId && onCancelInviteClick) {
+            onCancelInviteClick(selected, pendingChalId);
+          } else {
+            onInviteClick(selected);
+          }
+        }
       });
     });
   },
