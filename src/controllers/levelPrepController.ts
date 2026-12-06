@@ -191,8 +191,8 @@ function renderLevelPrepModal(nowMs: number = Date.now()): void {
     if (abilityId) {
       const def = getAbilityDef(abilityId);
       container.innerHTML = `
-        <div class="flex items-center gap-1.5 w-full bg-[var(--bg-elevated)] border border-[var(--accent-gold)] p-1.5 rounded-lg text-xs font-black text-[var(--accent-gold)] cursor-pointer shadow-sm active:scale-95 transition-all" data-remove-slot="${slotIdx}">
-          <span>${def.icon}</span>
+        <div class="flex items-center gap-1.5 w-full min-w-0 overflow-hidden bg-[var(--bg-elevated)] border border-[var(--accent-gold)] p-1.5 rounded-lg text-xs font-black text-[var(--accent-gold)] cursor-pointer shadow-sm active:scale-95 transition-all" data-remove-slot="${slotIdx}">
+          <span class="w-6 h-6 inline-flex items-center justify-center shrink-0 overflow-hidden">${def.icon}</span>
           <span class="truncate text-[10px] text-[var(--text-primary)]">${t('ability_name_' + abilityId)}</span>
         </div>
       `;
@@ -237,7 +237,7 @@ function renderLevelPrepModal(nowMs: number = Date.now()): void {
       }
 
       cell.innerHTML = `
-        <span>${def.icon}</span>
+        <span class="w-8 h-8 inline-flex items-center justify-center shrink-0 overflow-hidden">${def.icon}</span>
         ${cdOverlayHTML}
       `;
 

@@ -8,8 +8,10 @@ import { BotCharacters, BotCharacter } from '../engine/botData';
 import { Player, Leaderboard } from '../engine/leaderboard';
 import { collection, query, orderBy, limit, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '../api/firebase';
+import { getGameRuntimeState } from './gameController';
 
-const ONLINE_THRESHOLD_MS = 90_000;
+const ONLINE_THRESHOLD_MS = 180_000;
+const inFlightInvites = new Set<string>();
 let selectedArenaVariant: SudokuVariant = 'classic';
 let currentArenaDiff: 'basit' | 'orta' | 'zor' = 'basit';
 let selectedMatchTimeSec = 180;
@@ -178,9 +180,14 @@ export function renderFilteredLobbyPlayers() {
       return;
     }
 
+    const targetKey = targetPlayer.uid || targetPlayer.username;
+    if (inFlightInvites.has(targetKey)) return;
+
     if (!UserManager.getNotificationsEnabled()) {
       await UIManager.promptNotificationPermission('duel');
     }
+
+    inFlightInvites.add(targetKey);
 
     try {
       let timeoutId: ReturnType<typeof setTimeout>;
@@ -193,7 +200,7 @@ export function renderFilteredLobbyPlayers() {
       ).catch((e) => { throw e; });
 
       const timeoutPromise = new Promise((_, reject) => {
-        timeoutId = setTimeout(() => reject(new Error('TIMEOUT')), 5000);
+        timeoutId = setTimeout(() => reject(new Error('TIMEOUT')), 12000);
       });
 
       try {
@@ -214,6 +221,8 @@ export function renderFilteredLobbyPlayers() {
       } else {
         UIManager.showToast(t('toast_challenge_failed'), 'error');
       }
+    } finally {
+      inFlightInvites.delete(targetKey);
     }
   });
 }
@@ -383,11 +392,14 @@ export function handleIncomingChallenge(
   challenge: ChallengeRequest,
   onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void
 ) {
+  if (getGameRuntimeState().isMatchMode) return;
+
   UIManager.renderIncomingChallengePopup(
     challenge,
     async () => {
       const match = await MatchEngine.respondToChallenge(challenge.challengeId, true, challenge);
       if (match) {
+        if (getGameRuntimeState().isMatchMode) return;
         UIManager.toggleModal('match-search-modal', false);
         UIManager.toggleModal('multiplayer-hub-modal', false);
         UIManager.toggleModal('view-inbox', false);
@@ -412,6 +424,7 @@ export function loadInboxData(
       async (challenge) => {
         const match = await MatchEngine.respondToChallenge(challenge.challengeId, true, challenge);
         if (match) {
+          if (getGameRuntimeState().isMatchMode) return;
           UIManager.toggleModal('match-search-modal', false);
           UIManager.toggleModal('multiplayer-hub-modal', false);
           UIManager.toggleModal('view-inbox', false);

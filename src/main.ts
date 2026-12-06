@@ -399,6 +399,7 @@ const startChallengeListeners = () => {
   });
 
   MatchEngine.listenOutgoingChallenges((acceptedChal) => {
+    if (getGameRuntimeState().isMatchMode) return;
     if (acceptedChal.matchData) {
       UIManager.showToast(t('toast_challenge_accepted', { username: acceptedChal.targetUsername || 'Rakip' }), 'success');
       UIManager.toggleModal('match-search-modal', false);
@@ -409,7 +410,10 @@ const startChallengeListeners = () => {
     }
   });
 
-  MatchEngine.listenIncomingChallenges((chal) => handleIncomingChallenge(chal, (level, diff, matchData, variant) => startGame(level, diff, matchData, undefined, variant)));
+  MatchEngine.listenIncomingChallenges((chal) => {
+    if (getGameRuntimeState().isMatchMode) return;
+    handleIncomingChallenge(chal, (level, diff, matchData, variant) => startGame(level, diff, matchData, undefined, variant));
+  });
 };
 
 if (!isTestRuntime()) {

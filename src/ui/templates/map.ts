@@ -19,10 +19,10 @@ export const mapTemplate = `
 
             <!-- Sağ Grup: Kristal Bakiye + Odaklan Butonu -->
             <div class="flex items-center gap-1.5 shrink-0 z-10">
-                <div class="h-10 px-2.5 rounded-xl bg-[var(--surface-pill)] border border-cyan-400/40 text-xs font-mono font-black text-[var(--accent-cyan)] flex items-center gap-1 shadow-sm shrink-0">
+                <button id="map-crystal-capsule" type="button" class="h-10 px-2.5 rounded-xl bg-[var(--surface-pill)] border border-cyan-400/40 text-xs font-mono font-black text-[var(--accent-cyan)] flex items-center gap-1 shadow-sm shrink-0 cursor-pointer hover:brightness-110 active:scale-95 transition-transform">
                     <span>${Icons.crystal}</span>
                     <span id="map-crystal-balance">0</span>
-                </div>
+                </button>
                 <button id="btn-map-focus-current" title="Güncel Seviyeye Odaklan" data-i18n-title="tooltip_focus_level" class="h-10 w-10 bg-[var(--surface-pill)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-xl text-[var(--accent-gold-text)] font-black transition-transform active:scale-95 shadow-sm flex items-center justify-center cursor-pointer shrink-0">
                     <svg class="w-4 h-4 text-[var(--accent-gold-text)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
                 </button>

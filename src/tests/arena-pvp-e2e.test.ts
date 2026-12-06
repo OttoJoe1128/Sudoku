@@ -2,8 +2,9 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { UIManager } from '../ui';
 import { UserManager } from '../store/userState';
-import { MatchEngine, MatchState } from '../engine/matchEngine';
+import { MatchEngine, MatchState, ChallengeRequest } from '../engine/matchEngine';
 import { initGameController, startGame, getGameRuntimeState } from '../controllers/gameController';
+import { handleIncomingChallenge } from '../controllers/arenaController';
 import { setLang, t } from '../i18n/translations';
 import { auth } from '../api/firebase';
 
@@ -340,5 +341,49 @@ describe('FAZ 34 — Gerçek 2 Oyunculu Arena PvP E2E Test Paketi', () => {
     }
 
     expect(recordDuelSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('8. FAZ 47: Gelen Davet Popup Z-Index (z-[130]) Doğrulaması', () => {
+    const dummyChallenge: ChallengeRequest = {
+      challengeId: 'chal_test_zindex',
+      fromUid: 'user_p2_uid',
+      fromUsername: 'Mehmet',
+      targetUid: 'user_p1_uid',
+      targetUsername: 'Ahmet',
+      difficulty: 'basit',
+      durationSec: 180,
+      variant: 'classic',
+      status: 'pending'
+    };
+
+    UIManager.renderIncomingChallengePopup(dummyChallenge, () => {}, () => {});
+    const popup = document.getElementById('challenge-popup');
+    expect(popup).not.toBeNull();
+    expect(popup?.classList.contains('z-[130]')).toBe(true);
+  });
+
+  it('9. FAZ 47: Aktif PvP Maçında Gelen Davet Popup Açılmamalı ve Maç Kesilmemeli', () => {
+    startGame(1, 'basit', mockMatchData, 'classic');
+    expect(getGameRuntimeState().isMatchMode).toBe(true);
+
+    const dummyChallenge: ChallengeRequest = {
+      challengeId: 'chal_test_active_lock',
+      fromUid: 'user_p2_uid',
+      fromUsername: 'Mehmet',
+      targetUid: 'user_p1_uid',
+      targetUsername: 'Ahmet',
+      difficulty: 'basit',
+      durationSec: 180,
+      variant: 'classic',
+      status: 'pending'
+    };
+
+    const mockStartMatchGame = vi.fn();
+    handleIncomingChallenge(dummyChallenge, mockStartMatchGame);
+
+    const popup = document.getElementById('challenge-popup');
+    expect(popup).toBeNull();
+    expect(mockStartMatchGame).not.toHaveBeenCalled();
+    expect(getGameRuntimeState().isMatchMode).toBe(true);
   });
 });

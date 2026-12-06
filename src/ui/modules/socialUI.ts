@@ -574,7 +574,7 @@ export const socialUI = {
 
     const popup = document.createElement('div');
     popup.id = 'challenge-popup';
-    popup.className = "fixed bottom-5 right-5 z-[95] spatial-modal-shell text-[var(--text-primary)] p-4 rounded-3xl flex flex-col gap-2 w-72 animate-slide-up overflow-hidden";
+    popup.className = "fixed top-4 left-1/2 -translate-x-1/2 sm:top-auto sm:left-auto sm:translate-x-0 sm:bottom-5 sm:right-5 z-[130] spatial-modal-shell text-[var(--text-primary)] p-4 rounded-3xl flex flex-col gap-2 w-[90vw] max-w-xs overflow-hidden shadow-2xl";
 
     popup.innerHTML = `
       <img src="/assets/menu/bg_arena.png" alt="Challenge" class="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none" onerror="this.src='/assets/menu/bg_arena.svg'">

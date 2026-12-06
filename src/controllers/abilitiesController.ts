@@ -404,6 +404,7 @@ export function initAbilitiesController(): void {
   document.getElementById('btn-open-abilities')?.addEventListener('click', openAbilitiesHandler);
   document.getElementById('btn-menu-open-abilities')?.addEventListener('click', openAbilitiesHandler);
   document.getElementById('menu-crystal-capsule')?.addEventListener('click', openVaultHandler);
+  document.getElementById('map-crystal-capsule')?.addEventListener('click', openVaultHandler);
 
   document.getElementById('btn-close-abilities')?.addEventListener('click', () => {
     closeAbilitiesModal();

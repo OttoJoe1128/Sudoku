@@ -277,4 +277,39 @@ describe('Faz 3b 10\'lu Bölüm Enerjileri, Özel Hücre Motoru & 2\'li Hazırl�
       closeLevelPrepModal();
     });
   });
+
+  describe('6. Faz 46 Yetenek İkonu Sabit Boyut & Harita Kristal Kasası Tıklaması Testleri', () => {
+    it('Seçili yetenek yuvası içindeki ikon kapsayıcısı w-6 h-6 ve overflow-hidden sınıflarına sahip olmalı', () => {
+      openLevelPrepModal({
+        level: 1,
+        diff: 'basit',
+        variant: 'classic',
+        onConfirmStart: () => {}
+      });
+
+      const elOracle = document.querySelector('[data-select-ability="oracle_eye"]') as HTMLElement;
+      elOracle?.click();
+
+      const slot0 = document.querySelector('[data-remove-slot="0"]');
+      expect(slot0).not.toBeNull();
+      const iconSpan = slot0?.querySelector('span');
+      expect(iconSpan?.classList.contains('w-6')).toBe(true);
+      expect(iconSpan?.classList.contains('h-6')).toBe(true);
+      expect(iconSpan?.classList.contains('overflow-hidden')).toBe(true);
+
+      closeLevelPrepModal();
+    });
+
+    it('#map-crystal-capsule tıklandığında #crystal-vault-modal modalı açılmalı (hidden kalkmalı)', () => {
+      UIManager.navigate('map');
+      const mapCapsule = document.getElementById('map-crystal-capsule');
+      const vaultModal = document.getElementById('crystal-vault-modal');
+
+      expect(mapCapsule).not.toBeNull();
+      expect(vaultModal?.classList.contains('hidden')).toBe(true);
+
+      mapCapsule?.click();
+      expect(vaultModal?.classList.contains('hidden')).toBe(false);
+    });
+  });
 });
