@@ -128,13 +128,13 @@ function generatePuzzle(): { puzzle: number[][]; solution: number[][]; target: {
   };
 }
 
-function generateSvg(puzzle: number[][], target: { row: number; col: number; answer: number }): string {
+function generateSvg(puzzle: number[][], target: { row: number; col: number; answer: number }, includeBgFallback: boolean): string {
   const width = 1080;
   const height = 1350;
-  const boardSize = 738;
-  const boardX = (width - boardSize) / 2; // 171
-  const boardY = 245;
-  const cellSize = boardSize / 9; // 82
+  const boardSize = 720;
+  const cellSize = 80;
+  const boardX = 180;
+  const boardY = 312;
 
   let cellsSvg = '';
 
@@ -143,13 +143,22 @@ function generateSvg(puzzle: number[][], target: { row: number; col: number; ans
       const cellX = boardX + c * cellSize;
       const cellY = boardY + r * cellSize;
       const isTarget = r === target.row && c === target.col;
+      const inTargetRowOrCol = r === target.row || c === target.col;
       const val = puzzle[r][c];
 
       const blockR = Math.floor(r / 3);
       const blockC = Math.floor(c / 3);
       const blockIndex = blockR * 3 + blockC;
       const isAltBlock = blockIndex % 2 === 1;
-      const bgFill = isTarget ? 'url(#targetGrad)' : isAltBlock ? '#F3EDE0' : '#FBF8F1';
+
+      let bgFill: string;
+      if (inTargetRowOrCol && !isTarget) {
+        bgFill = '#FEF7E0';
+      } else if (isAltBlock) {
+        bgFill = '#F2ECDF';
+      } else {
+        bgFill = '#FCF9F2';
+      }
 
       cellsSvg += `
         <rect x="${cellX}" y="${cellY}" width="${cellSize}" height="${cellSize}" fill="${bgFill}" stroke="#E2D9C5" stroke-width="1.5" />
@@ -157,12 +166,12 @@ function generateSvg(puzzle: number[][], target: { row: number; col: number; ans
 
       if (isTarget) {
         cellsSvg += `
-          <rect x="${cellX + 2}" y="${cellY + 2}" width="${cellSize - 4}" height="${cellSize - 4}" fill="none" stroke="#FFFFFF" stroke-width="3" rx="6" />
-          <text x="${cellX + cellSize / 2}" y="${cellY + cellSize / 2 + 18}" text-anchor="middle" fill="#FFFFFF" font-size="54" font-weight="900" font-family="system-ui, -apple-system, sans-serif" filter="url(#glow)">?</text>
+          <rect x="${cellX + 2}" y="${cellY + 2}" width="${cellSize - 4}" height="${cellSize - 4}" fill="#EA9812" stroke="#FEF08A" stroke-width="3" rx="10" />
+          <text x="${cellX + cellSize / 2}" y="${cellY + cellSize / 2 + 17}" text-anchor="middle" fill="#FFFFFF" font-size="52" font-weight="900" font-family="system-ui, -apple-system, sans-serif" filter="url(#glow)">?</text>
         `;
       } else if (val > 0) {
         cellsSvg += `
-          <text x="${cellX + cellSize / 2}" y="${cellY + cellSize / 2 + 15}" text-anchor="middle" fill="#0F172A" font-size="44" font-weight="800" font-family="system-ui, -apple-system, sans-serif">${val}</text>
+          <text x="${cellX + cellSize / 2}" y="${cellY + cellSize / 2 + 14}" text-anchor="middle" fill="#0F172A" font-size="42" font-weight="800" font-family="system-ui, -apple-system, sans-serif">${val}</text>
         `;
       }
     }
@@ -181,30 +190,26 @@ function generateSvg(puzzle: number[][], target: { row: number; col: number; ans
   return `
     <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <linearGradient id="vignetteGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#070B16" stop-opacity="0.89" />
+          <stop offset="28%" stop-color="#090F1C" stop-opacity="0.72" />
+          <stop offset="65%" stop-color="#090F1C" stop-opacity="0.45" />
+          <stop offset="100%" stop-color="#070B16" stop-opacity="0.88" />
+        </linearGradient>
+
+        <linearGradient id="bgGradFallback" x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stop-color="#09101F" />
           <stop offset="100%" stop-color="#13203A" />
         </linearGradient>
 
-        <radialGradient id="emeraldGlow" cx="10%" cy="10%" r="50%">
-          <stop offset="0%" stop-color="#10B981" stop-opacity="0.25" />
-          <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
-        </radialGradient>
-
-        <radialGradient id="goldGlow" cx="90%" cy="90%" r="50%">
-          <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.2" />
-          <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
-        </radialGradient>
-
-        <linearGradient id="targetGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#F59E0B" />
-          <stop offset="100%" stop-color="#D97706" />
+        <linearGradient id="titleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#FFFFFF" />
+          <stop offset="100%" stop-color="#FEF08A" />
         </linearGradient>
 
-        <linearGradient id="badgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#10B981" />
-          <stop offset="100%" stop-color="#F59E0B" />
-        </linearGradient>
+        <filter id="boardShadow" x="-10%" y="-10%" width="120%" height="120%">
+          <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#000000" flood-opacity="0.6" />
+        </filter>
 
         <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="3" result="blur" />
@@ -212,22 +217,23 @@ function generateSvg(puzzle: number[][], target: { row: number; col: number; ans
         </filter>
       </defs>
 
-      <!-- Background -->
-      <rect width="${width}" height="${height}" fill="url(#bgGrad)" />
-      <rect width="${width}" height="${height}" fill="url(#emeraldGlow)" />
-      <rect width="${width}" height="${height}" fill="url(#goldGlow)" />
+      ${includeBgFallback ? `<rect width="${width}" height="${height}" fill="url(#bgGradFallback)" />` : ''}
 
-      <!-- Top Header Badge -->
-      <rect x="300" y="50" width="480" height="46" rx="23" fill="#0F2F24" stroke="url(#badgeGrad)" stroke-width="2" />
-      <text x="540" y="79" text-anchor="middle" fill="#FBBF24" font-size="18" font-weight="800" font-family="system-ui, -apple-system, sans-serif" letter-spacing="2">GÜNÜN SUDOKUSU • DAILY PUZZLE</text>
+      <!-- Vignette Overlay -->
+      <rect width="${width}" height="${height}" fill="url(#vignetteGrad)" />
+
+      <!-- Top Badge -->
+      <rect x="240" y="68" width="600" height="46" rx="23" fill="rgba(11,24,38,0.82)" stroke="#34D399" stroke-width="1.8" />
+      <text x="540" y="98" text-anchor="middle" fill="#6EE7B7" font-size="18" font-weight="800" font-family="system-ui, -apple-system, sans-serif" letter-spacing="1">GÜNÜN SUDOKUSU · 5 SANİYE MEYDAN OKUMASI</text>
 
       <!-- Main Title -->
-      <text x="540" y="145" text-anchor="middle" fill="#FEF08A" font-size="60" font-weight="900" font-family="system-ui, -apple-system, sans-serif" letter-spacing="1">HANGİ RAKAM EKSİK?</text>
+      <text x="540" y="206" text-anchor="middle" fill="url(#titleGrad)" font-size="66" font-weight="900" font-family="system-ui, -apple-system, sans-serif" letter-spacing="1">HANGİ RAKAM EKSİK?</text>
+
       <!-- Subtitle -->
-      <text x="540" y="195" text-anchor="middle" fill="#E2E8F0" font-size="26" font-weight="600" font-family="system-ui, -apple-system, sans-serif">Altın kareyi 5 saniyede bulabilir misin?</text>
+      <text x="540" y="256" text-anchor="middle" fill="#CBD5E1" font-size="26" font-weight="600" font-family="system-ui, -apple-system, sans-serif">Altın kareye gelmesi gereken sayıyı yoruma yaz</text>
 
       <!-- Sudoku Board Outer Frame -->
-      <rect x="${boardX - 6}" y="${boardY - 6}" width="${boardSize + 12}" height="${boardSize + 12}" fill="#0F172A" stroke="#D4A243" stroke-width="4" rx="22" />
+      <rect x="170" y="302" width="740" height="740" rx="26" fill="#182030" stroke="#D4A243" stroke-width="4" filter="url(#boardShadow)" />
 
       <!-- Sudoku Cells -->
       ${cellsSvg}
@@ -235,15 +241,16 @@ function generateSvg(puzzle: number[][], target: { row: number; col: number; ans
       <!-- Thick 3x3 Grid Lines -->
       ${thickBordersSvg}
 
-      <!-- Bottom Card / Footer Banner -->
-      <rect x="130" y="1030" width="820" height="240" rx="24" fill="#0F172A" stroke="#D4A243" stroke-width="2" />
-
-      <text x="540" y="1090" text-anchor="middle" font-size="40" font-weight="900" font-family="system-ui, -apple-system, sans-serif" letter-spacing="2">
-        <tspan fill="#FFFFFF">SUDOKU</tspan><tspan fill="#F59E0B">MAP</tspan>
+      <!-- Footer Signature -->
+      <text x="540" y="1142" text-anchor="middle" font-size="44" font-weight="900" font-family="system-ui, -apple-system, sans-serif" letter-spacing="2">
+        <tspan fill="#FFFFFF">SUDOKU</tspan><tspan fill="#FBBF24">MAP</tspan>
       </text>
 
-      <rect x="200" y="1130" width="680" height="52" rx="26" fill="url(#badgeGrad)" />
-      <text x="540" y="1163" text-anchor="middle" fill="#FFFFFF" font-size="21" font-weight="800" font-family="system-ui, -apple-system, sans-serif">Google Play'de Ücretsiz • Link Biyografide</text>
+      <rect x="492" y="1168" width="96" height="3" rx="1.5" fill="#FBBF24" opacity="0.7" />
+
+      <text x="540" y="1212" text-anchor="middle" fill="#E2E8F0" font-size="23" font-weight="700" font-family="system-ui, -apple-system, sans-serif">Google Play'de Ücretsiz İndir · Link Biyografide</text>
+
+      <text x="540" y="1248" text-anchor="middle" fill="#94A3B8" font-size="18" font-weight="600" font-family="system-ui, -apple-system, sans-serif">Free on Google Play · Link in Bio</text>
     </svg>
   `;
 }
@@ -264,14 +271,26 @@ async function main() {
     fs.mkdirSync(mediaDir, { recursive: true });
   }
 
+  const bgPath = path.resolve('assets/bg-emerald.jpg');
+  const hasBgImage = fs.existsSync(bgPath);
+
   const { puzzle, solution, target } = generatePuzzle();
-  const svg = generateSvg(puzzle, target);
+  const svg = generateSvg(puzzle, target, !hasBgImage);
 
   const pngPath = path.join(mediaDir, '01-daily-puzzle.png');
   const metaPath = path.join(mediaDir, '01-daily-puzzle.meta.json');
 
-  await sharp(Buffer.from(svg)).png().toFile(pngPath);
-  console.log(`[Puzzle Generator] Successfully created 1080x1350 PNG at: ${pngPath}`);
+  if (hasBgImage) {
+    await sharp(bgPath)
+      .resize(1080, 1350, { fit: 'cover' })
+      .composite([{ input: Buffer.from(svg) }])
+      .png()
+      .toFile(pngPath);
+    console.log(`[Puzzle Generator] Successfully composited on bg-emerald.jpg -> ${pngPath}`);
+  } else {
+    await sharp(Buffer.from(svg)).png().toFile(pngPath);
+    console.log(`[Puzzle Generator] Successfully rendered SVG with fallback background -> ${pngPath}`);
+  }
 
   const metaData = {
     id: 'launch-01-puzzle',
@@ -302,7 +321,7 @@ async function main() {
         console.log(`[Puzzle Generator] Updated campaign/queue.json caption.`);
       }
     } catch (e) {
-      console.error('[Puzzle Generator] Failed to update campaign/queue.json:', e);
+      console.error('[Puzzle Generator Error] Failed to update campaign/queue.json:', e);
     }
   }
 }
