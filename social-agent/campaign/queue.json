@@ -3,7 +3,7 @@
     "id": "launch-01-puzzle",
     "type": "image",
     "title": "Günün Sudoku Bulmacası #1",
-    "status": "draft",
+    "status": "published",
     "mediaFiles": [
       "social-agent/media/01-daily-puzzle.png"
     ],
