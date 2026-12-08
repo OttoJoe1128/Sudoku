@@ -3,9 +3,9 @@
   "title": "Günün Sudoku Bulmacası",
   "createdAt": "2026-12-08T22:03:53.500Z",
   "targetCell": {
-    "row": 4,
+    "row": 5,
     "col": 4,
-    "answer": 5
+    "answer": 4
   },
   "puzzle": [
     [
@@ -37,7 +37,9 @@
       0,
       4,
       0,
+      6,
       0,
+      2,
       0,
       1
     ],
@@ -70,7 +72,7 @@
       0,
       3,
       0,
-      0,
+      4,
       6,
       0
     ],
