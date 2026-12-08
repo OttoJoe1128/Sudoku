@@ -3,11 +3,13 @@
     "id": "launch-01-puzzle",
     "type": "image",
     "title": "Günün Sudoku Bulmacası #1",
-    "status": "draft",
+    "status": "published",
     "mediaFiles": [
       "social-agent/media/01-daily-puzzle.png"
     ],
-    "caption": "🧩 GÜNÜN SUDOKU BULMACASI / DAILY SUDOKU PUZZLE 🧩\n\nAltın karedeki '?' yerine hangi sayı gelmeli?\nWhat number goes in the gold cell with '?'?\n\n💬 Cevabını yorumlara yaz ve zekanı kanıtla! 💡\n💬 Write your answer in the comments and test your brain! 💡\n\n------------------------------\n🎮 5 Farklı Sudoku Modu (Klasik, Irregular, Killer, Wordoku, Samurai)\n🗺️ 1000 Bölümlük Ritim Haritası & Canlı PvP Düelloları\n📲 SudokuMap - Google Play'de Ücretsiz İndir! / Free on Google Play!\n\n#Sudoku #SudokuMap #BrainTeaser #Bulmaca #ZekaOyunları #Puzzle #SudokuPuzzle #DailyPuzzle #GooglePlay #MobileGame"
+    "caption": "🧩 GÜNÜN SUDOKU BULMACASI / DAILY SUDOKU PUZZLE 🧩\n\nAltın karedeki '?' yerine hangi sayı gelmeli?\nWhat number goes in the gold cell with '?'?\n\n💬 Cevabını yorumlara yaz ve zekanı kanıtla! 💡\n💬 Write your answer in the comments and test your brain! 💡\n\n------------------------------\n🎮 5 Farklı Sudoku Modu (Klasik, Irregular, Killer, Wordoku, Samurai)\n🗺️ 1000 Bölümlük Ritim Haritası & Canlı PvP Düelloları\n📲 SudokuMap - Google Play'de Ücretsiz İndir! / Free on Google Play!\n\n#Sudoku #SudokuMap #BrainTeaser #Bulmaca #ZekaOyunları #Puzzle #SudokuPuzzle #DailyPuzzle #GooglePlay #MobileGame",
+    "publishedMediaId": "17934691914428749",
+    "publishedAt": "2026-12-08T21:31:01.379Z"
   },
   {
     "id": "launch-02-showcase",
