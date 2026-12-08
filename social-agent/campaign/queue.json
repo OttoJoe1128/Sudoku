@@ -15,7 +15,7 @@
     "id": "launch-02-showcase",
     "type": "carousel",
     "title": "SudokuMap Özellikler Vitrini",
-    "status": "draft",
+    "status": "published",
     "mediaFiles": [
       "social-agent/media/02-showcase-01-map.png",
       "social-agent/media/02-showcase-02-board.png",
@@ -24,7 +24,9 @@
       "social-agent/media/02-showcase-05-academy.png",
       "social-agent/media/02-showcase-06-season.png"
     ],
-    "caption": "Sıradan Sudoku uygulamalarını unut! 🗺️ 20 bölgeli Macera Haritası, ⚡ 5 aktif yetenek, ⚔️ canlı 1v1 Arena, 📚 20 tekniklik Akademi ve 🏺 sezon ödülleri tek oyunda.\n\nKaydırarak keşfet 👉\n\nGoogle Play'de ücretsiz — link biyografide! 📲\n\n🇬🇧 Forget ordinary Sudoku apps! 🗺️ 20-region Adventure Map, ⚡ 5 active skills, ⚔️ live 1v1 Arena, 📚 20-technique Academy and 🏺 season rewards all in one game.\n\nSwipe to explore 👉 Free on Google Play — link in bio!\n\n#SudokuMap #Sudoku #MobileGaming #IndieDev #AndroidGames #PuzzleGame #PvP #RuneSkills #BrainGame"
+    "caption": "Sıradan Sudoku uygulamalarını unut! 🗺️ 20 bölgeli Macera Haritası, ⚡ 5 aktif yetenek, ⚔️ canlı 1v1 Arena, 📚 20 tekniklik Akademi ve 🏺 sezon ödülleri tek oyunda.\n\nKaydırarak keşfet 👉\n\nGoogle Play'de ücretsiz — link biyografide! 📲\n\n🇬🇧 Forget ordinary Sudoku apps! 🗺️ 20-region Adventure Map, ⚡ 5 active skills, ⚔️ live 1v1 Arena, 📚 20-technique Academy and 🏺 season rewards all in one game.\n\nSwipe to explore 👉 Free on Google Play — link in bio!\n\n#SudokuMap #Sudoku #MobileGaming #IndieDev #AndroidGames #PuzzleGame #PvP #RuneSkills #BrainGame",
+    "publishedMediaId": "18013917042006303",
+    "publishedAt": "2026-12-08T23:32:21.651Z"
   },
   {
     "id": "launch-03-reel",
