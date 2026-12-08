@@ -1,0 +1,19 @@
+{
+  "name": "social-agent",
+  "version": "1.0.0",
+  "description": "SudokuMap Autonomous Instagram Publisher Agent",
+  "type": "module",
+  "scripts": {
+    "generate:puzzle": "tsx src/generateDailyPuzzle.ts",
+    "publish:dry": "DRY_RUN=true tsx src/publishQueue.ts",
+    "publish:live": "DRY_RUN=false tsx src/publishQueue.ts"
+  },
+  "dependencies": {
+    "sharp": "^0.33.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

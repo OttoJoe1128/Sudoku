@@ -1,0 +1,34 @@
+[
+  {
+    "id": "launch-01-puzzle",
+    "type": "image",
+    "title": "Günün Sudoku Bulmacası #1",
+    "status": "draft",
+    "mediaFiles": [
+      "social-agent/media/01-daily-puzzle.png"
+    ],
+    "caption": "🧩 GÜNÜN SUDOKU BULMACASI / DAILY SUDOKU PUZZLE 🧩\n\nAltın karedeki '?' yerine hangi sayı gelmeli?\nWhat number goes in the gold cell with '?'?\n\n💬 Cevabını yorumlara yaz ve zekanı kanıtla! 💡\n💬 Write your answer in the comments and test your brain! 💡\n\n------------------------------\n🎮 5 Farklı Sudoku Modu (Klasik, Irregular, Killer, Wordoku, Samurai)\n🗺️ 1000 Bölümlük Ritim Haritası & Canlı PvP Düelloları\n📲 SudokuMap - Google Play'de Ücretsiz İndir! / Free on Google Play!\n\n#Sudoku #SudokuMap #BrainTeaser #Bulmaca #ZekaOyunları #Puzzle #SudokuPuzzle #DailyPuzzle #GooglePlay #MobileGame"
+  },
+  {
+    "id": "launch-02-showcase",
+    "type": "carousel",
+    "title": "SudokuMap Özellikler Vitrini",
+    "status": "draft",
+    "mediaFiles": [
+      "social-agent/media/02-showcase-map.png",
+      "social-agent/media/02-showcase-skills.png",
+      "social-agent/media/02-showcase-arena.png"
+    ],
+    "caption": "🔥 SUDOKUMAP İLE YENİ NESİL SUDOKU DENEYİMİ! 🔥\n\n1️⃣ 1000 Bölümlük Ritim Haritası: Bölge muhafızları ve özel kilometre taşlarıyla dolu epic bir macera!\n2️⃣ 5 Aktif Rün Yeteneği: Kâhin Gözü, Mühür Kırıcı, Rün Mıknatısı ve daha fazlasıyla zorlu bulmacaları aş!\n3️⃣ Canlı 1v1 PvP Arenası: Gerçek oyuncularla zamana karşı yarış, liderlik tablosunda üst sıralara tırman!\n\n📲 Hemen Google Play'den Ücretsiz İndir! / Free on Google Play!\n\n#Sudoku #SudokuMap #MobileGaming #IndieDev #AndroidGames #PuzzleGame #PvP #RuneSkills"
+  },
+  {
+    "id": "launch-03-reel",
+    "type": "reel",
+    "title": "SudokuMap Tanıtım Reels",
+    "status": "draft",
+    "mediaFiles": [
+      "social-agent/media/03-launch-reel.mp4"
+    ],
+    "caption": "🚀 Sudoku ezberini bozmaya geldik! ⚡\n\n5 Farklı Sudoku Modu, 1000 Bölümlük Harita ve Canlı Arena SudokuMap'te seni bekliyor!\n\n📲 Google Play'de Ücretsiz İndir!\n\n#Sudoku #SudokuMap #Reels #GameTrailer #Android #PlayStore #Shorts #DailyPuzzle"
+  }
+]

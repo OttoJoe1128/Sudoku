@@ -1,0 +1,69 @@
+name: SudokuMap Instagram Agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      post_id:
+        description: 'Post ID to publish (optional, defaults to first approved post)'
+        required: false
+        type: string
+        default: 'launch-01-puzzle'
+      dry_run:
+        description: 'Dry Run mode (simulates without publishing to Meta API)'
+        required: true
+        type: boolean
+        default: true
+
+  # Automatic daily schedule (uncomment when ready for autonomous production publishing)
+  # schedule:
+  #   - cron: '0 12 * * *'
+
+jobs:
+  publish:
+    name: Execute Instagram Agent Queue
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: 'social-agent/package.json'
+
+      - name: Install Social Agent Dependencies
+        run: |
+          cd social-agent
+          npm install
+
+      - name: Generate Daily Sudoku Puzzle Image & Meta
+        run: |
+          cd social-agent
+          npm run generate:puzzle
+
+      - name: Execute Publish Queue
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          DRY_RUN: ${{ inputs.dry_run != false }}
+        run: |
+          cd social-agent
+          POST_ID_ARG=""
+          if [ -n "${{ inputs.post_id }}" ]; then
+            POST_ID_ARG="--id=${{ inputs.post_id }}"
+          fi
+          npx tsx src/publishQueue.ts $POST_ID_ARG
+
+      - name: Commit Updated Queue Status (If Live Run)
+        if: ${{ inputs.dry_run == false }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add social-agent/campaign/queue.json social-agent/media/
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore(social-agent): update queue publication status [skip ci]" && git push)
