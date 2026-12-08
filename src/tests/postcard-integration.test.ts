@@ -4,6 +4,8 @@ import { UIManager } from '../ui';
 import { openPostcardModal, closePostcardModal, initPostcardController } from '../controllers/postcardController';
 import { SeasonalEventManager, getCurrentSeason } from '../engine/seasonalEvents';
 import { setLang } from '../i18n/translations';
+import { UserManager } from '../store/userState';
+import { initMapController } from '../controllers/mapController';
 
 describe('Faz 3 Görsel & Entegrasyon: Postcard Modal & Menu Button Test Paketi', () => {
   beforeEach(() => {
@@ -44,5 +46,31 @@ describe('Faz 3 Görsel & Entegrasyon: Postcard Modal & Menu Button Test Paketi'
     expect(progressBar?.style.width).toBe('22%');
 
     closePostcardModal();
+  });
+
+  it('3. "Macera Haritasında Topla" tıklandığında #postcard-modal kapanmalı, #view-map açılmalı ve aktif seviye (155) düğümü render edilmeli', async () => {
+    await UserManager.updateVariantLevel('classic', 155, 0);
+    initMapController({
+      onStartLevel: () => {},
+      onBackToMenu: () => {},
+      getRuleDescription: () => ''
+    });
+
+    openPostcardModal();
+
+    const claimBtn = document.getElementById('btn-claim-postcard-reward');
+    expect(claimBtn).not.toBeNull();
+    claimBtn?.click();
+
+    const modal = document.getElementById('postcard-modal');
+    expect(modal?.classList.contains('hidden')).toBe(true);
+
+    const mapContainer = document.getElementById('view-map');
+    expect(mapContainer?.classList.contains('hidden')).toBe(false);
+
+    const node155 = document.getElementById('map-node-155');
+    expect(node155).not.toBeNull();
+    const node1 = document.getElementById('map-node-1');
+    expect(node1).toBeNull();
   });
 });

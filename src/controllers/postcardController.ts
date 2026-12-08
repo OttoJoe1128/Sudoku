@@ -10,6 +10,7 @@ import {
 import { UserManager } from '../store/userState';
 import { SeasonalUI } from '../ui/modules/seasonalUI';
 import { Icons } from '../design/icons';
+import { openMapAtLevel, getSelectedMapVariant } from './mapController';
 
 export function openPostcardModal(): void {
   UIManager.toggleModal('postcard-modal', true);
@@ -144,7 +145,11 @@ export function renderPostcardModalUI(): void {
       claimBtn.onclick = () => {
         SoundManager.playTap();
         closePostcardModal();
-        UIManager.navigate('map');
+        openMapAtLevel(getSelectedMapVariant());
+        const mapContainer = document.getElementById('view-map');
+        if (mapContainer?.classList.contains('hidden')) {
+          UIManager.navigate('map');
+        }
       };
     }
   }
