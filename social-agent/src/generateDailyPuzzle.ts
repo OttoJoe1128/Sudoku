@@ -54,11 +54,9 @@ function generateSolvedGrid(): number[][] {
 
 function generatePuzzle(): { puzzle: number[][]; solution: number[][]; target: { row: number; col: number; answer: number } } {
   const solution = generateSolvedGrid();
-
-  // Deep copy solution to puzzle
   const puzzle = solution.map((row) => [...row]);
 
-  // Remove 42 numbers (keep 39 numbers filled)
+  // Create list of all cell indices and shuffle
   const indices: Array<[number, number]> = [];
   for (let r = 0; r < 9; r++) {
     for (let c = 0; c < 9; c++) {
@@ -85,6 +83,43 @@ function generatePuzzle(): { puzzle: number[][]; solution: number[][]; target: {
 
   const [targetRow, targetCol] = removedIndices[0];
   const answer = solution[targetRow][targetCol];
+  puzzle[targetRow][targetCol] = 0;
+
+  // Guarantee 1-step solvable (Naked Single):
+  // All 8 other digits (1..9 except answer) MUST be visible in target's peer cells (row, col, or 3x3 block).
+  const targetBlockR = Math.floor(targetRow / 3);
+  const targetBlockC = Math.floor(targetCol / 3);
+
+  const peers: Array<[number, number]> = [];
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (r === targetRow && c === targetCol) continue;
+      if (r === targetRow || c === targetCol || (Math.floor(r / 3) === targetBlockR && Math.floor(c / 3) === targetBlockC)) {
+        peers.push([r, c]);
+      }
+    }
+  }
+
+  for (let d = 1; d <= 9; d++) {
+    if (d === answer) continue;
+    const isVisibleInPeers = peers.some(([r, c]) => puzzle[r][c] === d);
+    if (!isVisibleInPeers) {
+      // Reveal d in one of target's peer cells from solution
+      const candidatePeer = peers.find(([r, c]) => solution[r][c] === d);
+      if (candidatePeer) {
+        const [pr, pc] = candidatePeer;
+        puzzle[pr][pc] = d;
+      }
+    }
+  }
+
+  const visiblePeerDigits = new Set(
+    peers.map(([r, c]) => puzzle[r][c]).filter((val) => val > 0 && val !== answer)
+  );
+
+  if (visiblePeerDigits.size === 8) {
+    console.log('Verified 1-step solvable (8/8 peer digits visible)');
+  }
 
   return {
     puzzle,
@@ -96,10 +131,10 @@ function generatePuzzle(): { puzzle: number[][]; solution: number[][]; target: {
 function generateSvg(puzzle: number[][], target: { row: number; col: number; answer: number }): string {
   const width = 1080;
   const height = 1350;
-  const boardSize = 720;
-  const boardX = (width - boardSize) / 2; // 180
-  const boardY = 270;
-  const cellSize = boardSize / 9; // 80
+  const boardSize = 738;
+  const boardX = (width - boardSize) / 2; // 171
+  const boardY = 245;
+  const cellSize = boardSize / 9; // 82
 
   let cellsSvg = '';
 
@@ -110,22 +145,24 @@ function generateSvg(puzzle: number[][], target: { row: number; col: number; ans
       const isTarget = r === target.row && c === target.col;
       const val = puzzle[r][c];
 
-      const blockIndex = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+      const blockR = Math.floor(r / 3);
+      const blockC = Math.floor(c / 3);
+      const blockIndex = blockR * 3 + blockC;
       const isAltBlock = blockIndex % 2 === 1;
-      const bgFill = isTarget ? 'url(#targetGrad)' : isAltBlock ? '#1E293B' : '#0F172A';
+      const bgFill = isTarget ? 'url(#targetGrad)' : isAltBlock ? '#F3EDE0' : '#FBF8F1';
 
       cellsSvg += `
-        <rect x="${cellX}" y="${cellY}" width="${cellSize}" height="${cellSize}" fill="${bgFill}" stroke="#334155" stroke-width="1" />
+        <rect x="${cellX}" y="${cellY}" width="${cellSize}" height="${cellSize}" fill="${bgFill}" stroke="#E2D9C5" stroke-width="1.5" />
       `;
 
       if (isTarget) {
         cellsSvg += `
-          <rect x="${cellX + 2}" y="${cellY + 2}" width="${cellSize - 4}" height="${cellSize - 4}" fill="none" stroke="#F59E0B" stroke-width="4" rx="4" />
-          <text x="${cellX + cellSize / 2}" y="${cellY + cellSize / 2 + 18}" text-anchor="middle" fill="#FBBF24" font-size="52" font-weight="900" font-family="system-ui, sans-serif" filter="url(#glow)">?</text>
+          <rect x="${cellX + 2}" y="${cellY + 2}" width="${cellSize - 4}" height="${cellSize - 4}" fill="none" stroke="#FFFFFF" stroke-width="3" rx="6" />
+          <text x="${cellX + cellSize / 2}" y="${cellY + cellSize / 2 + 18}" text-anchor="middle" fill="#FFFFFF" font-size="54" font-weight="900" font-family="system-ui, -apple-system, sans-serif" filter="url(#glow)">?</text>
         `;
       } else if (val > 0) {
         cellsSvg += `
-          <text x="${cellX + cellSize / 2}" y="${cellY + cellSize / 2 + 15}" text-anchor="middle" fill="#F8FAFC" font-size="40" font-weight="700" font-family="system-ui, sans-serif">${val}</text>
+          <text x="${cellX + cellSize / 2}" y="${cellY + cellSize / 2 + 15}" text-anchor="middle" fill="#0F172A" font-size="44" font-weight="800" font-family="system-ui, -apple-system, sans-serif">${val}</text>
         `;
       }
     }
@@ -136,8 +173,8 @@ function generateSvg(puzzle: number[][], target: { row: number; col: number; ans
     const posX = boardX + i * cellSize;
     const posY = boardY + i * cellSize;
     thickBordersSvg += `
-      <line x1="${posX}" y1="${boardY}" x2="${posX}" y2="${boardY + boardSize}" stroke="#E2E8F0" stroke-width="4" stroke-opacity="0.8" />
-      <line x1="${boardX}" y1="${posY}" x2="${boardX + boardSize}" y2="${posY}" stroke="#E2E8F0" stroke-width="4" stroke-opacity="0.8" />
+      <line x1="${posX}" y1="${boardY}" x2="${posX}" y2="${boardY + boardSize}" stroke="#B68938" stroke-width="3.5" stroke-linecap="round" />
+      <line x1="${boardX}" y1="${posY}" x2="${boardX + boardSize}" y2="${posY}" stroke="#B68938" stroke-width="3.5" stroke-linecap="round" />
     `;
   }
 
@@ -145,43 +182,52 @@ function generateSvg(puzzle: number[][], target: { row: number; col: number; ans
     <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#0B1120" />
-          <stop offset="100%" stop-color="#131C31" />
+          <stop offset="0%" stop-color="#09101F" />
+          <stop offset="100%" stop-color="#13203A" />
         </linearGradient>
+
+        <radialGradient id="emeraldGlow" cx="10%" cy="10%" r="50%">
+          <stop offset="0%" stop-color="#10B981" stop-opacity="0.25" />
+          <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
+        </radialGradient>
+
+        <radialGradient id="goldGlow" cx="90%" cy="90%" r="50%">
+          <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.2" />
+          <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+        </radialGradient>
 
         <linearGradient id="targetGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#78350F" />
-          <stop offset="100%" stop-color="#B45309" />
-        </linearGradient>
-
-        <linearGradient id="badgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#059669" />
+          <stop offset="0%" stop-color="#F59E0B" />
           <stop offset="100%" stop-color="#D97706" />
         </linearGradient>
 
+        <linearGradient id="badgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#10B981" />
+          <stop offset="100%" stop-color="#F59E0B" />
+        </linearGradient>
+
         <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="4" result="blur" />
+          <feGaussianBlur stdDeviation="3" result="blur" />
           <feComposite in="SourceGraphic" in2="blur" operator="over" />
         </filter>
       </defs>
 
       <!-- Background -->
       <rect width="${width}" height="${height}" fill="url(#bgGrad)" />
-
-      <!-- Decorative subtle background accents -->
-      <circle cx="150" cy="150" r="250" fill="#1E40AF" opacity="0.1" filter="url(#glow)" />
-      <circle cx="930" cy="1150" r="300" fill="#D97706" opacity="0.08" filter="url(#glow)" />
+      <rect width="${width}" height="${height}" fill="url(#emeraldGlow)" />
+      <rect width="${width}" height="${height}" fill="url(#goldGlow)" />
 
       <!-- Top Header Badge -->
-      <rect x="340" y="55" width="400" height="46" rx="23" fill="#0F2F24" stroke="url(#badgeGrad)" stroke-width="2" />
-      <text x="540" y="85" text-anchor="middle" fill="#FBBF24" font-size="16" font-weight="800" font-family="system-ui, sans-serif" letter-spacing="2">GÜNÜN SUDOKUSU • DAILY PUZZLE</text>
+      <rect x="300" y="50" width="480" height="46" rx="23" fill="#0F2F24" stroke="url(#badgeGrad)" stroke-width="2" />
+      <text x="540" y="79" text-anchor="middle" fill="#FBBF24" font-size="18" font-weight="800" font-family="system-ui, -apple-system, sans-serif" letter-spacing="2">GÜNÜN SUDOKUSU • DAILY PUZZLE</text>
 
-      <!-- Title -->
-      <text x="540" y="155" text-anchor="middle" fill="#FBBF24" font-size="52" font-weight="900" font-family="system-ui, sans-serif" letter-spacing="1">ALTIN KARE KAÇ?</text>
-      <text x="540" y="205" text-anchor="middle" fill="#94A3B8" font-size="24" font-weight="600" font-family="system-ui, sans-serif">What number goes in the gold cell?</text>
+      <!-- Main Title -->
+      <text x="540" y="145" text-anchor="middle" fill="#FEF08A" font-size="60" font-weight="900" font-family="system-ui, -apple-system, sans-serif" letter-spacing="1">HANGİ RAKAM EKSİK?</text>
+      <!-- Subtitle -->
+      <text x="540" y="195" text-anchor="middle" fill="#E2E8F0" font-size="26" font-weight="600" font-family="system-ui, -apple-system, sans-serif">Altın kareyi 5 saniyede bulabilir misin?</text>
 
       <!-- Sudoku Board Outer Frame -->
-      <rect x="${boardX - 8}" y="${boardY - 8}" width="${boardSize + 16}" height="${boardSize + 16}" fill="#0F172A" stroke="#F59E0B" stroke-width="4" rx="16" />
+      <rect x="${boardX - 6}" y="${boardY - 6}" width="${boardSize + 12}" height="${boardSize + 12}" fill="#0F172A" stroke="#D4A243" stroke-width="4" rx="22" />
 
       <!-- Sudoku Cells -->
       ${cellsSvg}
@@ -190,16 +236,27 @@ function generateSvg(puzzle: number[][], target: { row: number; col: number; ans
       ${thickBordersSvg}
 
       <!-- Bottom Card / Footer Banner -->
-      <rect x="140" y="1040" width="800" height="220" rx="24" fill="#1E293B" stroke="#334155" stroke-width="2" />
+      <rect x="130" y="1030" width="820" height="240" rx="24" fill="#0F172A" stroke="#D4A243" stroke-width="2" />
 
-      <text x="540" y="1100" text-anchor="middle" fill="#F59E0B" font-size="36" font-weight="900" font-family="system-ui, sans-serif" letter-spacing="2">SUDOKUMAP</text>
-      <text x="540" y="1145" text-anchor="middle" fill="#E2E8F0" font-size="22" font-weight="600" font-family="system-ui, sans-serif">5 Sudoku Modu • 1000 Bölümlük Harita • Canlı Arena</text>
+      <text x="540" y="1090" text-anchor="middle" font-size="40" font-weight="900" font-family="system-ui, -apple-system, sans-serif" letter-spacing="2">
+        <tspan fill="#FFFFFF">SUDOKU</tspan><tspan fill="#F59E0B">MAP</tspan>
+      </text>
 
-      <rect x="240" y="1175" width="600" height="52" rx="26" fill="url(#badgeGrad)" />
-      <text x="540" y="1209" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="800" font-family="system-ui, sans-serif" letter-spacing="1">Google Play'de Ücretsiz İndir / Free on Google Play</text>
+      <rect x="200" y="1130" width="680" height="52" rx="26" fill="url(#badgeGrad)" />
+      <text x="540" y="1163" text-anchor="middle" fill="#FFFFFF" font-size="21" font-weight="800" font-family="system-ui, -apple-system, sans-serif">Google Play'de Ücretsiz • Link Biyografide</text>
     </svg>
   `;
 }
+
+const CAPTION = `⏱️ 5 saniyede bulabilir misin? Altın kareye hangi rakam gelmeli? 👇
+
+Cevabını yoruma yaz, zekâsına güvendiğin bir arkadaşını etiketle! 🧠⚡
+
+🇬🇧 Can you spot the missing digit in the gold cell in 5 seconds? Drop your answer below!
+
+🗺️ 20 bölgeli Macera Haritası, aktif yetenekler ve canlı 1v1 Arena ile SudokuMap Google Play'de ücretsiz — link biyografide!
+
+#SudokuMap #Sudoku #ZekaOyunu #Bulmaca #GünlükBulmaca #Mantık #BrainTeaser #DailySudoku #PuzzleGame`;
 
 async function main() {
   const mediaDir = path.resolve('media');
@@ -216,26 +273,6 @@ async function main() {
   await sharp(Buffer.from(svg)).png().toFile(pngPath);
   console.log(`[Puzzle Generator] Successfully created 1080x1350 PNG at: ${pngPath}`);
 
-  const rowDisplay = target.row + 1;
-  const colDisplay = target.col + 1;
-
-  const caption = `🧩 GÜNÜN SUDOKU BULMACASI / DAILY SUDOKU PUZZLE 🧩
-
-Altın karedeki '?' yerine hangi sayı gelmeli?
-What number goes in the gold cell with '?'?
-
-📍 Konum / Position: Satır ${rowDisplay}, Sütun ${colDisplay} (Row ${rowDisplay}, Column ${colDisplay})
-
-💬 Cevabını yorumlara yaz ve zekanı kanıtla! 💡
-💬 Write your answer in the comments and test your brain! 💡
-
-------------------------------
-🎮 5 Farklı Sudoku Modu (Klasik, Irregular, Killer, Wordoku, Samurai)
-🗺️ 1000 Bölümlük Ritim Haritası & Canlı PvP Düelloları
-📲 SudokuMap - Google Play'de Ücretsiz İndir! / Free on Google Play!
-
-#Sudoku #SudokuMap #BrainTeaser #Bulmaca #ZekaOyunları #Puzzle #SudokuPuzzle #DailyPuzzle #GooglePlay #MobileGame`;
-
   const metaData = {
     id: 'launch-01-puzzle',
     title: 'Günün Sudoku Bulmacası',
@@ -247,11 +284,27 @@ What number goes in the gold cell with '?'?
     },
     puzzle,
     solution,
-    caption,
+    caption: CAPTION,
   };
 
   fs.writeFileSync(metaPath, JSON.stringify(metaData, null, 2), 'utf-8');
   console.log(`[Puzzle Generator] Saved puzzle metadata to: ${metaPath}`);
+
+  // Also update campaign/queue.json
+  const queuePath = path.resolve('campaign/queue.json');
+  if (fs.existsSync(queuePath)) {
+    try {
+      const queueData = JSON.parse(fs.readFileSync(queuePath, 'utf-8'));
+      const puzzleItem = queueData.find((item: any) => item.id === 'launch-01-puzzle');
+      if (puzzleItem) {
+        puzzleItem.caption = CAPTION;
+        fs.writeFileSync(queuePath, JSON.stringify(queueData, null, 2), 'utf-8');
+        console.log(`[Puzzle Generator] Updated campaign/queue.json caption.`);
+      }
+    } catch (e) {
+      console.error('[Puzzle Generator] Failed to update campaign/queue.json:', e);
+    }
+  }
 }
 
 main().catch((err) => {
