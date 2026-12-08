@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { publishCarousel, publishReel, publishSingleImage } from './instagramApi.js';
 
-interface QueueItem {
+export interface QueuePost {
   id: string;
   type: 'image' | 'carousel' | 'reel';
   title: string;
@@ -12,7 +12,11 @@ interface QueueItem {
   caption: string;
   publishedMediaId?: string;
   publishedAt?: string;
+  thumbOffsetMs?: number;
+  coverFile?: string;
 }
+
+type QueueItem = QueuePost;
 
 function getRepoInfo(): { ownerAndRepo: string; branch: string } {
   if (process.env.GITHUB_REPOSITORY) {
@@ -94,6 +98,16 @@ async function main() {
     return `${rawBaseUrl}/${cleanPath}`;
   });
 
+  let reelOptions: { thumbOffsetMs?: number; coverUrl?: string } | undefined;
+  if (targetPost.type === 'reel') {
+    if (targetPost.coverFile) {
+      const cleanCoverPath = targetPost.coverFile.replace(/^\.\//, '');
+      reelOptions = { coverUrl: `${rawBaseUrl}/${cleanCoverPath}` };
+    } else if (typeof targetPost.thumbOffsetMs === 'number') {
+      reelOptions = { thumbOffsetMs: targetPost.thumbOffsetMs };
+    }
+  }
+
   const isDryRun = process.env.DRY_RUN !== 'false';
 
   console.log('==================================================');
@@ -102,6 +116,11 @@ async function main() {
   console.log(`Title          : ${targetPost.title}`);
   console.log(`Type           : ${targetPost.type}`);
   console.log(`Current Status : ${targetPost.status}`);
+  if (reelOptions?.coverUrl) {
+    console.log(`Cover Setting  : cover_url = ${reelOptions.coverUrl}`);
+  } else if (typeof reelOptions?.thumbOffsetMs === 'number') {
+    console.log(`Cover Setting  : thumb_offset = ${reelOptions.thumbOffsetMs} ms`);
+  }
   console.log('Media URLs     :');
   publicUrls.forEach((url) => console.log(`  - ${url}`));
   console.log('Caption        :');
@@ -145,6 +164,7 @@ async function main() {
       accessToken,
       videoUrl: publicUrls[0],
       caption: targetPost.caption,
+      options: reelOptions,
     });
   } else {
     console.error(`[Publish Queue Error] Unsupported post type: ${(targetPost as QueueItem).type}`);

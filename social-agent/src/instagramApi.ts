@@ -162,21 +162,35 @@ export interface PublishReelParams {
   accessToken: string;
   videoUrl: string;
   caption: string;
+  options?: {
+    thumbOffsetMs?: number;
+    coverUrl?: string;
+  };
 }
 
 /**
  * Publishes a Reel to Instagram.
  */
-export async function publishReel({ igUserId, accessToken, videoUrl, caption }: PublishReelParams): Promise<string> {
+export async function publishReel({ igUserId, accessToken, videoUrl, caption, options }: PublishReelParams): Promise<string> {
   console.log(`[Meta Graph API] Creating Reel container for video URL: ${videoUrl}`);
-  const createUrl = `${BASE_URL}/${igUserId}/media`;
-  const body = new URLSearchParams({
+  const bodyParams: Record<string, string> = {
     media_type: 'REELS',
     video_url: videoUrl,
     caption,
     share_to_feed: 'true',
     access_token: accessToken,
-  });
+  };
+
+  if (options?.coverUrl) {
+    bodyParams.cover_url = options.coverUrl;
+    console.log(`[Meta Graph API] Using cover_url: ${options.coverUrl}`);
+  } else if (typeof options?.thumbOffsetMs === 'number') {
+    bodyParams.thumb_offset = String(options.thumbOffsetMs);
+    console.log(`[Meta Graph API] Using thumb_offset: ${options.thumbOffsetMs} ms`);
+  }
+
+  const createUrl = `${BASE_URL}/${igUserId}/media`;
+  const body = new URLSearchParams(bodyParams);
 
   const res = await fetch(createUrl, { method: 'POST', body });
   const data = (await res.json()) as { id?: string; error?: unknown };
