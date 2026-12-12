@@ -226,12 +226,20 @@ export class DuelSocketClient {
         : null;
 
       let room: Room;
+      let isReconnected = false;
 
       if (storedReconnectionToken) {
-        try {
-          room = await this.client.reconnect(storedReconnectionToken);
-          room.send('REQUEST_SYNC');
-        } catch {
+        if (storedReconnectionToken.startsWith(`${roomId}:`)) {
+          try {
+            room = await this.client.reconnect(storedReconnectionToken);
+            isReconnected = true;
+          } catch {
+            if (typeof sessionStorage !== 'undefined') {
+              sessionStorage.removeItem('duel_reconnection_token');
+            }
+            room = await this.client.joinById(roomId, { token, displayName });
+          }
+        } else {
           if (typeof sessionStorage !== 'undefined') {
             sessionStorage.removeItem('duel_reconnection_token');
           }
@@ -247,6 +255,9 @@ export class DuelSocketClient {
 
       this.duelRoom = room;
       this.bindDuelRoomEvents(room);
+      if (isReconnected) {
+        room.send('REQUEST_SYNC');
+      }
       return room;
     } catch (err) {
       console.warn('[DuelSocketClient] Düello odasına katılırken hata oluştu:', err);
@@ -446,9 +457,12 @@ export class DuelSocketClient {
         if (storedReconnectionToken) {
           try {
             const reconnectedRoom = await this.client.reconnect(storedReconnectionToken);
-            reconnectedRoom.send('REQUEST_SYNC');
+            if (reconnectedRoom.reconnectionToken && typeof sessionStorage !== 'undefined') {
+              sessionStorage.setItem('duel_reconnection_token', reconnectedRoom.reconnectionToken);
+            }
             this.duelRoom = reconnectedRoom;
             this.bindDuelRoomEvents(reconnectedRoom);
+            reconnectedRoom.send('REQUEST_SYNC');
             return;
           } catch {
             if (typeof sessionStorage !== 'undefined') {

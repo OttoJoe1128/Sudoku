@@ -7,7 +7,6 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client } from "@colyseus/sdk";
 import { LobbyRoom } from "../dist/rooms/LobbyRoom.js";
 import { DuelRoom } from "../dist/rooms/DuelRoom.js";
-import { DuelState } from "../dist/schema/DuelState.js";
 
 globalThis.WebSocket = WebSocket;
 
@@ -268,10 +267,10 @@ async function runE2ETests() {
     console.log("\n▶ SENARYO 4: BOARD_SYNC + Ready-Check + 3-2-1 Geri Sayım + Kronometre");
     const roomId1 = acceptedA.roomId;
 
-    const rawDuelA1 = await clientA.joinById(roomId1, { token: "test_uid:playerA:Oyuncu A" }, DuelState);
+    const rawDuelA1 = await clientA.joinById(roomId1, { token: "test_uid:playerA:Oyuncu A" });
     const duelA1 = new RoomWrapper(rawDuelA1);
 
-    const rawDuelB1 = await clientB.joinById(roomId1, { token: "test_uid:playerB:Oyuncu B" }, DuelState);
+    const rawDuelB1 = await clientB.joinById(roomId1, { token: "test_uid:playerB:Oyuncu B" });
     const duelB1 = new RoomWrapper(rawDuelB1);
 
     const syncA = await duelA1.waitForMessage("BOARD_SYNC");
@@ -415,10 +414,10 @@ async function runE2ETests() {
 
     const match2RoomId = accepted2A.roomId;
 
-    const rawDuelA2 = await clientA.joinById(match2RoomId, { token: "test_uid:playerA:Oyuncu A" }, DuelState);
+    const rawDuelA2 = await clientA.joinById(match2RoomId, { token: "test_uid:playerA:Oyuncu A" });
     const duelA2 = new RoomWrapper(rawDuelA2);
 
-    const rawDuelB2 = await clientB.joinById(match2RoomId, { token: "test_uid:playerB:Oyuncu B" }, DuelState);
+    const rawDuelB2 = await clientB.joinById(match2RoomId, { token: "test_uid:playerB:Oyuncu B" });
     const duelB2 = new RoomWrapper(rawDuelB2);
 
     await duelA2.waitForMessage("BOARD_SYNC");
@@ -442,7 +441,7 @@ async function runE2ETests() {
     console.log("  -> Sunucu state'inde Oyuncu B connected === false oldu.");
 
     console.log("  -> Oyuncu B reconnectionToken ile geri bağlanıyor...");
-    const rawDuelB2_reconnected = await clientB.reconnect(bReconnectionToken, DuelState);
+    const rawDuelB2_reconnected = await clientB.reconnect(bReconnectionToken);
     const duelB2_reconnected = new RoomWrapper(rawDuelB2_reconnected);
 
     duelB2_reconnected.send("REQUEST_SYNC");
