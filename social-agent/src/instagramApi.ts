@@ -29,7 +29,7 @@ async function waitForContainerFinished(containerId: string, accessToken: string
     }
 
     if (statusCode === 'ERROR') {
-      throw new Error(`[Meta Graph API] Container ${containerId} processing failed with ERROR status.`);
+      throw new Error(`[Meta Graph API] Container ${containerId} processing failed with ERROR status. Details: ${JSON.stringify(data)}`);
     }
 
     // Wait before next check

@@ -17,8 +17,10 @@ import { initSaveController, updateSavedGamesCountUI, reconcileLevelsWithSavedGa
 import { initMapController, getSelectedMapVariant, openMapAtLevel, refreshMapLanguageUI } from './controllers/mapController';
 import { initArenaController, getSelectedArenaVariant, handleIncomingChallenge, triggerExpertBotMatch, cleanupArenaLobby } from './controllers/arenaController';
 import { initModalsController, getSelectedCustomVariant, getSelectedCustomTimeSec, openPlayerProfile } from './controllers/modalsController';
-import { initGameController, startGame, handleBotMatchProgress, handleExitGameRequest, getGameRuntimeState, refreshGameLanguageUI, pauseGameTimer, resumeGameTimer } from './controllers/gameController';
+import { initGameController, startGame, handleBotMatchProgress, handleExitGameRequest, getGameRuntimeState, refreshGameLanguageUI, pauseGameTimer, resumeGameTimer, startColyseusDuelMatch, cancelColyseusDuel } from './controllers/gameController';
 import { AdService } from './services/adService';
+import { initPushNotifications } from './services/pushNotifications';
+import { duelSocketClient } from './services/duelSocketClient';
 import { openOnboardingModal, isOnboardingDone } from './controllers/onboardingController';
 import { startAppTour, isAppTourDone } from './controllers/appTourController';
 import { initAcademyController, refreshAcademyLanguageUI } from './controllers/academyController';
@@ -50,9 +52,12 @@ if (!isAppStateListenerBound) {
       if (isActive) {
         SoundManager.resumeFromBackground();
         resumeGameTimer();
+        const runtimeState = getGameRuntimeState();
+        duelSocketClient.setLobbyStatus(runtimeState.isMatchMode ? 'in_duel' : 'online');
       } else {
         SoundManager.pauseForBackground();
         pauseGameTimer();
+        duelSocketClient.setLobbyStatus('away');
       }
     });
   } catch {
@@ -65,6 +70,7 @@ if (!isAppStateListenerBound) {
         SoundManager.pauseForBackground();
         pauseGameTimer();
         UserManager.setPresence('offline');
+        duelSocketClient.setLobbyStatus('away');
       } else {
         SoundManager.resumeFromBackground();
         resumeGameTimer();
@@ -75,6 +81,7 @@ if (!isAppStateListenerBound) {
         } else {
           UserManager.setPresence('available');
         }
+        duelSocketClient.setLobbyStatus(runtimeState.isMatchMode ? 'in_duel' : 'online');
       }
     });
   }
@@ -84,6 +91,7 @@ if (!isAppStateListenerBound) {
       SoundManager.pauseForBackground();
       pauseGameTimer();
       UserManager.setPresence('offline');
+      duelSocketClient.setLobbyStatus('away');
     });
   }
 }
@@ -391,6 +399,7 @@ document.addEventListener('click', (e) => {
 let challengeListenersBound = false;
 
 const startChallengeListeners = () => {
+  if (!isTestRuntime()) return;
   if (challengeListenersBound) return;
   challengeListenersBound = true;
 
@@ -419,6 +428,34 @@ const startChallengeListeners = () => {
 if (!isTestRuntime()) {
   onAuthStateChanged(auth, (firebaseUser) => {
     refreshAuthProfileUI();
+    if (firebaseUser) {
+      initPushNotifications(firebaseUser.uid);
+      duelSocketClient.connectLobby(UserManager.getUsername() || undefined);
+
+      if (typeof sessionStorage !== 'undefined') {
+        const recToken = sessionStorage.getItem('duel_reconnection_token');
+        const rawReadyData = sessionStorage.getItem('duel_active_ready_data');
+        if (recToken && rawReadyData) {
+          try {
+            const readyData = JSON.parse(rawReadyData);
+            startColyseusDuelMatch(readyData);
+            duelSocketClient.joinDuelRoom(readyData.roomId, UserManager.getUsername() || undefined).then((room) => {
+              if (room) {
+                duelSocketClient.sendDuelReady();
+              } else {
+                cancelColyseusDuel();
+              }
+            }).catch(() => {
+              cancelColyseusDuel();
+            });
+          } catch {
+            cancelColyseusDuel();
+          }
+        }
+      }
+    } else {
+      duelSocketClient.disconnectLobby();
+    }
     if (firebaseUser && !firebaseUser.isAnonymous) {
       const currentLocalName = UserManager.getUsername();
       if (!currentLocalName || currentLocalName === 'Guest' || currentLocalName === 'Misafir') {

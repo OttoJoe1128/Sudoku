@@ -48,7 +48,7 @@ export function renderHeaderStatusMatrix(): string {
             <div id="btn-open-profile" class="min-h-[40px] px-1 flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform min-w-0">
                 <div id="menu-avatar-box" class="w-8 h-8 rounded-lg shadow-sm border border-[var(--accent-gold)] flex items-center justify-center bg-[var(--bg-elevated)] overflow-hidden shrink-0"></div>
                 <div class="flex flex-col justify-center min-w-0">
-                    <p id="menu-player-title" class="text-[10px] sm:text-xs text-[var(--accent-gold-text)] font-black uppercase tracking-tight whitespace-nowrap leading-tight block">Çırak</p>
+                    <p id="menu-player-title" class="text-[10px] sm:text-xs text-[var(--accent-gold-text)] font-black uppercase tracking-tight truncate max-w-[100px] leading-tight block">Çırak</p>
                     <p id="menu-player-name" class="font-black text-[var(--text-primary)] text-xs sm:text-sm tracking-wide truncate max-w-full leading-none mt-0.5">Misafir</p>
                 </div>
             </div>

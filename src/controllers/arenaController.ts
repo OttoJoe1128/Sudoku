@@ -8,7 +8,9 @@ import { BotCharacters, BotCharacter } from '../engine/botData';
 import { Player, Leaderboard } from '../engine/leaderboard';
 import { collection, query, orderBy, limit, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '../api/firebase';
-import { getGameRuntimeState } from './gameController';
+import { getGameRuntimeState, startColyseusDuelMatch, cancelColyseusDuel } from './gameController';
+import { duelSocketClient, PresenceUser, DuelInvite, DuelTimeLimitSec } from '../services/duelSocketClient';
+import { consumePendingInviteId, onDuelInviteTap } from '../services/pushNotifications';
 
 const ONLINE_THRESHOLD_MS = 180_000;
 const inFlightInvites = new Set<string>();
@@ -17,9 +19,67 @@ let currentArenaDiff: 'basit' | 'orta' | 'zor' = 'basit';
 let selectedMatchTimeSec = 180;
 let arenaUnsubLobby: (() => void) | null = null;
 let arenaUnsubOutgoingPending: (() => void) | null = null;
+let colyseusPresenceUnsub: (() => void) | null = null;
+let colyseusInviteUnsubs: Array<() => void> = [];
+let activeInviteId: string | null = null;
+let latestColyseusUsers: PresenceUser[] = [];
 let pendingOutgoingMap = new Map<string, string>();
 let cachedLobbyPlayers: Player[] = [];
 let lastLobbyRenderKey = '';
+
+function mergeColyseusUsersIntoLobby(): void {
+  if (latestColyseusUsers.length === 0) return;
+  const myUid = auth.currentUser?.uid || '';
+  const myUsername = (UserManager.getUsername() || '').toLowerCase();
+
+  const presenceMap = new Map<string, 'available' | 'in_duel' | 'offline'>();
+  latestColyseusUsers.forEach(u => {
+    const st: 'available' | 'in_duel' | 'offline' = u.status === 'online' ? 'available' : u.status === 'in_duel' ? 'in_duel' : 'offline';
+    presenceMap.set(u.uid, st);
+    if (u.displayName) presenceMap.set(u.displayName.toLowerCase(), st);
+  });
+
+  cachedLobbyPlayers = cachedLobbyPlayers.map(p => {
+    const pUid = p.uid || p.username;
+    const colStatus = presenceMap.get(pUid) || (p.username ? presenceMap.get(p.username.toLowerCase()) : undefined);
+    return {
+      ...p,
+      onlineStatus: colStatus || p.onlineStatus || 'offline'
+    };
+  });
+
+  const existingKeys = new Set<string>();
+  cachedLobbyPlayers.forEach(p => {
+    if (p.uid) existingKeys.add(p.uid);
+    if (p.username) existingKeys.add(p.username.toLowerCase());
+  });
+
+  latestColyseusUsers.forEach(u => {
+    if (u.uid === myUid) return;
+    const uName = (u.displayName || '').trim();
+    if (uName.toLowerCase() === myUsername || uName === 'Guest' || uName === 'Misafir') return;
+
+    if (!existingKeys.has(u.uid) && !existingKeys.has(uName.toLowerCase())) {
+      const st: 'available' | 'in_duel' | 'offline' = u.status === 'online' ? 'available' : u.status === 'in_duel' ? 'in_duel' : 'offline';
+      cachedLobbyPlayers.push({
+        uid: u.uid,
+        username: uName || 'Oyuncu',
+        gold: 100,
+        level: 1,
+        avatar: 'av_prism',
+        title: 'Çırak',
+        duel_wins: 0,
+        duel_mmr: 1000,
+        total_completed: 0,
+        onlineStatus: st,
+        lastSeenMs: Date.now(),
+        isSimulated: false
+      });
+      existingKeys.add(u.uid);
+      if (uName) existingKeys.add(uName.toLowerCase());
+    }
+  });
+}
 
 export function getSelectedArenaVariant(): SudokuVariant {
   return selectedArenaVariant;
@@ -37,6 +97,10 @@ export function cleanupArenaLobby(): void {
   if (arenaUnsubOutgoingPending) {
     arenaUnsubOutgoingPending();
     arenaUnsubOutgoingPending = null;
+  }
+  if (colyseusPresenceUnsub) {
+    colyseusPresenceUnsub();
+    colyseusPresenceUnsub = null;
   }
   pendingOutgoingMap.clear();
   lastLobbyRenderKey = '';
@@ -198,6 +262,18 @@ export function renderFilteredLobbyPlayers() {
 
       inFlightInvites.add(targetKey);
 
+      if (!isTestRuntime()) {
+        const targetUid = targetPlayer.uid || targetPlayer.username;
+        duelSocketClient.sendInvite(targetUid, currentArenaDiff, selectedMatchTimeSec as DuelTimeLimitSec);
+        pendingOutgoingMap.set(targetKey, `colyseus_inv_${Date.now()}`);
+        renderFilteredLobbyPlayers();
+        const isEn = getLang() === 'en';
+        const modeText = selectedMatchTimeSec > 0 ? (isEn ? `${Math.floor(selectedMatchTimeSec / 60)} Min` : `${Math.floor(selectedMatchTimeSec / 60)} Dk`) : t('time_unlimited');
+        UIManager.showToast(t('toast_challenge_sent', { username: targetPlayer.username, mode: modeText }), 'success');
+        inFlightInvites.delete(targetKey);
+        return;
+      }
+
       try {
         let timeoutId: ReturnType<typeof setTimeout>;
         const sendPromise = MatchEngine.sendDirectChallenge(
@@ -243,10 +319,14 @@ export function renderFilteredLobbyPlayers() {
     pendingOutgoingMap,
     async (targetPlayer, chalId) => {
       const targetKey = targetPlayer.uid || targetPlayer.username;
-      try {
-        await MatchEngine.cancelChallenge(chalId);
-      } catch (e) {
-        console.warn('Davet iptal edilirken hata:', e);
+      if (!isTestRuntime()) {
+        duelSocketClient.cancelInvite(chalId);
+      } else {
+        try {
+          await MatchEngine.cancelChallenge(chalId);
+        } catch (e) {
+          console.warn('Davet iptal edilirken hata:', e);
+        }
       }
       pendingOutgoingMap.delete(targetKey);
       renderFilteredLobbyPlayers();
@@ -271,10 +351,36 @@ export function loadArenaLobbyPlayers(
     return;
   }
 
-  arenaUnsubOutgoingPending = MatchEngine.listenMyPendingOutgoingChallenges((map) => {
-    pendingOutgoingMap = map;
-    renderFilteredLobbyPlayers();
-  });
+  duelSocketClient.getOnlineUsers();
+  if (!colyseusPresenceUnsub) {
+    colyseusPresenceUnsub = duelSocketClient.onPresenceUpdate((users) => {
+      latestColyseusUsers = users;
+      const presenceMap = new Map<string, 'available' | 'in_duel' | 'offline'>();
+      users.forEach(u => {
+        const st: 'available' | 'in_duel' | 'offline' = u.status === 'online' ? 'available' : u.status === 'in_duel' ? 'in_duel' : 'offline';
+        presenceMap.set(u.uid, st);
+        if (u.displayName) presenceMap.set(u.displayName, st);
+      });
+
+      cachedLobbyPlayers = cachedLobbyPlayers.map(p => {
+        const pUid = p.uid || p.username;
+        const colStatus = presenceMap.get(pUid) || presenceMap.get(p.username);
+        return {
+          ...p,
+          onlineStatus: colStatus || p.onlineStatus || 'offline'
+        };
+      });
+      mergeColyseusUsersIntoLobby();
+      renderFilteredLobbyPlayers();
+    });
+  }
+
+  if (isTestRuntime()) {
+    arenaUnsubOutgoingPending = MatchEngine.listenMyPendingOutgoingChallenges((map) => {
+      pendingOutgoingMap = map;
+      renderFilteredLobbyPlayers();
+    });
+  }
 
   try {
     const q = query(
@@ -335,6 +441,7 @@ export function loadArenaLobbyPlayers(
       });
 
       cachedLobbyPlayers = Array.from(seenNames.values());
+      mergeColyseusUsersIntoLobby();
       renderFilteredLobbyPlayers();
     }, (err) => console.warn('Lobi dinleme hatası:', err));
   } catch (e) {
@@ -476,12 +583,201 @@ export function loadInboxData(
   });
 }
 
+export function setupColyseusInviteListeners(): void {
+  if (isTestRuntime()) return;
+  colyseusInviteUnsubs.forEach(fn => fn());
+  colyseusInviteUnsubs = [];
+
+  const coldStartInviteId = consumePendingInviteId();
+  if (coldStartInviteId) {
+    UIManager.toggleModal('match-search-modal', true);
+    duelSocketClient.getOnlineUsers();
+  }
+
+  const handleShowInvite = (invite: DuelInvite) => {
+    if (activeInviteId || getGameRuntimeState().isMatchMode) {
+      if (activeInviteId !== invite.inviteId) {
+        duelSocketClient.respondInvite(invite.inviteId, false);
+      }
+      return;
+    }
+
+    activeInviteId = invite.inviteId;
+
+    const challengeReq: ChallengeRequest = {
+      challengeId: invite.inviteId,
+      fromUid: invite.fromUid,
+      fromUsername: invite.fromName,
+      targetUid: invite.targetUid,
+      targetUsername: UserManager.getUsername() || '',
+      difficulty: invite.difficulty,
+      durationSec: invite.timeLimitSec,
+      variant: selectedArenaVariant,
+      status: 'pending'
+    };
+
+    UIManager.renderIncomingChallengePopup(
+      challengeReq,
+      () => {
+        duelSocketClient.respondInvite(invite.inviteId, true);
+        activeInviteId = null;
+      },
+      () => {
+        duelSocketClient.respondInvite(invite.inviteId, false);
+        activeInviteId = null;
+      }
+    );
+  };
+
+  colyseusInviteUnsubs.push(
+    duelSocketClient.onInviteReceived((invite) => handleShowInvite(invite))
+  );
+
+  colyseusInviteUnsubs.push(
+    duelSocketClient.onInviteSent((invite) => {
+      pendingOutgoingMap.set(invite.targetUid, invite.inviteId);
+      renderFilteredLobbyPlayers();
+    })
+  );
+
+  colyseusInviteUnsubs.push(
+    duelSocketClient.onPendingInvites((invites) => {
+      if (invites.length > 0 && !activeInviteId && !getGameRuntimeState().isMatchMode) {
+        handleShowInvite(invites[0]);
+      }
+    })
+  );
+
+  colyseusInviteUnsubs.push(
+    duelSocketClient.onInviteAccepted(async (readyData) => {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem('duel_active_ready_data', JSON.stringify(readyData));
+      }
+      const allModals = [
+        'auth-modal',
+        'avatar-gallery-modal',
+        'username-modal',
+        'view-profile',
+        'view-inbox',
+        'view-saved-games',
+        'view-leaderboard',
+        'view-shop',
+        'view-achievements',
+        'match-search-modal',
+        'multiplayer-hub-modal',
+        'match-result-modal',
+        'academy-modal',
+        'onboarding-modal',
+        'postcard-modal',
+        'clan-modal',
+        'league-modal',
+        'abilities-modal',
+        'level-prep-modal',
+        'streak-modal'
+      ];
+      allModals.forEach(mId => UIManager.toggleModal(mId, false));
+      document.getElementById('challenge-popup')?.remove();
+      cleanupArenaLobby();
+
+      startColyseusDuelMatch(readyData);
+      const room = await duelSocketClient.joinDuelRoom(readyData.roomId, UserManager.getUsername() || undefined);
+      if (room) {
+        duelSocketClient.sendDuelReady();
+      } else {
+        UIManager.showToast(t('toast_challenge_failed') || 'Düello odasına katılanamadı', 'error');
+        cancelColyseusDuel();
+      }
+    })
+  );
+
+  colyseusInviteUnsubs.push(
+    duelSocketClient.onInviteCancelled((payload) => {
+      if (activeInviteId === payload.inviteId) {
+        document.getElementById('challenge-popup')?.remove();
+        activeInviteId = null;
+        UIManager.showToast(t('toast_challenge_cancelled') || "Davet iptal edildi", "info");
+      }
+      let deletedAny = false;
+      pendingOutgoingMap.forEach((v, k) => {
+        if (v === payload.inviteId || v.includes(payload.inviteId)) {
+          pendingOutgoingMap.delete(k);
+          deletedAny = true;
+        }
+      });
+      if (!deletedAny && pendingOutgoingMap.size > 0) {
+        pendingOutgoingMap.clear();
+      }
+      renderFilteredLobbyPlayers();
+    })
+  );
+
+  colyseusInviteUnsubs.push(
+    duelSocketClient.onInviteDeclined((payload) => {
+      if (activeInviteId === payload.inviteId) {
+        document.getElementById('challenge-popup')?.remove();
+        activeInviteId = null;
+      }
+      if (payload.byUid) pendingOutgoingMap.delete(payload.byUid);
+      if (payload.byName) pendingOutgoingMap.delete(payload.byName);
+      let deletedAny = false;
+      pendingOutgoingMap.forEach((v, k) => {
+        if (v === payload.inviteId || v.includes(payload.inviteId)) {
+          pendingOutgoingMap.delete(k);
+          deletedAny = true;
+        }
+      });
+      if (!deletedAny && pendingOutgoingMap.size > 0 && !payload.byUid && !payload.byName) {
+        pendingOutgoingMap.clear();
+      }
+      renderFilteredLobbyPlayers();
+      UIManager.showToast(t('toast_challenge_declined') || `${payload.byName || 'Rakip'} daveti reddetti`, "info");
+    })
+  );
+
+  colyseusInviteUnsubs.push(
+    duelSocketClient.onInviteExpired((payload) => {
+      if (activeInviteId === payload.inviteId) {
+        document.getElementById('challenge-popup')?.remove();
+        activeInviteId = null;
+      }
+      let deletedAny = false;
+      pendingOutgoingMap.forEach((v, k) => {
+        if (v === payload.inviteId || v.includes(payload.inviteId)) {
+          pendingOutgoingMap.delete(k);
+          deletedAny = true;
+        }
+      });
+      if (!deletedAny && pendingOutgoingMap.size > 0) {
+        pendingOutgoingMap.clear();
+      }
+      renderFilteredLobbyPlayers();
+      UIManager.showToast(t('toast_invite_expired') || "Davet süresi doldu", "info");
+    })
+  );
+
+  colyseusInviteUnsubs.push(
+    duelSocketClient.onInviteError((payload) => {
+      document.getElementById('challenge-popup')?.remove();
+      activeInviteId = null;
+      pendingOutgoingMap.clear();
+      renderFilteredLobbyPlayers();
+      UIManager.showToast(payload.message || "Davet hatası", "error");
+    })
+  );
+
+  onDuelInviteTap((_inviteId) => {
+    UIManager.toggleModal('match-search-modal', true);
+    duelSocketClient.getOnlineUsers();
+  });
+}
+
 export function initArenaController(callbacks: {
   onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void;
   onBotMatchProgress: (botProgress: number, enemyName: string) => Promise<void>;
   getRuleDescription: (variant: SudokuVariant) => string;
 }): void {
   const { onStartMatchGame, onBotMatchProgress, getRuleDescription } = callbacks;
+  setupColyseusInviteListeners();
 
   (['classic', 'irregular', 'killer', 'wordoku', 'samurai'] as SudokuVariant[]).forEach(v => {
     document.getElementById(`arena-variant-${v}`)?.addEventListener('click', () => {

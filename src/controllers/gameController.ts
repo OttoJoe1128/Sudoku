@@ -40,6 +40,7 @@ import {
   getMatchTimeRemaining,
   setMatchTimeRemaining
 } from './game/gameTimer';
+import { duelSocketClient, DuelMatchReady } from '../services/duelSocketClient';
 
 export { pauseGameTimer };
 
@@ -108,11 +109,240 @@ function pushNoteUndoStep(snapshots: { r: number; c: number; prevNotes: number[]
 
 const settledMatchIds = new Set<string>();
 let isMatchMode = false;
+let isColyseusDuel = false;
+let colyseusUnsubscribers: Array<() => void> = [];
 let activeMatch: MatchState | null = null;
 let matchUserFilled = 0;
 let matchEnemyFilled = 0;
 let matchTotalEmpty = 30;
 let matchTimeRemaining = 180;
+
+export function isColyseusDuelActive(): boolean {
+  return isColyseusDuel;
+}
+
+export function cancelColyseusDuel(): void {
+  stopTimer();
+  if (typeof sessionStorage !== 'undefined') {
+    sessionStorage.removeItem('duel_active_ready_data');
+  }
+  isColyseusDuel = false;
+  isMatchMode = false;
+  duelSocketClient.setLobbyStatus('online');
+  renderDuelOverlay('none');
+  clearColyseusListeners();
+  UIManager.hideMatchHeader();
+  UIManager.navigate('menu');
+}
+
+function clearColyseusListeners(): void {
+  colyseusUnsubscribers.forEach(unsub => unsub());
+  colyseusUnsubscribers = [];
+}
+
+function renderDuelOverlay(type: 'none' | 'waiting' | 'countdown' | 'disconnect', text?: string): void {
+  let overlay = document.getElementById('duel-status-overlay');
+  if (type === 'none') {
+    if (overlay) overlay.remove();
+    return;
+  }
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'duel-status-overlay';
+    const boardBox = document.getElementById('sudoku-grid')?.parentElement || document.getElementById('game-view');
+    if (boardBox) {
+      boardBox.style.position = 'relative';
+      boardBox.appendChild(overlay);
+    }
+  }
+
+  if (type === 'waiting') {
+    overlay.className = "absolute inset-0 z-30 bg-black/75 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center text-white p-4";
+    overlay.innerHTML = `
+      <div class="w-9 h-9 border-3 border-[var(--accent-gold)] border-t-transparent rounded-full animate-spin mb-3"></div>
+      <p class="text-sm font-black text-[var(--accent-gold-bright)]">${text || 'Rakip bekleniyor...'}</p>
+    `;
+  } else if (type === 'countdown') {
+    overlay.className = "absolute inset-0 z-30 bg-black/70 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center text-white p-4";
+    overlay.innerHTML = `
+      <p class="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-2">Düello Başlıyor</p>
+      <span class="text-7xl font-black text-[var(--accent-gold-bright)] animate-ping">${text || '3'}</span>
+    `;
+  } else if (type === 'disconnect') {
+    overlay.className = "absolute top-3 left-1/2 -translate-x-1/2 z-40 bg-rose-950/95 border border-rose-500/60 text-rose-200 px-4 py-2 rounded-2xl text-xs font-bold shadow-2xl flex items-center gap-2 animate-pulse";
+    overlay.innerHTML = `
+      <span class="text-rose-400">⚠️</span>
+      <span>${text || 'Rakip bağlantısı koptu, 30 sn bekleniyor...'}</span>
+    `;
+  }
+}
+
+export function startColyseusDuelMatch(readyData: DuelMatchReady): void {
+  clearColyseusListeners();
+  isColyseusDuel = true;
+
+  const myUid = auth.currentUser ? auth.currentUser.uid : '';
+  const opponent = readyData.players.find(p => p.uid !== myUid);
+  const opponentName = opponent ? opponent.displayName : 'Rakip';
+
+  const emptyPuzzle = Array.from({ length: 9 }, () => new Array(9).fill(0));
+  const dummyMatchData: MatchState = {
+    matchId: readyData.matchId,
+    difficulty: readyData.difficulty,
+    durationSec: readyData.timeLimitSec,
+    variant: 'classic',
+    puzzle: emptyPuzzle,
+    solution: emptyPuzzle,
+    status: 'in_progress',
+    player1: { uid: myUid, username: UserManager.getUsername() || 'Oyuncu', progress: 0, errors: 0 },
+    player2: { uid: opponent?.uid || 'opp', username: opponentName, progress: 0, errors: 0 }
+  };
+
+  startGame(1, readyData.difficulty, dummyMatchData, undefined, 'classic', false, readyData.timeLimitSec);
+  isColyseusDuel = true;
+
+  renderDuelOverlay('waiting', 'Rakip bekleniyor...');
+
+  colyseusUnsubscribers.push(
+    duelSocketClient.onBoardSync(({ board, initialPuzzle }) => {
+      userBoard = board.map(r => [...r]);
+      initialBoard = initialPuzzle.map(r => [...r]);
+
+      let emptyCount = 0;
+      initialBoard.forEach(row => {
+        row.forEach(val => {
+          if (val === 0) emptyCount++;
+        });
+      });
+      matchTotalEmpty = emptyCount || 30;
+
+      if (activeRefreshFn) activeRefreshFn();
+    })
+  );
+
+  colyseusUnsubscribers.push(
+    duelSocketClient.onDuelStateChange((snapshot) => {
+      if (!isColyseusDuel) return;
+      timeElapsed = Math.max(0, Math.floor(snapshot.elapsedMs / 1000));
+
+      if (snapshot.phase === 'WAITING_READY') {
+        renderDuelOverlay('waiting', 'Rakip bekleniyor...');
+      } else if (snapshot.phase === 'COUNTDOWN') {
+        renderDuelOverlay('countdown', String(snapshot.countdownSec ?? 3));
+      } else if (snapshot.phase === 'PLAYING') {
+        const oppPlayer = Array.from(snapshot.players.values()).find(p => p.uid !== myUid);
+        if (oppPlayer && oppPlayer.connected === false) {
+          renderDuelOverlay('disconnect', 'Rakip bağlantısı koptu, 30 sn bekleniyor...');
+        } else {
+          renderDuelOverlay('none');
+        }
+      }
+
+      const timerEl = document.getElementById('game-timer');
+      if (timerEl) {
+        const totalMs = snapshot.isUntimed ? snapshot.elapsedMs : snapshot.remainingMs;
+        const totalSec = Math.max(0, Math.floor(totalMs / 1000));
+        const m = Math.floor(totalSec / 60).toString().padStart(2, '0');
+        const s = (totalSec % 60).toString().padStart(2, '0');
+        timerEl.innerText = snapshot.isUntimed ? `${m}:${s}` : `⏱️ ${m}:${s}`;
+      }
+
+      const oppPlayer = Array.from(snapshot.players.values()).find(p => p.uid !== myUid);
+      if (oppPlayer) {
+        matchEnemyFilled = Math.round((oppPlayer.progressPercent / 100) * matchTotalEmpty);
+        UIManager.renderMatchProgress(matchUserFilled, matchEnemyFilled, oppPlayer.displayName || opponentName, matchTotalEmpty);
+      }
+    })
+  );
+
+  colyseusUnsubscribers.push(
+    duelSocketClient.onDuelStarted(() => {
+      renderDuelOverlay('none');
+    })
+  );
+
+  colyseusUnsubscribers.push(
+    duelSocketClient.onCellResult((payload) => {
+      if (!isColyseusDuel) return;
+      const { row, col, value, correct, remainingLives, progressPercent } = payload;
+
+      if (correct) {
+        userBoard[row][col] = value;
+        SoundManager.playNumber();
+
+        const isRowComplete = userBoard[row].every(v => v !== 0);
+        const isColComplete = userBoard.every(r => r[col] !== 0);
+        const boxR = Math.floor(row / 3) * 3;
+        const boxC = Math.floor(col / 3) * 3;
+        let isBoxComplete = true;
+        for (let i = 0; i < 3; i++) {
+          for (let j = 0; j < 3; j++) {
+            if (userBoard[boxR + i][boxC + j] === 0) {
+              isBoxComplete = false;
+              break;
+            }
+          }
+        }
+        if (isRowComplete || isColComplete || isBoxComplete) {
+          SoundManager.playBlockComplete();
+        }
+
+        if (typeof progressPercent === 'number') {
+          matchUserFilled = Math.round((progressPercent / 100) * matchTotalEmpty);
+          UIManager.renderMatchProgress(matchUserFilled, matchEnemyFilled, opponentName, matchTotalEmpty);
+        }
+
+        if (activeRefreshFn) activeRefreshFn();
+      } else {
+        UIManager.triggerBoardShakeAndCrack();
+        const lives = typeof remainingLives === 'number' ? remainingLives : 3;
+        errors = Math.max(0, 3 - lives);
+
+        const errorEl = document.getElementById('game-errors');
+        if (errorEl) {
+          errorEl.innerText = `Hak: ${lives}/3`;
+        }
+
+        if (activeRefreshFn) activeRefreshFn();
+      }
+    })
+  );
+
+  colyseusUnsubscribers.push(
+    duelSocketClient.onDuelFinished((payload) => {
+      renderDuelOverlay('none');
+      UIManager.hideMatchHeader();
+      stopTimer();
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.removeItem('duel_active_ready_data');
+      }
+
+      const isWin = payload.winnerUid === myUid;
+      const isDraw = payload.winnerUid === 'DRAW' || !payload.winnerUid;
+      const opp = payload.players.find(p => p.uid !== myUid);
+      const finalOpponentName = opp ? opp.displayName : opponentName;
+
+      duelSocketClient.leaveDuel();
+      isColyseusDuel = false;
+      isMatchMode = false;
+      duelSocketClient.setLobbyStatus('online');
+      clearColyseusListeners();
+
+      if (isDraw) {
+        UIManager.showToast(t('toast_tie_time') || 'Berabere!', 'info');
+        UIManager.navigate('menu');
+      } else if (isWin) {
+        const reward = 50;
+        UserManager.updateProgress(UserManager.getCurrentLevel(), UserManager.getGold() + reward);
+        if (onUpdateGoldDisplayCallback) onUpdateGoldDisplayCallback();
+        showMatchResult(true, reward, finalOpponentName);
+      } else {
+        if (onUpdateGoldDisplayCallback) onUpdateGoldDisplayCallback();
+        showMatchResult(false, 0, finalOpponentName);
+      }
+    })
+  );
+}
 
 let onUpdateGoldDisplayCallback: (() => void) | null = null;
 let onReturnToMapCallback: ((variant: SudokuVariant, unlockedLevel?: number) => void) | null = null;
@@ -552,6 +782,49 @@ export async function handleExitGameRequest(): Promise<boolean> {
   noteUndoStack = [];
   UIManager.hideSmartHintBanner();
 
+  if (isColyseusDuel) {
+    return new Promise((resolve) => {
+      UIManager.toggleModal('duel-exit-modal', true);
+
+      const confirmBtn = document.getElementById('btn-confirm-duel-exit');
+      const cancelBtn = document.getElementById('btn-cancel-duel-exit');
+
+      const cleanup = () => {
+        UIManager.toggleModal('duel-exit-modal', false);
+        confirmBtn?.removeEventListener('click', onConfirm);
+        cancelBtn?.removeEventListener('click', onCancel);
+      };
+
+      const onConfirm = () => {
+        cleanup();
+        if (typeof sessionStorage !== 'undefined') {
+          sessionStorage.removeItem('duel_active_ready_data');
+        }
+        duelSocketClient.forfeitDuel();
+        duelSocketClient.leaveDuel();
+        isColyseusDuel = false;
+        isMatchMode = false;
+        duelSocketClient.setLobbyStatus('online');
+        renderDuelOverlay('none');
+        clearColyseusListeners();
+        UIManager.hideMatchHeader();
+        stopTimer();
+        UIManager.hideSamuraiSpace();
+        UIManager.navigate('menu');
+        UIManager.showToast(t('toast_forfeit_duel'), "error");
+        resolve(true);
+      };
+
+      const onCancel = () => {
+        cleanup();
+        resolve(false);
+      };
+
+      confirmBtn?.addEventListener('click', onConfirm, { once: true });
+      cancelBtn?.addEventListener('click', onCancel, { once: true });
+    });
+  }
+
   if (isMatchMode && activeMatch && activeMatch.durationSec === 0) {
     persistCurrentGame();
     isMatchMode = false;
@@ -697,6 +970,11 @@ export function startGame(
     if ((matchData.matchId && settledMatchIds.has(matchData.matchId)) || matchData.status === 'completed') {
       return;
     }
+  }
+
+  if (!isColyseusDuel) {
+    clearColyseusListeners();
+    renderDuelOverlay('none');
   }
 
   UIManager.setDynamicBackground('board', variant);
@@ -954,7 +1232,7 @@ export function startGame(
     const enemyName = getMatchEnemyName(activeMatch);
     UIManager.renderMatchProgress(0, 0, enemyName, matchTotalEmpty);
 
-    if (!activeMatch.player2?.isBot) {
+    if (!isColyseusDuel && !activeMatch.player2?.isBot) {
       const isP1 = activeMatch.player1.uid === (auth.currentUser ? auth.currentUser.uid : '');
       const myUid = isP1 ? activeMatch.player1.uid : (activeMatch.player2?.uid || '');
 
@@ -1027,12 +1305,20 @@ export function startGame(
   const updateErrorUI = () => {
     const errorEl = document.getElementById('game-errors');
     const maxMistakes = activeBoardMechanics ? activeBoardMechanics.profile.maxMistakes : 3;
-    if (errorEl) errorEl.innerText = t('game_errors_dynamic', { count: errors, max: maxMistakes });
+    if (errorEl) {
+      if (isColyseusDuel) {
+        errorEl.innerText = `Hak: 3/3`;
+      } else {
+        errorEl.innerText = t('game_errors_dynamic', { count: errors, max: maxMistakes });
+      }
+    }
   };
   updateErrorUI();
 
   UIManager.navigate('game');
-  startTimer(currentTimeLimitSec);
+  if (!isColyseusDuel) {
+    startTimer(currentTimeLimitSec);
+  }
 
   const refresh = () => {
     if (currentVariant === 'samurai' && samuraiBoards.length === 5) {
@@ -1175,6 +1461,13 @@ export function startGame(
         }
         persistCurrentGame();
         refresh();
+      }
+      return;
+    }
+
+    if (isColyseusDuel) {
+      if (num >= 1 && num <= 9) {
+        duelSocketClient.submitDuelCell(r, c, num);
       }
       return;
     }

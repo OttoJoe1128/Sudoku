@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "725064430422",
+    "project_id": "sudokumap",
+    "storage_bucket": "sudokumap.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:725064430422:android:9bd61d412f68f2dea4dcf7",
+        "android_client_info": {
+          "package_name": "com.ottojoe.sudokumap"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCgaE-Fmx_t5vrmV4v1ZnBgvcPGXRiscDI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
