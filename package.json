@@ -1,6 +1,6 @@
 {
   "name": "sudoku-map",
-  "version": "1.0.3",
+  "version": "1.0.8",
   "type": "module",
   "scripts": {
     "dev": "vite",

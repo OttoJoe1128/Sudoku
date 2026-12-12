@@ -317,6 +317,7 @@ export const en: Record<string, string> = {
   badge_already_claimed: 'Reward already claimed.',
   shop_item_not_found: 'Item not found.',
   match_result_loss_sub: '{enemy} finished the puzzle before you.',
+  match_result_draw_sub: 'The match with {enemy} ended in a draw.',
   btn_view_all: 'View All ➔',
 
   // Faz 2.4 Interactive Onboarding Keys

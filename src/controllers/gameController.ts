@@ -728,7 +728,7 @@ const showMatchResult = (isWin: boolean | 'draw', rewardGold: number, enemyName:
   }
   if (subtitleEl) {
     subtitleEl.innerText = isWin === 'draw'
-      ? `${enemyName} ile maç berabere sonuçlandı.`
+      ? t('match_result_draw_sub', { enemy: enemyName })
       : (isWin ? `${enemyName} ${t('match_result_sub')}` : t('match_result_loss_sub', { enemy: enemyName }));
   }
   if (timeEl) timeEl.innerText = `${minutes}:${seconds}`;
@@ -770,7 +770,6 @@ const handleMatchTimeExpired = async () => {
       await UserManager.recordDuelResult(false);
       showMatchResult(false, 0, enemyName);
     } else {
-      await UserManager.recordDuelResult(false);
       if (onUpdateGoldDisplayCallback) onUpdateGoldDisplayCallback();
       showMatchResult('draw', 0, enemyName);
     }

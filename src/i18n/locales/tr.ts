@@ -317,6 +317,7 @@ export const tr: Record<string, string> = {
   badge_already_claimed: 'Bu rozetin ödülü zaten alındı.',
   shop_item_not_found: 'Ürün bulunamadı.',
   match_result_loss_sub: '{enemy} maçı sizden önce tamamladı.',
+  match_result_draw_sub: '{enemy} ile maç berabere sonuçlandı.',
   btn_view_all: 'Tümünü Gör ➔',
 
   // Faz 2.4 İnteraktif Rehber (Onboarding) Anahtarları
