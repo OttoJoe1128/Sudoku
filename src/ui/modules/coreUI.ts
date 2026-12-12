@@ -460,7 +460,7 @@ export const coreUI = {
 
       const modal = document.createElement('div');
       modal.id = 'notify-permission-modal';
-      modal.className = 'absolute inset-0 spatial-modal-backdrop flex flex-col items-center justify-center z-[100] p-4 transition-opacity duration-300';
+      modal.className = 'fixed inset-0 spatial-modal-backdrop flex flex-col items-center justify-center z-[10000] p-4 transition-opacity duration-300 pointer-events-auto';
 
       const isEn = getLang() === 'en';
       const title = isEn ? 'Live Duel Notifications' : 'Canlı Düello Bildirimleri';
@@ -487,7 +487,7 @@ export const coreUI = {
         </div>
       `;
 
-      document.getElementById('container')?.appendChild(modal);
+      document.body.appendChild(modal);
 
       requestAnimationFrame(() => {
         modal.classList.add('opacity-100');

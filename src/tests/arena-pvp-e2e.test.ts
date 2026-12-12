@@ -363,6 +363,23 @@ describe('FAZ 34 — Gerçek 2 Oyunculu Arena PvP E2E Test Paketi', () => {
     expect(popup?.classList.contains('z-[130]')).toBe(true);
   });
 
+  it('8B. FAZ 47: Arena Açıkken Bildirim İzni Modalı Z-Index (z-[10000]) ve DOM Katman Doğrulaması', async () => {
+    UIManager.toggleModal('match-search-modal', true);
+    const arenaModal = document.getElementById('match-search-modal');
+    expect(arenaModal).not.toBeNull();
+    expect(arenaModal?.classList.contains('hidden')).toBe(false);
+
+    const promptPromise = UIManager.promptNotificationPermission('duel');
+    const notifyModal = document.getElementById('notify-permission-modal');
+
+    expect(notifyModal).not.toBeNull();
+    expect(notifyModal?.parentElement).toBe(document.body);
+    expect(notifyModal?.classList.contains('z-[10000]')).toBe(true);
+
+    document.getElementById('btn-notify-cancel')?.click();
+    await promptPromise;
+  });
+
   it('9. FAZ 47: Aktif PvP Maçında Gelen Davet Popup Açılmamalı ve Maç Kesilmemeli', () => {
     startGame(1, 'basit', mockMatchData, 'classic');
     expect(getGameRuntimeState().isMatchMode).toBe(true);
