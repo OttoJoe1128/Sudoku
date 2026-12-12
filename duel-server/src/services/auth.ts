@@ -16,6 +16,16 @@ export interface AuthOptions {
 export async function verifyClientAuth(options: AuthOptions): Promise<VerifiedUser> {
   const token = options?.token?.trim();
 
+  if (process.env.NODE_ENV === "test" && process.env.ALLOW_TEST_AUTH === "1" && token?.startsWith("test_uid:")) {
+    const parts = token.split(":");
+    const uid = parts[1] || "test_user";
+    const displayName = parts[2] || options?.displayName?.trim() || `TestUser_${uid}`;
+    return {
+      uid,
+      displayName,
+    };
+  }
+
   if (isFirebaseReady()) {
     if (!token) {
       throw new ServerError(401, "Firebase auth token gerekli.");

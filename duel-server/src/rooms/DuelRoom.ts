@@ -94,6 +94,19 @@ export class DuelRoom extends Room<{ state: DuelState }> {
       this.checkBothReady();
     });
 
+    this.onMessage("REQUEST_SYNC", (client) => {
+      const user = client.auth as VerifiedUser | undefined;
+      if (!user) return;
+      const board = this.playerBoards.get(user.uid);
+      if (board) {
+        client.send("BOARD_SYNC", {
+          board,
+          initialPuzzle: this.initialPuzzle,
+          serverNowMs: Date.now(),
+        });
+      }
+    });
+
     this.onMessage(
       "SUBMIT_CELL",
       (client, payload: { row?: number; col?: number; value?: number }) => {

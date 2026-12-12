@@ -122,6 +122,7 @@ export function isColyseusDuelActive(): boolean {
 }
 
 export function cancelColyseusDuel(): void {
+  duelSocketClient.leaveDuel();
   stopTimer();
   if (typeof sessionStorage !== 'undefined') {
     sessionStorage.removeItem('duel_active_ready_data');
@@ -817,6 +818,7 @@ export async function handleExitGameRequest(): Promise<boolean> {
 
       const onCancel = () => {
         cleanup();
+        UIManager.setDynamicBackground('board', currentVariant);
         resolve(false);
       };
 

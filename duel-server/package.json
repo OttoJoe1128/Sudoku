@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
+    "test": "npm run build && NODE_ENV=test ALLOW_TEST_AUTH=1 node test/e2e-duel.mjs",
     "start": "node dist/index.js"
   },
   "dependencies": {
