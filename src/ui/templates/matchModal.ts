@@ -214,9 +214,14 @@ export const matchModalTemplate = `
             </div>
         </div>
 
-        <button id="btn-close-match-result" class="w-full min-h-[48px] btn-3d-gold font-black py-3.5 rounded-2xl active:scale-95 transition-all text-sm relative z-10 cursor-pointer flex items-center justify-center">
-            <span data-i18n="btn_back_main_menu">Ana Menüye Dön ➔</span>
-        </button>
+        <div class="flex flex-col gap-2.5 w-full relative z-10">
+            <button id="btn-return-arena" class="w-full min-h-[48px] btn-3d-gold font-black py-3.5 rounded-2xl active:scale-95 transition-all text-sm cursor-pointer flex items-center justify-center">
+                <span data-i18n="btn_return_arena">Düello Arenasına Dön ⚔️</span>
+            </button>
+            <button id="btn-close-match-result" class="w-full min-h-[48px] spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-primary)] font-bold py-3 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer flex items-center justify-center">
+                <span data-i18n="btn_back_main_menu">Ana Menüye Dön</span>
+            </button>
+        </div>
     </div>
 </div>
 `;

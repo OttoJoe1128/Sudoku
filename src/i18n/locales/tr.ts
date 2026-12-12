@@ -232,7 +232,8 @@ export const tr: Record<string, string> = {
   match_result_win: 'DÜELLO ZAFERİ!',
   match_result_loss: 'MAĞLUBİYET',
   match_result_sub: 'Rakibinizi geride bırakarak maçı kazandınız!',
-  btn_back_main_menu: 'Ana Menüye Dön ➔',
+  btn_return_arena: 'Düello Arenasına Dön',
+  btn_back_main_menu: 'Ana Menüye Dön',
 
   // Faz 2.2 Yeni Eklenen Çift Dilli i18n Anahtarları
   cell_completed_toast: 'Bu hücre tamamlanmıştır, değiştirilemez.',

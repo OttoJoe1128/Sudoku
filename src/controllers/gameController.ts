@@ -179,6 +179,7 @@ function renderDuelOverlay(type: 'none' | 'waiting' | 'countdown' | 'disconnect'
 }
 
 export function startColyseusDuelMatch(readyData: DuelMatchReady): void {
+  UIManager.closeAllModals();
   clearColyseusListeners();
   isColyseusDuel = true;
 
@@ -968,6 +969,7 @@ export function startGame(
   customTimeLimitSec: number = 0,
   equippedAbilities: AbilityId[] = []
 ) {
+  UIManager.closeAllModals();
   if (matchData) {
     if ((matchData.matchId && settledMatchIds.has(matchData.matchId)) || matchData.status === 'completed') {
       return;
@@ -2120,9 +2122,41 @@ export function initGameController(callbacks?: {
     handleExitGameRequest();
   });
 
+  const resetDuelStateAndReturnLobby = () => {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.removeItem('duel_active_ready_data');
+    }
+    if (isColyseusDuel) {
+      duelSocketClient.leaveDuel();
+      isColyseusDuel = false;
+    }
+    isMatchMode = false;
+    MatchEngine.clearActiveMatch();
+    stopTimer();
+    UIManager.hideMatchHeader();
+    UIManager.hideSamuraiSpace();
+    clearColyseusListeners();
+    renderDuelOverlay('none');
+    duelSocketClient.setLobbyStatus('online');
+    UserManager.setPresence('available');
+    UIManager.navigate('menu');
+  };
+
+  document.getElementById('btn-return-arena')?.addEventListener('click', () => {
+    UIManager.toggleModal('match-result-modal', false);
+    resetDuelStateAndReturnLobby();
+    UIManager.toggleModal('match-search-modal', true);
+    const btnOpenMatch = document.getElementById('btn-open-match');
+    if (btnOpenMatch) {
+      btnOpenMatch.click();
+    } else {
+      duelSocketClient.getOnlineUsers();
+    }
+  });
+
   document.getElementById('btn-close-match-result')?.addEventListener('click', () => {
     UIManager.toggleModal('match-result-modal', false);
-    UIManager.navigate('menu');
+    resetDuelStateAndReturnLobby();
   });
 
   document.getElementById('btn-apply-smart-hint')?.addEventListener('click', async () => {

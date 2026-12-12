@@ -232,7 +232,8 @@ export const en: Record<string, string> = {
   match_result_win: 'DUEL VICTORY!',
   match_result_loss: 'DEFEAT',
   match_result_sub: 'You outpaced your rival and won!',
-  btn_back_main_menu: 'Back to Main Menu ➔',
+  btn_return_arena: 'Return to Duel Arena',
+  btn_back_main_menu: 'Back to Main Menu',
 
   // Faz 2.2 New Bilingual i18n Keys
   cell_completed_toast: 'This cell is completed and locked.',

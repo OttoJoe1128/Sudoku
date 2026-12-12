@@ -112,7 +112,7 @@ export function startBotMatch(
   onBotMatchProgress: (botProgress: number, enemyName: string) => Promise<void>
 ) {
   cleanupArenaLobby();
-  UIManager.toggleModal('match-search-modal', false);
+  UIManager.closeAllModals();
 
   const currentUsername = UserManager.getUsername() || 'Oyuncu';
   const currentUid = auth.currentUser ? auth.currentUser.uid : `user_${Date.now()}`;
@@ -166,7 +166,7 @@ export function startSimulatedMatch(
   onBotMatchProgress: (botProgress: number, enemyName: string) => Promise<void>
 ) {
   cleanupArenaLobby();
-  UIManager.toggleModal('match-search-modal', false);
+  UIManager.closeAllModals();
 
   const currentUsername = UserManager.getUsername() || 'Oyuncu';
   const currentUid = auth.currentUser ? auth.currentUser.uid : `user_${Date.now()}`;
@@ -653,30 +653,7 @@ export function setupColyseusInviteListeners(): void {
       if (typeof sessionStorage !== 'undefined') {
         sessionStorage.setItem('duel_active_ready_data', JSON.stringify(readyData));
       }
-      const allModals = [
-        'auth-modal',
-        'avatar-gallery-modal',
-        'username-modal',
-        'view-profile',
-        'view-inbox',
-        'view-saved-games',
-        'view-leaderboard',
-        'view-shop',
-        'view-achievements',
-        'match-search-modal',
-        'multiplayer-hub-modal',
-        'match-result-modal',
-        'academy-modal',
-        'onboarding-modal',
-        'postcard-modal',
-        'clan-modal',
-        'league-modal',
-        'abilities-modal',
-        'level-prep-modal',
-        'streak-modal'
-      ];
-      allModals.forEach(mId => UIManager.toggleModal(mId, false));
-      document.getElementById('challenge-popup')?.remove();
+      UIManager.closeAllModals();
       cleanupArenaLobby();
 
       startColyseusDuelMatch(readyData);

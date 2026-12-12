@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core';
+import { PushNotifications } from '@capacitor/push-notifications';
 import { menuTemplate } from '../templates/menu';
 import { mapTemplate } from '../templates/map';
 import { customModeTemplate } from '../templates/custom';
@@ -454,6 +456,33 @@ export const coreUI = {
       return true;
     }
 
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const permStatus = await PushNotifications.checkPermissions();
+        if (permStatus.receive === 'granted') {
+          UserManager.saveNotificationsEnabled(true);
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem('sudoku_notify_prompted', '1');
+          }
+          return true;
+        }
+      } catch (e) {
+        console.warn('Native checkPermissions error:', e);
+      }
+    } else {
+      if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+        UserManager.saveNotificationsEnabled(true);
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('sudoku_notify_prompted', '1');
+        }
+        return true;
+      }
+    }
+
+    if (reason === 'startup' && typeof localStorage !== 'undefined' && localStorage.getItem('sudoku_notify_prompted') === '1') {
+      return false;
+    }
+
     return new Promise((resolve) => {
       const existing = document.getElementById('notify-permission-modal');
       if (existing) existing.remove();
@@ -503,12 +532,33 @@ export const coreUI = {
 
       document.getElementById('btn-notify-allow')?.addEventListener('click', async () => {
         cleanup();
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('sudoku_notify_prompted', '1');
+        }
+        if (Capacitor.isNativePlatform()) {
+          try {
+            const reqStatus = await PushNotifications.requestPermissions();
+            if (reqStatus.receive === 'granted') {
+              await PushNotifications.register();
+              UserManager.saveNotificationsEnabled(true);
+              const msg = isEn ? 'Notifications enabled!' : 'Bildirimler açıldı!';
+              coreUI.showToast(msg, 'success');
+              resolve(true);
+              return;
+            }
+          } catch (e) {
+            console.warn('Native requestPermissions error:', e);
+          }
+          UserManager.saveNotificationsEnabled(false);
+          resolve(false);
+          return;
+        }
+
         try {
           if (typeof window !== 'undefined' && 'Notification' in window) {
             const permission = await Notification.requestPermission();
             if (permission === 'granted') {
               UserManager.saveNotificationsEnabled(true);
-              localStorage.setItem('sudoku_notify_prompted', '1');
               const msg = isEn ? 'Notifications enabled!' : 'Bildirimler açıldı!';
               coreUI.showToast(msg, 'success');
               resolve(true);
@@ -518,13 +568,16 @@ export const coreUI = {
         } catch {
           // ignore
         }
-        localStorage.setItem('sudoku_notify_prompted', '1');
+        UserManager.saveNotificationsEnabled(false);
         resolve(false);
       });
 
       document.getElementById('btn-notify-cancel')?.addEventListener('click', () => {
         cleanup();
-        localStorage.setItem('sudoku_notify_prompted', '1');
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('sudoku_notify_prompted', '1');
+        }
+        UserManager.saveNotificationsEnabled(false);
         resolve(false);
       });
     });

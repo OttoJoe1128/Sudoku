@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { duelSocketClient, DuelSnapshot } from '../services/duelSocketClient';
-import { startColyseusDuelMatch, isColyseusDuelActive, getGameRuntimeState, cancelColyseusDuel, handleExitGameRequest } from '../controllers/gameController';
+import { startColyseusDuelMatch, isColyseusDuelActive, getGameRuntimeState, cancelColyseusDuel, handleExitGameRequest, initGameController } from '../controllers/gameController';
 import { UIManager } from '../ui';
 import { setLang } from '../i18n/translations';
 
@@ -11,6 +11,7 @@ describe('Faz 4.4 — Colyseus Düello Akışı, 3 Hak Kuralı ve Tekil Davet Un
     setLang('tr');
     document.body.innerHTML = '<div id="app"></div>';
     UIManager.mountUI();
+    initGameController();
   });
 
   it('1. Tekil Davet Yönetimi: Aktif davet kilitli olmalı ve aynı anda birden fazla davet popup\'ı basılmamalı', () => {
@@ -238,5 +239,42 @@ describe('Faz 4.4 — Colyseus Düello Akışı, 3 Hak Kuralı ve Tekil Davet Un
 
     const timerEl = document.getElementById('game-timer');
     expect(timerEl?.innerText).toBe('⏱️ 02:30');
+  });
+
+  it('9. Düello Başladığında Tüm Açık Modalların Kapanıp #game-view Ön Planda Açılması', () => {
+    UIManager.toggleModal('match-search-modal', true);
+    UIManager.toggleModal('view-inbox', true);
+    expect(document.getElementById('match-search-modal')?.classList.contains('hidden')).toBe(false);
+    expect(document.getElementById('view-inbox')?.classList.contains('hidden')).toBe(false);
+
+    const readyData = {
+      inviteId: 'inv_105',
+      matchId: 'match_colyseus_6',
+      roomId: 'room_colyseus_6',
+      difficulty: 'basit' as const,
+      timeLimitSec: 180 as const,
+      players: [
+        { uid: 'my_uid', displayName: 'Ben' },
+        { uid: 'opp_uid', displayName: 'Rakip' }
+      ]
+    };
+
+    startColyseusDuelMatch(readyData);
+
+    expect(document.getElementById('match-search-modal')?.classList.contains('hidden')).toBe(true);
+    expect(document.getElementById('view-inbox')?.classList.contains('hidden')).toBe(true);
+    expect(document.getElementById('game-view')?.classList.contains('hidden')).toBe(false);
+  });
+
+  it('10. Maç Sonu Modalında #btn-return-arena Tıklandığında Arena Ekranına Dönüş', () => {
+    UIManager.toggleModal('match-result-modal', true);
+    expect(document.getElementById('match-result-modal')?.classList.contains('hidden')).toBe(false);
+
+    const btnReturn = document.getElementById('btn-return-arena');
+    expect(btnReturn).not.toBeNull();
+    btnReturn?.click();
+
+    expect(document.getElementById('match-result-modal')?.classList.contains('hidden')).toBe(true);
+    expect(document.getElementById('match-search-modal')?.classList.contains('hidden')).toBe(false);
   });
 });

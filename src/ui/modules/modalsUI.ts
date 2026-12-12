@@ -54,6 +54,41 @@ export const modalsUI = {
     el.classList.toggle('flex', show);
   },
 
+  closeAllModals() {
+    if (typeof document === 'undefined') return;
+    const allModals = [
+      'auth-modal',
+      'avatar-gallery-modal',
+      'username-modal',
+      'view-profile',
+      'view-inbox',
+      'view-saved-games',
+      'view-leaderboard',
+      'view-shop',
+      'view-achievements',
+      'match-search-modal',
+      'multiplayer-hub-modal',
+      'match-result-modal',
+      'duel-exit-modal',
+      'past-level-exit-modal',
+      'academy-modal',
+      'onboarding-modal',
+      'postcard-modal',
+      'clan-modal',
+      'league-modal',
+      'abilities-modal',
+      'ability-detail-modal',
+      'level-prep-modal',
+      'streak-modal',
+      'crystal-repair-modal',
+      'crystal-vault-modal',
+      'second-chance-modal'
+    ];
+    allModals.forEach(mId => this.toggleModal(mId, false));
+    document.getElementById('challenge-popup')?.remove();
+    document.getElementById('notify-permission-modal')?.remove();
+  },
+
   renderProfileModal(stats: ProfileStats, badges: BadgeStatus[], isOwnProfile: boolean = true) {
     const nameEl = document.getElementById('profile-username');
     const editNameBtn = document.getElementById('btn-profile-edit-name');
