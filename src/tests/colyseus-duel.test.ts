@@ -277,4 +277,69 @@ describe('Faz 4.4 — Colyseus Düello Akışı, 3 Hak Kuralı ve Tekil Davet Un
     expect(document.getElementById('match-result-modal')?.classList.contains('hidden')).toBe(true);
     expect(document.getElementById('match-search-modal')?.classList.contains('hidden')).toBe(false);
   });
+
+  it('11. onDuelFinished tetiklendiğinde Zafer (win) ve Mağlubiyet (loss) senaryolarında #match-result-modal açılmalı ve hem #btn-return-arena hem #btn-close-match-result görünür olmalı', () => {
+    let duelFinishedCb: any = null;
+    vi.spyOn(duelSocketClient, 'onDuelFinished').mockImplementation((cb: any) => {
+      duelFinishedCb = cb;
+      return () => {};
+    });
+
+    const readyData = {
+      inviteId: 'inv_test_win_loss',
+      matchId: 'match_colyseus_win_loss',
+      roomId: 'room_colyseus_win_loss',
+      difficulty: 'basit' as const,
+      timeLimitSec: 180 as const,
+      players: [
+        { uid: 'my_uid', displayName: 'Ben' },
+        { uid: 'opp_uid', displayName: 'Rakip Player' }
+      ]
+    };
+
+    startColyseusDuelMatch(readyData);
+    expect(duelFinishedCb).not.toBeNull();
+
+    // 11A. Kazanan (win) senaryosu
+    duelFinishedCb({
+      winnerUid: 'my_uid',
+      players: [
+        { uid: 'my_uid', displayName: 'Ben' },
+        { uid: 'opp_uid', displayName: 'Rakip Player' }
+      ]
+    });
+
+    const modalWin = document.getElementById('match-result-modal');
+    const btnReturnWin = document.getElementById('btn-return-arena');
+    const btnCloseWin = document.getElementById('btn-close-match-result');
+
+    expect(modalWin?.classList.contains('hidden')).toBe(false);
+    expect(btnReturnWin).not.toBeNull();
+    expect(btnReturnWin?.classList.contains('hidden')).toBe(false);
+    expect(btnCloseWin).not.toBeNull();
+    expect(btnCloseWin?.classList.contains('hidden')).toBe(false);
+
+    // Reset modal state and test loss scenario
+    UIManager.toggleModal('match-result-modal', false);
+    startColyseusDuelMatch(readyData);
+
+    // 11B. Kaybeden (loss) senaryosu
+    duelFinishedCb({
+      winnerUid: 'opp_uid',
+      players: [
+        { uid: 'my_uid', displayName: 'Ben' },
+        { uid: 'opp_uid', displayName: 'Rakip Player' }
+      ]
+    });
+
+    const modalLoss = document.getElementById('match-result-modal');
+    const btnReturnLoss = document.getElementById('btn-return-arena');
+    const btnCloseLoss = document.getElementById('btn-close-match-result');
+
+    expect(modalLoss?.classList.contains('hidden')).toBe(false);
+    expect(btnReturnLoss).not.toBeNull();
+    expect(btnReturnLoss?.classList.contains('hidden')).toBe(false);
+    expect(btnCloseLoss).not.toBeNull();
+    expect(btnCloseLoss?.classList.contains('hidden')).toBe(false);
+  });
 });

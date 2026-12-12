@@ -331,8 +331,8 @@ export function startColyseusDuelMatch(readyData: DuelMatchReady): void {
       clearColyseusListeners();
 
       if (isDraw) {
-        UIManager.showToast(t('toast_tie_time') || 'Berabere!', 'info');
-        UIManager.navigate('menu');
+        if (onUpdateGoldDisplayCallback) onUpdateGoldDisplayCallback();
+        showMatchResult('draw', 0, finalOpponentName);
       } else if (isWin) {
         const reward = 50;
         UserManager.updateProgress(UserManager.getCurrentLevel(), UserManager.getGold() + reward);
@@ -705,23 +705,44 @@ const startTimer = (limitSeconds: number = 0) => {
   );
 };
 
-const showMatchResult = (isWin: boolean, rewardGold: number, enemyName: string) => {
+const showMatchResult = (isWin: boolean | 'draw', rewardGold: number, enemyName: string) => {
   const iconEl = document.getElementById('match-result-icon');
   const titleEl = document.getElementById('match-result-title');
   const subtitleEl = document.getElementById('match-result-subtitle');
   const timeEl = document.getElementById('match-result-time');
   const errorsEl = document.getElementById('match-result-errors');
   const rewardEl = document.getElementById('match-result-reward');
+  const btnReturn = document.getElementById('btn-return-arena');
+  const btnClose = document.getElementById('btn-close-match-result');
 
   const minutes = Math.floor(timeElapsed / 60).toString().padStart(2, '0');
   const seconds = (timeElapsed % 60).toString().padStart(2, '0');
 
-  if (iconEl) iconEl.innerText = isWin ? "🏆" : "💔";
-  if (titleEl) titleEl.innerText = isWin ? t('match_result_win') : t('match_result_loss');
-  if (subtitleEl) subtitleEl.innerText = isWin ? `${enemyName} ${t('match_result_sub')}` : t('match_result_loss_sub', { enemy: enemyName });
+  if (iconEl) {
+    iconEl.innerText = isWin === 'draw' ? "🤝" : (isWin ? "🏆" : "💔");
+  }
+  if (titleEl) {
+    titleEl.innerText = isWin === 'draw'
+      ? (t('toast_tie_time') || "BERABERLİK")
+      : (isWin ? t('match_result_win') : t('match_result_loss'));
+  }
+  if (subtitleEl) {
+    subtitleEl.innerText = isWin === 'draw'
+      ? `${enemyName} ile maç berabere sonuçlandı.`
+      : (isWin ? `${enemyName} ${t('match_result_sub')}` : t('match_result_loss_sub', { enemy: enemyName }));
+  }
   if (timeEl) timeEl.innerText = `${minutes}:${seconds}`;
   if (errorsEl) errorsEl.innerText = `${errors} / 3`;
-  if (rewardEl) rewardEl.innerText = isWin ? `+${rewardGold} 🪙` : "0 🪙";
+  if (rewardEl) rewardEl.innerText = isWin === true ? `+${rewardGold} 🪙` : "0 🪙";
+
+  if (btnReturn) {
+    btnReturn.classList.remove('hidden');
+    (btnReturn as HTMLElement).style.display = '';
+  }
+  if (btnClose) {
+    btnClose.classList.remove('hidden');
+    (btnClose as HTMLElement).style.display = '';
+  }
 
   UIManager.toggleModal('match-result-modal', true);
 };
@@ -749,8 +770,9 @@ const handleMatchTimeExpired = async () => {
       await UserManager.recordDuelResult(false);
       showMatchResult(false, 0, enemyName);
     } else {
-      UIManager.showToast(t('toast_tie_time'), "info");
-      UIManager.navigate('menu');
+      await UserManager.recordDuelResult(false);
+      if (onUpdateGoldDisplayCallback) onUpdateGoldDisplayCallback();
+      showMatchResult('draw', 0, enemyName);
     }
   } else if (isCustomGameMode) {
     stopTimer();
