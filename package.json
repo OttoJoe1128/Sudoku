@@ -28,7 +28,7 @@
     "@capacitor/cli": "^8.6.2",
     "@capacitor/core": "^8.6.2",
     "@capacitor/push-notifications": "^8.1.3",
-    "colyseus.js": "^0.16.22",
+    "@colyseus/sdk": "^0.18.10",
     "firebase": "^13.2.0"
   }
 }

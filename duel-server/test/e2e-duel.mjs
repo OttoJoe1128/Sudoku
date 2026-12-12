@@ -2,9 +2,9 @@ import http from "http";
 import express from "express";
 import cors from "cors";
 import WebSocket from "ws";
-import { Server, matchMaker } from "colyseus";
+import { Server } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
-import { Client } from "colyseus.js";
+import { Client } from "@colyseus/sdk";
 import { LobbyRoom } from "../dist/rooms/LobbyRoom.js";
 import { DuelRoom } from "../dist/rooms/DuelRoom.js";
 import { DuelState } from "../dist/schema/DuelState.js";
@@ -13,16 +13,6 @@ globalThis.WebSocket = WebSocket;
 
 process.env.NODE_ENV = "test";
 process.env.ALLOW_TEST_AUTH = "1";
-
-// Patch colyseus 0.18 controller response format for colyseus.js 0.16 client compatibility
-const originalInvoke = matchMaker.controller.invokeMethod.bind(matchMaker.controller);
-matchMaker.controller.invokeMethod = async function (...args) {
-  const res = await originalInvoke(...args);
-  if (res && res.roomId && res.name && !res.room) {
-    res.room = { name: res.name, roomId: res.roomId, processId: res.processId };
-  }
-  return res;
-};
 
 function getSudokuCellAnalysis(initialPuzzle, r, c) {
   const used = new Set();

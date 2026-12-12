@@ -1,4 +1,4 @@
-import { Client, Room } from 'colyseus.js';
+import { Client, Room } from '@colyseus/sdk';
 import { auth } from '../api/firebase';
 import { isTestRuntime } from '../store/userTypes';
 
@@ -230,6 +230,7 @@ export class DuelSocketClient {
       if (storedReconnectionToken) {
         try {
           room = await this.client.reconnect(storedReconnectionToken);
+          room.send('REQUEST_SYNC');
         } catch {
           if (typeof sessionStorage !== 'undefined') {
             sessionStorage.removeItem('duel_reconnection_token');
@@ -445,6 +446,7 @@ export class DuelSocketClient {
         if (storedReconnectionToken) {
           try {
             const reconnectedRoom = await this.client.reconnect(storedReconnectionToken);
+            reconnectedRoom.send('REQUEST_SYNC');
             this.duelRoom = reconnectedRoom;
             this.bindDuelRoomEvents(reconnectedRoom);
             return;
