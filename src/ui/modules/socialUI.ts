@@ -230,15 +230,15 @@ export const socialUI = {
       const calculatedTitle = UserManager.calculatePlayerTitle(p.level, p.duel_wins || 0, p.duel_mmr || 1000);
 
       return `
-        <div class="p-2.5 spatial-glass-card rounded-2xl flex items-center justify-between transition-all">
-          <div class="flex items-center gap-2">
-            <div class="w-9 h-9 rounded-xl spatial-inner-panel flex items-center justify-center text-lg shrink-0">
-              ${renderAvatarSVG(p.avatar || 'av_prism', 24)}
+        <div class="p-2 spatial-glass-card rounded-xl flex items-center justify-between transition-all gap-2">
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <div class="w-8 h-8 rounded-lg spatial-inner-panel flex items-center justify-center text-base shrink-0">
+              ${renderAvatarSVG(p.avatar || 'av_prism', 20)}
             </div>
-            <div class="text-left">
-              <div class="flex items-center gap-1.5">
-                <span class="font-black text-[var(--text-primary)] text-xs">${escapeHTML(p.username)}</span>
-                <span class="text-[9px] font-black text-[var(--accent-gold)]">${renderRankBadgeSVG(calculatedTitle)}</span>
+            <div class="text-left min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-black text-[var(--text-primary)] text-xs truncate max-w-[110px]">${escapeHTML(p.username)}</span>
+                <span class="text-[9px] font-black text-[var(--accent-gold)] truncate">${renderRankBadgeSVG(calculatedTitle)}</span>
               </div>
               <div class="mt-0.5">${statusBadge}</div>
             </div>
@@ -278,20 +278,20 @@ export const socialUI = {
     listEl.innerHTML = bots.map(bot => {
       const desc = isEn && bot.descEn ? bot.descEn : bot.desc;
       return `
-        <div class="p-3 spatial-glass-card rounded-2xl flex items-center justify-between transition-all">
-          <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-2xl spatial-inner-panel flex items-center justify-center text-xl shrink-0">
-              ${renderAvatarSVG(bot.avatar || 'av_prism', 26)}
+        <div class="p-2 spatial-glass-card rounded-xl flex items-center justify-between transition-all gap-2">
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <div class="w-8 h-8 rounded-lg spatial-inner-panel flex items-center justify-center text-base shrink-0">
+              ${renderAvatarSVG(bot.avatar || 'av_prism', 22)}
             </div>
-            <div class="text-left">
+            <div class="text-left min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
-                <span class="font-black text-[var(--text-primary)] text-xs">${bot.name}</span>
-                <span class="bg-[var(--accent-gold)] text-[var(--text-on-gold)] text-[9px] font-black px-1.5 py-0.5 rounded-md">${t('label_level')} ${bot.level}</span>
+                <span class="font-black text-[var(--text-primary)] text-xs truncate max-w-[110px]">${bot.name}</span>
+                <span class="bg-[var(--accent-gold)] text-[var(--text-on-gold)] text-[9px] font-black px-1.5 py-0.5 rounded-md shrink-0">${t('label_level')} ${bot.level}</span>
               </div>
               <p class="text-[10px] text-[var(--text-secondary)] font-medium line-clamp-1">${desc}</p>
             </div>
           </div>
-          <button data-bot-id="${bot.id}" class="select-bot-btn btn-3d-gold font-black text-xs px-3 py-1.5 rounded-xl active:scale-95 transition-transform shrink-0 whitespace-nowrap flex items-center gap-1 cursor-pointer">
+          <button data-bot-id="${bot.id}" class="select-bot-btn btn-3d-gold font-black text-xs px-2.5 py-1.5 rounded-xl active:scale-95 transition-transform shrink-0 whitespace-nowrap flex items-center gap-1 cursor-pointer">
             <span>${Icons.sword}</span>
             <span>${t('btn_play')}</span>
           </button>
