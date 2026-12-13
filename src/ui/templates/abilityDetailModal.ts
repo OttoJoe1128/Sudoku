@@ -1,20 +1,21 @@
 export const abilityDetailModalTemplate = `
-<div id="ability-detail-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[91] p-4 font-sans">
-    <div class="spatial-modal-shell max-h-[85dvh] overflow-y-auto text-[var(--text-primary)] drop-shadow-md rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col relative hidden-scrollbar">
-        <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-purple-500/20 blur-xl pointer-events-none"></div>
-        <button id="btn-close-ability-detail" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-12 h-12 min-w-[48px] min-h-[48px] flex items-center justify-center text-sm font-bold cursor-pointer z-20">✕</button>
-
+<div id="ability-detail-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[91] p-3 sm:p-4 font-sans">
+    <div class="spatial-modal-shell modal-fixed-shell h-[82dvh] text-[var(--text-primary)] drop-shadow-md rounded-3xl p-4 sm:p-5 w-full max-w-sm flex flex-col relative overflow-hidden animate-slide-up">
         <!-- Header -->
-        <div class="text-center mb-3 relative z-10 pr-12">
-            <div id="ability-detail-icon-box" class="w-16 h-16 spatial-inner-panel border-[var(--border-strong)] rounded-2xl flex items-center justify-center mx-auto mb-2 shadow-lg overflow-hidden p-1">
-                <!-- Icon Injected by JS -->
+        <div class="modal-fixed-header border-b border-[var(--border-subtle)] pb-2 mb-2 w-full">
+            <div class="flex items-center gap-2 min-w-0 flex-1 text-left">
+                <div id="ability-detail-icon-box" class="w-10 h-10 spatial-inner-panel border-[var(--border-strong)] rounded-xl flex items-center justify-center text-lg shrink-0 shadow-sm overflow-hidden p-1">
+                    <!-- Icon Injected by JS -->
+                </div>
+                <h3 id="ability-detail-name" class="text-base sm:text-lg font-black text-[var(--accent-gold-text)] truncate"></h3>
             </div>
-            <h3 id="ability-detail-name" class="text-xl font-black text-[var(--accent-gold-text)] drop-shadow mb-0.5"></h3>
-            <p id="ability-detail-desc" class="text-xs text-[var(--text-secondary)] drop-shadow font-medium leading-relaxed mb-2 px-2"></p>
+            <button id="btn-close-ability-detail" class="spatial-close-btn modal-close-btn rounded-full flex items-center justify-center text-sm font-bold cursor-pointer shrink-0">✕</button>
         </div>
 
+        <p id="ability-detail-desc" class="text-[11px] text-[var(--text-secondary)] font-medium leading-snug mb-2 px-1 text-center shrink-0"></p>
+
         <!-- Bakiye Göstergesi -->
-        <div class="flex justify-center items-center gap-3 spatial-inner-panel p-2 rounded-full mb-3 relative z-10">
+        <div class="flex justify-center items-center gap-3 spatial-inner-panel py-1.5 px-3 rounded-full mb-2 shrink-0">
             <div class="flex items-center gap-1 text-xs font-mono font-black text-[var(--accent-cyan)]">
                 <span>💎</span>
                 <span id="ability-detail-crystal-balance">0</span>
@@ -27,7 +28,7 @@ export const abilityDetailModalTemplate = `
         </div>
 
         <!-- 5 Seviyelik Yol Haritası Kart Listesi -->
-        <div id="ability-detail-tiers-list" class="w-full flex flex-col gap-2.5 max-h-[50vh] overflow-y-auto hidden-scrollbar pr-0.5 relative z-10">
+        <div id="ability-detail-tiers-list" class="modal-scroll-list flex-1 min-h-0 flex flex-col gap-2 pr-0.5">
             <!-- abilitiesController tarafından dinamik doldurulur -->
         </div>
     </div>

@@ -140,7 +140,9 @@ export const modalsUI = {
 
     if (panelOverview && panelSettings) {
       panelOverview.classList.remove('hidden');
+      panelOverview.classList.add('flex');
       panelSettings.classList.add('hidden');
+      panelSettings.classList.remove('flex');
     }
 
     if (tabOverview && tabSettings) {

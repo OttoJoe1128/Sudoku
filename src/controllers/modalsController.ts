@@ -154,14 +154,18 @@ export async function openPlayerProfile(targetData?: any): Promise<void> {
       tabOverview.className = "min-h-[38px] py-1.5 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold-text)] shadow-sm cursor-pointer flex items-center justify-center";
       tabSettings.className = "min-h-[38px] py-1.5 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer flex items-center justify-center";
       panelOverview.classList.remove('hidden');
+      panelOverview.classList.add('flex');
       panelSettings.classList.add('hidden');
+      panelSettings.classList.remove('flex');
     };
 
     tabSettings.onclick = () => {
       tabSettings.className = "min-h-[38px] py-1.5 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold-text)] shadow-sm cursor-pointer flex items-center justify-center";
       tabOverview.className = "min-h-[38px] py-1.5 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer flex items-center justify-center";
       panelSettings.classList.remove('hidden');
+      panelSettings.classList.add('flex');
       panelOverview.classList.add('hidden');
+      panelOverview.classList.remove('flex');
     };
   }
 
