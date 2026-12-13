@@ -178,4 +178,51 @@ describe('Faz 2.5c Sudoku Akademisi Ders Kartları, Mini Diyagramlar & Kitapçı
       expect(label?.innerText).toContain('Örneği Oynat');
     });
   });
+
+  describe('7. Görünüm İzolasyonu & CSS Katman Regresyon Testi', () => {
+    it('openAcademyBooklet() çağrıldığında #academy-detail-view hidden olmalı ve flex taşımamalı, #academy-list-view görünür olmalı', () => {
+      openAcademyBooklet(1);
+
+      const listView = document.getElementById('academy-list-view');
+      const detailView = document.getElementById('academy-detail-view');
+
+      expect(detailView?.classList.contains('hidden')).toBe(true);
+      expect(detailView?.classList.contains('flex')).toBe(false);
+
+      expect(listView?.classList.contains('hidden')).toBe(false);
+      expect(listView?.classList.contains('flex')).toBe(true);
+    });
+
+    it('openAcademyLesson(1, false) çağrıldığında #academy-list-view hidden olmalı, #academy-detail-view görünür olmalı ve #academy-new-badge hidden olmalı', () => {
+      openAcademyLesson(1, false);
+
+      const listView = document.getElementById('academy-list-view');
+      const detailView = document.getElementById('academy-detail-view');
+      const newBadge = document.getElementById('academy-new-badge');
+
+      expect(listView?.classList.contains('hidden')).toBe(true);
+      expect(listView?.classList.contains('flex')).toBe(false);
+
+      expect(detailView?.classList.contains('hidden')).toBe(false);
+      expect(detailView?.classList.contains('flex')).toBe(true);
+
+      expect(newBadge?.classList.contains('hidden')).toBe(true);
+    });
+
+    it('tokens.css içinde .modal-fixed-body kuralı @layer components içinde yer almalı ve .modal-scroll-list için scrollbar-width: none tanımlı olmalı', async () => {
+      // @ts-ignore
+      const fs = await import('fs');
+      // @ts-ignore
+      const path = await import('path');
+      // @ts-ignore
+      const tokensPath = path.resolve(process.cwd(), 'src/design/tokens.css');
+      const content = fs.readFileSync(tokensPath, 'utf-8');
+
+      expect(content).toContain('@layer components');
+      const componentsBlock = content.slice(content.indexOf('@layer components'));
+
+      expect(componentsBlock).toContain('.modal-fixed-body');
+      expect(componentsBlock).toContain('scrollbar-width: none');
+    });
+  });
 });

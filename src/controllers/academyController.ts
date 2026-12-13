@@ -48,6 +48,7 @@ export function openAcademyLesson(regionId: number, isAutoIntro: boolean = false
 
   if (listView) {
     listView.classList.add('hidden');
+    listView.classList.remove('flex');
   }
   if (detailView) {
     detailView.classList.remove('hidden');
@@ -172,6 +173,7 @@ export function openAcademyBooklet(maxUnlockedLevel?: number): void {
   }
   if (listView) {
     listView.classList.remove('hidden');
+    listView.classList.add('flex');
   }
 
   const unlockedCount = ACADEMY_LESSONS.filter(l => isLessonUnlocked(l, maxLvl)).length;
@@ -185,32 +187,32 @@ export function openAcademyBooklet(maxUnlockedLevel?: number): void {
       const card = document.createElement('div');
 
       if (unlocked) {
-        card.className = 'w-full spatial-glass-card rounded-2xl p-3 flex justify-between items-center cursor-pointer active:scale-[0.98] transition-all';
+        card.className = 'w-full spatial-glass-card rounded-2xl p-3 flex justify-between items-center cursor-pointer active:scale-[0.98] transition-all border-l-4 border-l-[var(--accent-gold)]';
         card.setAttribute('data-academy-region', lesson.regionId.toString());
         card.setAttribute('data-unlocked', 'true');
         card.innerHTML = `
-          <div class="text-left">
-            <span class="text-[9px] font-black uppercase text-[var(--accent-gold-text)] tracking-wider block">${t('map_region_label', { id: lesson.regionId })}</span>
-            <h5 class="text-xs font-black text-[var(--text-primary)] mb-0.5">${t(region.key)}</h5>
-            <p class="text-[10px] text-[var(--text-secondary)] font-bold">${t('tech_' + lesson.techniqueId)}</p>
+          <div class="text-left min-w-0 flex-1 pr-2">
+            <span class="text-[9px] font-black uppercase text-[var(--accent-gold-text)] tracking-wider block mb-0.5">${t('map_region_label', { id: lesson.regionId })} · ${t(region.key)}</span>
+            <h5 class="text-xs font-black text-[var(--text-primary)] truncate">${t('tech_' + lesson.techniqueId)}</h5>
           </div>
-          <span class="text-xs font-black text-[var(--accent-gold-text)] shrink-0">📖 ➔</span>
+          <div class="w-8 h-8 rounded-xl bg-[var(--accent-gold)]/15 text-[var(--accent-gold-text)] flex items-center justify-center text-xs font-black shrink-0">
+            📖 ➔
+          </div>
         `;
         card.onclick = () => {
           SoundManager.playNumber();
           openAcademyLesson(lesson.regionId, false);
         };
       } else {
-        card.className = 'w-full spatial-inner-panel rounded-2xl p-3 flex justify-between items-center opacity-50 cursor-not-allowed select-none';
+        card.className = 'w-full spatial-inner-panel rounded-2xl p-3 flex justify-between items-center opacity-75 cursor-not-allowed select-none border-l-4 border-l-transparent';
         card.setAttribute('data-academy-region', lesson.regionId.toString());
         card.setAttribute('data-unlocked', 'false');
         card.innerHTML = `
-          <div class="text-left">
-            <span class="text-[9px] font-black uppercase text-[var(--text-secondary)] tracking-wider block">${t('map_region_label', { id: lesson.regionId })}</span>
-            <h5 class="text-xs font-black text-[var(--text-secondary)] mb-0.5">${t(region.key)}</h5>
-            <p class="text-[10px] text-[var(--text-secondary)] font-medium">${t('tech_' + lesson.techniqueId)}</p>
+          <div class="text-left min-w-0 flex-1 pr-2">
+            <span class="text-[9px] font-black uppercase text-[var(--text-secondary)] tracking-wider block mb-0.5">${t('map_region_label', { id: lesson.regionId })} · ${t(region.key)}</span>
+            <h5 class="text-xs font-black text-[var(--text-secondary)] truncate">${t('tech_' + lesson.techniqueId)}</h5>
           </div>
-          <span class="text-[10px] font-bold text-[var(--text-secondary)] shrink-0">🔒 ${t('academy_locked_hint', { level: lesson.unlockLevel })}</span>
+          <span class="text-[10px] font-bold text-[var(--text-secondary)] shrink-0 px-2 py-0.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border-subtle)]">🔒 ${t('academy_locked_hint', { level: lesson.unlockLevel })}</span>
         `;
       }
 

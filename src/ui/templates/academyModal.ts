@@ -2,7 +2,7 @@ import { Icons } from '../../design/icons';
 
 export const academyModalTemplate = `
 <div id="academy-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[88] p-3 sm:p-4 font-sans">
-    <div class="spatial-modal-shell modal-fixed-shell h-[84dvh] panel-parchment text-[var(--text-primary)] drop-shadow-md rounded-3xl p-4 sm:p-5 w-full max-w-sm flex flex-col relative overflow-hidden animate-slide-up">
+    <div class="spatial-modal-shell modal-fixed-shell h-[84dvh] text-[var(--text-primary)] drop-shadow-md rounded-3xl p-4 sm:p-5 w-full max-w-sm flex flex-col relative overflow-hidden animate-slide-up">
         <!-- Modal Üst Başlık (Fixed Header) -->
         <div class="modal-fixed-header border-b border-[var(--border-subtle)] pb-2 mb-2.5 w-full">
             <div class="flex items-center gap-2 min-w-0 flex-1 text-left">
@@ -19,7 +19,7 @@ export const academyModalTemplate = `
 
         <!-- 1. GÖRÜNÜM: TÜM TEKNİKLER KİTAPÇIK LİSTESİ -->
         <div id="academy-list-view" class="modal-fixed-body items-center w-full">
-            <div id="academy-unlocked-summary" class="w-full text-center text-xs font-black text-[var(--accent-gold-text)] mb-2 tracking-wide shrink-0">
+            <div id="academy-unlocked-summary" class="inline-flex items-center justify-center px-3 py-1 rounded-full spatial-inner-panel border border-[var(--border-subtle)] text-[11px] font-black text-[var(--accent-gold-text)] mb-2.5 shrink-0">
                 <!-- modalsController / academyController doldurur -->
             </div>
             <div id="academy-lessons-list" class="modal-scroll-list w-full flex flex-col gap-2 flex-1 min-h-0 pr-0.5">
@@ -32,11 +32,11 @@ export const academyModalTemplate = `
             <!-- Büyük Bölge Arka Plan Kartı (Dersin Görseli & Başlığı) -->
             <div id="academy-lesson-cover-wrapper" class="w-full h-20 rounded-2xl relative overflow-hidden shadow-lg border border-[var(--border-strong)] mx-auto mb-1.5 shrink-0 bg-gradient-to-br from-[#0F2421] via-[#0E1729] to-[#070D19] flex flex-col justify-end p-2 text-left">
                 <img id="academy-lesson-cover" src="" class="absolute inset-0 w-full h-full object-cover z-0 opacity-75" onerror="this.style.display='none'" />
-                <div class="absolute inset-0 bg-gradient-to-t from-[#0E1729] via-[#0E1729]/40 to-transparent z-0"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-[#070D19]/95 via-[#0E1729]/65 to-[#0E1729]/20 z-0"></div>
                 <div class="relative z-10">
-                    <span id="academy-new-badge" class="bg-rose-600 text-white font-black text-[9px] tracking-wider px-2 py-0.5 rounded-full mb-0.5 inline-block uppercase shadow" data-i18n="academy_new_region_badge">NEW REGION LESSON</span>
-                    <span id="academy-lesson-region" class="text-[10px] font-black uppercase tracking-wider text-[var(--accent-gold-text)] block leading-tight"></span>
-                    <h4 id="academy-lesson-title" class="text-xs sm:text-sm font-black text-[var(--text-primary)] drop-shadow-md truncate"></h4>
+                    <span id="academy-new-badge" class="hidden bg-rose-600 text-white font-black text-[9px] tracking-wider px-2 py-0.5 rounded-full mb-0.5 inline-block uppercase shadow" data-i18n="academy_new_region_badge">NEW REGION LESSON</span>
+                    <span id="academy-lesson-region" class="text-[10px] font-black uppercase tracking-wider text-amber-300 drop-shadow block leading-tight"></span>
+                    <h4 id="academy-lesson-title" class="text-xs sm:text-sm font-black text-white drop-shadow-md truncate"></h4>
                 </div>
             </div>
 
