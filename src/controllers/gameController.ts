@@ -1355,6 +1355,11 @@ export function startGame(
     }
   }
 
+  const toggleNotesBtnEl = document.getElementById('btn-toggle-notes');
+  const startNotesTextEl = document.getElementById('notes-status-text');
+  if (toggleNotesBtnEl) toggleNotesBtnEl.classList.remove('active-mode');
+  if (startNotesTextEl) startNotesTextEl.innerText = t('btn_notes_off');
+
   const title = document.getElementById('game-title');
   if (title) {
     if (isMatchMode) {

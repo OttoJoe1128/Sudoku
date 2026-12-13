@@ -1,32 +1,34 @@
 export const authModalTemplate = `
 <div id="auth-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[110] p-3 sm:p-4 font-sans">
-    <div class="spatial-modal-shell max-h-[88vh] overflow-y-auto hidden-scrollbar text-[var(--text-primary)] rounded-3xl p-6 w-full max-w-sm flex flex-col relative overflow-hidden">
-        <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
-        <button id="btn-close-auth" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-12 h-12 min-w-[48px] min-h-[48px] flex items-center justify-center text-sm font-bold cursor-pointer z-20">✕</button>
-
-        <h3 id="auth-modal-title" class="text-xl font-black text-[var(--accent-gold-text)] mb-4 text-center border-b border-[var(--border-subtle)] pb-2 relative z-10 pr-12" data-i18n="auth_modal_title">
-            Hesap İşlemleri
-        </h3>
-
-        <!-- Sekme Geçişi -->
-        <div class="grid grid-cols-2 gap-1 spatial-pill-group p-1 rounded-2xl mb-4 relative z-10">
-            <button id="auth-tab-login" class="min-h-[48px] py-2 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold-text)] shadow-sm cursor-pointer flex items-center justify-center" data-i18n="auth_tab_login">Giriş Yap</button>
-            <button id="auth-tab-register" class="min-h-[48px] py-2 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer flex items-center justify-center" data-i18n="auth_tab_register">Kayıt Ol</button>
+    <div class="spatial-modal-shell modal-fixed-shell text-[var(--text-primary)] rounded-3xl p-4 sm:p-5 w-full max-w-sm flex flex-col relative overflow-hidden">
+        <div class="modal-fixed-header border-b border-[var(--border-subtle)] pb-2 mb-3">
+            <h3 id="auth-modal-title" class="text-lg sm:text-xl font-black text-[var(--accent-gold-text)] truncate" data-i18n="auth_modal_title">
+                Hesap İşlemleri
+            </h3>
+            <button id="btn-close-auth" class="spatial-close-btn modal-close-btn rounded-full flex items-center justify-center text-sm font-bold cursor-pointer shrink-0">✕</button>
         </div>
 
-        <!-- Form Inputlar -->
-        <div class="flex flex-col gap-3 mb-4 relative z-10">
-            <input type="email" id="auth-email-input" class="w-full min-h-[48px] spatial-inner-panel border-[var(--border-strong)] rounded-2xl px-3.5 py-3 text-xs font-bold text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent-gold-bright)] transition-all" placeholder="E-posta adresin" data-i18n-ph="auth_email_placeholder">
-            <input type="password" id="auth-password-input" class="w-full min-h-[48px] spatial-inner-panel border-[var(--border-strong)] rounded-2xl px-3.5 py-3 text-xs font-bold text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent-gold-bright)] transition-all" placeholder="Şifre (en az 6 karakter)" data-i18n-ph="auth_password_placeholder">
+        <div class="modal-fixed-body gap-2.5">
+            <!-- Sekme Geçişi -->
+            <div class="grid grid-cols-2 gap-1 spatial-pill-group p-1 rounded-2xl shrink-0">
+                <button id="auth-tab-login" class="min-h-[44px] py-2 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold-text)] shadow-sm cursor-pointer flex items-center justify-center" data-i18n="auth_tab_login">Giriş Yap</button>
+                <button id="auth-tab-register" class="min-h-[44px] py-2 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer flex items-center justify-center" data-i18n="auth_tab_register">Kayıt Ol</button>
+            </div>
+
+            <!-- Form Inputlar -->
+            <div class="flex flex-col gap-2.5 shrink-0">
+                <input type="email" id="auth-email-input" class="w-full min-h-[44px] spatial-inner-panel border-[var(--border-strong)] rounded-2xl px-3.5 py-2.5 text-xs font-bold text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent-gold-bright)] transition-all" placeholder="E-posta adresin" data-i18n-ph="auth_email_placeholder">
+                <input type="password" id="auth-password-input" class="w-full min-h-[44px] spatial-inner-panel border-[var(--border-strong)] rounded-2xl px-3.5 py-2.5 text-xs font-bold text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent-gold-bright)] transition-all" placeholder="Şifre (en az 6 karakter)" data-i18n-ph="auth_password_placeholder">
+            </div>
+
+            <button id="btn-auth-submit" class="w-full min-h-[46px] btn-3d-gold font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs tracking-wide cursor-pointer flex items-center justify-center shrink-0">
+                <span data-i18n="auth_btn_submit_login">Giriş Yap</span>
+            </button>
+
+            <button id="btn-auth-forgot" class="min-h-[40px] flex items-center justify-center text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--accent-gold-text)] underline transition-colors cursor-pointer text-center shrink-0">
+                <span data-i18n="auth_btn_forgot">Şifremi Unuttum</span>
+            </button>
         </div>
-
-        <button id="btn-auth-submit" class="w-full min-h-[48px] btn-3d-gold font-black py-3 rounded-2xl active:scale-95 transition-all text-xs tracking-wide mb-2 cursor-pointer relative z-10 flex items-center justify-center">
-            <span data-i18n="auth_btn_submit_login">Giriş Yap</span>
-        </button>
-
-        <button id="btn-auth-forgot" class="min-h-[44px] flex items-center justify-center text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--accent-gold-text)] underline transition-colors cursor-pointer text-center relative z-10">
-            <span data-i18n="auth_btn_forgot">Şifremi Unuttum</span>
-        </button>
     </div>
 </div>
 `;
