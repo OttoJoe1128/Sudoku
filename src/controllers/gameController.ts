@@ -2036,11 +2036,9 @@ export function startGame(
     toggleNotesBtn.onclick = () => {
       isNotesMode = !isNotesMode;
       if (notesTextEl) notesTextEl.innerText = isNotesMode ? t('btn_notes_on') : t('btn_notes_off');
+      toggleNotesBtn.classList.toggle('active-mode', isNotesMode);
       if (isNotesMode) {
-        toggleNotesBtn.className = "bg-[var(--accent-gold)] text-[var(--text-on-gold)] border border-[var(--accent-gold-bright)] py-2.5 px-3 rounded-2xl font-black text-xs shadow active:scale-95 transition-all flex items-center justify-center gap-1.5";
         UIManager.showToast(t('notes_active_toast'), "info");
-      } else {
-        toggleNotesBtn.className = "bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-subtle)] text-[var(--text-primary)] py-2.5 px-3 rounded-2xl font-black text-xs shadow active:scale-95 transition-all flex items-center justify-center gap-1.5";
       }
     };
   }

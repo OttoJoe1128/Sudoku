@@ -169,21 +169,23 @@ export const coreUI = {
             <div id="game-info-popover" class="hidden w-full spatial-glass-card border border-[var(--accent-gold)]/60 rounded-none px-3 py-1.5 mb-2 text-[11px] text-left text-[var(--text-primary)] font-medium leading-snug shadow-lg"></div>
 
             <!-- Akıllı İpucu Şeridi (İnteraktif Adım Adım Çözücü) -->
-            <div id="smart-hint-banner" class="hidden w-full max-w-[380px] spatial-modal-shell border-2 border-[var(--accent-gold)] text-[var(--text-primary)] rounded-2xl p-3 shadow-2xl flex-col gap-1.5 mb-2 relative transition-all z-20">
-                <button id="btn-dismiss-smart-hint" class="absolute top-2 right-2 spatial-close-btn rounded-full w-6 h-6 flex items-center justify-center text-[10px] font-bold cursor-pointer">✕</button>
-                <div class="flex items-center justify-between pr-6">
-                    <div class="flex items-center gap-1.5 text-xs font-black text-[var(--accent-gold-bright)]">
-                        <span>💡</span>
-                        <span id="smart-hint-tech" data-i18n="hint_banner_title">Akademi İpucu</span>
+            <div id="smart-hint-banner" class="hidden w-full max-w-[380px] spatial-modal-shell border border-[var(--accent-gold)]/80 text-[var(--text-primary)] rounded-2xl p-3 shadow-xl flex-col gap-2 mb-2 relative z-20">
+                <div class="flex items-center justify-between w-full gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-7 h-7 rounded-lg bg-[var(--accent-gold)]/15 border border-[var(--accent-gold)]/40 flex items-center justify-center shrink-0 text-xs">
+                            💡
+                        </div>
+                        <span id="smart-hint-tech" class="text-xs font-black text-[var(--accent-gold-bright)] truncate" data-i18n="hint_banner_title">Akademi İpucu</span>
+                        <span id="smart-hint-step-badge" class="hidden text-[9px] font-mono font-bold bg-[var(--accent-gold)]/20 text-[var(--accent-gold-bright)] px-2 py-0.5 rounded-full border border-[var(--accent-gold)]/40 shrink-0"></span>
                     </div>
-                    <span id="smart-hint-step-badge" class="hidden text-[9px] font-mono font-bold bg-[var(--accent-gold)]/20 text-[var(--accent-gold-bright)] px-2 py-0.5 rounded-full border border-[var(--accent-gold)]/40"></span>
+                    <button id="btn-dismiss-smart-hint" class="spatial-close-btn rounded-full !w-8 !h-8 !min-w-[32px] !min-h-[32px] flex items-center justify-center text-xs font-bold cursor-pointer shrink-0">✕</button>
                 </div>
-                <p id="smart-hint-text" class="text-xs text-[var(--text-primary)] font-medium leading-relaxed text-left pr-4"></p>
+                <p id="smart-hint-text" class="text-xs leading-snug text-[var(--text-primary)]/95 bg-[var(--bg-elevated)]/70 border border-[var(--border-subtle)]/60 rounded-xl px-3 py-2 text-left"></p>
                 <div id="smart-hint-actions" class="flex gap-2 w-full mt-1">
-                    <button id="btn-step-smart-hint" class="hidden flex-1 border-0 bg-transparent text-[var(--text-primary)] font-black py-2 rounded-none text-xs shadow active:scale-95 transition-all cursor-pointer">
+                    <button id="btn-step-smart-hint" class="hidden flex-1 rounded-xl min-h-[40px] spatial-inner-panel border border-[var(--border-strong)] text-[var(--text-primary)] font-black text-xs px-3 active:scale-95 transition-all cursor-pointer flex items-center justify-center">
                         <span id="btn-step-smart-hint-label" data-i18n="hint_btn_next_step">Adımı İncele ➔</span>
                     </button>
-                    <button id="btn-apply-smart-hint" class="flex-1 btn-3d-gold font-black py-2 rounded-none text-xs active:scale-95 transition-all cursor-pointer">
+                    <button id="btn-apply-smart-hint" class="flex-1 rounded-xl min-h-[40px] btn-3d-gold font-black text-xs px-3 active:scale-95 transition-all cursor-pointer flex items-center justify-center">
                         <span data-i18n="hint_btn_apply">Yerleştir (-10 🪙)</span>
                     </button>
                 </div>
@@ -199,28 +201,35 @@ export const coreUI = {
             <div id="samurai-viewport" class="hidden w-full flex-1 min-h-[320px] max-h-[430px] rounded-2xl bg-[var(--board-bg)] border-2 border-[var(--border-strong)] shadow-2xl mb-2.5 relative overflow-hidden"></div>
 
             <!-- Oyun Kontrol Araç Çubuğu (Tactile 3D) -->
-            <div class="flex gap-1.5 sm:gap-2 mb-2.5 w-full max-w-[380px] justify-center min-w-0">
-                <button id="btn-hint" class="flex-1 btn-3d-gold min-h-[48px] py-1 px-2 rounded-2xl font-black text-xs flex flex-col items-center justify-center gap-0.5 min-w-0 cursor-pointer">
-                    <div class="flex items-center justify-center gap-1 leading-none">
+            <div class="grid grid-cols-4 gap-2 mb-2.5 w-full max-w-[380px]">
+                <button id="btn-hint" class="btn-3d-gold min-h-[52px] py-1 px-1.5 rounded-2xl font-black text-xs flex flex-col items-center justify-center gap-0.5 cursor-pointer w-full">
+                    <div class="flex items-center justify-center gap-1 leading-none text-xs font-black">
                         ${Icons.hint}
-                        <span data-i18n="btn_hint" class="text-[11px] font-black whitespace-nowrap">İpucu</span>
+                        <span data-i18n="btn_hint" class="text-xs font-black tracking-tight">İpucu</span>
                     </div>
-                    <div class="flex items-center justify-center gap-1 leading-none">
-                        <span id="hint-cost-badge" class="text-[9px] font-mono font-black px-1 py-0.5 rounded bg-black/20 whitespace-nowrap shrink-0">10 🪙</span>
-                        <span id="hint-remaining-badge" class="text-[9px] font-mono font-black px-1 py-0.5 rounded bg-black/25 whitespace-nowrap shrink-0">5/5</span>
+                    <div class="flex items-center justify-center gap-1 leading-none text-[10px] font-mono font-extrabold opacity-95">
+                        <span id="hint-cost-badge" class="px-1 py-0.5 rounded bg-black/20 whitespace-nowrap shrink-0">10 🪙</span>
+                        <span class="opacity-40">•</span>
+                        <span id="hint-remaining-badge" class="px-1 py-0.5 rounded bg-black/25 whitespace-nowrap shrink-0">5/5</span>
                     </div>
                 </button>
-                <button id="btn-toggle-notes" class="panel-tactile-notes min-h-[48px] py-2 px-2 text-[11px] sm:text-xs font-black text-[var(--text-primary)] flex items-center justify-center gap-1 shrink-0 cursor-pointer">
-                    ${Icons.pen}
-                    <span id="notes-status-text" data-i18n="btn_notes_off">Not: Kapalı</span>
+                <button id="btn-toggle-notes" class="panel-tactile-notes min-h-[52px] py-1 px-1.5 rounded-2xl font-black text-xs flex flex-col items-center justify-center gap-0.5 cursor-pointer w-full text-[var(--text-primary)]">
+                    <div class="flex items-center justify-center">
+                        ${Icons.pen}
+                    </div>
+                    <span id="notes-status-text" data-i18n="btn_notes_off" class="text-[11px] font-bold tracking-tight">Not: Kapalı</span>
                 </button>
-                <button id="btn-erase" class="btn-3d-danger min-h-[48px] py-2 px-2 text-[11px] sm:text-xs font-black flex items-center justify-center gap-1 shrink-0 cursor-pointer">
-                    ${Icons.trash}
-                    <span data-i18n="btn_erase">Sil</span>
+                <button id="btn-erase" class="btn-3d-danger min-h-[52px] py-1 px-1.5 rounded-2xl font-black text-xs flex flex-col items-center justify-center gap-0.5 cursor-pointer w-full">
+                    <div class="flex items-center justify-center">
+                        ${Icons.trash}
+                    </div>
+                    <span data-i18n="btn_erase" class="text-[11px] font-bold tracking-tight">Sil</span>
                 </button>
-                <button id="btn-undo" class="panel-tactile-notes min-h-[48px] py-2 px-2 text-[11px] sm:text-xs font-black text-[var(--text-primary)] flex items-center justify-center gap-1 shrink-0 cursor-pointer" title="Geri Al" data-i18n-title="btn_undo">
-                    <svg class="w-3.5 h-3.5 text-[var(--accent-gold)] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 10h10a5 5 0 015 5v2M3 10l6-6M3 10l6 6"></path></svg>
-                    <span data-i18n="btn_undo">Geri Al</span>
+                <button id="btn-undo" class="panel-tactile-notes min-h-[52px] py-1 px-1.5 rounded-2xl font-black text-xs flex flex-col items-center justify-center gap-0.5 cursor-pointer w-full text-[var(--text-primary)]" title="Geri Al" data-i18n-title="btn_undo">
+                    <div class="flex items-center justify-center">
+                        <svg class="w-4 h-4 text-[var(--accent-gold)] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 10h10a5 5 0 015 5v2M3 10l6-6M3 10l6 6"></path></svg>
+                    </div>
+                    <span data-i18n="btn_undo" class="text-[11px] font-bold tracking-tight">Geri Al</span>
                 </button>
             </div>
 

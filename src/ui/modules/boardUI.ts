@@ -372,10 +372,10 @@ export const boardUI = {
     if (costBadge) {
       if (freeHints > 0) {
         costBadge.textContent = t('hint_badge_free');
-        costBadge.className = 'text-[9px] font-mono font-black px-1 py-0.5 rounded bg-emerald-500/30 text-emerald-100 whitespace-nowrap shrink-0';
+        costBadge.className = 'px-1 py-0.5 rounded bg-emerald-500/40 text-emerald-100 border border-emerald-400/50 whitespace-nowrap shrink-0 font-mono font-extrabold text-[10px]';
       } else {
         costBadge.textContent = '10 🪙';
-        costBadge.className = 'text-[9px] font-mono font-black px-1 py-0.5 rounded bg-black/20 whitespace-nowrap shrink-0';
+        costBadge.className = 'px-1 py-0.5 rounded bg-black/20 whitespace-nowrap shrink-0 font-mono font-extrabold text-[10px]';
       }
     }
 
