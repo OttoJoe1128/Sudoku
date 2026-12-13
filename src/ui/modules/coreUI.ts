@@ -65,8 +65,6 @@ export const coreUI = {
 
         <!-- Sabit Global Üst Kontrol Çubuğu (Tüm Ekranlarda Görünür - Cinematic Spatial Header) -->
         <div id="global-utility-bar" class="w-full border-b border-white/10 px-3.5 py-1.5 flex justify-between items-center z-50 shrink-0 min-h-12 box-border relative overflow-hidden spatial-hud-bar rounded-none transition-all duration-300 bg-[#0E1729]/95" style="padding-top: max(env(safe-area-inset-top, 0px), 8px);">
-            <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-44 h-8 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none z-0"></div>
-
             <div class="flex items-center gap-2 z-10">
                 <!-- Ses Aç / Kapa Düğmesi -->
                 <button id="btn-sound-toggle" title="Ses Aç / Kapa" data-i18n-title="tooltip_sound_toggle" class="min-w-[48px] min-h-[48px] border-0 bg-transparent text-[var(--accent-gold)] px-3 py-2 rounded-xl active:scale-95 transition-all flex items-center justify-center text-xs cursor-pointer shadow-sm">
@@ -121,44 +119,53 @@ export const coreUI = {
 
 
         <div id="game-view" class="hidden flex-col items-center p-2.5 sm:p-4 w-full h-full relative z-10 justify-between overflow-hidden" style="padding-bottom: max(env(safe-area-inset-bottom, 0px), 1.25rem);">
-            <!-- Düello Canlı İlerleme Çubuğu (3 Katmanlı Sinematik Cam Bar) -->
-            <div id="match-header-bar" class="hidden w-full spatial-glass-card text-[var(--text-primary)] p-3 rounded-2xl mb-2.5 shadow-xl flex-col gap-2 relative overflow-hidden">
-                <img src="/assets/menu/bg_arena.png" alt="Duel Background" class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none" onerror="this.src='/assets/menu/bg_arena.svg'">
-                <div class="absolute inset-0 spatial-vignette-overlay pointer-events-none"></div>
-                <div class="flex justify-between items-center text-xs font-black z-10">
-                    <span id="match-user-name" class="drop-shadow">You (%0)</span>
-                    <span class="text-[var(--accent-gold-bright)] font-extrabold text-xs px-2 py-0.5 rounded-full bg-[var(--bg-elevated)]/80 border border-[var(--border-strong)]">⚔️ VS</span>
-                    <span id="match-enemy-name" class="drop-shadow">Rival (%0)</span>
+            <!-- Düello Canlı İlerleme Çubuğu (Kompakt Sıkışmasız Şerit) -->
+            <div id="match-header-bar" class="hidden w-full spatial-glass-card text-[var(--text-primary)] px-3 py-1.5 rounded-xl mb-2 flex-col gap-1 relative overflow-hidden border border-[var(--border-subtle)]/60">
+                <img src="/assets/menu/bg_arena.png" alt="Duel Background" class="hidden pointer-events-none" onerror="this.src='/assets/menu/bg_arena.svg'">
+                <div class="flex justify-between items-center text-[11px] font-black z-10">
+                    <span id="match-user-name" class="truncate max-w-[40%]">You (%0)</span>
+                    <span class="text-[var(--accent-gold-bright)] font-extrabold text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--bg-elevated)]/80 border border-[var(--border-subtle)]">⚔️ VS</span>
+                    <span id="match-enemy-name" class="truncate max-w-[40%] text-right">Rival (%0)</span>
                 </div>
-                <div class="w-full bg-[var(--bg-elevated)]/90 h-2.5 rounded-full overflow-hidden flex border border-[var(--border-subtle)] z-10 shadow-inner">
+                <div class="w-full bg-[var(--bg-elevated)]/90 h-1.5 rounded-full overflow-hidden flex border border-[var(--border-subtle)]/50 z-10">
                     <div id="match-user-bar" class="bg-gradient-to-r from-[var(--accent-cyan)] to-emerald-400 h-full transition-all duration-300" style="width: 0%"></div>
                     <div id="match-enemy-bar" class="bg-gradient-to-r from-rose-500 to-amber-500 h-full transition-all duration-300" style="width: 0%"></div>
                 </div>
             </div>
 
-            <!-- Yüzen Cam Oyun Üst HUD Barı -->
-            <div class="w-full spatial-hud-bar rounded-2xl p-2 flex flex-nowrap justify-between items-center gap-1.5 sm:gap-2 mb-2 min-w-0 relative overflow-hidden shrink-0">
-                <div class="absolute -top-8 left-1/2 -translate-x-1/2 w-40 h-8 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
-                <button id="btn-back-menu" class="border-0 bg-transparent px-2.5 sm:px-3 py-1.5 rounded-none font-black text-[11px] sm:text-xs text-[var(--text-primary)] active:scale-95 transition-all flex items-center gap-1 whitespace-nowrap shrink-0 z-10 cursor-pointer">
-                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--accent-gold)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
-                    <span data-i18n="btn_menu">Menü</span>
-                </button>
-                <div class="spatial-inner-panel border-[var(--border-strong)] text-[var(--accent-gold)] px-2.5 py-1 rounded-full font-black text-[11px] sm:text-xs shadow-inner flex items-center gap-1 whitespace-nowrap shrink-0 z-10">
-                    ${Icons.coin}
-                    <span id="game-gold" class="font-mono font-black text-[var(--text-primary)]">100</span>
+            <!-- Bütünleşik Oyun Üst HUD Bloğu -->
+            <div class="w-full spatial-hud-bar rounded-2xl flex flex-col mb-2 shrink-0 border border-[var(--border-subtle)]/60 overflow-hidden shadow-sm">
+                <!-- Üst Satır: Menü, Altın, Hata ve Sayaç -->
+                <div class="w-full p-2 flex flex-nowrap justify-between items-center gap-1.5 sm:gap-2 min-w-0">
+                    <button id="btn-back-menu" class="border-0 bg-transparent px-2.5 sm:px-3 py-1.5 rounded-none font-black text-[11px] sm:text-xs text-[var(--text-primary)] active:scale-95 transition-all flex items-center gap-1 whitespace-nowrap shrink-0 z-10 cursor-pointer">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--accent-gold)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+                        <span data-i18n="btn_menu">Menü</span>
+                    </button>
+                    <div class="spatial-inner-panel border-[var(--border-strong)] text-[var(--accent-gold)] px-2.5 py-1 rounded-full font-black text-[11px] sm:text-xs shadow-inner flex items-center gap-1 whitespace-nowrap shrink-0 z-10">
+                        ${Icons.coin}
+                        <span id="game-gold" class="font-mono font-black text-[var(--text-primary)]">100</span>
+                    </div>
+                    <div id="game-errors" class="spatial-inner-panel border-rose-500/35 text-rose-400 px-2 py-1 rounded-full font-bold text-[10px] sm:text-xs whitespace-nowrap shrink-0 z-10">Errors: 0/3</div>
+                    <div id="game-timer" class="spatial-inner-panel px-2.5 py-1 rounded-full font-mono font-black text-xs sm:text-sm text-[var(--accent-gold-bright)] whitespace-nowrap shrink-0 z-10">00:00</div>
                 </div>
-                <div id="game-errors" class="spatial-inner-panel border-rose-500/35 text-rose-400 px-2 py-1 rounded-full font-bold text-[10px] sm:text-xs whitespace-nowrap shrink-0 z-10">Errors: 0/3</div>
-                <div id="game-timer" class="spatial-inner-panel px-2.5 py-1 rounded-full font-mono font-black text-xs sm:text-sm text-[var(--accent-gold-bright)] whitespace-nowrap shrink-0 z-10">00:00</div>
-            </div>
 
-            <!-- Disiplin Vektör Amblem Rozeti -->
-            <div id="game-variant-badge-box" class="w-full mb-1.5 flex justify-between items-center spatial-hud-bar px-3 py-1.5 rounded-none border border-[var(--border-subtle)] text-xs font-black text-[var(--text-primary)] shrink-0">
-                <span id="game-variant-title" class="flex items-center gap-1.5 drop-shadow-sm" data-i18n="var_classic_full">Classic Sudoku</span>
-                <span id="game-variant-multiplier" class="text-[10px] font-extrabold text-[var(--accent-gold-bright)] spatial-inner-panel px-2 py-0.5 rounded-lg border border-[var(--border-strong)]">1.0x Pts</span>
+                <!-- Alt İnce Şerit: Disiplin Vektör Amblem Rozeti -->
+                <div id="game-variant-badge-box" class="w-full px-3 py-1 flex justify-between items-center border-t border-[var(--border-subtle)]/50 text-xs font-black text-[var(--text-primary)] bg-black/10 shrink-0">
+                    <span id="game-variant-title" class="flex items-center gap-1.5 drop-shadow-sm text-[11px]" data-i18n="var_classic_full">Classic Sudoku</span>
+                    <span id="game-variant-multiplier" class="text-[9px] font-extrabold text-[var(--accent-gold-bright)] spatial-inner-panel px-2 py-0.5 rounded-lg border border-[var(--border-strong)]/60">1.0x Pts</span>
+                </div>
             </div>
 
             <!-- Tahta İçi Mekanik & Yetenek Çubuğu -->
-            <div id="game-mechanics-bar" class="hidden w-full mb-1.5 justify-between items-center spatial-hud-bar px-3 py-1.5 rounded-none border border-[var(--border-strong)] text-xs font-black text-[var(--text-primary)] shadow-md shrink-0">
+            <div id="game-mechanics-bar" class="hidden w-full mb-1.5 justify-between items-center spatial-hud-bar px-3 py-1 rounded-xl border border-[var(--border-subtle)]/60 text-xs font-black text-[var(--text-primary)] shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <span id="game-energy-pill" class="spatial-inner-panel px-2 py-0.5 rounded-lg text-[10px] font-black text-[var(--accent-gold)] flex items-center gap-1 cursor-pointer"></span>
+                    <span id="game-relic-pill" class="hidden spatial-inner-panel border-amber-400/40 px-1.5 py-0.5 rounded-lg text-[10px] font-black text-amber-300 flex items-center gap-1 cursor-pointer hover:brightness-110 active:scale-95 transition-all"></span>
+                    <span id="game-crystal-counter" class="text-[10px] font-mono font-black text-[var(--accent-cyan)] flex items-center gap-0.5"></span>
+                    <span id="game-momentum-pill" class="hidden bg-amber-500/20 text-amber-300 border border-amber-400/40 px-1.5 py-0.5 rounded-md text-[9px] font-mono font-black animate-pulse"></span>
+                </div>
+                <div id="game-equipped-abilities" class="flex items-center gap-1.5"></div>
+            </div>
                 <div class="flex items-center gap-1.5 sm:gap-2">
                     <span id="game-energy-pill" class="spatial-inner-panel px-2 py-0.5 rounded-lg text-[10px] font-black text-[var(--accent-gold)] flex items-center gap-1 cursor-pointer"></span>
                     <span id="game-relic-pill" class="hidden spatial-inner-panel border-amber-400/40 px-1.5 py-0.5 rounded-lg text-[10px] font-black text-amber-300 flex items-center gap-1 cursor-pointer hover:brightness-110 active:scale-95 transition-all"></span>
@@ -322,6 +329,17 @@ export const coreUI = {
       el.classList.toggle('flex', id === viewId);
     });
 
+    const globalBar = document.getElementById('global-utility-bar');
+    if (globalBar) {
+      if (viewId === 'game') {
+        globalBar.classList.add('opacity-80', 'py-1', 'border-white/5');
+        globalBar.classList.remove('py-1.5', 'border-white/10');
+      } else {
+        globalBar.classList.remove('opacity-80', 'py-1', 'border-white/5');
+        globalBar.classList.add('py-1.5', 'border-white/10');
+      }
+    }
+
     if (viewId === 'menu' || viewId === 'map' || viewId === 'custom') {
       UserManager.setPresence('available');
     }
@@ -380,7 +398,7 @@ export const coreUI = {
         bgImg.src = src;
         // Hata durumunda varsayılan oyun tahtası arka planına düşsün
         bgImg.onerror = () => { bgImg.onerror = null; bgImg.src = '/assets/ui/backgrounds/bg_game_board.webp'; };
-        bgImg.style.opacity = type === 'board' ? '0.15' : '0.3'; // Oyun tahtasında arkaplan çok parlamasın diye opacity azaltıldı.
+        bgImg.style.opacity = type === 'board' ? '0.08' : '0.3'; // Oyun tahtasında arkaplan çok parlamasın diye opacity azaltıldı.
     }, 300);
   },
 
