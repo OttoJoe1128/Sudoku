@@ -35,12 +35,24 @@ export function renderClanModalUI(): void {
   const memberView = document.getElementById('clan-member-view');
 
   if (!userClan) {
-    if (noClanView) noClanView.classList.remove('hidden');
-    if (memberView) memberView.classList.add('hidden');
+    if (noClanView) {
+      noClanView.classList.remove('hidden');
+      noClanView.classList.add('flex');
+    }
+    if (memberView) {
+      memberView.classList.add('hidden');
+      memberView.classList.remove('flex');
+    }
     renderNoClanViewUI();
   } else {
-    if (noClanView) noClanView.classList.add('hidden');
-    if (memberView) memberView.classList.remove('hidden');
+    if (noClanView) {
+      noClanView.classList.add('hidden');
+      noClanView.classList.remove('flex');
+    }
+    if (memberView) {
+      memberView.classList.remove('hidden');
+      memberView.classList.add('flex');
+    }
     renderMemberViewUI(userClan);
   }
 }
@@ -62,14 +74,26 @@ function renderNoClanViewUI(): void {
   if (activeNoClanTab === 'browse') {
     if (tabBrowse) tabBrowse.className = 'flex-1 py-2 rounded-xl text-xs font-black transition-all bg-[var(--accent-gold)] text-[var(--text-on-gold)] shadow-sm cursor-pointer';
     if (tabCreate) tabCreate.className = 'flex-1 py-2 rounded-xl text-xs font-bold transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer';
-    if (panelBrowse) panelBrowse.classList.remove('hidden');
-    if (panelCreate) panelCreate.classList.add('hidden');
+    if (panelBrowse) {
+      panelBrowse.classList.remove('hidden');
+      panelBrowse.classList.add('flex');
+    }
+    if (panelCreate) {
+      panelCreate.classList.add('hidden');
+      panelCreate.classList.remove('flex');
+    }
     renderPublicClansList();
   } else {
     if (tabCreate) tabCreate.className = 'flex-1 py-2 rounded-xl text-xs font-black transition-all bg-[var(--accent-gold)] text-[var(--text-on-gold)] shadow-sm cursor-pointer';
     if (tabBrowse) tabBrowse.className = 'flex-1 py-2 rounded-xl text-xs font-bold transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer';
-    if (panelCreate) panelCreate.classList.remove('hidden');
-    if (panelBrowse) panelBrowse.classList.add('hidden');
+    if (panelCreate) {
+      panelCreate.classList.remove('hidden');
+      panelCreate.classList.add('flex');
+    }
+    if (panelBrowse) {
+      panelBrowse.classList.add('hidden');
+      panelBrowse.classList.remove('flex');
+    }
     renderCreateClanRequirements();
   }
 }
@@ -202,27 +226,54 @@ function renderMemberViewUI(clan: ClanDef): void {
     if (tabMembers) tabMembers.className = 'flex-1 py-2 rounded-xl text-xs font-bold transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer';
     if (tabManage) tabManage.className = 'flex-1 py-2 rounded-xl text-xs font-bold transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer relative flex items-center justify-center gap-1';
 
-    if (panelDungeon) panelDungeon.classList.remove('hidden');
-    if (panelMembers) panelMembers.classList.add('hidden');
-    if (panelManage) panelManage.classList.add('hidden');
+    if (panelDungeon) {
+      panelDungeon.classList.remove('hidden');
+      panelDungeon.classList.add('flex');
+    }
+    if (panelMembers) {
+      panelMembers.classList.add('hidden');
+      panelMembers.classList.remove('flex');
+    }
+    if (panelManage) {
+      panelManage.classList.add('hidden');
+      panelManage.classList.remove('flex');
+    }
     renderDungeonPanelUI(clan, actorUid);
   } else if (activeMemberTab === 'members') {
     if (tabMembers) tabMembers.className = 'flex-1 py-2 rounded-xl text-xs font-black transition-all bg-[var(--accent-gold)] text-[var(--text-on-gold)] shadow-sm cursor-pointer';
     if (tabDungeon) tabDungeon.className = 'flex-1 py-2 rounded-xl text-xs font-bold transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer';
     if (tabManage) tabManage.className = 'flex-1 py-2 rounded-xl text-xs font-bold transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer relative flex items-center justify-center gap-1';
 
-    if (panelMembers) panelMembers.classList.remove('hidden');
-    if (panelDungeon) panelDungeon.classList.add('hidden');
-    if (panelManage) panelManage.classList.add('hidden');
+    if (panelMembers) {
+      panelMembers.classList.remove('hidden');
+      panelMembers.classList.add('flex');
+    }
+    if (panelDungeon) {
+      panelDungeon.classList.add('hidden');
+      panelDungeon.classList.remove('flex');
+    }
+    if (panelManage) {
+      panelManage.classList.add('hidden');
+      panelManage.classList.remove('flex');
+    }
     renderMembersPanelUI(clan, actorMember?.role || 'member');
   } else {
     if (tabManage) tabManage.className = 'flex-1 py-2 rounded-xl text-xs font-black transition-all bg-[var(--accent-gold)] text-[var(--text-on-gold)] shadow-sm cursor-pointer relative flex items-center justify-center gap-1';
     if (tabDungeon) tabDungeon.className = 'flex-1 py-2 rounded-xl text-xs font-bold transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer';
     if (tabMembers) tabMembers.className = 'flex-1 py-2 rounded-xl text-xs font-bold transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer';
 
-    if (panelManage) panelManage.classList.remove('hidden');
-    if (panelDungeon) panelDungeon.classList.add('hidden');
-    if (panelMembers) panelMembers.classList.add('hidden');
+    if (panelManage) {
+      panelManage.classList.remove('hidden');
+      panelManage.classList.add('flex');
+    }
+    if (panelDungeon) {
+      panelDungeon.classList.add('hidden');
+      panelDungeon.classList.remove('flex');
+    }
+    if (panelMembers) {
+      panelMembers.classList.add('hidden');
+      panelMembers.classList.remove('flex');
+    }
     renderManagePanelUI(clan);
   }
 }

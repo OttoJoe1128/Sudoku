@@ -487,9 +487,9 @@ export function initModalsController(callbacks: {
     Object.entries(sortBtns).forEach(([key, btn]) => {
       if (!btn) return;
       if (key === activeSort) {
-        btn.className = "py-1.5 text-[10px] font-black rounded-xl bg-[var(--accent-gold)] text-[var(--text-on-gold)] shadow-sm flex items-center justify-center gap-1";
+        btn.className = "min-h-[36px] py-1 text-[10px] font-black rounded-xl bg-[var(--accent-gold)] text-[var(--text-on-gold)] shadow-sm flex items-center justify-center gap-1 cursor-pointer";
       } else {
-        btn.className = "py-1.5 text-[10px] font-bold rounded-xl bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] flex items-center justify-center gap-1";
+        btn.className = "min-h-[36px] py-1 text-[10px] font-bold rounded-xl spatial-inner-panel text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center gap-1 cursor-pointer";
       }
     });
 

@@ -710,9 +710,9 @@ export function openSavedGamesModal(onPlaySavedGame: (record: SavedGameRecord) =
         if (btn) {
           btn.innerText = tabLabels[tab];
           if (tab === activeSavedTab) {
-            btn.className = "saved-tab-btn py-1.5 rounded-xl font-black text-[11px] bg-[var(--bg-card)] text-[var(--accent-gold)] border border-[var(--border-strong)] shadow-sm transition-all";
+            btn.className = "saved-tab-btn min-h-[38px] py-1.5 rounded-xl font-black text-xs bg-[var(--bg-card)] text-[var(--accent-gold)] border border-[var(--border-strong)] shadow-sm transition-all cursor-pointer flex items-center justify-center";
           } else {
-            btn.className = "saved-tab-btn py-1.5 rounded-xl font-bold text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent transition-all";
+            btn.className = "saved-tab-btn min-h-[38px] py-1.5 rounded-xl font-bold text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent transition-all cursor-pointer flex items-center justify-center";
           }
         }
       });

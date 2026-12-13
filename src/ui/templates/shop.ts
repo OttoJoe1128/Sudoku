@@ -1,18 +1,20 @@
 import { Icons } from '../../design/icons';
 
 export const shopTemplate = `
-<div id="view-shop" class="absolute inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[60] p-4">
-    <div class="spatial-modal-shell max-h-[85dvh] overflow-y-auto text-[var(--text-primary)] drop-shadow-md rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-[480px] sm:max-w-sm pb-8 sm:pb-5 animate-slide-up flex flex-col h-[80vh] relative overflow-hidden">
-        <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-14 bg-cyan-400/20 blur-xl pointer-events-none"></div>
-        <div class="flex justify-between items-center mb-4 relative z-10 gap-2 shrink-0">
-            <h3 class="text-xl font-black text-[var(--accent-gold-text)] flex items-center gap-2 drop-shadow">
-                <img src="/assets/ui/icons/icon_shop.webp" class="w-6 h-6 object-contain drop-shadow-md" alt="Shop" />
-                <span data-i18n="shop_modal_title">Mağaza & Temalar</span>
-            </h3>
-            <button id="close-shop" class="spatial-close-btn rounded-full w-12 h-12 min-w-[48px] min-h-[48px] flex items-center justify-center text-sm font-bold cursor-pointer shrink-0">✕</button>
+<div id="view-shop" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[60] p-3 sm:p-4 font-sans">
+    <div class="spatial-modal-shell modal-fixed-shell h-[82dvh] text-[var(--text-primary)] drop-shadow-md rounded-3xl p-4 sm:p-5 w-full max-w-sm flex flex-col relative overflow-hidden animate-slide-up">
+        <!-- Modal Üst Başlık (Fixed Header) -->
+        <div class="modal-fixed-header border-b border-[var(--border-subtle)] pb-2 mb-2.5 w-full">
+            <div class="flex items-center gap-2 min-w-0 flex-1 text-left">
+                <img src="/assets/ui/icons/icon_shop.webp" class="w-7 h-7 object-contain drop-shadow-md shrink-0" alt="Shop" />
+                <h3 class="text-base sm:text-lg font-black text-[var(--accent-gold-text)] drop-shadow truncate" data-i18n="shop_modal_title">Mağaza & Temalar</h3>
+            </div>
+            <button id="close-shop" class="spatial-close-btn modal-close-btn rounded-full flex items-center justify-center text-sm font-bold cursor-pointer shrink-0">✕</button>
         </div>
-        <div id="shop-list" class="flex-1 overflow-y-auto space-y-3 hidden-scrollbar pr-0.5 relative z-10">
-            <!-- Temalar Render Edilecek -->
+
+        <!-- Mağaza Listesi (Fixed Body / Scroll List) -->
+        <div id="shop-list" class="modal-scroll-list flex-1 min-h-0 space-y-3 pr-0.5">
+            <!-- Temalar & Paketler Render Edilecek -->
         </div>
     </div>
 </div>
