@@ -166,14 +166,6 @@ export const coreUI = {
                 </div>
                 <div id="game-equipped-abilities" class="flex items-center gap-1.5"></div>
             </div>
-                <div class="flex items-center gap-1.5 sm:gap-2">
-                    <span id="game-energy-pill" class="spatial-inner-panel px-2 py-0.5 rounded-lg text-[10px] font-black text-[var(--accent-gold)] flex items-center gap-1 cursor-pointer"></span>
-                    <span id="game-relic-pill" class="hidden spatial-inner-panel border-amber-400/40 px-1.5 py-0.5 rounded-lg text-[10px] font-black text-amber-300 flex items-center gap-1 cursor-pointer hover:brightness-110 active:scale-95 transition-all"></span>
-                    <span id="game-crystal-counter" class="text-[10px] font-mono font-black text-[var(--accent-cyan)] flex items-center gap-0.5"></span>
-                    <span id="game-momentum-pill" class="hidden bg-amber-500/20 text-amber-300 border border-amber-400/40 px-1.5 py-0.5 rounded-md text-[9px] font-mono font-black animate-pulse"></span>
-                </div>
-                <div id="game-equipped-abilities" class="flex items-center gap-1.5"></div>
-            </div>
             <div id="game-info-popover" class="hidden w-full spatial-glass-card border border-[var(--accent-gold)]/60 rounded-none px-3 py-1.5 mb-2 text-[11px] text-left text-[var(--text-primary)] font-medium leading-snug shadow-lg"></div>
 
             <!-- Akıllı İpucu Şeridi (İnteraktif Adım Adım Çözücü) -->

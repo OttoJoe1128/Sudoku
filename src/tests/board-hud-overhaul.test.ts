@@ -68,4 +68,33 @@ describe('Adım 1: Çekirdek Tahta Katmanı, Numpad & HUD Revizyonu', () => {
     expect(lines && lines.length).toBeGreaterThan(0);
     expect(lines?.[0].getAttribute('stroke')).toBe('#F59E0B');
   });
+
+  it('5. DOM Bütünlük Testi: #game-view kapsayıcısı tüm tahta elemanlarını içermeli ve ID tekilliği korunmalı', () => {
+    const gameView = document.getElementById('game-view');
+    expect(gameView).not.toBeNull();
+
+    const requiredIds = [
+      'sudoku-grid',
+      'numpad-grid',
+      'btn-hint',
+      'btn-toggle-notes',
+      'btn-erase',
+      'btn-undo',
+      'game-mechanics-bar',
+      'match-header-bar'
+    ];
+
+    requiredIds.forEach((id) => {
+      const el = document.getElementById(id);
+      expect(el, `#${id} DOM'da bulunmalı`).not.toBeNull();
+      expect(gameView?.contains(el!), `#${id} #game-view içinde yer almalı`).toBe(true);
+    });
+
+    expect(document.querySelectorAll('#game-energy-pill').length, '#game-energy-pill tekil olmalı').toBe(1);
+    expect(document.querySelectorAll('#game-equipped-abilities').length, '#game-equipped-abilities tekil olmalı').toBe(1);
+
+    UIManager.navigate('menu');
+    const boardEl = document.getElementById('sudoku-grid');
+    expect(boardEl?.closest('#game-view')?.classList.contains('hidden')).toBe(true);
+  });
 });
