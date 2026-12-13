@@ -127,6 +127,27 @@ export const modalsUI = {
     if (ortaEl) ortaEl.innerText = stats.bestOrtaFormatted;
     if (zorEl) zorEl.innerText = stats.bestZorFormatted;
 
+    const tabsBar = document.getElementById('profile-tabs-bar');
+    const tabOverview = document.getElementById('profile-tab-overview');
+    const tabSettings = document.getElementById('profile-tab-settings');
+    const panelOverview = document.getElementById('profile-panel-overview');
+    const panelSettings = document.getElementById('profile-panel-settings');
+
+    if (tabsBar) {
+      if (isOwnProfile) tabsBar.classList.remove('hidden');
+      else tabsBar.classList.add('hidden');
+    }
+
+    if (panelOverview && panelSettings) {
+      panelOverview.classList.remove('hidden');
+      panelSettings.classList.add('hidden');
+    }
+
+    if (tabOverview && tabSettings) {
+      tabOverview.className = "min-h-[38px] py-1.5 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold-text)] shadow-sm cursor-pointer flex items-center justify-center";
+      tabSettings.className = "min-h-[38px] py-1.5 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer flex items-center justify-center";
+    }
+
     if (ownControls && otherControls) {
       if (isOwnProfile) {
         ownControls.classList.remove('hidden');

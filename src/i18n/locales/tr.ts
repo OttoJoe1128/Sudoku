@@ -28,6 +28,8 @@ export const tr: Record<string, string> = {
   menu_map_banner: 'Yolculuk Haritası • 1000 Bölüm',
   menu_leaderboard: 'Sıralama',
   menu_badges: 'Rozetler',
+  profile_tab_overview: 'İstatistikler & Rozetler',
+  profile_tab_settings: 'Avatar & Hesap',
   menu_shop: 'Mağaza',
   menu_daily: 'Günlük',
   menu_guest: 'Misafir',

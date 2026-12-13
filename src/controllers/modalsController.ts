@@ -144,6 +144,27 @@ export async function openPlayerProfile(targetData?: any): Promise<void> {
   const badges = isOwn ? AchievementManager.getAllBadgesWithStatus(stats.level, stats.gold, stats.totalCompleted) : [];
   UIManager.renderProfileModal(stats, badges, isOwn);
 
+  const tabOverview = document.getElementById('profile-tab-overview');
+  const tabSettings = document.getElementById('profile-tab-settings');
+  const panelOverview = document.getElementById('profile-panel-overview');
+  const panelSettings = document.getElementById('profile-panel-settings');
+
+  if (tabOverview && tabSettings && panelOverview && panelSettings) {
+    tabOverview.onclick = () => {
+      tabOverview.className = "min-h-[38px] py-1.5 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold-text)] shadow-sm cursor-pointer flex items-center justify-center";
+      tabSettings.className = "min-h-[38px] py-1.5 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer flex items-center justify-center";
+      panelOverview.classList.remove('hidden');
+      panelSettings.classList.add('hidden');
+    };
+
+    tabSettings.onclick = () => {
+      tabSettings.className = "min-h-[38px] py-1.5 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold-text)] shadow-sm cursor-pointer flex items-center justify-center";
+      tabOverview.className = "min-h-[38px] py-1.5 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer flex items-center justify-center";
+      panelSettings.classList.remove('hidden');
+      panelOverview.classList.add('hidden');
+    };
+  }
+
   if (isOwn) {
     refreshAuthProfileUI();
     document.querySelectorAll('.avatar-option-btn').forEach(btn => {

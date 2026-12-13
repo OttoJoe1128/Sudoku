@@ -28,6 +28,8 @@ export const en: Record<string, string> = {
   menu_map_banner: 'Journey Map • 1000 Levels',
   menu_leaderboard: 'Leaderboard',
   menu_badges: 'Badges',
+  profile_tab_overview: 'Stats & Badges',
+  profile_tab_settings: 'Avatar & Account',
   menu_shop: 'Shop',
   menu_daily: 'Daily',
   menu_guest: 'Guest',

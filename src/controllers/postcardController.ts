@@ -48,7 +48,7 @@ export function renderPostcardModalUI(): void {
 
   const tabletBody = document.getElementById('postcard-tablet-body');
   if (tabletBody) {
-      tabletBody.className = `relative w-64 h-64 sm:w-72 sm:h-72 mx-auto my-2 p-3 sm:p-4 border-[3px] rounded-3xl shadow-2xl flex flex-col justify-center items-center overflow-hidden transition-all duration-700 ${uiDef.objShellClass}`;
+      tabletBody.className = `relative w-52 h-52 sm:w-60 sm:h-60 aspect-square mx-auto my-1.5 p-2.5 border-[3px] rounded-3xl shadow-2xl flex flex-col justify-center items-center overflow-hidden transition-all duration-700 shrink-0 ${uiDef.objShellClass}`;
       tabletBody.style.borderColor = uiDef.primaryColor;
   }
 
