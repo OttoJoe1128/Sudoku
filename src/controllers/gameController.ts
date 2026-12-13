@@ -2208,10 +2208,11 @@ export function startGame(
 
       if (descEl) descEl.innerText = t('hint_confirm_desc');
       if (metaEl) {
+        const remaining = Math.max(0, 5 - hintsUsed);
         if (isFreeHintFromTreasure) {
-          metaEl.innerText = t('hint_confirm_meta_free', { count: activeBoardMechanics!.freeHintsGranted, used: hintsUsed, max: 5 });
+          metaEl.innerText = t('hint_confirm_meta_free', { count: activeBoardMechanics!.freeHintsGranted, used: remaining, max: 5 });
         } else {
-          metaEl.innerText = t('hint_confirm_meta_gold', { gold: 10, used: hintsUsed, max: 5 });
+          metaEl.innerText = t('hint_confirm_meta_gold', { gold: 10, used: remaining, max: 5 });
         }
       }
       if (acceptBtnSpan) {
