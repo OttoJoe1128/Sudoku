@@ -32,6 +32,11 @@ let activeBoardCellClickHandler: ((r: number, c: number) => void) | null = null;
 let activeNumpadClickHandler: ((num: number) => void) | null = null;
 let lastGridPointerDownAt = 0;
 let lastNumpadPointerDownAt = 0;
+let activeMechanicsHandlers: {
+  onUseOracle: () => void;
+  onUseSealBreaker: () => void;
+  onOpenRepair?: () => void;
+} | null = null;
 
 export const boardUI = {
   renderBoard(
@@ -403,9 +408,12 @@ export const boardUI = {
     if (!bar || !state) {
       if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
       if (gamePopover) { gamePopover.classList.add('hidden'); gamePopover.innerText = ''; }
+      if (abilitiesContainer) { abilitiesContainer.dataset.renderKey = ''; }
+      activeMechanicsHandlers = null;
       return;
     }
 
+    activeMechanicsHandlers = handlers;
     bar.classList.remove('hidden');
     bar.classList.add('flex');
 
@@ -472,8 +480,8 @@ export const boardUI = {
 
           if (def.triggerType === 'active' && charges > 0) {
             btn.onclick = () => {
-              if (id === 'oracle_eye') handlers.onUseOracle();
-              if (id === 'seal_breaker') handlers.onUseSealBreaker();
+              if (id === 'oracle_eye') activeMechanicsHandlers?.onUseOracle();
+              if (id === 'seal_breaker') activeMechanicsHandlers?.onUseSealBreaker();
             };
           }
 
@@ -493,9 +501,11 @@ export const boardUI = {
           repairBtn.id = 'btn-open-crystal-repair';
           repairBtn.className = 'px-2 py-1 rounded-xl font-extrabold text-[10px] bg-rose-950/80 text-rose-300 border border-rose-500/50 shadow-sm flex items-center gap-1 transition-all active:scale-95 cursor-pointer animate-pulse';
           repairBtn.innerHTML = `<span>${t('repair_btn_open')}</span>`;
-          if (handlers.onOpenRepair) {
-            repairBtn.onclick = handlers.onOpenRepair;
-          }
+          repairBtn.onclick = () => {
+            if (activeMechanicsHandlers?.onOpenRepair) {
+              activeMechanicsHandlers.onOpenRepair();
+            }
+          };
           abilitiesContainer.appendChild(repairBtn);
         }
       }

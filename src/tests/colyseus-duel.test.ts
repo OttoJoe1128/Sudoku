@@ -342,4 +342,60 @@ describe('Faz 4.4 — Colyseus Düello Akışı, 3 Hak Kuralı ve Tekil Davet Un
     expect(btnCloseLoss).not.toBeNull();
     expect(btnCloseLoss?.classList.contains('hidden')).toBe(false);
   });
+
+  it('12. Optimistic UI & Rollback: 1v1 canlı düelloda rakam girildiğinde onCellResult gelmeden önce hücrenin anında ekranda göründüğünü; onCellResult({ correct: false, ... }) geldiğinde ise hücrenin 0a geri alındığını (rollback) doğrula', () => {
+    let cellResultCb: any = null;
+    vi.spyOn(duelSocketClient, 'onCellResult').mockImplementation((cb: any) => {
+      cellResultCb = cb;
+      return () => {};
+    });
+
+    const submitSpy = vi.spyOn(duelSocketClient, 'submitDuelCell').mockImplementation(() => {});
+
+    const readyData = {
+      inviteId: 'inv_opt_12',
+      matchId: 'match_opt_12',
+      roomId: 'room_opt_12',
+      difficulty: 'basit' as const,
+      timeLimitSec: 180 as const,
+      players: [
+        { uid: 'my_uid', displayName: 'Ben' },
+        { uid: 'opp_uid', displayName: 'Rakip' }
+      ]
+    };
+
+    startColyseusDuelMatch(readyData);
+
+    const gridEl = document.getElementById('sudoku-grid');
+    expect(gridEl).not.toBeNull();
+
+    // 0,0 hücresine tıkla ve 5 gir
+    const cellEl0 = gridEl?.children[0] as HTMLElement;
+    cellEl0?.click();
+
+    const numpadBtn5 = document.querySelectorAll('#numpad-grid button')[4] as HTMLElement;
+    numpadBtn5?.click();
+
+    // 1. Henüz onCellResult gelmedi, ancak userBoard ve DOM anında 5 gösteriyor olmalı (Optimistic UI)
+    const runtimeState = getGameRuntimeState();
+    expect(runtimeState.userBoard[0][0]).toBe(5);
+    expect(cellEl0.textContent).toContain('5');
+    expect(submitSpy).toHaveBeenCalledWith(0, 0, 5);
+
+    // 2. Sunucudan Hatalı Cevap Geliyor (correct: false)
+    if (cellResultCb) {
+      cellResultCb({
+        row: 0,
+        col: 0,
+        value: 5,
+        correct: false,
+        remainingLives: 2,
+        mistakes: 1
+      });
+    }
+
+    // 3. Rollback gerçekleşmeli: userBoard[0][0] tekrar 0 olmalı ve DOM güncellenmeli
+    expect(runtimeState.userBoard[0][0]).toBe(0);
+    expect(cellEl0.textContent).not.toContain('5');
+  });
 });

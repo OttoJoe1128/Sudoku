@@ -111,6 +111,7 @@ function pushNoteUndoStep(snapshots: { r: number; c: number; prevNotes: number[]
 const settledMatchIds = new Set<string>();
 let isMatchMode = false;
 let isColyseusDuel = false;
+let pendingDuelCells = new Map<string, number>();
 let colyseusUnsubscribers: Array<() => void> = [];
 let activeMatch: MatchState | null = null;
 let matchUserFilled = 0;
@@ -123,6 +124,7 @@ export function isColyseusDuelActive(): boolean {
 }
 
 export function cancelColyseusDuel(): void {
+  pendingDuelCells.clear();
   cancelPersistDebounce();
   duelSocketClient.leaveDuel();
   stopTimer();
@@ -183,6 +185,7 @@ function renderDuelOverlay(type: 'none' | 'waiting' | 'countdown' | 'disconnect'
 export function startColyseusDuelMatch(readyData: DuelMatchReady): void {
   UIManager.closeAllModals();
   clearColyseusListeners();
+  pendingDuelCells.clear();
   isColyseusDuel = true;
 
   const myUid = auth.currentUser ? auth.currentUser.uid : '';
@@ -209,6 +212,7 @@ export function startColyseusDuelMatch(readyData: DuelMatchReady): void {
 
   colyseusUnsubscribers.push(
     duelSocketClient.onBoardSync(({ board, initialPuzzle }) => {
+      pendingDuelCells.clear();
       userBoard = board.map(r => [...r]);
       initialBoard = initialPuzzle.map(r => [...r]);
 
@@ -269,10 +273,11 @@ export function startColyseusDuelMatch(readyData: DuelMatchReady): void {
     duelSocketClient.onCellResult((payload) => {
       if (!isColyseusDuel) return;
       const { row, col, value, correct, remainingLives, progressPercent } = payload;
+      const key = `${row}_${col}`;
+      pendingDuelCells.delete(key);
 
       if (correct) {
         userBoard[row][col] = value;
-        SoundManager.playNumber();
 
         const isRowComplete = userBoard[row].every(v => v !== 0);
         const isColComplete = userBoard.every(r => r[col] !== 0);
@@ -298,7 +303,11 @@ export function startColyseusDuelMatch(readyData: DuelMatchReady): void {
 
         if (activeRefreshFn) activeRefreshFn();
       } else {
+        userBoard[row][col] = 0;
+        UIManager.showError(row, col);
         UIManager.triggerBoardShakeAndCrack();
+        SoundManager.playError();
+
         const lives = typeof remainingLives === 'number' ? remainingLives : 3;
         errors = Math.max(0, 3 - lives);
 
@@ -314,6 +323,7 @@ export function startColyseusDuelMatch(readyData: DuelMatchReady): void {
 
   colyseusUnsubscribers.push(
     duelSocketClient.onDuelFinished((payload) => {
+      pendingDuelCells.clear();
       renderDuelOverlay('none');
       UIManager.hideMatchHeader();
       stopTimer();
@@ -879,7 +889,7 @@ export async function handleExitGameRequest(): Promise<boolean> {
   }
 
   if (isMatchMode && activeMatch && activeMatch.durationSec === 0) {
-    persistCurrentGame();
+    persistCurrentGame(true);
     isMatchMode = false;
     MatchEngine.clearActiveMatch();
     UIManager.hideMatchHeader();
@@ -1581,6 +1591,14 @@ export function startGame(
 
     if (isColyseusDuel) {
       if (num >= 1 && num <= 9) {
+        const key = `${r}_${c}`;
+        if (pendingDuelCells.has(key) || userBoard[r][c] !== 0) {
+          return;
+        }
+        userBoard[r][c] = num;
+        pendingDuelCells.set(key, num);
+        SoundManager.playNumber();
+        refresh();
         duelSocketClient.submitDuelCell(r, c, num);
       }
       return;
