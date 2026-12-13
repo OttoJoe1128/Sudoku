@@ -82,7 +82,9 @@ export const modalsUI = {
       'streak-modal',
       'crystal-repair-modal',
       'crystal-vault-modal',
-      'second-chance-modal'
+      'second-chance-modal',
+      'hint-confirm-modal',
+      'restart-game-modal'
     ];
     allModals.forEach(mId => this.toggleModal(mId, false));
     document.getElementById('challenge-popup')?.remove();

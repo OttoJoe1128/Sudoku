@@ -127,9 +127,9 @@ export const profileModalTemplate = `
                                 <p class="text-[10px] text-[var(--text-secondary)] font-medium" data-i18n="profile_live_alerts_desc">Anlık meydan okuma istekleri al</p>
                             </div>
                         </div>
-                        <label class="relative inline-flex items-center cursor-pointer min-w-[40px] min-h-[40px]">
+                        <label class="inline-flex items-center justify-center cursor-pointer min-w-[44px] min-h-[40px] shrink-0">
                             <input type="checkbox" id="toggle-notifications" class="sr-only peer">
-                            <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[var(--accent-gold)]"></div>
+                            <div class="relative w-10 h-6 bg-slate-600/80 border border-[var(--border-subtle)] peer-focus:outline-none rounded-full peer transition-colors peer-checked:bg-[var(--accent-gold)] peer-checked:border-[var(--accent-gold-bright)] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-[18px] after:w-[18px] after:shadow-sm after:transition-transform peer-checked:after:translate-x-4"></div>
                         </label>
                     </div>
 

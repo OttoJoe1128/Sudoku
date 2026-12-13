@@ -199,24 +199,22 @@ describe('Faz 2.4-QA2 Tam Uygulama İnteraktif E2E Test Paketi', () => {
       state = getGameRuntimeState();
       expect(state.isNotesMode).toBe(false);
 
-      // İpucu al -> 1. tıkta şerit açılmalı, 10 altın düşüp 90 kalmalı. 2. tıkta yerleştirilmeli.
+      // İpucu al -> 1. tıkta onay modalı açılmalı, Onayla denince 10 altın düşüp 90 kalmalı ve rakam işlenmeli.
       const hintBtn = document.getElementById('btn-hint');
       (hintBtn as HTMLElement)?.click();
       await new Promise(r => setTimeout(r, 60));
-      expect(UserManager.getGold()).toBe(90);
-
-      (hintBtn as HTMLElement)?.click();
+      const acceptBtn = document.getElementById('btn-accept-hint-confirm');
+      (acceptBtn as HTMLElement)?.click();
       await new Promise(r => setTimeout(r, 60));
       expect(UserManager.getGold()).toBe(90);
 
-      // Altını 5 e düşür ve ipucu yerleştirmeyi dene -> reddedilmeli, altın 5 kalmalı
+      // Altını 5 e düşür ve ipucu almayı dene -> reddedilmeli, onay modalı açılmamalı, altın 5 kalmalı
       localStorage.setItem('sudoku_gold', '5');
       (hintBtn as HTMLElement)?.click();
       await new Promise(r => setTimeout(r, 60));
       expect(UserManager.getGold()).toBe(5);
-      (hintBtn as HTMLElement)?.click();
-      await new Promise(r => setTimeout(r, 60));
-      expect(UserManager.getGold()).toBe(5);
+      const confirmModal = document.getElementById('hint-confirm-modal');
+      expect(confirmModal?.classList.contains('hidden')).toBe(true);
 
       // Altını 100 yap ve ipucunu temizle
       localStorage.setItem('sudoku_gold', '100');

@@ -14,6 +14,7 @@ import { getLevelConfig } from '../engine/rhythmConfig';
 import { SoundManager } from '../engine/soundManager';
 import { canOfferSecondChance, tryGoldRevive, AdService } from '../services/adService';
 import { maybeShowRegionIntroLesson } from './academyController';
+import { openLevelPrepModal } from './levelPrepController';
 import { findSmartHint, SmartHint, formatHintSymbol } from '../engine/hintSolver';
 import { AbilityId, ECONOMY_CONFIG, isAbilityReady } from '../engine/abilities';
 import {
@@ -72,6 +73,7 @@ export function resumeGameTimer(): void {
 }
 
 let pendingSmartHint: SmartHint | null = null;
+let pendingConfirmHint: SmartHint | null = null;
 let pendingSmartHintIsFree = false;
 let activeBoardMechanics: BoardMechanicsState | null = null;
 let paceMetrics: PlayerPaceMetrics = createInitialPaceMetrics();
@@ -476,6 +478,63 @@ const applyPendingSmartHint = async (hint: SmartHint) => {
   }
 
   if (!isWin) {
+    let hintStep = 1;
+    const totalSteps = 2;
+
+    const updateHintStepUI = () => {
+      let techKey = 'academy_title';
+      if (hint.technique === 'naked_single') techKey = 'tech_naked_single';
+      else if (hint.technique === 'hidden_single_row') techKey = 'tech_hidden_single';
+      else if (hint.technique === 'hidden_single_col') techKey = 'tech_hidden_single';
+      else if (hint.technique === 'hidden_single_box') techKey = 'tech_hidden_single';
+      else if (hint.technique === 'pointing_deduction') techKey = 'tech_pointing_pairs';
+      else if (hint.technique === 'naked_pair') techKey = 'tech_naked_pairs';
+      else if (hint.technique === 'hidden_pair') techKey = 'tech_hidden_pairs';
+      else if (hint.technique === 'x_wing') techKey = 'tech_x_wing';
+      else if (hint.technique === 'swordfish') techKey = 'tech_swordfish';
+      else if (hint.technique === 'xy_wing') techKey = 'tech_y_wing';
+      else techKey = 'tech_crosshatching';
+
+      const techLabel = t(techKey);
+      const symbol = formatHintSymbol(hint.digit, currentVariant);
+      let reasonText = '';
+
+      if (hintStep === 1) {
+        if (hint.explanationText) {
+          reasonText = hint.explanationText;
+        } else if (hint.technique === 'naked_single') {
+          reasonText = t('hint_explain_naked_single', { row: hint.row + 1, col: hint.col + 1, val: symbol });
+        } else if (hint.technique === 'hidden_single_row') {
+          reasonText = t('hint_explain_hidden_single_row', { row: hint.row + 1, val: symbol });
+        } else if (hint.technique === 'hidden_single_col') {
+          reasonText = t('hint_explain_hidden_single_col', { col: hint.col + 1, val: symbol });
+        } else if (hint.technique === 'hidden_single_box') {
+          reasonText = t('hint_explain_hidden_single_box', { box: hint.unitIndex + 1, val: symbol });
+        } else {
+          reasonText = t('hint_explain_fallback', { val: symbol });
+        }
+      } else {
+        reasonText = `🎯 ${t('hint_step_place_title')}: [${hint.row + 1},${hint.col + 1}] ➔ ${symbol}`;
+      }
+
+      UIManager.showSmartHintBanner(techLabel, reasonText, {
+        currentStep: hintStep,
+        totalSteps,
+        onNextStep: () => {
+          hintStep = Math.min(totalSteps, hintStep + 1);
+          updateHintStepUI();
+          if (activeRefreshFn) activeRefreshFn();
+        }
+      });
+
+      const applyBtnSpan = document.querySelector('#btn-apply-smart-hint span');
+      if (applyBtnSpan) {
+        applyBtnSpan.setAttribute('data-i18n', 'hint_btn_understood');
+        applyBtnSpan.textContent = t('hint_btn_understood');
+      }
+    };
+
+    updateHintStepUI();
     UIManager.showToast(t('toast_hint_placed'), "success");
   } else {
     stopTimer();
@@ -1355,6 +1414,17 @@ export function startGame(
     }
   }
 
+  const restartBtnEl = document.getElementById('btn-restart-game');
+  if (restartBtnEl) {
+    if (isMatchMode) {
+      restartBtnEl.classList.add('hidden');
+      restartBtnEl.classList.remove('flex');
+    } else {
+      restartBtnEl.classList.remove('hidden');
+      restartBtnEl.classList.add('flex');
+    }
+  }
+
   const toggleNotesBtnEl = document.getElementById('btn-toggle-notes');
   const startNotesTextEl = document.getElementById('notes-status-text');
   if (toggleNotesBtnEl) toggleNotesBtnEl.classList.remove('active-mode');
@@ -2099,12 +2169,8 @@ export function startGame(
       hintBtn.classList.remove('hidden');
     }
 
-    hintBtn.onclick = async () => {
+    hintBtn.onclick = () => {
       if (isMatchMode) return;
-      if (pendingSmartHint) {
-        await applyPendingSmartHint(pendingSmartHint);
-        return;
-      }
 
       if (selectedCell && activeBoardMechanics && isCellSealed(activeBoardMechanics, selectedCell.r, selectedCell.c)) {
         UIManager.showToast(t('toast_cell_sealed'), "info");
@@ -2113,6 +2179,11 @@ export function startGame(
 
       if (hintsUsed >= 5) {
         return UIManager.showToast(t('toast_hint_limit_reached'), "error");
+      }
+
+      const isFreeHintFromTreasure = activeBoardMechanics && activeBoardMechanics.freeHintsGranted > 0;
+      if (!isFreeHintFromTreasure && UserManager.getGold() < 10) {
+        return UIManager.showToast(t('toast_insufficient_gold_hint'), "error");
       }
 
       const sealedCells = activeBoardMechanics
@@ -2129,84 +2200,25 @@ export function startGame(
         return UIManager.showToast(t('toast_no_empty_cells'), "info");
       }
 
-      const isFreeHintFromTreasure = activeBoardMechanics && activeBoardMechanics.freeHintsGranted > 0;
-      if (isFreeHintFromTreasure && activeBoardMechanics) {
-        activeBoardMechanics.freeHintsGranted -= 1;
-        pendingSmartHintIsFree = true;
-      } else {
-        pendingSmartHintIsFree = false;
-        const currentGold = UserManager.getGold();
-        if (currentGold < 10) {
-          return UIManager.showToast(t('toast_insufficient_gold_hint'), "error");
+      pendingConfirmHint = hint;
+
+      const descEl = document.getElementById('hint-confirm-desc');
+      const metaEl = document.getElementById('hint-confirm-meta');
+      const acceptBtnSpan = document.querySelector('#btn-accept-hint-confirm span');
+
+      if (descEl) descEl.innerText = t('hint_confirm_desc');
+      if (metaEl) {
+        if (isFreeHintFromTreasure) {
+          metaEl.innerText = t('hint_confirm_meta_free', { count: activeBoardMechanics!.freeHintsGranted, used: hintsUsed, max: 5 });
+        } else {
+          metaEl.innerText = t('hint_confirm_meta_gold', { gold: 10, used: hintsUsed, max: 5 });
         }
-        const newGold = currentGold - 10;
-        await UserManager.updateProgress(UserManager.getCurrentLevel(), newGold);
-        if (onUpdateGoldDisplayCallback) onUpdateGoldDisplayCallback();
+      }
+      if (acceptBtnSpan) {
+        acceptBtnSpan.textContent = isFreeHintFromTreasure ? t('hint_confirm_btn_free') : t('hint_confirm_btn');
       }
 
-      hintsUsed++;
-      UIManager.updateHintButtonLabel(
-        activeBoardMechanics ? activeBoardMechanics.freeHintsGranted : 0,
-        hintsUsed,
-        pendingSmartHintIsFree
-      );
-      persistCurrentGame();
-
-      pendingSmartHint = hint;
-      selectedCell = { r: hint.row, c: hint.col };
-      let hintStep = 1;
-      const totalSteps = 2;
-
-      const updateHintStepUI = () => {
-        let techKey = 'academy_title';
-        if (hint.technique === 'naked_single') techKey = 'tech_naked_single';
-        else if (hint.technique === 'hidden_single_row') techKey = 'tech_hidden_single';
-        else if (hint.technique === 'hidden_single_col') techKey = 'tech_hidden_single';
-        else if (hint.technique === 'hidden_single_box') techKey = 'tech_hidden_single';
-        else if (hint.technique === 'pointing_deduction') techKey = 'tech_pointing_pairs';
-        else if (hint.technique === 'naked_pair') techKey = 'tech_naked_pairs';
-        else if (hint.technique === 'hidden_pair') techKey = 'tech_hidden_pairs';
-        else if (hint.technique === 'x_wing') techKey = 'tech_x_wing';
-        else if (hint.technique === 'swordfish') techKey = 'tech_swordfish';
-        else if (hint.technique === 'xy_wing') techKey = 'tech_y_wing';
-        else techKey = 'tech_crosshatching';
-
-        const techLabel = t(techKey);
-        const symbol = formatHintSymbol(hint.digit, currentVariant);
-        let reasonText = '';
-
-        if (hintStep === 1) {
-          if (hint.explanationText) {
-            reasonText = hint.explanationText;
-          } else if (hint.technique === 'naked_single') {
-            reasonText = t('hint_explain_naked_single', { row: hint.row + 1, col: hint.col + 1, val: symbol });
-          } else if (hint.technique === 'hidden_single_row') {
-            reasonText = t('hint_explain_hidden_single_row', { row: hint.row + 1, val: symbol });
-          } else if (hint.technique === 'hidden_single_col') {
-            reasonText = t('hint_explain_hidden_single_col', { col: hint.col + 1, val: symbol });
-          } else if (hint.technique === 'hidden_single_box') {
-            reasonText = t('hint_explain_hidden_single_box', { box: hint.unitIndex + 1, val: symbol });
-          } else {
-            reasonText = t('hint_explain_fallback', { val: symbol });
-          }
-        } else {
-          reasonText = `🎯 ${t('hint_step_place_title')}: [${hint.row + 1},${hint.col + 1}] ➔ ${symbol}`;
-        }
-
-        UIManager.showSmartHintBanner(techLabel, reasonText, {
-          currentStep: hintStep,
-          totalSteps,
-          onNextStep: () => {
-            hintStep = Math.min(totalSteps, hintStep + 1);
-            updateHintStepUI();
-            refresh();
-          }
-        });
-      };
-
-      updateHintStepUI();
-      UIManager.showToast(t('hint_step1_toast'), "info");
-      refresh();
+      UIManager.toggleModal('hint-confirm-modal', true);
     };
   }
 
@@ -2291,10 +2303,11 @@ export function initGameController(callbacks?: {
     resetDuelStateAndReturnLobby();
   });
 
-  document.getElementById('btn-apply-smart-hint')?.addEventListener('click', async () => {
-    if (pendingSmartHint) {
-      await applyPendingSmartHint(pendingSmartHint);
-    }
+  document.getElementById('btn-apply-smart-hint')?.addEventListener('click', () => {
+    pendingSmartHint = null;
+    pendingSmartHintIsFree = false;
+    UIManager.hideSmartHintBanner();
+    if (activeRefreshFn) activeRefreshFn();
   });
 
   document.getElementById('btn-dismiss-smart-hint')?.addEventListener('click', () => {
@@ -2302,6 +2315,90 @@ export function initGameController(callbacks?: {
     pendingSmartHintIsFree = false;
     UIManager.hideSmartHintBanner();
     if (activeRefreshFn) activeRefreshFn();
+  });
+
+  // Hint Confirmation Modal Handlers
+  const closeHintConfirm = () => {
+    pendingConfirmHint = null;
+    UIManager.toggleModal('hint-confirm-modal', false);
+  };
+  document.getElementById('btn-close-hint-confirm')?.addEventListener('click', closeHintConfirm);
+  document.getElementById('btn-cancel-hint-confirm')?.addEventListener('click', closeHintConfirm);
+
+  document.getElementById('btn-accept-hint-confirm')?.addEventListener('click', async () => {
+    if (!pendingConfirmHint) {
+      UIManager.toggleModal('hint-confirm-modal', false);
+      return;
+    }
+    const hint = pendingConfirmHint;
+    pendingConfirmHint = null;
+    UIManager.toggleModal('hint-confirm-modal', false);
+
+    const isFreeHintFromTreasure = activeBoardMechanics && activeBoardMechanics.freeHintsGranted > 0;
+    if (isFreeHintFromTreasure && activeBoardMechanics) {
+      activeBoardMechanics.freeHintsGranted -= 1;
+      pendingSmartHintIsFree = true;
+    } else {
+      pendingSmartHintIsFree = false;
+      const currentGold = UserManager.getGold();
+      if (currentGold < 10) {
+        return UIManager.showToast(t('toast_insufficient_gold_hint'), "error");
+      }
+      const newGold = currentGold - 10;
+      await UserManager.updateProgress(UserManager.getCurrentLevel(), newGold);
+      if (onUpdateGoldDisplayCallback) onUpdateGoldDisplayCallback();
+    }
+
+    hintsUsed++;
+    UIManager.updateHintButtonLabel(
+      activeBoardMechanics ? activeBoardMechanics.freeHintsGranted : 0,
+      hintsUsed,
+      pendingSmartHintIsFree
+    );
+    persistCurrentGame();
+
+    await applyPendingSmartHint(hint);
+  });
+
+  // Restart Game Modal Handlers
+  document.getElementById('btn-restart-game')?.addEventListener('click', () => {
+    if (isMatchMode) return;
+    const descEl = document.getElementById('restart-modal-desc');
+    if (descEl) {
+      if (isCustomGameMode) {
+        descEl.innerText = t('restart_modal_desc_custom');
+      } else {
+        descEl.innerText = t('restart_modal_desc_journey');
+      }
+    }
+    UIManager.toggleModal('restart-game-modal', true);
+  });
+
+  const closeRestartModal = () => {
+    UIManager.toggleModal('restart-game-modal', false);
+  };
+  document.getElementById('btn-close-restart-modal')?.addEventListener('click', closeRestartModal);
+  document.getElementById('btn-cancel-restart-game')?.addEventListener('click', closeRestartModal);
+
+  document.getElementById('btn-confirm-restart-game')?.addEventListener('click', () => {
+    UIManager.toggleModal('restart-game-modal', false);
+    stopTimer();
+    UIManager.hideSmartHintBanner();
+    clearCurrentSavedGame();
+
+    if (!isCustomGameMode && !isMatchMode) {
+      UIManager.navigate('map');
+      openLevelPrepModal({
+        level: currentLevelNumber,
+        diff: currentDifficulty,
+        variant: currentVariant,
+        onConfirmStart: (selectedAbilities) => {
+          startGame(currentLevelNumber, currentDifficulty, undefined, undefined, currentVariant, false, 0, selectedAbilities);
+        }
+      });
+    } else if (isCustomGameMode) {
+      startGame(currentLevelNumber, currentDifficulty, undefined, undefined, currentVariant, true, currentTimeLimitSec);
+    }
   });
 
   document.getElementById('btn-close-crystal-repair')?.addEventListener('click', () => {

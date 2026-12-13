@@ -80,15 +80,16 @@ describe('UX & Live Feedback Verification Test Suite', () => {
     expect(shieldBadge).not.toBeNull();
     expect(shieldBadge?.textContent).toContain('🛡️x1');
 
-    // İpucu butonuna tıklayıp akıllı ipucu şeridini aç
+    // İpucu butonuna tıklayıp onay modalını aç
     (hintBtn as HTMLElement)?.click();
     await new Promise(r => setTimeout(r, 60));
 
-    const applyBtn = document.getElementById('btn-apply-smart-hint');
-    expect(applyBtn?.textContent).toContain('Yerleştir (Ücretsiz)');
+    const acceptBtn = document.getElementById('btn-accept-hint-confirm');
+    expect(acceptBtn?.textContent).toContain('Onayla & Yerleştir (Ücretsiz)');
 
-    // Yerleştir butonuna tıkla
-    await applyBtn?.click();
+    // Onayla butonuna tıkla
+    (acceptBtn as HTMLElement)?.click();
+    await new Promise(r => setTimeout(r, 60));
 
     expect(UserManager.getGold()).toBe(100); // Altın düşmedi
     expect(state.freeHintsGranted).toBe(0);

@@ -25,6 +25,8 @@ import { clanModalTemplate } from '../templates/clanModal';
 import { multiplayerModalTemplate } from '../templates/multiplayerModal';
 import { leagueModalTemplate } from '../templates/leagueModal';
 import { crystalVaultModalTemplate } from '../templates/crystalVaultModal';
+import { hintConfirmModalTemplate } from '../templates/hintConfirmModal';
+import { restartGameModalTemplate } from '../templates/restartGameModal';
 import { getLevelModifierProfile, isBranchingLevel } from '../../engine/levelModifiers';
 import { getRelicDef } from '../../engine/relics';
 import { getMapGateDef } from '../../engine/mapGates';
@@ -116,6 +118,8 @@ export const coreUI = {
         ${multiplayerModalTemplate}
         ${leagueModalTemplate}
         ${crystalVaultModalTemplate}
+        ${hintConfirmModalTemplate}
+        ${restartGameModalTemplate}
 
 
         <div id="game-view" class="hidden flex-col items-center p-2.5 sm:p-4 w-full h-full relative z-10 justify-between overflow-hidden" style="padding-bottom: max(env(safe-area-inset-bottom, 0px), 1.25rem);">
@@ -140,6 +144,9 @@ export const coreUI = {
                     <button id="btn-back-menu" class="border-0 bg-transparent px-2.5 sm:px-3 py-1.5 rounded-none font-black text-[11px] sm:text-xs text-[var(--text-primary)] active:scale-95 transition-all flex items-center gap-1 whitespace-nowrap shrink-0 z-10 cursor-pointer">
                         <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--accent-gold)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
                         <span data-i18n="btn_menu">Menü</span>
+                    </button>
+                    <button id="btn-restart-game" title="Baştan Başla" data-i18n-title="tooltip_restart_game" class="spatial-inner-panel border-[var(--border-subtle)] hover:border-[var(--accent-gold)] text-[var(--accent-gold)] w-8 h-8 rounded-xl active:scale-95 transition-all flex items-center justify-center shrink-0 z-10 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                     </button>
                     <div class="spatial-inner-panel border-[var(--border-strong)] text-[var(--accent-gold)] px-2.5 py-1 rounded-full font-black text-[11px] sm:text-xs shadow-inner flex items-center gap-1 whitespace-nowrap shrink-0 z-10">
                         ${Icons.coin}

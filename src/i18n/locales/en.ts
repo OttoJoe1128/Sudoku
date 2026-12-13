@@ -891,5 +891,20 @@ export const en: Record<string, string> = {
 
   // Faz 43 — Benzersiz Kullanıcı Adı & E-posta Çakışma
   toast_username_taken: 'This username is already taken. Try: {suggestion}',
-  auth_err_email_in_use: 'This email is already registered. Please use the Sign In tab.'
+  auth_err_email_in_use: 'This email is already registered. Please use the Sign In tab.',
+
+  // Faz 44 — Zero-Waste Hint Flow & Restart Game
+  hint_confirm_title: 'Use Hint?',
+  hint_confirm_desc: 'The correct digit will be automatically placed in the empty cell.',
+  hint_confirm_btn: 'Confirm & Place (-10 🪙)',
+  hint_confirm_btn_free: 'Confirm & Place (Free)',
+  hint_btn_understood: 'Understood ✓',
+  hint_confirm_meta_gold: 'Remaining: {used}/5 • Cost: 10 Gold',
+  hint_confirm_meta_free: 'Remaining: {used}/5 • Free Hint ({count})',
+  tooltip_restart_game: 'Restart Game',
+  restart_modal_title: 'Restart Game',
+  restart_modal_desc_journey: 'Your current level progress and saved game will be reset. You will return to the Level Prep screen to reselect your abilities and relics.',
+  restart_modal_desc_custom: 'Your current free mode moves, time, and errors will be reset, starting a fresh game at the same difficulty.',
+  restart_btn_confirm: 'Reset & Start Over',
+  restart_btn_cancel: 'Keep Playing'
 };

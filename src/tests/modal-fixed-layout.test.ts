@@ -37,7 +37,9 @@ describe('Evrensel Sabit Tek-Ekran Modal Mimarisi Regresyon Test Paketi', () => 
     'view-shop',
     'view-leaderboard',
     'view-inbox',
-    'view-saved-games'
+    'view-saved-games',
+    'hint-confirm-modal',
+    'restart-game-modal'
   ];
 
   it('1. Tüm 26 statik modal .spatial-modal-shell .modal-fixed-shell taşımalı ve dış kabukta overflow-y-auto taşımamalı', () => {

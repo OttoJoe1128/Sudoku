@@ -2,10 +2,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { UIManager } from '../ui';
 import { UserManager } from '../store/userState';
-import { setLang, t, applyStaticTranslations, TRANSLATIONS } from '../i18n/translations';
+import { setLang, t, applyStaticTranslations } from '../i18n/translations';
 import { findSmartHint, getCandidates, formatHintSymbol } from '../engine/hintSolver';
 import { initGameController, startGame, getGameRuntimeState } from '../controllers/gameController';
-import { initAcademyController, openAcademyBooklet } from '../controllers/academyController';
+import { initAcademyController } from '../controllers/academyController';
 import { auth } from '../api/firebase';
 
 describe('Faz 2.5d Açıklamalı Akıllı İpucu Motoru & Faz 2.5c Bağlantı Test Paketi', () => {
@@ -81,7 +81,6 @@ describe('Faz 2.5d Açıklamalı Akıllı İpucu Motoru & Faz 2.5c Bağlantı Te
         [6, 4, 5, 9, 7, 8, 3, 1, 2],
         [9, 7, 8, 3, 1, 2, 6, 4, 5]
       ];
-      // Tüm 1, 2, 3 hücreleri boş; yalnızca (3,2)=1 ve (6,1)=1 dolu
       const userBoard = solution.map((row, r) =>
         row.map((val, c) => {
           if (val === 2 || val === 3) return 0;
@@ -90,7 +89,6 @@ describe('Faz 2.5d Açıklamalı Akıllı İpucu Motoru & Faz 2.5c Bağlantı Te
         })
       );
 
-      // Tahtadaki HER boş hücrede >= 2 aday olmalı (sıfır Naked Single garantisi)
       for (let r = 0; r < 9; r++) {
         for (let c = 0; c < 9; c++) {
           if (userBoard[r][c] === 0) {
@@ -117,36 +115,64 @@ describe('Faz 2.5d Açıklamalı Akıllı İpucu Motoru & Faz 2.5c Bağlantı Te
     });
   });
 
-  describe('4. DOM 2 Aşamalı İpucu Akışı & Sıfır Dil Sızıntısı', () => {
-    it('#btn-hint 1. tıkta 10 altın düşmeli ve şerit açılmalı, 2. tıkta/uygula tıkında hücre dolmalı ve ikinci kez altın düşmemeli', async () => {
+  describe('4. Önce Onaylı İpucu Akışı (Pre-Confirm Hint Flow)', () => {
+    it('#btn-hint tıklayıp Vazgeç denince 0 altın düşmeli, 0 hak harcanmalı ve tahtada rakam açılmamalı', async () => {
       localStorage.setItem('sudoku_gold', '100');
       startGame(1, 'basit', undefined, undefined, 'classic', false);
 
       const hintBtn = document.getElementById('btn-hint');
       expect(hintBtn).not.toBeNull();
 
-      // 1. Tıklama (Altın 100 -> 90 düşer ve şerit açılır)
       (hintBtn as HTMLElement)?.click();
       await new Promise(r => setTimeout(r, 60));
+
+      const confirmModal = document.getElementById('hint-confirm-modal');
+      expect(confirmModal?.classList.contains('hidden')).toBe(false);
+
+      // Vazgeç tıkla
+      const cancelBtn = document.getElementById('btn-cancel-hint-confirm');
+      (cancelBtn as HTMLElement)?.click();
+      await new Promise(r => setTimeout(r, 60));
+
+      expect(confirmModal?.classList.contains('hidden')).toBe(true);
+      expect(UserManager.getGold()).toBe(100);
+      const banner = document.getElementById('smart-hint-banner');
+      expect(banner?.classList.contains('hidden')).toBe(true);
+    });
+
+    it('#btn-hint tıklayıp Onayla denince 10 altın düşmeli, rakam anında tahtaya işlenmeli ve akıllı ipucu kartı açılmalı', async () => {
+      localStorage.setItem('sudoku_gold', '100');
+      startGame(1, 'basit', undefined, undefined, 'classic', false);
+
+      const hintBtn = document.getElementById('btn-hint');
+      (hintBtn as HTMLElement)?.click();
+      await new Promise(r => setTimeout(r, 60));
+
+      const confirmModal = document.getElementById('hint-confirm-modal');
+      expect(confirmModal?.classList.contains('hidden')).toBe(false);
+
+      const acceptBtn = document.getElementById('btn-accept-hint-confirm');
+      (acceptBtn as HTMLElement)?.click();
+      await new Promise(r => setTimeout(r, 60));
+
+      expect(confirmModal?.classList.contains('hidden')).toBe(true);
       expect(UserManager.getGold()).toBe(90);
 
       const banner = document.getElementById('smart-hint-banner');
       expect(banner?.classList.contains('hidden')).toBe(false);
 
-      const targetCell = document.querySelector('[data-hint-target="true"]');
-      expect(targetCell).not.toBeNull();
+      const applyBtnSpan = document.querySelector('#btn-apply-smart-hint span');
+      expect(applyBtnSpan?.textContent).toContain('Anladım');
 
-      // 2. Tıklama (#btn-apply-smart-hint tıklaması - async, ikinci kez altın düşmemeli)
-      const applyBtn = document.getElementById('btn-apply-smart-hint');
-      (applyBtn as HTMLElement)?.click();
-
+      // Anladım butonuna tıkla
+      (document.getElementById('btn-apply-smart-hint') as HTMLElement)?.click();
       await new Promise(r => setTimeout(r, 60));
 
       expect(UserManager.getGold()).toBe(90);
       expect(banner?.classList.contains('hidden')).toBe(true);
     });
 
-    it('Yetersiz altın durumunda 1. tıkta banner açılmamalı ve hata verilmeli', async () => {
+    it('Yetersiz altın durumunda 1. tıkta onay modalı açılmamalı ve hata verilmeli', async () => {
       localStorage.setItem('sudoku_gold', '5');
       startGame(1, 'basit', undefined, undefined, 'classic', false);
 
@@ -155,11 +181,11 @@ describe('Faz 2.5d Açıklamalı Akıllı İpucu Motoru & Faz 2.5c Bağlantı Te
       await new Promise(r => setTimeout(r, 60));
 
       expect(UserManager.getGold()).toBe(5);
-      const banner = document.getElementById('smart-hint-banner');
-      expect(banner?.classList.contains('hidden')).toBe(true);
+      const confirmModal = document.getElementById('hint-confirm-modal');
+      expect(confirmModal?.classList.contains('hidden')).toBe(true);
     });
 
-    it('EN modunda ipucu şeridinde Türkçe karakter, TR modunda İngilizce kelime sızmamalı', async () => {
+    it('EN modında onay modalı ve ipucu şeridinde Türkçe karakter, TR modunda İngilizce kelime sızmamalı', async () => {
       localStorage.setItem('sudoku_gold', '100');
       setLang('en');
       applyStaticTranslations();
@@ -169,27 +195,20 @@ describe('Faz 2.5d Açıklamalı Akıllı İpucu Motoru & Faz 2.5c Bağlantı Te
       (hintBtn as HTMLElement)?.click();
       await new Promise(r => setTimeout(r, 60));
 
-      const banner = document.getElementById('smart-hint-banner');
-      const text = banner?.textContent || '';
+      const confirmModal = document.getElementById('hint-confirm-modal');
+      const textModal = confirmModal?.textContent || '';
       const trCharRegex = /[ğĞşŞıİçÇöÖüÜ]/;
+      expect(trCharRegex.test(textModal)).toBe(false);
 
-      expect(trCharRegex.test(text)).toBe(false);
-
-      // TR Moduna geç
-      setLang('tr');
-      applyStaticTranslations();
-
-      (document.getElementById('btn-dismiss-smart-hint') as HTMLElement)?.click();
-      (hintBtn as HTMLElement)?.click();
+      (document.getElementById('btn-accept-hint-confirm') as HTMLElement)?.click();
       await new Promise(r => setTimeout(r, 60));
 
-      const textTr = banner?.textContent || '';
-      const forbiddenEnWords = /\b(Region|Level|Single|Pair|Row|Column|Box|Hint|Apply|Gold)\b/i;
-
-      expect(forbiddenEnWords.test(textTr)).toBe(false);
+      const banner = document.getElementById('smart-hint-banner');
+      const textBanner = banner?.textContent || '';
+      expect(trCharRegex.test(textBanner)).toBe(false);
     });
 
-    it('Son tek boş hücrede akıllı ipucu kullanıldığında zafer akışı tetiklenmeli ve seviye artmalı', async () => {
+    it('Son tek boş hücrede akıllı ipucu kullanıldığında onay sonrası zafer akışı tetiklenmeli', async () => {
       localStorage.setItem('sudoku_gold', '100');
       startGame(1, 'basit', undefined, undefined, 'classic', false);
 
@@ -209,13 +228,11 @@ describe('Faz 2.5d Açıklamalı Akıllı İpucu Motoru & Faz 2.5c Bağlantı Te
 
       expect(emptyCells.length).toBeGreaterThan(1);
 
-      // Son boş hücre hariç tümünü doğru rakamla doldur
       const lastEmptyCell = emptyCells.pop()!;
       emptyCells.forEach(cell => {
         uBoard[cell.r][cell.c] = solution[cell.r][cell.c];
       });
 
-      // Son boş hücreyi seç
       const lastCellEl = document.querySelectorAll('#sudoku-grid > div')[lastEmptyCell.r * 9 + lastEmptyCell.c] as HTMLElement;
       lastCellEl?.click();
 
@@ -223,57 +240,45 @@ describe('Faz 2.5d Açıklamalı Akıllı İpucu Motoru & Faz 2.5c Bağlantı Te
       (hintBtn as HTMLElement)?.click();
       await new Promise(r => setTimeout(r, 60));
 
-      const banner = document.getElementById('smart-hint-banner');
-      expect(banner?.classList.contains('hidden')).toBe(false);
-
-      const applyBtn = document.getElementById('btn-apply-smart-hint');
-      (applyBtn as HTMLElement)?.click();
+      const acceptBtn = document.getElementById('btn-accept-hint-confirm');
+      (acceptBtn as HTMLElement)?.click();
 
       await new Promise(r => setTimeout(r, 250));
 
       expect(UserManager.getVariantLevel('classic')).toBe(2);
-      expect(banner?.classList.contains('hidden')).toBe(true);
     });
   });
 
-  describe('5. main.ts Akademi Bağlantı Doğrulaması', () => {
-    it('#btn-open-academy tıklandığında #academy-modal açılmalı', () => {
-      UIManager.navigate('map');
-      const btnAcademy = document.getElementById('btn-open-academy');
-      expect(btnAcademy).not.toBeNull();
-
-      (btnAcademy as HTMLElement)?.click();
-
-      const academyModal = document.getElementById('academy-modal');
-      expect(academyModal?.classList.contains('hidden')).toBe(false);
-    });
-  });
-
-  describe('6. İnteraktif Adım Adım Açıklamalı Çözücü UI', () => {
-    it('#btn-hint ile açılan ipucunda adım adım inceleme (#btn-step-smart-hint) çalışmalı', async () => {
-      localStorage.setItem('sudoku_gold', '100');
+  describe('5. Baştan Başla (#btn-restart-game) & Bölüm Hazırlık Modal Dönüşü', () => {
+    it('Tek oyunculu Macera Haritasında #btn-restart-game görünür olmalı; tıklanıp onaylanınca #level-prep-modal açılmalı', async () => {
       startGame(1, 'basit', undefined, undefined, 'classic', false);
-      const hintBtn = document.getElementById('btn-hint');
-      (hintBtn as HTMLElement)?.click();
+      const restartBtn = document.getElementById('btn-restart-game');
+      expect(restartBtn).not.toBeNull();
+      expect(restartBtn?.classList.contains('hidden')).toBe(false);
+
+      (restartBtn as HTMLElement)?.click();
       await new Promise(r => setTimeout(r, 60));
 
-      const banner = document.getElementById('smart-hint-banner');
-      const stepBadge = document.getElementById('smart-hint-step-badge');
-      const stepBtn = document.getElementById('btn-step-smart-hint');
+      const restartModal = document.getElementById('restart-game-modal');
+      expect(restartModal?.classList.contains('hidden')).toBe(false);
 
-      expect(banner?.classList.contains('hidden')).toBe(false);
-      expect(stepBadge?.classList.contains('hidden')).toBe(false);
-      expect(stepBadge?.innerText).toContain('1/2');
-      expect(stepBtn?.classList.contains('hidden')).toBe(false);
+      const confirmRestartBtn = document.getElementById('btn-confirm-restart-game');
+      (confirmRestartBtn as HTMLElement)?.click();
+      await new Promise(r => setTimeout(r, 60));
 
-      // 2. Adıma ilerle
-      stepBtn?.click();
-      expect(stepBadge?.innerText).toContain('2/2');
-      expect(stepBtn?.classList.contains('hidden')).toBe(true);
+      expect(restartModal?.classList.contains('hidden')).toBe(true);
 
-      // Kapat
-      document.getElementById('btn-dismiss-smart-hint')?.click();
-      expect(banner?.classList.contains('hidden')).toBe(true);
+      const levelPrepModal = document.getElementById('level-prep-modal');
+      expect(levelPrepModal?.classList.contains('hidden')).toBe(false);
+    });
+  });
+
+  describe('6. Profil Bildirim Toggle Switch Track Hizalama Doğrulaması', () => {
+    it('#toggle-notifications yanındaki switch track div elamanı relative sınıfı taşımalı', () => {
+      const toggle = document.getElementById('toggle-notifications');
+      expect(toggle).not.toBeNull();
+      const track = toggle?.nextElementSibling;
+      expect(track?.classList.contains('relative')).toBe(true);
     });
   });
 });

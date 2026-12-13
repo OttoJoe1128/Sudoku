@@ -893,5 +893,20 @@ export const tr: Record<string, string> = {
 
   // Faz 43 — Benzersiz Kullanıcı Adı & E-posta Çakışma
   toast_username_taken: 'Bu kullanıcı adı kullanılıyor. Öneri: {suggestion}',
-  auth_err_email_in_use: 'Bu e-posta zaten kayıtlı. Lütfen Giriş Yap sekmesini kullanın.'
+  auth_err_email_in_use: 'Bu e-posta zaten kayıtlı. Lütfen Giriş Yap sekmesini kullanın.',
+
+  // Faz 44 — Zero-Waste Hint Flow & Restart Game
+  hint_confirm_title: 'İpucu Kullanılsın mı?',
+  hint_confirm_desc: 'Doğru rakam tahtadaki boş hücreye otomatik yerleştirilecektir.',
+  hint_confirm_btn: 'Onayla & Yerleştir (-10 🪙)',
+  hint_confirm_btn_free: 'Onayla & Yerleştir (Ücretsiz)',
+  hint_btn_understood: 'Anladım ✓',
+  hint_confirm_meta_gold: 'Kalan Hak: {used}/5 • Maliyet: 10 🪙',
+  hint_confirm_meta_free: 'Kalan Hak: {used}/5 • Ücretsiz Hak ({count})',
+  tooltip_restart_game: 'Oyuna Baştan Başla',
+  restart_modal_title: 'Oyuna Baştan Başla',
+  restart_modal_desc_journey: 'Mevcut bölüm ilerlemeniz ve kayıtlı oyununuz sıfırlanacaktır. Bölüm Hazırlık ekranına dönerek yetenek ve kalıntılarınızı yeniden seçip sıfırdan başlayabilirsiniz.',
+  restart_modal_desc_custom: 'Mevcut serbest mod hamleleriniz, süreniz ve hatalarınız sıfırlanarak aynı zorlukta yeni bir oyun başlatılacaktır.',
+  restart_btn_confirm: 'Sıfırla & Baştan Başla',
+  restart_btn_cancel: 'Oynamaya Devam Et'
 };
