@@ -517,18 +517,17 @@ export const coreUI = {
         : (isEn ? 'Would you like to allow notifications so you never miss live duel invites from friends?' : 'Arkadaşlarınızdan gelen canlı düello davetlerini kaçırmamak için bildirimlere izin vermek ister misiniz?');
 
       modal.innerHTML = `
-        <div class="spatial-modal-shell rounded-3xl p-6 w-full max-w-xs flex flex-col items-center text-center transform scale-95 transition-transform duration-300 relative overflow-hidden">
-          <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-40 h-12 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
-          <div class="w-14 h-14 spatial-inner-panel text-[var(--accent-gold-bright)] rounded-2xl flex items-center justify-center text-3xl mb-4 border-[var(--border-strong)] z-10">
+        <div class="spatial-modal-shell modal-fixed-shell rounded-3xl p-5 sm:p-6 w-full max-w-xs flex flex-col items-center text-center transform scale-95 transition-transform duration-300 relative overflow-hidden">
+          <div class="w-12 h-12 spatial-inner-panel text-[var(--accent-gold-bright)] rounded-2xl flex items-center justify-center text-2xl mb-3 border-[var(--border-strong)] z-10 shrink-0">
             ${Icons.bell}
           </div>
-          <h3 class="text-[var(--text-primary)] font-black text-lg mb-2 z-10">${title}</h3>
-          <p class="text-[var(--text-secondary)] text-[11px] font-medium leading-relaxed mb-6 z-10">${desc}</p>
-          <div class="w-full flex flex-col gap-2.5 z-10">
-            <button id="btn-notify-allow" class="w-full btn-3d-gold font-black py-3 rounded-none active:scale-95 transition-all text-sm cursor-pointer">
+          <h3 class="text-[var(--text-primary)] font-black text-base sm:text-lg mb-1.5 z-10 shrink-0">${title}</h3>
+          <p class="text-[var(--text-secondary)] text-[11px] font-medium leading-relaxed mb-5 z-10 shrink-0">${desc}</p>
+          <div class="w-full flex flex-col gap-2 z-10 shrink-0">
+            <button id="btn-notify-allow" class="w-full min-h-[44px] btn-3d-gold font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer flex items-center justify-center">
               ${isEn ? 'Allow' : 'İzin Ver'}
             </button>
-            <button id="btn-notify-cancel" class="w-full border-0 bg-transparent text-[var(--text-primary)] font-bold py-3 rounded-none active:scale-95 transition-all text-sm cursor-pointer">
+            <button id="btn-notify-cancel" class="w-full min-h-[44px] spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-primary)] font-bold py-2.5 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer flex items-center justify-center">
               ${isEn ? 'Not Now' : 'Şimdi Değil'}
             </button>
           </div>

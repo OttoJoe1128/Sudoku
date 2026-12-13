@@ -309,21 +309,26 @@ export const modalsUI = {
 
     const modal = document.createElement('div');
     modal.id = 'rules-scoring-modal';
-    modal.className = "fixed inset-0 spatial-modal-backdrop z-[96] flex items-center justify-center p-4";
+    modal.className = "fixed inset-0 spatial-modal-backdrop z-[96] flex items-center justify-center p-3 sm:p-4 font-sans";
 
     modal.innerHTML = `
-      <div class="spatial-modal-shell text-[var(--text-primary)] rounded-3xl p-6 w-full max-w-sm text-center relative max-h-[85vh] flex flex-col overflow-hidden">
-        <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-44 h-12 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
-        <button id="close-rules-scoring-modal" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold z-20 cursor-pointer">✕</button>
-        <h3 class="text-lg font-black text-[var(--accent-gold-text)] mb-3 text-left border-b border-[var(--border-subtle)] pb-2.5 shrink-0 flex items-center gap-1.5 relative z-10 pr-8">
-          ${title}
-        </h3>
-        <div class="flex-1 overflow-y-auto hidden-scrollbar pr-0.5 relative z-10">
+      <div class="spatial-modal-shell modal-fixed-shell max-h-[82dvh] text-[var(--text-primary)] drop-shadow-md rounded-3xl p-4 sm:p-5 w-full max-w-sm text-center relative flex flex-col overflow-hidden animate-slide-up">
+        <div class="modal-fixed-header border-b border-[var(--border-subtle)] pb-2 mb-2 w-full">
+          <h3 class="text-base sm:text-lg font-black text-[var(--accent-gold-text)] truncate flex items-center gap-1.5 min-w-0 flex-1 text-left">
+            ${title}
+          </h3>
+          <button id="close-rules-scoring-modal" class="spatial-close-btn modal-close-btn rounded-full flex items-center justify-center text-sm font-bold cursor-pointer shrink-0">✕</button>
+        </div>
+
+        <div class="modal-scroll-list flex-1 min-h-0 pr-0.5">
           ${contentHTML}
         </div>
-        <button id="btn-confirm-rules-modal" class="w-full btn-3d-gold font-black py-3 rounded-2xl active:scale-95 transition-all text-xs mt-3 shrink-0 relative z-10 cursor-pointer">
-          ${t('btn_got_it')}
-        </button>
+
+        <div class="modal-fixed-footer w-full pt-2 border-t border-[var(--border-subtle)] mt-1">
+          <button id="btn-confirm-rules-modal" class="w-full min-h-[44px] btn-3d-gold font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer flex items-center justify-center">
+            ${t('btn_got_it')}
+          </button>
+        </div>
       </div>
     `;
 
@@ -355,25 +360,31 @@ export const modalsUI = {
 
     const modal = document.createElement('div');
     modal.id = 'gold-reward-ad-modal';
-    modal.className = "fixed inset-0 spatial-modal-backdrop z-[96] flex items-center justify-center p-4";
+    modal.className = "fixed inset-0 spatial-modal-backdrop z-[96] flex items-center justify-center p-3 sm:p-4 font-sans";
 
     modal.innerHTML = `
-      <div class="spatial-modal-shell text-[var(--text-primary)] rounded-3xl p-6 w-full max-w-sm text-center relative">
-        <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-44 h-12 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
-        <button id="btn-close-gold-ad-modal" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold z-20 cursor-pointer">✕</button>
+      <div class="spatial-modal-shell modal-fixed-shell text-[var(--text-primary)] drop-shadow-md rounded-3xl p-4 sm:p-5 w-full max-w-sm text-center relative flex flex-col items-center justify-between overflow-hidden animate-slide-up">
+        <div class="modal-fixed-header border-b border-[var(--border-subtle)] pb-2 mb-2 w-full">
+          <div class="flex items-center gap-2 min-w-0 flex-1 text-left">
+            <img src="/assets/ui/icons/icon_gold.webp" class="w-7 h-7 object-contain drop-shadow-md shrink-0" alt="Gold" />
+            <h3 class="text-base sm:text-lg font-black text-[var(--accent-gold-text)] truncate">${t('gold_ad_modal_title')}</h3>
+          </div>
+          <button id="btn-close-gold-ad-modal" class="spatial-close-btn modal-close-btn rounded-full flex items-center justify-center text-sm font-bold cursor-pointer shrink-0">✕</button>
+        </div>
 
-        <img src="/assets/ui/icons/icon_gold.webp" class="w-12 h-12 object-contain mx-auto mb-2 drop-shadow-md" alt="Gold" />
-        <h3 class="text-lg font-black text-[var(--accent-gold-text)] mb-1">${t('gold_ad_modal_title')}</h3>
-        <p class="text-xs text-[var(--text-secondary)] font-medium mb-3 leading-relaxed">${t('gold_ad_modal_desc')}</p>
-        <p class="text-[11px] font-bold text-[var(--accent-gold-text)] mb-4">${t('gold_ad_daily_limit', { used, max: MAX_DAILY_GOLD_ADS })}</p>
+        <div class="modal-fixed-body flex flex-col items-center justify-center w-full my-auto py-2">
+          <img src="/assets/ui/icons/icon_gold.webp" class="w-14 h-14 object-contain mx-auto mb-2 drop-shadow-md shrink-0" alt="Gold" />
+          <p class="text-xs text-[var(--text-secondary)] font-medium mb-2 leading-relaxed text-center px-1">${t('gold_ad_modal_desc')}</p>
+          <p class="text-[11px] font-bold text-[var(--accent-gold-text)] mb-3">${t('gold_ad_daily_limit', { used, max: MAX_DAILY_GOLD_ADS })}</p>
 
-        <button id="btn-watch-gold-ad" class="w-full btn-3d-gold font-black py-3 rounded-2xl active:scale-95 transition-all text-sm mb-2.5 cursor-pointer flex items-center justify-center gap-2 ${used >= MAX_DAILY_GOLD_ADS ? 'opacity-50 pointer-events-none' : ''}">
-          ${t('gold_ad_btn_watch')}
-        </button>
+          <button id="btn-watch-gold-ad" class="w-full min-h-[44px] btn-3d-gold font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs mb-2 cursor-pointer flex items-center justify-center gap-2 ${used >= MAX_DAILY_GOLD_ADS ? 'opacity-50 pointer-events-none' : ''}">
+            ${t('gold_ad_btn_watch')}
+          </button>
 
-        <button id="btn-cancel-gold-ad" class="text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors py-1 cursor-pointer">
-          ${t('btn_cancel')}
-        </button>
+          <button id="btn-cancel-gold-ad" class="w-full min-h-[40px] spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-bold py-2 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer flex items-center justify-center">
+            ${t('btn_cancel')}
+          </button>
+        </div>
       </div>
     `;
 

@@ -127,7 +127,7 @@ export function renderTourStep(index: number): void {
       <div id="tour-spotlight-box" class="fixed z-[99] rounded-2xl border-2 border-[var(--accent-gold)] ring-4 ring-[var(--accent-gold)]/30 shadow-[0_0_0_9999px_rgba(7,13,25,0.82)] pointer-events-none transition-all duration-300"></div>
 
       <!-- Açıklama Kartı (Tooltip - Spatial Glass) -->
-      <div id="tour-tooltip-card" class="fixed z-[100] spatial-modal-shell text-[var(--text-primary)] rounded-3xl p-4 flex flex-col transition-all duration-300">
+      <div id="tour-tooltip-card" class="fixed z-[100] spatial-modal-shell modal-fixed-shell text-[var(--text-primary)] rounded-3xl p-4 flex flex-col transition-all duration-300">
         <div class="flex justify-between items-center mb-2 border-b border-[var(--border-subtle)] pb-1.5">
           <span id="tour-step-counter" class="text-xs font-black text-[var(--accent-gold-bright)] tracking-wider">1 / 16</span>
           <button id="btn-tour-skip" class="text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer">${t('tour_btn_skip')}</button>

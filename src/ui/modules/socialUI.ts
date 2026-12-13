@@ -314,23 +314,22 @@ export const socialUI = {
 
     const modal = document.createElement('div');
     modal.id = 'bot-prompt-modal';
-    modal.className = "fixed inset-0 spatial-modal-backdrop z-[95] flex items-center justify-center p-4";
+    modal.className = "fixed inset-0 spatial-modal-backdrop z-[95] flex items-center justify-center p-3 sm:p-4 font-sans";
 
     modal.innerHTML = `
-      <div class="spatial-modal-shell rounded-3xl p-6 w-full max-w-sm text-center relative overflow-hidden">
-        <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-44 h-12 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
-        <div class="w-16 h-16 spatial-inner-panel text-[var(--accent-gold-bright)] rounded-2xl flex items-center justify-center text-3xl mx-auto mb-3 border-[var(--border-strong)] relative z-10">
+      <div class="spatial-modal-shell modal-fixed-shell text-[var(--text-primary)] drop-shadow-md rounded-3xl p-4 sm:p-5 w-full max-w-sm text-center relative flex flex-col items-center justify-between overflow-hidden animate-slide-up">
+        <div class="w-12 h-12 spatial-inner-panel text-[var(--accent-gold-bright)] rounded-2xl flex items-center justify-center text-2xl mx-auto mb-2 border-[var(--border-strong)] shrink-0">
           🤖
         </div>
-        <h3 class="text-xl font-black text-[var(--text-primary)] mb-2 relative z-10">${t('bot_prompt_title')}</h3>
-        <p class="text-xs text-[var(--text-secondary)] font-medium mb-5 leading-relaxed relative z-10">
+        <h3 class="text-base sm:text-lg font-black text-[var(--text-primary)] mb-1 shrink-0">${t('bot_prompt_title')}</h3>
+        <p class="text-xs text-[var(--text-secondary)] font-medium mb-4 leading-relaxed shrink-0">
           ${t('bot_prompt_desc')}
         </p>
-        <div class="flex flex-col gap-2.5 w-full relative z-10">
-          <button id="btn-accept-bot-prompt" class="w-full btn-3d-gold font-black py-3.5 rounded-2xl active:scale-95 transition-all text-xs tracking-wide cursor-pointer">
+        <div class="flex flex-col gap-2 w-full shrink-0">
+          <button id="btn-accept-bot-prompt" class="w-full min-h-[44px] btn-3d-gold font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer flex items-center justify-center">
             ${t('btn_accept_bot_prompt')}
           </button>
-          <button id="btn-cancel-bot-prompt" class="w-full spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-primary)] font-bold py-3 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer">
+          <button id="btn-cancel-bot-prompt" class="w-full min-h-[44px] spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-primary)] font-bold py-2.5 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer flex items-center justify-center">
             ${t('btn_cancel_bot_prompt')}
           </button>
         </div>
@@ -356,30 +355,32 @@ export const socialUI = {
 
     const modal = document.createElement('div');
     modal.id = 'challenge-duration-modal';
-    modal.className = "fixed inset-0 spatial-modal-backdrop z-[95] flex items-center justify-center p-4";
+    modal.className = "fixed inset-0 spatial-modal-backdrop z-[95] flex items-center justify-center p-3 sm:p-4 font-sans";
 
     modal.innerHTML = `
-      <div class="spatial-modal-shell rounded-3xl p-6 w-full max-w-sm text-center relative overflow-hidden">
-        <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-44 h-12 bg-[var(--accent-gold)]/20 blur-xl pointer-events-none"></div>
-        <button id="close-duration-modal" class="absolute top-3.5 right-3.5 spatial-close-btn rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold z-20 cursor-pointer">✕</button>
-        <div class="w-14 h-14 spatial-inner-panel text-[var(--accent-gold-bright)] rounded-2xl flex items-center justify-center text-3xl mx-auto mb-3 border-[var(--border-strong)] relative z-10">
-          ⚔️
+      <div class="spatial-modal-shell modal-fixed-shell text-[var(--text-primary)] drop-shadow-md rounded-3xl p-4 sm:p-5 w-full max-w-sm text-center relative flex flex-col items-center justify-between overflow-hidden animate-slide-up">
+        <div class="modal-fixed-header border-b border-[var(--border-subtle)] pb-2 mb-2 w-full">
+          <div class="flex items-center gap-2 min-w-0 flex-1 text-left">
+            <span class="text-xl text-[var(--accent-gold-bright)] shrink-0">⚔️</span>
+            <h3 class="text-base sm:text-lg font-black text-[var(--text-primary)] truncate">${t('challenge_modal_title')}</h3>
+          </div>
+          <button id="close-duration-modal" class="spatial-close-btn modal-close-btn rounded-full flex items-center justify-center text-sm font-bold cursor-pointer shrink-0">✕</button>
         </div>
-        <h3 class="text-xl font-black text-[var(--text-primary)] mb-1 relative z-10">${t('challenge_modal_title')}</h3>
-        <p class="text-xs text-[var(--text-secondary)] font-medium mb-4 relative z-10">
+
+        <p class="text-xs text-[var(--text-secondary)] font-medium mb-3 shrink-0 text-center">
           ${t('challenge_modal_desc', { username: escapeHTML(targetUsername) })}
         </p>
 
-        <div class="flex flex-col gap-2.5 w-full mb-1 relative z-10">
-          <button data-sec="180" class="select-duration-btn w-full btn-3d-gold font-black py-3 rounded-2xl active:scale-95 transition-transform text-xs flex justify-between items-center px-4 cursor-pointer">
+        <div class="flex flex-col gap-2 w-full shrink-0">
+          <button data-sec="180" class="select-duration-btn w-full min-h-[44px] btn-3d-gold font-black py-2.5 rounded-2xl active:scale-95 transition-transform text-xs flex justify-between items-center px-4 cursor-pointer">
             <span>⚡ ${t('time_3m_short')}</span>
             <span class="bg-[var(--bg-app)]/30 text-[var(--text-on-gold)] px-2 py-0.5 rounded-lg text-[10px] font-bold">${t('tag_fast')}</span>
           </button>
-          <button data-sec="420" class="select-duration-btn w-full spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-primary)] font-bold py-3 rounded-2xl active:scale-95 transition-transform text-xs flex justify-between items-center px-4 cursor-pointer">
+          <button data-sec="420" class="select-duration-btn w-full min-h-[44px] spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-primary)] font-bold py-2.5 rounded-2xl active:scale-95 transition-transform text-xs flex justify-between items-center px-4 cursor-pointer">
             <span>⏱️ ${t('time_7m_short')}</span>
             <span class="bg-[var(--bg-card)] text-[var(--accent-gold)] px-2 py-0.5 rounded-lg text-[10px] font-bold">${t('tag_balanced')}</span>
           </button>
-          <button data-sec="0" class="select-duration-btn w-full spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-primary)] font-bold py-3 rounded-2xl active:scale-95 transition-transform text-xs flex justify-between items-center px-4 cursor-pointer">
+          <button data-sec="0" class="select-duration-btn w-full min-h-[44px] spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-primary)] font-bold py-2.5 rounded-2xl active:scale-95 transition-transform text-xs flex justify-between items-center px-4 cursor-pointer">
             <span>♾️ ${t('time_unlimited')}</span>
             <span class="bg-[var(--bg-card)] text-[var(--accent-cyan)] px-2 py-0.5 rounded-lg text-[10px] font-bold">${t('tag_free')}</span>
           </button>
@@ -588,19 +589,19 @@ export const socialUI = {
 
     const popup = document.createElement('div');
     popup.id = 'challenge-popup';
-    popup.className = "fixed top-4 left-1/2 -translate-x-1/2 sm:top-auto sm:left-auto sm:translate-x-0 sm:bottom-5 sm:right-5 z-[130] spatial-modal-shell text-[var(--text-primary)] p-4 rounded-3xl flex flex-col gap-2 w-[90vw] max-w-xs overflow-hidden shadow-2xl";
+    popup.className = "fixed top-4 left-1/2 -translate-x-1/2 sm:top-auto sm:left-auto sm:translate-x-0 sm:bottom-5 sm:right-5 z-[130] spatial-modal-shell modal-fixed-shell text-[var(--text-primary)] p-4 rounded-3xl flex flex-col gap-2 w-[90vw] max-w-xs overflow-hidden shadow-2xl font-sans";
 
     popup.innerHTML = `
-      <img src="/assets/menu/bg_arena.png" alt="Challenge" class="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none" onerror="this.src='/assets/menu/bg_arena.svg'">
-      <div class="absolute inset-0 spatial-vignette-overlay pointer-events-none"></div>
-      <div class="flex justify-between items-center relative z-10">
-        <span class="text-xs font-black text-[var(--accent-gold-bright)] uppercase tracking-wider">${t('challenge_popup_title')}</span>
+      <img src="/assets/menu/bg_arena.png" alt="Challenge" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none" onerror="this.src='/assets/menu/bg_arena.svg'">
+      <div class="absolute inset-0 bg-gradient-to-br from-[#070D19]/92 via-[#0E1729]/82 to-[#0E1729]/65 pointer-events-none"></div>
+      <div class="flex justify-between items-center relative z-10 shrink-0">
+        <span class="text-xs font-black text-amber-300 uppercase tracking-wider">${t('challenge_popup_title')}</span>
         <span id="challenge-popup-timer" class="text-xs font-mono font-bold spatial-inner-panel px-2 py-0.5 rounded-lg text-rose-400">15s</span>
       </div>
-      <p class="text-xs font-medium text-[var(--text-secondary)] relative z-10"><span class="font-black text-[var(--text-primary)]">${escapeHTML(challenge.fromUsername)}</span> seni <strong>${challenge.difficulty.toUpperCase()}</strong> düelloya davet ediyor!</p>
-      <div class="flex gap-2 mt-1 relative z-10">
-        <button id="btn-accept-challenge" class="flex-1 btn-3d-gold font-black min-h-[44px] py-2 rounded-xl text-xs active:scale-95 transition-transform cursor-pointer">${t('btn_accept')}</button>
-        <button id="btn-decline-challenge" class="flex-1 spatial-inner-panel text-[var(--text-primary)] font-bold min-h-[44px] py-2 rounded-xl text-xs active:scale-95 transition-transform cursor-pointer">${t('btn_decline')}</button>
+      <p class="text-xs font-medium text-slate-200 relative z-10 shrink-0"><span class="font-black text-white">${escapeHTML(challenge.fromUsername)}</span> seni <strong class="text-amber-300">${challenge.difficulty.toUpperCase()}</strong> düelloya davet ediyor!</p>
+      <div class="flex gap-2 mt-1 relative z-10 shrink-0">
+        <button id="btn-accept-challenge" class="flex-1 btn-3d-gold font-black min-h-[44px] py-2 rounded-xl text-xs active:scale-95 transition-transform cursor-pointer flex items-center justify-center">${t('btn_accept')}</button>
+        <button id="btn-decline-challenge" class="flex-1 spatial-inner-panel text-[var(--text-primary)] font-bold min-h-[44px] py-2 rounded-xl text-xs active:scale-95 transition-transform cursor-pointer flex items-center justify-center">${t('btn_decline')}</button>
       </div>
     `;
 
