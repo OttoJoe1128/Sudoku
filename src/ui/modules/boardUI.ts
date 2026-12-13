@@ -30,6 +30,8 @@ import {
 
 let activeBoardCellClickHandler: ((r: number, c: number) => void) | null = null;
 let activeNumpadClickHandler: ((num: number) => void) | null = null;
+let lastGridPointerDownAt = 0;
+let lastNumpadPointerDownAt = 0;
 
 export const boardUI = {
   renderBoard(
@@ -53,7 +55,8 @@ export const boardUI = {
 
     if (boardEl.dataset.delegated !== '1') {
       boardEl.dataset.delegated = '1';
-      boardEl.addEventListener('click', (e) => {
+
+      const handleGridInput = (e: Event) => {
         const cell = (e.target as HTMLElement).closest('[data-r][data-c]') as HTMLElement | null;
         if (cell && activeBoardCellClickHandler) {
           const r = parseInt(cell.getAttribute('data-r') || '-1', 10);
@@ -62,6 +65,20 @@ export const boardUI = {
             activeBoardCellClickHandler(r, c);
           }
         }
+      };
+
+      boardEl.addEventListener('pointerdown', (e) => {
+        lastGridPointerDownAt = Date.now();
+        handleGridInput(e);
+      });
+
+      boardEl.addEventListener('click', (e) => {
+        if (Date.now() - lastGridPointerDownAt < 400) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        handleGridInput(e);
       });
     }
 
@@ -159,13 +176,13 @@ export const boardUI = {
 
       let stateClass = '';
       if (isSelected) {
-        stateClass = 'sudoku-cell-selected bg-[var(--cell-selected-bg)] text-[var(--text-on-gold)] font-black shadow-lg ring-2 ring-[var(--accent-gold-bright)] z-10';
+        stateClass = 'sudoku-cell-selected bg-[var(--cell-selected-bg)] text-[var(--text-on-gold)] font-black ring-2 ring-[var(--accent-gold-bright)] z-10';
       } else {
         stateClass = `${bgStyle} ${textColor} cursor-pointer`;
       }
 
       const { borderRight, borderBottom } = getIrregularBorders(r, c, variant, regionMap);
-      const newClassName = `w-full h-full min-w-0 min-h-0 box-border border border-[var(--border-subtle)] flex items-center justify-center text-lg select-none cursor-pointer transition-colors duration-150 ease-out relative ${stateClass} ${borderRight} ${borderBottom}`;
+      const newClassName = `w-full h-full min-w-0 min-h-0 box-border border border-[var(--border-subtle)] flex items-center justify-center text-lg select-none cursor-pointer relative ${stateClass} ${borderRight} ${borderBottom}`;
 
       if (cell.className !== newClassName) {
         cell.className = newClassName;
@@ -247,7 +264,8 @@ export const boardUI = {
 
     if (grid.dataset.delegated !== '1') {
       grid.dataset.delegated = '1';
-      grid.addEventListener('click', (e) => {
+
+      const handleNumpadInput = (e: Event) => {
         const btn = (e.target as HTMLElement).closest('[data-numpad-num]') as HTMLElement | null;
         if (btn && activeNumpadClickHandler) {
           const numStr = btn.getAttribute('data-numpad-num');
@@ -259,6 +277,20 @@ export const boardUI = {
             }
           }
         }
+      };
+
+      grid.addEventListener('pointerdown', (e) => {
+        lastNumpadPointerDownAt = Date.now();
+        handleNumpadInput(e);
+      });
+
+      grid.addEventListener('click', (e) => {
+        if (Date.now() - lastNumpadPointerDownAt < 400) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        handleNumpadInput(e);
       });
     }
 
@@ -405,63 +437,67 @@ export const boardUI = {
     this.updateMechanicsLiveTimers(state, timeElapsedSec);
 
     if (abilitiesContainer) {
-      abilitiesContainer.innerHTML = '';
-      state.equippedAbilities.forEach(id => {
-        const def = getAbilityDef(id);
-        let charges = 0;
-        if (id === 'oracle_eye') charges = state.oracleChargesLeft;
-        if (id === 'seal_breaker') charges = state.sealBreakerChargesLeft;
-        if (id === 'crystal_shield') charges = state.shieldChargesLeft;
+      const renderKey = `${state.equippedAbilities.join(',')}_O:${state.oracleChargesLeft}_S:${state.sealBreakerChargesLeft}_SH:${state.shieldChargesLeft}_E:${state.errorShieldsGranted}_C:${state.crackedCrystals ? state.crackedCrystals.length : 0}`;
+      if (abilitiesContainer.dataset.renderKey !== renderKey) {
+        abilitiesContainer.dataset.renderKey = renderKey;
+        abilitiesContainer.innerHTML = '';
+        state.equippedAbilities.forEach(id => {
+          const def = getAbilityDef(id);
+          let charges = 0;
+          if (id === 'oracle_eye') charges = state.oracleChargesLeft;
+          if (id === 'seal_breaker') charges = state.sealBreakerChargesLeft;
+          if (id === 'crystal_shield') charges = state.shieldChargesLeft;
 
-        const btn = document.createElement('button');
-        let btnClasses = 'px-1.5 py-0.5 rounded-xl font-extrabold text-[10px] border shadow-sm flex items-center gap-1 transition-all active:scale-95 shrink-0 ';
+          const btn = document.createElement('button');
+          let btnClasses = 'px-1.5 py-0.5 rounded-xl font-extrabold text-[10px] border shadow-sm flex items-center gap-1 transition-all active:scale-95 shrink-0 ';
 
-        if (def.triggerType === 'active') {
-          if (charges > 0) {
-            btnClasses += 'bg-[var(--accent-gold)] text-[var(--text-on-gold)] border-[var(--accent-gold-bright)] cursor-pointer';
+          if (def.triggerType === 'active') {
+            if (charges > 0) {
+              btnClasses += 'bg-[var(--accent-gold)] text-[var(--text-on-gold)] border-[var(--accent-gold-bright)] cursor-pointer';
+            } else {
+              btnClasses += 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] opacity-50 cursor-not-allowed';
+            }
           } else {
-            btnClasses += 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] opacity-50 cursor-not-allowed';
+            btnClasses += 'bg-[var(--bg-elevated)] text-[var(--accent-gold)] border-[var(--border-subtle)] cursor-default';
           }
-        } else {
-          btnClasses += 'bg-[var(--bg-elevated)] text-[var(--accent-gold)] border-[var(--border-subtle)] cursor-default';
+
+          btn.className = btnClasses;
+          btn.setAttribute('data-game-ability', id);
+
+          const chargesBadge = (def.triggerType === 'active' || id === 'crystal_shield')
+            ? `<span class="text-[9px] font-mono font-black opacity-90">(${charges})</span>`
+            : '';
+
+          btn.innerHTML = `<span class="w-5 h-5 inline-flex items-center justify-center shrink-0 overflow-hidden">${def.icon}</span>${chargesBadge}`;
+
+          if (def.triggerType === 'active' && charges > 0) {
+            btn.onclick = () => {
+              if (id === 'oracle_eye') handlers.onUseOracle();
+              if (id === 'seal_breaker') handlers.onUseSealBreaker();
+            };
+          }
+
+          abilitiesContainer.appendChild(btn);
+        });
+
+        if (state.errorShieldsGranted > 0) {
+          const shieldBadge = document.createElement('span');
+          shieldBadge.setAttribute('data-treasure-shield', 'true');
+          shieldBadge.className = 'px-1.5 py-0.5 rounded-lg text-[10px] font-mono font-black bg-emerald-500/20 text-emerald-400 border border-emerald-400/40';
+          shieldBadge.innerHTML = `🛡️x${state.errorShieldsGranted}`;
+          abilitiesContainer.appendChild(shieldBadge);
         }
 
-        btn.className = btnClasses;
-        btn.setAttribute('data-game-ability', id);
-
-        const chargesBadge = (def.triggerType === 'active' || id === 'crystal_shield')
-          ? `<span class="text-[9px] font-mono font-black opacity-90">(${charges})</span>`
-          : '';
-
-        btn.innerHTML = `<span class="w-5 h-5 inline-flex items-center justify-center shrink-0 overflow-hidden">${def.icon}</span>${chargesBadge}`;
-
-        if (def.triggerType === 'active' && charges > 0) {
-          btn.onclick = () => {
-            if (id === 'oracle_eye') handlers.onUseOracle();
-            if (id === 'seal_breaker') handlers.onUseSealBreaker();
-          };
+        if (state.crackedCrystals.length > 0) {
+          const repairBtn = document.createElement('button');
+          repairBtn.id = 'btn-open-crystal-repair';
+          repairBtn.className = 'px-2 py-1 rounded-xl font-extrabold text-[10px] bg-rose-950/80 text-rose-300 border border-rose-500/50 shadow-sm flex items-center gap-1 transition-all active:scale-95 cursor-pointer animate-pulse';
+          repairBtn.innerHTML = `<span>${t('repair_btn_open')}</span>`;
+          if (handlers.onOpenRepair) {
+            repairBtn.onclick = handlers.onOpenRepair;
+          }
+          abilitiesContainer.appendChild(repairBtn);
         }
-
-        abilitiesContainer.appendChild(btn);
-      });
-
-      if (state.errorShieldsGranted > 0) {
-        const shieldBadge = document.createElement('span');
-        shieldBadge.setAttribute('data-treasure-shield', 'true');
-        shieldBadge.className = 'px-1.5 py-0.5 rounded-lg text-[10px] font-mono font-black bg-emerald-500/20 text-emerald-400 border border-emerald-400/40';
-        shieldBadge.innerHTML = `🛡️x${state.errorShieldsGranted}`;
-        abilitiesContainer.appendChild(shieldBadge);
-      }
-
-      if (state.crackedCrystals.length > 0) {
-        const repairBtn = document.createElement('button');
-        repairBtn.id = 'btn-open-crystal-repair';
-        repairBtn.className = 'px-2 py-1 rounded-xl font-extrabold text-[10px] bg-rose-950/80 text-rose-300 border border-rose-500/50 shadow-sm flex items-center gap-1 transition-all active:scale-95 cursor-pointer animate-pulse';
-        repairBtn.innerHTML = `<span>${t('repair_btn_open')}</span>`;
-        if (handlers.onOpenRepair) {
-          repairBtn.onclick = handlers.onOpenRepair;
-        }
-        abilitiesContainer.appendChild(repairBtn);
       }
     }
   },

@@ -25,6 +25,12 @@ function getAudioContext(): AudioContext | null {
   return audioCtx;
 }
 
+let cachedNumberNoiseBuffer: AudioBuffer | null = null;
+let cachedNumberNoiseSampleRate = 0;
+
+let cachedEraseNoiseBuffer: AudioBuffer | null = null;
+let cachedEraseNoiseSampleRate = 0;
+
 export const SoundManager = {
   isEnabled(): boolean {
     return soundEnabled;
@@ -80,16 +86,19 @@ export const SoundManager = {
 
       const now = ctx.currentTime;
 
-      // 1. Friction Noise (Kağıt Üzerinde Kalem Sürtünme Sesi)
-      const bufferSize = Math.floor(ctx.sampleRate * 0.04);
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.4));
+      // 1. Friction Noise (Kağıt Üzerinde Kalem Sürtünme Sesi - Önbellekli)
+      if (!cachedNumberNoiseBuffer || cachedNumberNoiseSampleRate !== ctx.sampleRate) {
+        const bufferSize = Math.floor(ctx.sampleRate * 0.04);
+        cachedNumberNoiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = cachedNumberNoiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.4));
+        }
+        cachedNumberNoiseSampleRate = ctx.sampleRate;
       }
 
       const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
+      noise.buffer = cachedNumberNoiseBuffer;
 
       const noiseFilter = ctx.createBiquadFilter();
       noiseFilter.type = 'bandpass';
@@ -135,17 +144,20 @@ export const SoundManager = {
 
       const now = ctx.currentTime;
 
-      // Silgi Sürtünme Sesi (Soft Rubber Eraser Friction Noise on Paper)
-      const bufferSize = Math.floor(ctx.sampleRate * 0.08);
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        const envelope = Math.sin((i / bufferSize) * Math.PI);
-        data[i] = (Math.random() * 2 - 1) * envelope;
+      // Silgi Sürtünme Sesi (Soft Rubber Eraser Friction Noise on Paper - Önbellekli)
+      if (!cachedEraseNoiseBuffer || cachedEraseNoiseSampleRate !== ctx.sampleRate) {
+        const bufferSize = Math.floor(ctx.sampleRate * 0.08);
+        cachedEraseNoiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = cachedEraseNoiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          const envelope = Math.sin((i / bufferSize) * Math.PI);
+          data[i] = (Math.random() * 2 - 1) * envelope;
+        }
+        cachedEraseNoiseSampleRate = ctx.sampleRate;
       }
 
       const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
+      noise.buffer = cachedEraseNoiseBuffer;
 
       const noiseFilter = ctx.createBiquadFilter();
       noiseFilter.type = 'lowpass';
@@ -171,7 +183,13 @@ export const SoundManager = {
     if (!soundEnabled) return;
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-        navigator.vibrate(pattern);
+        setTimeout(() => {
+          try {
+            navigator.vibrate(pattern);
+          } catch {
+            // ignore
+          }
+        }, 0);
       }
     } catch {
       // ignore

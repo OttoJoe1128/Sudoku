@@ -2,6 +2,7 @@ import { SudokuVariant, SudokuGen, GeneratedSudoku, KillerCage } from '../engine
 import { UIManager } from '../ui';
 import { GameEngine } from '../engine/gameEngine';
 import { UserManager, computeNextJourneyLevel } from '../store/userState';
+import { isTestRuntime } from '../store/userTypes';
 import { MatchEngine, MatchState, calculateEloChange } from '../engine/matchEngine';
 import { AchievementManager } from '../engine/achievements';
 import { saveActiveGameRecord, clearSavedGame, updateSavedGamesCountUI, clearVariantJourneySaves, clearDuelSavedGame, setLastJourneyVariant, hasPlayerMadeAnyMove } from './saveController';
@@ -122,6 +123,7 @@ export function isColyseusDuelActive(): boolean {
 }
 
 export function cancelColyseusDuel(): void {
+  cancelPersistDebounce();
   duelSocketClient.leaveDuel();
   stopTimer();
   if (typeof sessionStorage !== 'undefined') {
@@ -626,44 +628,71 @@ const switchSamuraiGrid = (idx: number, shouldFocusCamera: boolean = true) => {
   if (activeRefreshFn) activeRefreshFn();
 };
 
-const persistCurrentGame = () => {
-  if (!isMatchMode && !isCustomGameMode && currentLevelNumber < UserManager.getVariantLevel(currentVariant)) return;
+let persistDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 
-  const mechanicsSnapshot = activeBoardMechanics ? {
-    oracleChargesLeft: activeBoardMechanics.oracleChargesLeft,
-    shieldChargesLeft: activeBoardMechanics.shieldChargesLeft,
-    sealBreakerChargesLeft: activeBoardMechanics.sealBreakerChargesLeft,
-    consumedAbilities: [...activeBoardMechanics.consumedAbilities],
-    firstMoveMade: activeBoardMechanics.firstMoveMade,
-    crackedCrystals: activeBoardMechanics.crackedCrystals ? activeBoardMechanics.crackedCrystals.map(c => ({ r: c.r, c: c.c })) : [],
-    freeHintsGranted: activeBoardMechanics.freeHintsGranted,
-    errorShieldsGranted: activeBoardMechanics.errorShieldsGranted
-  } : undefined;
-
-  saveActiveGameRecord({
-    isMatchMode,
-    isCustomGameMode,
-    variant: currentVariant,
-    level: currentLevelNumber,
-    diff: currentDifficulty,
-    timeElapsed,
-    userBoard,
-    initialBoard,
-    currentSolution,
-    errors,
-    notesBoard,
-    regionMap: currentRegionMap,
-    cages: currentCages,
-    samuraiBoards: samuraiBoards.length === 5 ? samuraiBoards : undefined,
-    activeSamuraiIndex: currentVariant === 'samurai' ? activeSamuraiIndex : undefined,
-    equippedAbilities: activeEquippedAbilities,
-    mechanicsSnapshot,
-    matchData: activeMatch,
-    enemyName: activeMatch?.player2?.username
-  });
+export const cancelPersistDebounce = () => {
+  if (persistDebounceTimer !== null) {
+    clearTimeout(persistDebounceTimer);
+    persistDebounceTimer = null;
+  }
 };
 
+const persistCurrentGame = (immediate: boolean = false) => {
+  if (!isMatchMode && !isCustomGameMode && currentLevelNumber < UserManager.getVariantLevel(currentVariant)) return;
+
+  const doSave = () => {
+    const mechanicsSnapshot = activeBoardMechanics ? {
+      oracleChargesLeft: activeBoardMechanics.oracleChargesLeft,
+      shieldChargesLeft: activeBoardMechanics.shieldChargesLeft,
+      sealBreakerChargesLeft: activeBoardMechanics.sealBreakerChargesLeft,
+      consumedAbilities: [...activeBoardMechanics.consumedAbilities],
+      firstMoveMade: activeBoardMechanics.firstMoveMade,
+      crackedCrystals: activeBoardMechanics.crackedCrystals ? activeBoardMechanics.crackedCrystals.map(c => ({ r: c.r, c: c.c })) : [],
+      freeHintsGranted: activeBoardMechanics.freeHintsGranted,
+      errorShieldsGranted: activeBoardMechanics.errorShieldsGranted
+    } : undefined;
+
+    saveActiveGameRecord({
+      isMatchMode,
+      isCustomGameMode,
+      variant: currentVariant,
+      level: currentLevelNumber,
+      diff: currentDifficulty,
+      timeElapsed,
+      userBoard,
+      initialBoard,
+      currentSolution,
+      errors,
+      notesBoard,
+      regionMap: currentRegionMap,
+      cages: currentCages,
+      samuraiBoards: samuraiBoards.length === 5 ? samuraiBoards : undefined,
+      activeSamuraiIndex: currentVariant === 'samurai' ? activeSamuraiIndex : undefined,
+      equippedAbilities: activeEquippedAbilities,
+      mechanicsSnapshot,
+      matchData: activeMatch,
+      enemyName: activeMatch?.player2?.username
+    });
+  };
+
+  cancelPersistDebounce();
+
+  if (immediate || isTestRuntime()) {
+    doSave();
+  } else {
+    persistDebounceTimer = setTimeout(() => {
+      persistDebounceTimer = null;
+      doSave();
+    }, 450);
+  }
+};
+
+export function persistCurrentGameImmediate(): void {
+  persistCurrentGame(true);
+}
+
 const clearCurrentSavedGame = () => {
+  cancelPersistDebounce();
   clearSavedGame(currentVariant, currentLevelNumber, isCustomGameMode, activeMatch?.matchId);
   updateSavedGamesCountUI();
 };
@@ -967,7 +996,7 @@ export async function handleExitGameRequest(): Promise<boolean> {
   }
 
   if (!isMatchMode) {
-    persistCurrentGame();
+    persistCurrentGame(true);
   }
 
   activeRefreshFn = null;
@@ -1345,6 +1374,66 @@ export function startGame(
     startTimer(currentTimeLimitSec);
   }
 
+  const refreshSelection = (prevSelectedVal?: number) => {
+    const selectedVal = (selectedCell && userBoard[selectedCell.r] && userBoard[selectedCell.r][selectedCell.c] > 0)
+      ? userBoard[selectedCell.r][selectedCell.c]
+      : 0;
+
+    if (currentVariant === 'samurai' && samuraiBoards.length === 5) {
+      UIManager.renderSamuraiSpace(
+        samuraiBoards,
+        activeSamuraiIndex,
+        selectedCell?.r ?? -1,
+        selectedCell?.c ?? -1,
+        (clickedGridIdx, r, c) => {
+          SoundManager.playTap();
+          if (clickedGridIdx !== activeSamuraiIndex) {
+            switchSamuraiGrid(clickedGridIdx, false);
+          } else {
+            const prevVal = (selectedCell && userBoard[selectedCell.r] && userBoard[selectedCell.r][selectedCell.c] > 0)
+              ? userBoard[selectedCell.r][selectedCell.c]
+              : 0;
+            selectedCell = { r, c };
+            refreshSelection(prevVal);
+          }
+        }
+      );
+    } else {
+      UIManager.renderBoard(
+        userBoard,
+        onCellClick,
+        selectedCell?.r ?? -1,
+        selectedCell?.c ?? -1,
+        initialBoard,
+        notesBoard,
+        currentVariant,
+        currentRegionMap,
+        currentCages,
+        undefined,
+        pendingSmartHint,
+        activeBoardMechanics?.cells
+      );
+    }
+
+    if (prevSelectedVal === undefined || selectedVal !== prevSelectedVal) {
+      UIManager.renderNumpad(
+        (num) => handleNumpadInput(num),
+        calculateRemainingCounts(userBoard),
+        currentVariant === 'wordoku',
+        selectedVal
+      );
+    }
+  };
+
+  const onCellClick = (r: number, c: number) => {
+    SoundManager.playTap();
+    const prevSelectedVal = (selectedCell && userBoard[selectedCell.r] && userBoard[selectedCell.r][selectedCell.c] > 0)
+      ? userBoard[selectedCell.r][selectedCell.c]
+      : 0;
+    selectedCell = { r, c };
+    refreshSelection(prevSelectedVal);
+  };
+
   const refresh = () => {
     if (currentVariant === 'samurai' && samuraiBoards.length === 5) {
       UIManager.renderSamuraiSpace(
@@ -1356,9 +1445,13 @@ export function startGame(
           SoundManager.playTap();
           if (clickedGridIdx !== activeSamuraiIndex) {
             switchSamuraiGrid(clickedGridIdx, false);
+          } else {
+            const prevVal = (selectedCell && userBoard[selectedCell.r] && userBoard[selectedCell.r][selectedCell.c] > 0)
+              ? userBoard[selectedCell.r][selectedCell.c]
+              : 0;
+            selectedCell = { r, c };
+            refreshSelection(prevVal);
           }
-          selectedCell = { r, c };
-          refresh();
         }
       );
       UIManager.renderSamuraiRadar(activeSamuraiIndex, getSamuraiCompletionStatuses(), (idx) => switchSamuraiGrid(idx, true));
@@ -1366,11 +1459,7 @@ export function startGame(
       UIManager.hideSamuraiSpace();
       UIManager.renderBoard(
         userBoard,
-        (r, c) => {
-          SoundManager.playTap();
-          selectedCell = { r, c };
-          refresh();
-        },
+        onCellClick,
         selectedCell?.r ?? -1,
         selectedCell?.c ?? -1,
         initialBoard,
@@ -1730,6 +1819,7 @@ export function startGame(
         errors += errCount;
         updateErrorUI();
         persistCurrentGame();
+        refresh();
         const maxMistakes = activeBoardMechanics ? activeBoardMechanics.profile.maxMistakes : 3;
         if (errors >= maxMistakes) {
           if (!canOfferSecondChance({ isMatchMode })) {

@@ -5,6 +5,20 @@
   --font-mono: "JetBrains Mono", monospace;
 }
 
+#sudoku-grid,
+#sudoku-grid > div,
+#numpad-grid,
+#numpad-grid button,
+#btn-hint,
+#btn-toggle-notes,
+#btn-erase,
+#btn-undo,
+.btn-3d-gold,
+.panel-tactile-notes,
+.btn-3d-danger {
+  touch-action: manipulation;
+}
+
 :root, .theme-obsidian {
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);

@@ -17,7 +17,7 @@ import { initSaveController, updateSavedGamesCountUI, reconcileLevelsWithSavedGa
 import { initMapController, getSelectedMapVariant, openMapAtLevel, refreshMapLanguageUI } from './controllers/mapController';
 import { initArenaController, getSelectedArenaVariant, handleIncomingChallenge, triggerExpertBotMatch, cleanupArenaLobby } from './controllers/arenaController';
 import { initModalsController, getSelectedCustomVariant, getSelectedCustomTimeSec, openPlayerProfile } from './controllers/modalsController';
-import { initGameController, startGame, handleBotMatchProgress, handleExitGameRequest, getGameRuntimeState, refreshGameLanguageUI, pauseGameTimer, resumeGameTimer, startColyseusDuelMatch, cancelColyseusDuel } from './controllers/gameController';
+import { initGameController, startGame, handleBotMatchProgress, handleExitGameRequest, getGameRuntimeState, refreshGameLanguageUI, pauseGameTimer, resumeGameTimer, startColyseusDuelMatch, cancelColyseusDuel, persistCurrentGameImmediate } from './controllers/gameController';
 import { AdService } from './services/adService';
 import { initPushNotifications } from './services/pushNotifications';
 import { duelSocketClient } from './services/duelSocketClient';
@@ -57,6 +57,7 @@ if (!isAppStateListenerBound) {
       } else {
         SoundManager.pauseForBackground();
         pauseGameTimer();
+        persistCurrentGameImmediate();
         duelSocketClient.setLobbyStatus('away');
       }
     });
@@ -69,6 +70,7 @@ if (!isAppStateListenerBound) {
       if (document.hidden) {
         SoundManager.pauseForBackground();
         pauseGameTimer();
+        persistCurrentGameImmediate();
         UserManager.setPresence('offline');
         duelSocketClient.setLobbyStatus('away');
       } else {
@@ -90,6 +92,7 @@ if (!isAppStateListenerBound) {
     window.addEventListener('pagehide', () => {
       SoundManager.pauseForBackground();
       pauseGameTimer();
+      persistCurrentGameImmediate();
       UserManager.setPresence('offline');
       duelSocketClient.setLobbyStatus('away');
     });
