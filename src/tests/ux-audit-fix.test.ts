@@ -53,7 +53,7 @@ describe('Faz 7 Tam Kapsamlı Arayüz & Sistem İyileştirme Test Paketi', () =>
     const tagSpan = day4Card?.querySelector('span');
 
     expect(tagSpan?.className).toContain('whitespace-nowrap');
-    expect(tagSpan?.textContent).toBe('Per');
+    expect(tagSpan?.textContent).toBe(t('streak_day_tag', { day: 4 }));
   });
 
   it('4. Oyuncu Ünvanı EN Dilinde Sığma & Truncate Koruması: Long rank titles should fit without breaking layout', () => {

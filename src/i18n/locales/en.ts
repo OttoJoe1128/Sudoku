@@ -906,5 +906,12 @@ export const en: Record<string, string> = {
   restart_modal_desc_journey: 'Your current level progress and saved game will be reset. You will return to the Level Prep screen to reselect your abilities and relics.',
   restart_modal_desc_custom: 'Your current free mode moves, time, and errors will be reset, starting a fresh game at the same difficulty.',
   restart_btn_confirm: 'Reset & Start Over',
-  restart_btn_cancel: 'Keep Playing'
+  restart_btn_cancel: 'Keep Playing',
+
+  // Daily Streak & Temporary Ability Reward
+  streak_reward_popup_title: '🎉 Reward Claimed!',
+  streak_reward_popup_sub: 'Your 7-Day Streak Reward is Ready!',
+  streak_reward_popup_btn: 'Awesome!',
+  streak_reward_popup_goto: 'Go to Abilities ⚡',
+  ability_temp_active_badge: '🎁 Temp ({time})'
 };

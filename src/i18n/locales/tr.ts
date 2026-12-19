@@ -908,5 +908,12 @@ export const tr: Record<string, string> = {
   restart_modal_desc_journey: 'Mevcut bölüm ilerlemeniz ve kayıtlı oyununuz sıfırlanacaktır. Bölüm Hazırlık ekranına dönerek yetenek ve kalıntılarınızı yeniden seçip sıfırdan başlayabilirsiniz.',
   restart_modal_desc_custom: 'Mevcut serbest mod hamleleriniz, süreniz ve hatalarınız sıfırlanarak aynı zorlukta yeni bir oyun başlatılacaktır.',
   restart_btn_confirm: 'Sıfırla & Baştan Başla',
-  restart_btn_cancel: 'Oynamaya Devam Et'
+  restart_btn_cancel: 'Oynamaya Devam Et',
+
+  // Günlük Seri & Geçici Yetenek Ödülleri
+  streak_reward_popup_title: '🎉 Ödül Kazanıldı!',
+  streak_reward_popup_sub: '7 Günlük Seri Hediyen Hazır!',
+  streak_reward_popup_btn: 'Harika!',
+  streak_reward_popup_goto: 'Yeteneklerime Git ⚡',
+  ability_temp_active_badge: '🎁 Geçici ({time})'
 };

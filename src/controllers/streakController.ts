@@ -2,7 +2,9 @@ import { UIManager } from '../ui';
 import { UserManager } from '../store/userState';
 import { SoundManager } from '../engine/soundManager';
 import { AdService } from '../services/adService';
-import { t, applyStaticTranslations, getLang } from '../i18n/translations';
+import { t, applyStaticTranslations } from '../i18n/translations';
+import { AbilityId, getAbilityDef } from '../engine/abilities';
+import { openAbilitiesModal } from './abilitiesController';
 
 export function openStreakModal(): void {
   UIManager.toggleModal('streak-modal', true);
@@ -43,6 +45,59 @@ function getMissedWeekDates(): string[] {
   return missed;
 }
 
+export function showRewardClaimedPopup(abilityId: AbilityId): void {
+  const popup = document.getElementById('streak-reward-popup-modal');
+  if (!popup) return;
+
+  applyStaticTranslations();
+  const def = getAbilityDef(abilityId);
+
+  const iconBox = document.getElementById('streak-popup-icon-box');
+  const nameEl = document.getElementById('streak-popup-ability-name');
+  const descEl = document.getElementById('streak-popup-ability-desc');
+
+  if (iconBox) iconBox.innerHTML = def.icon;
+  if (nameEl) nameEl.innerText = t('ability_name_' + abilityId);
+  if (descEl) descEl.innerText = t('ability_desc_' + abilityId);
+
+  SoundManager.playWin();
+  UIManager.toggleModal('streak-reward-popup-modal', true);
+}
+
+export function triggerRewardFlightAnimation(): void {
+  const source = document.getElementById('streak-reward-banner') || document.getElementById('streak-popup-icon-container');
+  const target = document.getElementById('btn-menu-open-abilities') || document.getElementById('menu-crystal-capsule') || document.getElementById('btn-open-abilities');
+
+  if (!source || !target || typeof document === 'undefined') return;
+
+  const srcRect = source.getBoundingClientRect();
+  const tgtRect = target.getBoundingClientRect();
+
+  const flyer = document.createElement('div');
+  flyer.className = 'fixed z-[999] pointer-events-none text-2xl flex items-center justify-center p-2 rounded-2xl bg-amber-400/30 border border-amber-300 shadow-xl backdrop-blur-sm transition-all duration-700 ease-in-out';
+  flyer.innerHTML = '⚡';
+  flyer.style.left = `${srcRect.left + srcRect.width / 2 - 20}px`;
+  flyer.style.top = `${srcRect.top + srcRect.height / 2 - 20}px`;
+  flyer.style.width = '40px';
+  flyer.style.height = '40px';
+  flyer.style.transform = 'scale(1)';
+
+  document.body.appendChild(flyer);
+
+  requestAnimationFrame(() => {
+    flyer.style.left = `${tgtRect.left + tgtRect.width / 2 - 20}px`;
+    flyer.style.top = `${tgtRect.top + tgtRect.height / 2 - 20}px`;
+    flyer.style.transform = 'scale(0.3) rotate(360deg)';
+    flyer.style.opacity = '0';
+  });
+
+  setTimeout(() => {
+    flyer.remove();
+    target.classList.add('animate-bounce');
+    setTimeout(() => target.classList.remove('animate-bounce'), 1000);
+  }, 750);
+}
+
 function renderStreakModalUI(): void {
   const streak = UserManager.getDailyStreak();
   const subEl = document.getElementById('streak-modal-subtitle');
@@ -57,7 +112,7 @@ function renderStreakModalUI(): void {
   if (rewardBadgeEl) {
     if (tempAbility.id) {
       rewardBadgeEl.className = "bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 text-[10px] font-black px-2 py-1 rounded-lg shrink-0";
-      rewardBadgeEl.innerText = `✅ ${t('ability_' + tempAbility.id)}`;
+      rewardBadgeEl.innerText = `✅ ${t('ability_name_' + tempAbility.id)}`;
     } else {
       rewardBadgeEl.className = "bg-amber-400/20 text-amber-300 border border-amber-400/50 text-[10px] font-black px-2 py-1 rounded-lg shrink-0";
       rewardBadgeEl.innerText = `🎁 24Sa`;
@@ -66,47 +121,30 @@ function renderStreakModalUI(): void {
 
   if (gridEl) {
     gridEl.innerHTML = '';
+    const activeCycleStep = streak === 0 ? 0 : ((streak - 1) % 7) + 1; // 1 ile 7 arası adımlar
 
-    const now = new Date();
-    const jsDay = now.getDay();
-    const currentMondayIdx = jsDay === 0 ? 6 : jsDay - 1; // 0=Pzt, 1=Sal, ... 6=Paz
-
-    const mondayDate = new Date(now);
-    mondayDate.setDate(now.getDate() - currentMondayIdx);
-
-    const loggedInDates = UserManager.getDailyStreakDates();
-    const dayTagsTr = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
-    const dayTagsEn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-    for (let dayIdx = 0; dayIdx < 7; dayIdx++) {
-      const targetDate = new Date(mondayDate);
-      targetDate.setDate(mondayDate.getDate() + dayIdx);
-      const dateStr = `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, '0')}-${String(targetDate.getDate()).padStart(2, '0')}`;
-
-      const isPast = dayIdx < currentMondayIdx;
-      const isToday = dayIdx === currentMondayIdx;
-      const isFuture = dayIdx > currentMondayIdx;
-      const hasLoggedIn = loggedInDates.includes(dateStr);
-
+    for (let dayIdx = 1; dayIdx <= 7; dayIdx++) {
       const card = document.createElement('div');
       let classes = 'flex flex-col items-center justify-center p-1.5 rounded-xl border text-[10px] font-black transition-all ';
 
       let dayIcon = '🔒';
-      if (isToday) {
-        classes += 'bg-amber-500/20 text-amber-300 border-amber-400/60 shadow-md ring-2 ring-amber-400/40 z-10';
-        dayIcon = '🔥';
-      } else if (hasLoggedIn) {
+      if (dayIdx < activeCycleStep) {
         classes += 'bg-[var(--bg-card)] text-[var(--accent-gold)] border-[var(--border-strong)]';
         dayIcon = '🔥';
-      } else if (isPast) {
-        classes += 'bg-rose-500/10 text-rose-300 border-rose-500/30 opacity-70';
-        dayIcon = '💔';
+      } else if (dayIdx === activeCycleStep) {
+        classes += 'bg-amber-500/20 text-amber-300 border-amber-400/60 shadow-md ring-2 ring-amber-400/40 z-10';
+        dayIcon = dayIdx === 7 ? '🎁' : '🔥';
       } else {
-        classes += 'bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-subtle)] opacity-40';
-        dayIcon = '🔒';
+        if (dayIdx === 7) {
+          classes += 'bg-purple-500/15 text-purple-300 border-purple-400/40 opacity-80';
+          dayIcon = '🎁';
+        } else {
+          classes += 'bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-subtle)] opacity-40';
+          dayIcon = '🔒';
+        }
       }
 
-      const dayLabel = getLang() === 'en' ? dayTagsEn[dayIdx] : dayTagsTr[dayIdx];
+      const dayLabel = t('streak_day_tag', { day: dayIdx });
       card.className = classes;
       card.innerHTML = `
         <span class="text-[8px] font-black opacity-90 whitespace-nowrap leading-none tracking-tighter">${dayLabel}</span>
@@ -119,7 +157,7 @@ function renderStreakModalUI(): void {
   // 7 günlük seri tamamlandığında 24 saatlik geçici yetenek hediyesi kontrolü
   if (streak >= 7 && !tempAbility.id) {
     const granted = UserManager.grantTemporaryAbilityReward();
-    UIManager.showToast(t('streak_toast_reward_granted', { ability: t('ability_' + granted.id) }), 'success');
+    showRewardClaimedPopup(granted.id);
   }
 
   const hasRepairableDay = UserManager.isStreakBroken() || getMissedWeekDates().length > 0;
@@ -144,6 +182,25 @@ export function initStreakController(callbacks?: { onUpdateGoldDisplay?: () => v
 
   document.getElementById('btn-close-streak')?.addEventListener('click', () => {
     closeStreakModal();
+  });
+
+  document.getElementById('btn-streak-popup-close')?.addEventListener('click', () => {
+    UIManager.toggleModal('streak-reward-popup-modal', false);
+    triggerRewardFlightAnimation();
+  });
+
+  document.getElementById('btn-streak-popup-goto-abilities')?.addEventListener('click', () => {
+    UIManager.toggleModal('streak-reward-popup-modal', false);
+    closeStreakModal();
+    triggerRewardFlightAnimation();
+    openAbilitiesModal();
+  });
+
+  document.getElementById('streak-reward-banner')?.addEventListener('click', () => {
+    const tempInfo = UserManager.getTemporaryAbilityInfo();
+    if (tempInfo.id) {
+      showRewardClaimedPopup(tempInfo.id);
+    }
   });
 
   document.getElementById('btn-streak-repair-ad')?.addEventListener('click', async () => {

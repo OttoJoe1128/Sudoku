@@ -222,6 +222,7 @@ function renderAbilitiesList(nowMs: number = Date.now()): void {
   if (!container) return;
 
   container.innerHTML = '';
+  const tempInfo = UserManager.getTemporaryAbilityInfo();
 
   ABILITIES.forEach(def => {
     const prog = UserManager.getAbilityProgress(def.id);
@@ -229,9 +230,14 @@ function renderAbilitiesList(nowMs: number = Date.now()): void {
     const deg = getCooldownSweepDegrees(prog, def.id, nowMs);
     const onCd = remMs > 0;
     const isUnlocked = prog.level >= 1;
+    const isTempActive = tempInfo.id === def.id && tempInfo.endsAtMs > nowMs;
 
     const card = document.createElement('div');
-    card.className = 'w-full spatial-glass-card rounded-2xl p-3 flex justify-between items-center gap-2.5 relative overflow-hidden';
+    let cardClass = 'w-full spatial-glass-card rounded-2xl p-3 flex justify-between items-center gap-2.5 relative overflow-hidden transition-all ';
+    if (isTempActive) {
+      cardClass += 'border-emerald-400/60 ring-1 ring-emerald-400/40 shadow-lg';
+    }
+    card.className = cardClass;
     card.setAttribute('data-ability-card', def.id);
 
     let overlayHTML = '';
@@ -298,15 +304,20 @@ function renderAbilitiesList(nowMs: number = Date.now()): void {
       ? t('ability_level_tag', { lvl: prog.level })
       : t('ability_status_locked');
 
+    const tempBadgeHTML = isTempActive
+      ? `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 text-[9px] font-black px-1.5 py-0.5 rounded-md shrink-0 animate-pulse">🎁 ${t('ability_temp_active_badge', { time: formatCooldownShort(tempInfo.endsAtMs - nowMs, getLang()) })}</span>`
+      : '';
+
     card.innerHTML = `
       <div data-open-detail="${def.id}" class="w-14 h-14 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-strong)] relative overflow-hidden flex items-center justify-center p-1 shadow-inner shrink-0 cursor-pointer">
         ${def.icon}
         ${overlayHTML}
       </div>
       <div data-open-detail="${def.id}" class="flex-1 text-left min-w-0 pr-1 cursor-pointer">
-        <div class="flex items-center gap-1.5 mb-0.5">
+        <div class="flex items-center gap-1.5 mb-0.5 flex-wrap">
           <h4 class="text-xs font-black text-[var(--text-primary)] truncate">${t('ability_name_' + def.id)}</h4>
           <span class="text-[9px] font-black uppercase text-[var(--accent-gold)] shrink-0">${levelText}</span>
+          ${tempBadgeHTML}
         </div>
         <p class="text-[10px] text-[var(--text-secondary)] font-medium leading-snug line-clamp-2">${t('ability_desc_' + def.id)}</p>
         ${rechargeButtonsHTML}

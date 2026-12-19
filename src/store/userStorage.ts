@@ -340,7 +340,17 @@ export const userStorage = {
 
   getAbilityProgress(id: AbilityId): AbilityProgress {
     const state = this.getAbilitiesState();
-    return state[id] || { level: 0, cooldownEndsAtMs: 0 };
+    const current = state[id] || { level: 0, cooldownEndsAtMs: 0 };
+
+    const temp = this.getTemporaryAbilityInfo();
+    if (temp.id === id && temp.endsAtMs > Date.now()) {
+      return {
+        level: Math.max(1, current.level),
+        cooldownEndsAtMs: current.cooldownEndsAtMs
+      };
+    }
+
+    return current;
   },
 
   getClaimedMapGates(): string[] {

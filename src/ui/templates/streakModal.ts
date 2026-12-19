@@ -20,15 +20,15 @@ export const streakModalTemplate = `
             <div id="streak-calendar-grid" class="grid grid-cols-7 gap-1 w-full spatial-inner-panel p-2 rounded-2xl shrink-0"></div>
 
             <!-- 7 Günlük Büyük Ödül Rozet Kartı -->
-            <div id="streak-reward-banner" class="w-full bg-gradient-to-r from-amber-500/15 via-purple-500/15 to-cyan-500/15 border border-amber-400/50 p-2.5 rounded-2xl text-xs font-bold text-[var(--accent-gold)] flex items-center justify-between shadow-inner shrink-0">
-                <div class="flex items-center gap-2 text-left min-w-0">
-                    <span class="text-lg shrink-0">🎁</span>
+            <div id="streak-reward-banner" class="w-full bg-slate-900/80 border border-amber-400/60 p-3 rounded-2xl text-xs font-bold text-[var(--accent-gold)] flex items-center justify-between shadow-lg shrink-0 relative overflow-hidden">
+                <div class="flex items-center gap-2.5 text-left min-w-0 flex-1 pr-2">
+                    <span class="text-2xl shrink-0 drop-shadow">🎁</span>
                     <div class="min-w-0 flex-1">
-                        <span class="block text-xs font-black text-[var(--text-primary)] truncate" data-i18n="streak_reward_title">7 Günlük Seri Hediyesi</span>
-                        <span id="streak-reward-desc" class="block text-[10px] text-[var(--text-secondary)] font-medium truncate" data-i18n="streak_reward_desc">24 Saatlik Geçici Rastgele Yetenek</span>
+                        <span class="block text-xs font-black text-[var(--text-primary)] leading-tight" data-i18n="streak_reward_title">7 Günlük Seri Hediyesi</span>
+                        <span id="streak-reward-desc" class="block text-[11px] text-amber-200/90 font-semibold leading-tight mt-0.5" data-i18n="streak_reward_desc">24 Saatlik Geçici Rastgele Yetenek</span>
                     </div>
                 </div>
-                <span id="streak-reward-badge" class="bg-amber-400/20 text-amber-300 border border-amber-400/50 text-[10px] font-black px-2 py-1 rounded-lg shrink-0">🎁 24Sa</span>
+                <span id="streak-reward-badge" class="bg-amber-500/30 text-amber-200 border border-amber-400/70 text-[10px] font-black px-2.5 py-1.5 rounded-xl shrink-0 shadow-sm whitespace-nowrap">🎁 24Sa</span>
             </div>
 
             <!-- Aksiyon Butonları -->
@@ -38,6 +38,43 @@ export const streakModalTemplate = `
                     <span data-i18n="streak_btn_repair_ad">Reklam İzle & Seriyi Koru</span>
                 </button>
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- 7 Günlük Seri Ödül Kazanıldı Pop-Up Modal -->
+<div id="streak-reward-popup-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[100] p-4 font-sans">
+    <div class="spatial-modal-shell text-[var(--text-primary)] rounded-3xl p-5 w-full max-w-sm flex flex-col items-center text-center relative overflow-hidden shadow-2xl border-2 border-amber-400/70 animate-in fade-in zoom-in-95 duration-200">
+        <div class="absolute -top-12 -left-12 w-32 h-32 bg-amber-500/20 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-12 -right-12 w-32 h-32 bg-purple-500/20 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div id="streak-popup-icon-container" class="w-20 h-20 bg-gradient-to-br from-amber-400/30 to-amber-600/30 border-2 border-amber-400/80 rounded-3xl flex items-center justify-center p-3 mb-3 shadow-lg relative group">
+            <div id="streak-popup-icon-box" class="w-full h-full flex items-center justify-center text-3xl">🎁</div>
+            <div class="absolute inset-0 rounded-3xl bg-amber-400/20 blur-md -z-10 animate-pulse"></div>
+        </div>
+
+        <h3 class="text-lg font-black text-[var(--accent-gold-text)] tracking-tight mb-1" data-i18n="streak_reward_popup_title">
+            🎉 Ödül Kazanıldı!
+        </h3>
+        <p class="text-xs text-[var(--text-secondary)] font-medium mb-3" data-i18n="streak_reward_popup_sub">
+            7 Günlük Seri Hediyen Hazır!
+        </p>
+
+        <div class="w-full bg-[var(--bg-card)] border border-[var(--border-strong)] rounded-2xl p-3 mb-4 flex flex-col items-center text-center">
+            <h4 id="streak-popup-ability-name" class="text-sm font-black text-[var(--accent-gold)] mb-1"></h4>
+            <p id="streak-popup-ability-desc" class="text-xs text-[var(--text-secondary)] font-medium leading-relaxed mb-2"></p>
+            <span id="streak-popup-duration-badge" class="inline-flex items-center gap-1 bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 text-[10px] font-black px-2.5 py-1 rounded-lg">
+                ⏳ 24 Saat Geçici Kullanım
+            </span>
+        </div>
+
+        <div class="flex flex-col gap-2 w-full">
+            <button id="btn-streak-popup-goto-abilities" class="w-full min-h-[46px] bg-gradient-to-r from-amber-500 to-amber-600 hover:brightness-110 text-slate-950 font-black py-2.5 rounded-2xl shadow-lg active:scale-95 transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                <span data-i18n="streak_reward_popup_goto">Yeteneklerime Git ⚡</span>
+            </button>
+            <button id="btn-streak-popup-close" class="w-full min-h-[40px] bg-[var(--bg-elevated)] hover:bg-[var(--bg-card-hover)] text-[var(--text-primary)] font-bold py-2 rounded-xl text-xs active:scale-95 transition-all cursor-pointer">
+                <span data-i18n="streak_reward_popup_btn">Harika!</span>
+            </button>
         </div>
     </div>
 </div>
