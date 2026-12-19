@@ -255,7 +255,32 @@ function generateSvg(puzzle: number[][], target: { row: number; col: number; ans
   `;
 }
 
-const CAPTION = `⏱️ 5 saniyede bulabilir misin? Altın kareye hangi rakam gelmeli? 👇
+function getTodayDateString(): string {
+  const now = new Date();
+  const options: Intl.DateTimeFormatOptions = {
+    timeZone: 'Europe/Istanbul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  };
+  const parts = new Intl.DateTimeFormat('en-CA', options).formatToParts(now);
+  const year = parts.find((p) => p.type === 'year')?.value;
+  const month = parts.find((p) => p.type === 'month')?.value;
+  const day = parts.find((p) => p.type === 'day')?.value;
+  return `${year}-${month}-${day}`;
+}
+
+const HOOKS = [
+  '⏱️ 5 saniyede bulabilir misin? Altın kareye hangi rakam gelmeli? 👇',
+  '🧠 Zihnini tazeleme vakti! Altın karedeki gizli rakamı bulabilir misin? ⚡',
+  '🔥 Günün bulmacası geldi! Sarı hücreye hangi sayı gelmeli, ilk kim çözecek? 👇',
+  '⚡ Mantığını konuştur! Altın kareyi doldur ve arkadaşlarına meydan oku! 🧠',
+];
+
+function getCaption(dateStr: string): string {
+  const dayNum = parseInt(dateStr.replace(/-/g, ''), 10) || 0;
+  const hook = HOOKS[dayNum % HOOKS.length];
+  return `${hook}
 
 Cevabını yoruma yaz, zekâsına güvendiğin bir arkadaşını etiketle! 🧠⚡
 
@@ -264,12 +289,18 @@ Cevabını yoruma yaz, zekâsına güvendiğin bir arkadaşını etiketle! 🧠�
 🗺️ 20 bölgeli Macera Haritası, aktif yetenekler ve canlı 1v1 Arena ile SudokuMap Google Play'de ücretsiz — link biyografide!
 
 #SudokuMap #Sudoku #ZekaOyunu #Bulmaca #GünlükBulmaca #Mantık #BrainTeaser #DailySudoku #PuzzleGame`;
+}
 
 async function main() {
   const mediaDir = path.resolve('media');
-  if (!fs.existsSync(mediaDir)) {
-    fs.mkdirSync(mediaDir, { recursive: true });
+  const dailyDir = path.join(mediaDir, 'daily');
+  if (!fs.existsSync(dailyDir)) {
+    fs.mkdirSync(dailyDir, { recursive: true });
   }
+
+  const todayStr = getTodayDateString();
+  const todayId = `daily-${todayStr}`;
+  const captionText = getCaption(todayStr);
 
   const bgPath = path.resolve('assets/bg-emerald.jpg');
   const hasBgImage = fs.existsSync(bgPath);
@@ -277,24 +308,33 @@ async function main() {
   const { puzzle, solution, target } = generatePuzzle();
   const svg = generateSvg(puzzle, target, !hasBgImage);
 
-  const pngPath = path.join(mediaDir, '01-daily-puzzle.png');
-  const metaPath = path.join(mediaDir, '01-daily-puzzle.meta.json');
+  // Legacy fallback paths
+  const legacyPngPath = path.join(mediaDir, '01-daily-puzzle.png');
+  const legacyMetaPath = path.join(mediaDir, '01-daily-puzzle.meta.json');
 
-  if (hasBgImage) {
-    await sharp(bgPath)
-      .resize(1080, 1350, { fit: 'cover' })
-      .composite([{ input: Buffer.from(svg) }])
-      .png()
-      .toFile(pngPath);
-    console.log(`[Puzzle Generator] Successfully composited on bg-emerald.jpg -> ${pngPath}`);
-  } else {
-    await sharp(Buffer.from(svg)).png().toFile(pngPath);
-    console.log(`[Puzzle Generator] Successfully rendered SVG with fallback background -> ${pngPath}`);
-  }
+  // Daily unique paths
+  const dailyPngPath = path.join(dailyDir, `${todayStr}.png`);
+  const dailyMetaPath = path.join(dailyDir, `${todayStr}.meta.json`);
+
+  const renderImage = async (outPath: string) => {
+    if (hasBgImage) {
+      await sharp(bgPath)
+        .resize(1080, 1350, { fit: 'cover' })
+        .composite([{ input: Buffer.from(svg) }])
+        .png()
+        .toFile(outPath);
+    } else {
+      await sharp(Buffer.from(svg)).png().toFile(outPath);
+    }
+  };
+
+  await renderImage(dailyPngPath);
+  await renderImage(legacyPngPath);
+  console.log(`[Puzzle Generator] Successfully saved daily puzzle image -> ${dailyPngPath}`);
 
   const metaData = {
-    id: 'launch-01-puzzle',
-    title: 'Günün Sudoku Bulmacası',
+    id: todayId,
+    title: `Günün Sudokusu · ${todayStr}`,
     createdAt: new Date().toISOString(),
     targetCell: {
       row: target.row,
@@ -303,23 +343,40 @@ async function main() {
     },
     puzzle,
     solution,
-    caption: CAPTION,
+    caption: captionText,
   };
 
-  fs.writeFileSync(metaPath, JSON.stringify(metaData, null, 2), 'utf-8');
-  console.log(`[Puzzle Generator] Saved puzzle metadata to: ${metaPath}`);
+  fs.writeFileSync(dailyMetaPath, JSON.stringify(metaData, null, 2), 'utf-8');
+  fs.writeFileSync(legacyMetaPath, JSON.stringify(metaData, null, 2), 'utf-8');
+  console.log(`[Puzzle Generator] Saved daily puzzle metadata to: ${dailyMetaPath}`);
 
-  // Also update campaign/queue.json
+  // Update or append item in campaign/queue.json
   const queuePath = path.resolve('campaign/queue.json');
   if (fs.existsSync(queuePath)) {
     try {
       const queueData = JSON.parse(fs.readFileSync(queuePath, 'utf-8'));
-      const puzzleItem = queueData.find((item: any) => item.id === 'launch-01-puzzle');
-      if (puzzleItem) {
-        puzzleItem.caption = CAPTION;
-        fs.writeFileSync(queuePath, JSON.stringify(queueData, null, 2), 'utf-8');
-        console.log(`[Puzzle Generator] Updated campaign/queue.json caption.`);
+      const existingIndex = queueData.findIndex((item: any) => item.id === todayId);
+
+      const mediaFilePath = `social-agent/media/daily/${todayStr}.png`;
+
+      if (existingIndex >= 0) {
+        const existing = queueData[existingIndex];
+        existing.mediaFiles = [mediaFilePath];
+        existing.caption = captionText;
+        console.log(`[Puzzle Generator] Updated existing queue item "${todayId}". Status remains: ${existing.status}`);
+      } else {
+        queueData.push({
+          id: todayId,
+          type: 'image',
+          title: `Günün Sudokusu · ${todayStr}`,
+          status: 'approved',
+          mediaFiles: [mediaFilePath],
+          caption: captionText,
+        });
+        console.log(`[Puzzle Generator] Added new queue item "${todayId}" with status "approved".`);
       }
+
+      fs.writeFileSync(queuePath, JSON.stringify(queueData, null, 2), 'utf-8');
     } catch (e) {
       console.error('[Puzzle Generator Error] Failed to update campaign/queue.json:', e);
     }

@@ -18,32 +18,33 @@ export interface QueuePost {
 
 type QueueItem = QueuePost;
 
-function getRepoInfo(): { ownerAndRepo: string; branch: string } {
+function getRepoInfo(): { ownerAndRepo: string; commitRef: string } {
+  let ownerAndRepo = 'ottojoe/Sudoku-main';
+  let commitRef = process.env.GITHUB_SHA || '';
+
   if (process.env.GITHUB_REPOSITORY) {
-    return {
-      ownerAndRepo: process.env.GITHUB_REPOSITORY,
-      branch: process.env.GITHUB_REF_NAME || 'main',
-    };
-  }
-
-  try {
-    const remoteUrl = execSync('git remote get-url origin', { encoding: 'utf-8' }).trim();
-    // Parse git@github.com:owner/repo.git or https://github.com/owner/repo.git
-    const match = remoteUrl.match(/github\.com[:/]([^/]+\/[^/.]+)(\.git)?$/);
-    if (match && match[1]) {
-      return {
-        ownerAndRepo: match[1],
-        branch: 'main',
-      };
+    ownerAndRepo = process.env.GITHUB_REPOSITORY;
+  } else {
+    try {
+      const remoteUrl = execSync('git remote get-url origin', { encoding: 'utf-8' }).trim();
+      const match = remoteUrl.match(/github\.com[:/]([^/]+\/[^/.]+)(\.git)?$/);
+      if (match && match[1]) {
+        ownerAndRepo = match[1];
+      }
+    } catch {
+      // Fallback if git command fails
     }
-  } catch {
-    // Fallback if git command fails
   }
 
-  return {
-    ownerAndRepo: 'ottojoe/Sudoku-main',
-    branch: 'main',
-  };
+  if (!commitRef) {
+    try {
+      commitRef = execSync('git rev-parse HEAD', { encoding: 'utf-8' }).trim();
+    } catch {
+      commitRef = process.env.GITHUB_REF_NAME || 'main';
+    }
+  }
+
+  return { ownerAndRepo, commitRef };
 }
 
 function parseArgs(): { postId?: string } {
@@ -90,8 +91,8 @@ async function main() {
     }
   }
 
-  const { ownerAndRepo, branch } = getRepoInfo();
-  const rawBaseUrl = `https://raw.githubusercontent.com/${ownerAndRepo}/${branch}`;
+  const { ownerAndRepo, commitRef } = getRepoInfo();
+  const rawBaseUrl = `https://raw.githubusercontent.com/${ownerAndRepo}/${commitRef}`;
 
   const publicUrls = targetPost.mediaFiles.map((filePath) => {
     const cleanPath = filePath.replace(/^\.\//, '');

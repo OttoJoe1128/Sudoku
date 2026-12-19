@@ -1,22 +1,20 @@
 name: SudokuMap Instagram Agent
 
 on:
+  schedule:
+    - cron: '0 16 * * *'
   workflow_dispatch:
     inputs:
       post_id:
         description: 'Post ID to publish (optional, defaults to first approved post)'
         required: false
         type: string
-        default: 'launch-01-puzzle'
+        default: ''
       dry_run:
         description: 'Dry Run mode (simulates without publishing to Meta API)'
         required: true
         type: boolean
         default: true
-
-  # Automatic daily schedule (uncomment when ready for autonomous production publishing)
-  # schedule:
-  #   - cron: '0 12 * * *'
 
 jobs:
   publish:
@@ -47,11 +45,23 @@ jobs:
           cd social-agent
           npm run generate:puzzle
 
+      - name: Commit Generated Daily Media & Queue (Commit-Before-Publish)
+        if: ${{ github.event_name == 'schedule' || inputs.dry_run == false }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add social-agent/campaign/queue.json social-agent/media/
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore(social-agent): add daily puzzle media and queue item [skip ci]" && git push)
+
+      - name: Wait for GitHub Raw CDN Propagation
+        if: ${{ github.event_name == 'schedule' || inputs.dry_run == false }}
+        run: sleep 10
+
       - name: Execute Publish Queue
         env:
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
           INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
-          DRY_RUN: ${{ inputs.dry_run != false }}
+          DRY_RUN: ${{ github.event_name == 'schedule' && 'false' || inputs.dry_run }}
         run: |
           cd social-agent
           POST_ID_ARG=""
@@ -60,10 +70,10 @@ jobs:
           fi
           npx tsx src/publishQueue.ts $POST_ID_ARG
 
-      - name: Commit Updated Queue Status (If Live Run)
-        if: ${{ inputs.dry_run == false }}
+      - name: Commit Updated Queue Status After Publishing
+        if: ${{ github.event_name == 'schedule' || inputs.dry_run == false }}
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add social-agent/campaign/queue.json social-agent/media/
+          git add social-agent/campaign/queue.json
           git diff --quiet && git diff --staged --quiet || (git commit -m "chore(social-agent): update queue publication status [skip ci]" && git push)
