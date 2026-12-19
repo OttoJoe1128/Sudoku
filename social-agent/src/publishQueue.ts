@@ -19,12 +19,9 @@ export interface QueuePost {
 type QueueItem = QueuePost;
 
 function getRepoInfo(): { ownerAndRepo: string; commitRef: string } {
-  let ownerAndRepo = 'ottojoe/Sudoku-main';
-  let commitRef = process.env.GITHUB_SHA || '';
+  let ownerAndRepo = process.env.GITHUB_REPOSITORY || 'ottojoe/Sudoku-main';
 
-  if (process.env.GITHUB_REPOSITORY) {
-    ownerAndRepo = process.env.GITHUB_REPOSITORY;
-  } else {
+  if (!process.env.GITHUB_REPOSITORY) {
     try {
       const remoteUrl = execSync('git remote get-url origin', { encoding: 'utf-8' }).trim();
       const match = remoteUrl.match(/github\.com[:/]([^/]+\/[^/.]+)(\.git)?$/);
@@ -36,12 +33,11 @@ function getRepoInfo(): { ownerAndRepo: string; commitRef: string } {
     }
   }
 
-  if (!commitRef) {
-    try {
-      commitRef = execSync('git rev-parse HEAD', { encoding: 'utf-8' }).trim();
-    } catch {
-      commitRef = process.env.GITHUB_REF_NAME || 'main';
-    }
+  let commitRef = '';
+  try {
+    commitRef = execSync('git rev-parse HEAD', { encoding: 'utf-8' }).trim();
+  } catch {
+    commitRef = process.env.GITHUB_SHA || process.env.GITHUB_REF_NAME || 'main';
   }
 
   return { ownerAndRepo, commitRef };
