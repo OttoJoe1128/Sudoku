@@ -134,9 +134,12 @@ export const matchModalTemplate = `
             </div>
 
             <!-- Arama Durum Göstergesi -->
-            <div id="match-search-status-box" class="hidden flex-col items-center gap-2 py-2 spatial-inner-panel border-[var(--border-strong)] rounded-2xl mt-1 shrink-0">
+            <div id="match-search-status-box" class="hidden flex-col items-center gap-2 py-2.5 px-3 spatial-inner-panel border-[var(--border-strong)] rounded-2xl mt-1 shrink-0">
                 <div class="w-5 h-5 border-2 border-[var(--accent-gold)] border-t-transparent rounded-full animate-spin"></div>
                 <p id="match-search-status-text" class="text-xs font-bold text-[var(--accent-gold)] animate-pulse" data-i18n="match_searching">Searching open matches...</p>
+                <button id="btn-cancel-match-search" class="mt-0.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-400/50 text-[10px] font-black px-3 py-1 rounded-xl cursor-pointer active:scale-95 transition-all">
+                    ✕ Aramayı İptal Et
+                </button>
             </div>
         </div>
     </div>

@@ -26,11 +26,21 @@ interface PendingInvite {
   timer: Delayed;
 }
 
+interface MatchmakingEntry {
+  uid: string;
+  displayName: string;
+  difficulty: DuelDifficulty;
+  timeLimitSec: number;
+  client: Client;
+  joinedAtMs: number;
+}
+
 const INVITE_TTL_MS = 45_000;
 
 export class LobbyRoom extends Room {
   private users = new Map<string, OnlineEntry>();
   private invites = new Map<string, PendingInvite>();
+  private matchmakingQueue: MatchmakingEntry[] = [];
 
   onCreate() {
     this.autoDispose = false;
@@ -49,6 +59,98 @@ export class LobbyRoom extends Room {
 
     this.onMessage("GET_ONLINE_USERS", (client) => {
       client.send("PRESENCE_SNAPSHOT", this.getPresenceList());
+    });
+
+    this.onMessage(
+      "JOIN_MATCHMAKING",
+      async (
+        client,
+        payload: { difficulty?: DuelDifficulty; timeLimitSec?: number }
+      ) => {
+        const user = client.auth as VerifiedUser | undefined;
+        if (!user) return;
+
+        const difficulty: DuelDifficulty =
+          payload?.difficulty === "basit" || payload?.difficulty === "zor"
+            ? payload.difficulty
+            : "orta";
+        const timeLimitSec =
+          payload?.timeLimitSec === 0 || payload?.timeLimitSec === 420
+            ? payload.timeLimitSec
+            : 180;
+
+        // Kuyruktan eski girişleri temizle
+        this.matchmakingQueue = this.matchmakingQueue.filter((e) => e.uid !== user.uid);
+
+        // Uygun rakip var mı kontrol et
+        const oppIndex = this.matchmakingQueue.findIndex(
+          (e) =>
+            e.uid !== user.uid &&
+            e.difficulty === difficulty &&
+            e.timeLimitSec === timeLimitSec
+        );
+
+        if (oppIndex !== -1) {
+          const opponent = this.matchmakingQueue.splice(oppIndex, 1)[0];
+          const matchId = `duel_${crypto.randomUUID().replace(/-/g, "").slice(0, 10)}`;
+
+          try {
+            const duelRoom = await matchMaker.createRoom("duel", {
+              matchId,
+              difficulty,
+              timeLimitSec,
+              allowedUids: [opponent.uid, user.uid],
+            });
+
+            const matchReadyPayload = {
+              inviteId: `quick_${matchId}`,
+              matchId,
+              roomId: duelRoom.roomId,
+              difficulty,
+              timeLimitSec,
+              players: [
+                { uid: opponent.uid, displayName: opponent.displayName },
+                { uid: user.uid, displayName: user.displayName },
+              ],
+            };
+
+            const oppEntry = this.users.get(opponent.uid);
+            if (oppEntry) oppEntry.status = "in_duel";
+            const userEntry = this.users.get(user.uid);
+            if (userEntry) userEntry.status = "in_duel";
+            this.broadcastPresence();
+
+            opponent.client.send("MATCHMAKING_MATCH_FOUND", matchReadyPayload);
+            client.send("MATCHMAKING_MATCH_FOUND", matchReadyPayload);
+            opponent.client.send("INVITE_ACCEPTED", matchReadyPayload);
+            client.send("INVITE_ACCEPTED", matchReadyPayload);
+          } catch (err) {
+            console.error("[LobbyRoom] Hızlı eşleştirmede oda oluşturma hatası:", err);
+            client.send("INVITE_ERROR", {
+              code: "MATCHMAKING_ERROR",
+              message: "Oda oluşturulamadı.",
+            });
+          }
+        } else {
+          this.matchmakingQueue.push({
+            uid: user.uid,
+            displayName: user.displayName,
+            difficulty,
+            timeLimitSec,
+            client,
+            joinedAtMs: Date.now(),
+          });
+          client.send("MATCHMAKING_QUEUED", { difficulty, timeLimitSec });
+        }
+      }
+    );
+
+    this.onMessage("LEAVE_MATCHMAKING", (client) => {
+      const user = client.auth as VerifiedUser | undefined;
+      if (!user) return;
+
+      this.matchmakingQueue = this.matchmakingQueue.filter((e) => e.uid !== user.uid);
+      client.send("MATCHMAKING_CANCELLED");
     });
 
     this.onMessage(
@@ -206,7 +308,7 @@ export class LobbyRoom extends Room {
       }
     );
 
-    console.log("[LobbyRoom] Kalıcı lobi odası başlatıldı.");
+    console.log("[LobbyRoom] Kalıcı lobi odası başlatıldı (hızlı eşleştirme aktif).");
   }
 
   async onAuth(_client: Client, options: AuthOptions): Promise<VerifiedUser> {
@@ -243,6 +345,7 @@ export class LobbyRoom extends Room {
   onLeave(client: Client) {
     const auth = client.auth as VerifiedUser | undefined;
     if (!auth) return;
+    this.matchmakingQueue = this.matchmakingQueue.filter((e) => e.uid !== auth.uid);
     const current = this.users.get(auth.uid);
     if (current && current.client.sessionId === client.sessionId) {
       this.users.delete(auth.uid);

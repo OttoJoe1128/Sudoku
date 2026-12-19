@@ -305,7 +305,7 @@ function renderAbilitiesList(nowMs: number = Date.now()): void {
       : t('ability_status_locked');
 
     const tempBadgeHTML = isTempActive
-      ? `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 text-[9px] font-black px-1.5 py-0.5 rounded-md shrink-0 animate-pulse">🎁 ${t('ability_temp_active_badge', { time: formatCooldownShort(tempInfo.endsAtMs - nowMs, getLang()) })}</span>`
+      ? `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 text-[9px] font-black px-1.5 py-0.5 rounded-md shrink-0 animate-pulse">${t('ability_temp_active_badge', { time: formatCooldownShort(tempInfo.endsAtMs - nowMs, getLang()) })}</span>`
       : '';
 
     card.innerHTML = `

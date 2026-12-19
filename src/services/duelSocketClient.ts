@@ -117,6 +117,9 @@ export class DuelSocketClient {
   private inviteDeclinedListeners = new Set<(payload: { inviteId: string; byUid: string; byName: string }) => void>();
   private inviteExpiredListeners = new Set<(payload: { inviteId: string }) => void>();
   private inviteErrorListeners = new Set<(payload: { code: string; message: string }) => void>();
+  private matchmakingQueuedListeners = new Set<(payload: { difficulty: string; timeLimitSec: number }) => void>();
+  private matchmakingMatchFoundListeners = new Set<(readyData: DuelMatchReady) => void>();
+  private matchmakingCancelledListeners = new Set<() => void>();
   private duelStateChangeListeners = new Set<(snapshot: DuelSnapshot) => void>();
   private boardSyncListeners = new Set<(payload: BoardSyncPayload) => void>();
   private cellResultListeners = new Set<(payload: CellResultPayload) => void>();
@@ -212,6 +215,18 @@ export class DuelSocketClient {
   public respondInvite(inviteId: string, accept: boolean): void {
     if (this.lobbyRoom) {
       this.lobbyRoom.send('RESPOND_INVITE', { inviteId, accept });
+    }
+  }
+
+  public joinMatchmaking(difficulty: DuelDifficulty = 'orta', timeLimitSec: DuelTimeLimitSec = 180): void {
+    if (this.lobbyRoom) {
+      this.lobbyRoom.send('JOIN_MATCHMAKING', { difficulty, timeLimitSec });
+    }
+  }
+
+  public leaveMatchmaking(): void {
+    if (this.lobbyRoom) {
+      this.lobbyRoom.send('LEAVE_MATCHMAKING');
     }
   }
 
@@ -343,6 +358,21 @@ export class DuelSocketClient {
     return () => this.inviteErrorListeners.delete(cb);
   }
 
+  public onMatchmakingQueued(cb: (payload: { difficulty: string; timeLimitSec: number }) => void): () => void {
+    this.matchmakingQueuedListeners.add(cb);
+    return () => this.matchmakingQueuedListeners.delete(cb);
+  }
+
+  public onMatchmakingMatchFound(cb: (readyData: DuelMatchReady) => void): () => void {
+    this.matchmakingMatchFoundListeners.add(cb);
+    return () => this.matchmakingMatchFoundListeners.delete(cb);
+  }
+
+  public onMatchmakingCancelled(cb: () => void): () => void {
+    this.matchmakingCancelledListeners.add(cb);
+    return () => this.matchmakingCancelledListeners.delete(cb);
+  }
+
   public onDuelStateChange(cb: (snapshot: DuelSnapshot) => void): () => void {
     this.duelStateChangeListeners.add(cb);
     return () => this.duelStateChangeListeners.delete(cb);
@@ -411,6 +441,15 @@ export class DuelSocketClient {
     });
     room.onMessage('INVITE_ERROR', (payload: { code: string; message: string }) => {
       this.inviteErrorListeners.forEach((fn) => fn(payload));
+    });
+    room.onMessage('MATCHMAKING_QUEUED', (payload: { difficulty: string; timeLimitSec: number }) => {
+      this.matchmakingQueuedListeners.forEach((fn) => fn(payload));
+    });
+    room.onMessage('MATCHMAKING_MATCH_FOUND', (readyData: DuelMatchReady) => {
+      this.matchmakingMatchFoundListeners.forEach((fn) => fn(readyData));
+    });
+    room.onMessage('MATCHMAKING_CANCELLED', () => {
+      this.matchmakingCancelledListeners.forEach((fn) => fn());
     });
 
     room.onLeave(() => {

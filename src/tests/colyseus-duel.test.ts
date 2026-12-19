@@ -398,4 +398,21 @@ describe('Faz 4.4 — Colyseus Düello Akışı, 3 Hak Kuralı ve Tekil Davet Un
     expect(runtimeState.userBoard[0][0]).toBe(0);
     expect(cellEl0.textContent).not.toContain('5');
   });
+
+  it('13. Hızlı Eşleştirme Kuyruğu Metotları ve Soket Olay Dinleyicileri', () => {
+    let queuedCbCalled = false;
+    let cancelledCbCalled = false;
+
+    const unsub1 = duelSocketClient.onMatchmakingQueued(() => { queuedCbCalled = true; });
+    const unsub2 = duelSocketClient.onMatchmakingCancelled(() => { cancelledCbCalled = true; });
+
+    expect(typeof duelSocketClient.joinMatchmaking).toBe('function');
+    expect(typeof duelSocketClient.leaveMatchmaking).toBe('function');
+
+    expect(typeof unsub1).toBe('function');
+    expect(typeof unsub2).toBe('function');
+
+    unsub1();
+    unsub2();
+  });
 });

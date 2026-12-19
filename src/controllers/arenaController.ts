@@ -26,6 +26,32 @@ let latestColyseusUsers: PresenceUser[] = [];
 let pendingOutgoingMap = new Map<string, string>();
 let cachedLobbyPlayers: Player[] = [];
 let lastLobbyRenderKey = '';
+let activeQuickMatchTimer: ReturnType<typeof setInterval> | null = null;
+let quickMatchFallbackTimeout: ReturnType<typeof setTimeout> | null = null;
+let isQuickMatching = false;
+let quickMatchUnsubFound: (() => void) | null = null;
+
+export function cancelQuickMatchmaking(): void {
+  if (activeQuickMatchTimer) {
+    clearInterval(activeQuickMatchTimer);
+    activeQuickMatchTimer = null;
+  }
+  if (quickMatchFallbackTimeout) {
+    clearTimeout(quickMatchFallbackTimeout);
+    quickMatchFallbackTimeout = null;
+  }
+  if (quickMatchUnsubFound) {
+    quickMatchUnsubFound();
+    quickMatchUnsubFound = null;
+  }
+
+  if (isQuickMatching) {
+    isQuickMatching = false;
+    duelSocketClient.leaveMatchmaking();
+    const box = document.getElementById('match-search-status-box');
+    if (box) box.classList.add('hidden');
+  }
+}
 
 function mergeColyseusUsersIntoLobby(): void {
   if (latestColyseusUsers.length === 0) return;
@@ -90,6 +116,7 @@ export function getSelectedMatchTimeSec(): number {
 }
 
 export function cleanupArenaLobby(): void {
+  cancelQuickMatchmaking();
   if (arenaUnsubLobby) {
     arenaUnsubLobby();
     arenaUnsubLobby = null;
@@ -502,30 +529,80 @@ export function startMatchWithDiff(
   onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void,
   onBotMatchProgress?: (botProgress: number, enemyName: string) => Promise<void>
 ) {
+  cancelQuickMatchmaking();
+
   const box = document.getElementById('match-search-status-box');
   const textEl = document.getElementById('match-search-status-text');
 
   if (box) box.classList.remove('hidden');
+  isQuickMatching = true;
 
-  MatchEngine.startMatchSearch(
-    diff,
-    (match) => {
-      UIManager.toggleModal('match-search-modal', false);
+  let remainingSec = 8;
+  const updateStatusText = (sec: number) => {
+    if (textEl) {
+      const isEn = getLang() === 'en';
+      textEl.innerText = isEn
+        ? `Searching online opponent... (${sec}s)`
+        : `Online Rakip Aranıyor... (${sec} sn)`;
+    }
+  };
+
+  updateStatusText(remainingSec);
+
+  activeQuickMatchTimer = setInterval(() => {
+    remainingSec -= 1;
+    if (remainingSec >= 0) {
+      updateStatusText(remainingSec);
+    }
+  }, 1000);
+
+  const executeBotFallback = (reason?: string) => {
+    cancelQuickMatchmaking();
+    if (box) box.classList.add('hidden');
+    UIManager.showToast(
+      reason || t('toast_bot_match_started') || 'Rakip bulunamadı. Yapay Zekâ (Bot) ile maç başlatılıyor!',
+      'info'
+    );
+    const expertBot = BotCharacters.find(b => b.difficulty === diff) || BotCharacters[0];
+    startBotMatch(expertBot, onStartMatchGame, onBotMatchProgress || (async () => {}));
+  };
+
+  if (isTestRuntime() || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+    quickMatchFallbackTimeout = setTimeout(() => {
+      executeBotFallback();
+    }, 1500);
+    return;
+  }
+
+  try {
+    void duelSocketClient.connectLobby(UserManager.getUsername() || undefined);
+    duelSocketClient.joinMatchmaking(diff, selectedMatchTimeSec as DuelTimeLimitSec);
+
+    quickMatchUnsubFound = duelSocketClient.onMatchmakingMatchFound(async (readyData) => {
+      cancelQuickMatchmaking();
       if (box) box.classList.add('hidden');
-      onStartMatchGame(1, diff, match, selectedArenaVariant);
+      UIManager.toggleModal('match-search-modal', false);
+      cleanupArenaLobby();
 
-      if (match.player2?.isBot && onBotMatchProgress) {
-        MatchEngine.startBotAI(diff, async (botProgress) => {
-          await onBotMatchProgress(botProgress, match.player2?.username || 'SudokuBot AI');
-        });
+      startColyseusDuelMatch(readyData);
+      const room = await duelSocketClient.joinDuelRoom(readyData.roomId, UserManager.getUsername() || undefined);
+      if (room) {
+        duelSocketClient.sendDuelReady();
+      } else {
+        UIManager.showToast(t('toast_challenge_failed') || 'Düello odasına katılanamadı', 'error');
+        cancelColyseusDuel();
       }
-    },
-    (statusText) => {
-      if (textEl) textEl.innerText = statusText;
-    },
-    selectedArenaVariant,
-    selectedMatchTimeSec
-  );
+    });
+
+    quickMatchFallbackTimeout = setTimeout(() => {
+      if (isQuickMatching) {
+        executeBotFallback();
+      }
+    }, 8500);
+  } catch (err) {
+    console.warn('[QuickMatchmaking] Soket hatası, bota geçiliyor:', err);
+    executeBotFallback();
+  }
 }
 
 export function handleIncomingChallenge(
@@ -870,11 +947,16 @@ export function initArenaController(callbacks: {
   });
 
   document.getElementById('close-match-search')?.addEventListener('click', () => {
+    cancelQuickMatchmaking();
     cleanupArenaLobby();
     MatchEngine.clearActiveMatch();
     const box = document.getElementById('match-search-status-box');
     if (box) box.classList.add('hidden');
     UIManager.toggleModal('match-search-modal', false);
+  });
+
+  document.getElementById('btn-cancel-match-search')?.addEventListener('click', () => {
+    cancelQuickMatchmaking();
   });
 
   document.getElementById('btn-quick-online-match')?.addEventListener('click', () => {
