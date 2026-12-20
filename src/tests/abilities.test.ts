@@ -296,4 +296,24 @@ describe('Faz 3a Çift Ekonomi (Altın + Rün Kristali) & 5 Yetenek Test Paketi'
       closeAbilitiesModal();
     });
   });
+
+  describe('5. Yetersiz Kristal Reklam Köprüsü & Kasadan Kazanılan Kristal UI Yenileme Testi', () => {
+    it('Kristal yetersizken yetenek yükselt butonuna basıldığında Kristal Kasası modalı açılmalı', async () => {
+      localStorage.setItem('sudoku_crystals', '0');
+      localStorage.setItem('sudoku_gold', '1000');
+
+      openAbilitiesModal();
+
+      const btnUpgrade = document.querySelector('[data-upgrade-ability="crystal_shield"]') as HTMLElement;
+      expect(btnUpgrade).not.toBeNull();
+
+      btnUpgrade?.click();
+      await new Promise(r => setTimeout(r, 60));
+
+      const vaultModal = document.getElementById('crystal-vault-modal');
+      expect(vaultModal?.classList.contains('hidden')).toBe(false);
+
+      closeAbilitiesModal();
+    });
+  });
 });

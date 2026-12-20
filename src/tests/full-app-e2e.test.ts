@@ -208,13 +208,19 @@ describe('Faz 2.4-QA2 Tam Uygulama İnteraktif E2E Test Paketi', () => {
       await new Promise(r => setTimeout(r, 60));
       expect(UserManager.getGold()).toBe(90);
 
-      // Altını 5 e düşür ve ipucu almayı dene -> reddedilmeli, onay modalı açılmamalı, altın 5 kalmalı
+      // Altını 5 e düşür ve ipucu almayı dene -> Onay modalı açılmalı, Onayla butonu gizlenmeli, Reklam İzle görünmeli
       localStorage.setItem('sudoku_gold', '5');
       (hintBtn as HTMLElement)?.click();
       await new Promise(r => setTimeout(r, 60));
       expect(UserManager.getGold()).toBe(5);
       const confirmModal = document.getElementById('hint-confirm-modal');
-      expect(confirmModal?.classList.contains('hidden')).toBe(true);
+      expect(confirmModal?.classList.contains('hidden')).toBe(false);
+      expect(document.getElementById('btn-accept-hint-confirm')?.classList.contains('hidden')).toBe(true);
+      expect(document.getElementById('btn-hint-watch-ad')?.classList.contains('hidden')).toBe(false);
+
+      // Modalı kapat
+      (document.getElementById('btn-cancel-hint-confirm') as HTMLElement)?.click();
+      await new Promise(r => setTimeout(r, 60));
 
       // Altını 100 yap ve ipucunu temizle
       localStorage.setItem('sudoku_gold', '100');

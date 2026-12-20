@@ -172,7 +172,7 @@ describe('Faz 2.5d Açıklamalı Akıllı İpucu Motoru & Faz 2.5c Bağlantı Te
       expect(banner?.classList.contains('hidden')).toBe(true);
     });
 
-    it('Yetersiz altın durumunda 1. tıkta onay modalı açılmamalı ve hata verilmeli', async () => {
+    it('Yetersiz altın durumunda #btn-hint tıklanınca onay modalı açılmalı, Onayla butonu gizlenmeli ve Reklam İzle butonu görünmeli', async () => {
       localStorage.setItem('sudoku_gold', '5');
       startGame(1, 'basit', undefined, undefined, 'classic', false);
 
@@ -182,7 +182,16 @@ describe('Faz 2.5d Açıklamalı Akıllı İpucu Motoru & Faz 2.5c Bağlantı Te
 
       expect(UserManager.getGold()).toBe(5);
       const confirmModal = document.getElementById('hint-confirm-modal');
-      expect(confirmModal?.classList.contains('hidden')).toBe(true);
+      expect(confirmModal?.classList.contains('hidden')).toBe(false);
+
+      const acceptBtn = document.getElementById('btn-accept-hint-confirm');
+      expect(acceptBtn?.classList.contains('hidden')).toBe(true);
+
+      const adBtn = document.getElementById('btn-hint-watch-ad');
+      expect(adBtn?.classList.contains('hidden')).toBe(false);
+
+      const metaEl = document.getElementById('hint-confirm-meta');
+      expect(metaEl?.innerText).toContain('Yetersiz Altın');
     });
 
     it('EN modında onay modalı ve ipucu şeridinde Türkçe karakter, TR modunda İngilizce kelime sızmamalı', async () => {

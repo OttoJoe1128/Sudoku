@@ -2182,9 +2182,7 @@ export function startGame(
       }
 
       const isFreeHintFromTreasure = activeBoardMechanics && activeBoardMechanics.freeHintsGranted > 0;
-      if (!isFreeHintFromTreasure && UserManager.getGold() < 10) {
-        return UIManager.showToast(t('toast_insufficient_gold_hint'), "error");
-      }
+      const playerGold = UserManager.getGold();
 
       const sealedCells = activeBoardMechanics
         ? activeBoardMechanics.cells.filter(c => isCellSealed(activeBoardMechanics!, c.r, c.c)).map(c => ({ r: c.r, c: c.c }))
@@ -2204,19 +2202,42 @@ export function startGame(
 
       const descEl = document.getElementById('hint-confirm-desc');
       const metaEl = document.getElementById('hint-confirm-meta');
+      const acceptBtn = document.getElementById('btn-accept-hint-confirm');
       const acceptBtnSpan = document.querySelector('#btn-accept-hint-confirm span');
+      const adBtn = document.getElementById('btn-hint-watch-ad');
+      const adBtnSpan = document.querySelector('#btn-hint-watch-ad span');
 
       if (descEl) descEl.innerText = t('hint_confirm_desc');
-      if (metaEl) {
-        const remaining = Math.max(0, 5 - hintsUsed);
-        if (isFreeHintFromTreasure) {
-          metaEl.innerText = t('hint_confirm_meta_free', { count: activeBoardMechanics!.freeHintsGranted, used: remaining, max: 5 });
-        } else {
-          metaEl.innerText = t('hint_confirm_meta_gold', { gold: 10, used: remaining, max: 5 });
+      const remaining = Math.max(0, 5 - hintsUsed);
+
+      if (isFreeHintFromTreasure) {
+        if (metaEl) metaEl.innerText = t('hint_confirm_meta_free', { count: activeBoardMechanics!.freeHintsGranted, used: remaining, max: 5 });
+        if (acceptBtn) {
+          acceptBtn.classList.remove('hidden');
+          acceptBtn.className = "w-full min-h-[44px] btn-3d-gold font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer flex items-center justify-center";
         }
-      }
-      if (acceptBtnSpan) {
-        acceptBtnSpan.textContent = isFreeHintFromTreasure ? t('hint_confirm_btn_free') : t('hint_confirm_btn');
+        if (acceptBtnSpan) acceptBtnSpan.textContent = t('hint_confirm_btn_free');
+        if (adBtn) adBtn.classList.add('hidden');
+      } else if (playerGold >= 10) {
+        if (metaEl) metaEl.innerText = t('hint_confirm_meta_gold', { gold: 10, used: remaining, max: 5 });
+        if (acceptBtn) {
+          acceptBtn.classList.remove('hidden');
+          acceptBtn.className = "w-full min-h-[44px] btn-3d-gold font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer flex items-center justify-center";
+        }
+        if (acceptBtnSpan) acceptBtnSpan.textContent = t('hint_confirm_btn');
+        if (adBtn) {
+          adBtn.classList.remove('hidden');
+          adBtn.className = "w-full min-h-[44px] btn-3d-cyan font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer flex items-center justify-center gap-1.5";
+        }
+        if (adBtnSpan) adBtnSpan.textContent = t('hint_confirm_btn_ad');
+      } else {
+        if (metaEl) metaEl.innerText = t('hint_confirm_meta_no_gold');
+        if (acceptBtn) acceptBtn.classList.add('hidden');
+        if (adBtn) {
+          adBtn.classList.remove('hidden');
+          adBtn.className = "w-full min-h-[44px] btn-3d-gold font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer flex items-center justify-center gap-1.5";
+        }
+        if (adBtnSpan) adBtnSpan.textContent = t('hint_confirm_btn_ad');
       }
 
       UIManager.toggleModal('hint-confirm-modal', true);
@@ -2359,6 +2380,48 @@ export function initGameController(callbacks?: {
     persistCurrentGame();
 
     await applyPendingSmartHint(hint);
+  });
+
+  let isHintAdLoading = false;
+  document.getElementById('btn-hint-watch-ad')?.addEventListener('click', async () => {
+    if (!pendingConfirmHint || isHintAdLoading) {
+      if (!pendingConfirmHint) UIManager.toggleModal('hint-confirm-modal', false);
+      return;
+    }
+    isHintAdLoading = true;
+    const adBtnSpan = document.querySelector('#btn-hint-watch-ad span');
+    const originalText = adBtnSpan ? adBtnSpan.textContent : '';
+    if (adBtnSpan) adBtnSpan.textContent = '⏳ ...';
+
+    try {
+      const adRes = await AdService.showRewardedReviveAd();
+      if (adRes.rewarded === true) {
+        const hint = pendingConfirmHint;
+        pendingConfirmHint = null;
+        UIManager.toggleModal('hint-confirm-modal', false);
+
+        pendingSmartHintIsFree = true;
+        hintsUsed++;
+        UIManager.updateHintButtonLabel(
+          activeBoardMechanics ? activeBoardMechanics.freeHintsGranted : 0,
+          hintsUsed,
+          pendingSmartHintIsFree
+        );
+        persistCurrentGame();
+        await applyPendingSmartHint(hint);
+      } else {
+        if (adRes.reason === 'offline') {
+          UIManager.showToast(t('sc_toast_ad_offline'), "error");
+        } else if (adRes.reason === 'web_unsupported') {
+          UIManager.showToast(t('crystal_vault_web_only'), "info");
+        } else {
+          UIManager.showToast(t('toast_ad_failed'), "error");
+        }
+      }
+    } finally {
+      isHintAdLoading = false;
+      if (adBtnSpan && originalText) adBtnSpan.textContent = originalText;
+    }
   });
 
   // Restart Game Modal Handlers

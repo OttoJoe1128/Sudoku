@@ -205,6 +205,7 @@ function renderAbilityDetailModal(id: AbilityId): void {
       renderAbilitiesList(Date.now());
     } else if (res.reason === 'insufficient_crystals') {
       UIManager.showToast(t('ability_toast_no_crystals'), "error");
+      openCrystalVaultModal();
     } else if (res.reason === 'insufficient_gold') {
       UIManager.showGoldRewardAdModal(() => {
         updateCrystalDisplays();
@@ -352,6 +353,7 @@ function renderAbilitiesList(nowMs: number = Date.now()): void {
         renderAbilitiesList(Date.now());
       } else if (res.reason === 'insufficient_crystals') {
         UIManager.showToast(t('ability_toast_no_crystals'), "error");
+        openCrystalVaultModal();
       } else if (res.reason === 'insufficient_gold') {
         UIManager.showGoldRewardAdModal(() => {
           updateCrystalDisplays();
@@ -458,6 +460,13 @@ export function initAbilitiesController(): void {
       const dailyLabel = document.getElementById('crystal-vault-daily-label');
       if (dailyLabel) {
         dailyLabel.innerText = t('crystal_vault_daily_left', { left: Math.max(0, 5 - newCount) });
+      }
+      const abilitiesModal = document.getElementById('abilities-modal');
+      if (abilitiesModal && !abilitiesModal.classList.contains('hidden')) {
+        renderAbilitiesList(Date.now());
+      }
+      if (currentDetailAbilityId) {
+        renderAbilityDetailModal(currentDetailAbilityId);
       }
       UIManager.showToast(t('crystal_vault_reward_toast'), "success");
     } else if (res.reason === 'web_unsupported') {

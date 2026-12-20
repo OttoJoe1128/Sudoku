@@ -27,6 +27,9 @@ export const hintConfirmModalTemplate = `
       <button id="btn-accept-hint-confirm" class="w-full min-h-[44px] btn-3d-gold font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer flex items-center justify-center">
         <span data-i18n="hint_confirm_btn">Onayla & Yerleştir (-10 🪙)</span>
       </button>
+      <button id="btn-hint-watch-ad" class="w-full min-h-[44px] btn-3d-cyan font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer flex items-center justify-center gap-1.5">
+        <span data-i18n="hint_confirm_btn_ad">🎬 Reklam İzle & Yerleştir (Ücretsiz)</span>
+      </button>
       <button id="btn-cancel-hint-confirm" class="w-full min-h-[40px] spatial-inner-panel hover:border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-bold py-2 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer flex items-center justify-center">
         <span data-i18n="btn_cancel">Vazgeç</span>
       </button>
