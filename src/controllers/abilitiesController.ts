@@ -3,6 +3,7 @@ import { UserManager } from '../store/userState';
 import { SoundManager } from '../engine/soundManager';
 import { t, getLang, applyStaticTranslations } from '../i18n/translations';
 import { AdService } from '../services/adService';
+import { AnalyticsService } from '../services/analyticsService';
 import {
   AbilityId,
   ABILITIES,
@@ -200,6 +201,7 @@ function renderAbilityDetailModal(id: AbilityId): void {
     SoundManager.playNumber();
     const res = await UserManager.upgradeAbility(id);
     if (res.ok) {
+      AnalyticsService.trackEvent('ability_upgrade', { ability_id: id, new_level: res.newLevel || 1 });
       UIManager.showToast(t('ability_toast_upgraded', { name: t('ability_name_' + id) }), "success");
       renderAbilityDetailModal(id);
       renderAbilitiesList(Date.now());
@@ -349,6 +351,7 @@ function renderAbilitiesList(nowMs: number = Date.now()): void {
 
       const res = await UserManager.upgradeAbility(id);
       if (res.ok) {
+        AnalyticsService.trackEvent('ability_upgrade', { ability_id: id, new_level: res.newLevel || 1 });
         UIManager.showToast(t('ability_toast_upgraded', { name: t('ability_name_' + id) }), "success");
         renderAbilitiesList(Date.now());
       } else if (res.reason === 'insufficient_crystals') {
@@ -391,6 +394,7 @@ function renderAbilitiesList(nowMs: number = Date.now()): void {
 
       const adRes = await AdService.showRewardedReviveAd();
       if (adRes.rewarded) {
+        AnalyticsService.trackEvent('ad_rewarded_complete', { placement: 'ability_recharge' });
         const res = await UserManager.rechargeAbilityWithAd(id);
         if (res.ok) {
           UIManager.showToast(t('ability_toast_recharged', { name: t('ability_name_' + id) }), "success");
@@ -453,6 +457,7 @@ export function initAbilitiesController(): void {
 
     const res = await AdService.showRewardedReviveAd();
     if (res.rewarded === true) {
+      AnalyticsService.trackEvent('ad_rewarded_complete', { placement: 'crystal_vault' });
       await UserManager.addCrystals(5);
       const newCount = info.count + 1;
       localStorage.setItem('sudoku_crystal_ad_day_count', newCount.toString());

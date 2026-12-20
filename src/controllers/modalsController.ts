@@ -13,6 +13,7 @@ import { formatDisplayName } from '../utils/sanitize';
 import { refreshAuthProfileUI } from './authController';
 import { AdService } from '../services/adService';
 import { updateCrystalDisplays } from './abilitiesController';
+import { AnalyticsService } from '../services/analyticsService';
 
 let selectedCustomVariant: SudokuVariant = 'classic';
 let selectedCustomTimeSec: number = 0;
@@ -648,6 +649,7 @@ export function initModalsController(callbacks: {
       if (state.nextStage === 1) {
         const result = await Rewards.claimReward();
         if (result.success) {
+          AnalyticsService.trackEvent('daily_chest_claim', { stage: 1, gold: 50, crystals: 0 });
           onUpdateGoldDisplay();
           onUpdateSavedGamesUI();
           AchievementManager.checkAndUnlockBadges({
@@ -661,10 +663,13 @@ export function initModalsController(callbacks: {
           UIManager.showToast(result.message, "info");
         }
       } else {
+        const currentNextStage = state.nextStage;
         const adRes = await AdService.showRewardedReviveAd();
         if (adRes.rewarded === true) {
-          const res = await Rewards.claimAdStage(state.nextStage);
+          const res = await Rewards.claimAdStage(currentNextStage);
           if (res.success) {
+            AnalyticsService.trackEvent('ad_rewarded_complete', { placement: `daily_chest_${currentNextStage}` });
+            AnalyticsService.trackEvent('daily_chest_claim', { stage: currentNextStage, gold: res.gold, crystals: res.crystals });
             onUpdateGoldDisplay();
             updateCrystalDisplays();
             onUpdateSavedGamesUI();

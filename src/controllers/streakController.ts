@@ -2,6 +2,7 @@ import { UIManager } from '../ui';
 import { UserManager } from '../store/userState';
 import { SoundManager } from '../engine/soundManager';
 import { AdService } from '../services/adService';
+import { AnalyticsService } from '../services/analyticsService';
 import { t, applyStaticTranslations } from '../i18n/translations';
 import { AbilityId, getAbilityDef } from '../engine/abilities';
 import { openAbilitiesModal } from './abilitiesController';
@@ -214,6 +215,7 @@ export function initStreakController(callbacks?: { onUpdateGoldDisplay?: () => v
 
     const adRes = await AdService.showRewardedReviveAd();
     if (adRes.rewarded) {
+      AnalyticsService.trackEvent('ad_rewarded_complete', { placement: 'streak_repair' });
       if (isBroken) {
         UserManager.repairDailyStreak();
       }

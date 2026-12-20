@@ -13,6 +13,7 @@ import { auth } from '../api/firebase';
 import { getLevelConfig } from '../engine/rhythmConfig';
 import { SoundManager } from '../engine/soundManager';
 import { canOfferSecondChance, tryGoldRevive, AdService } from '../services/adService';
+import { AnalyticsService } from '../services/analyticsService';
 import { maybeShowRegionIntroLesson } from './academyController';
 import { openLevelPrepModal } from './levelPrepController';
 import { findSmartHint, SmartHint, formatHintSymbol } from '../engine/hintSolver';
@@ -819,6 +820,14 @@ export const showMatchResult = (isWin: boolean | 'draw', rewardGold: number, ene
   hasClaimedMatchDoubleReward = false;
   lastMatchDoubleRewardAmount = isWin === true ? rewardGold : 0;
 
+  AnalyticsService.trackEvent('duel_complete', {
+    result: isWin === 'draw' ? 'draw' : (isWin ? 'win' : 'loss'),
+    is_bot: !!activeMatch?.player2?.isBot,
+    reward_gold: isWin === true ? rewardGold : 0,
+    time_sec: timeElapsed,
+    errors
+  });
+
   const iconEl = document.getElementById('match-result-icon');
   const titleEl = document.getElementById('match-result-title');
   const subtitleEl = document.getElementById('match-result-subtitle');
@@ -882,6 +891,17 @@ export const showSingleVictoryModal = (earnedGold: number, crystalDelta: number,
   hasClaimedSingleDoubleReward = false;
   lastSingleVictoryRewardGold = earnedGold;
   pendingSingleVictoryOnContinue = onContinue;
+
+  AnalyticsService.trackEvent('level_complete', {
+    mode: isCustomGameMode ? 'custom' : 'map',
+    variant: currentVariant,
+    level: currentLevelNumber,
+    difficulty: currentDifficulty,
+    time_sec: timeElapsed,
+    errors,
+    hints_used: hintsUsed,
+    reward_gold: earnedGold
+  });
 
   const timeEl = document.getElementById('single-victory-time');
   const errorsEl = document.getElementById('single-victory-errors');
@@ -1161,6 +1181,13 @@ export function startGame(
   if (!matchData && UserManager.getTotalCompleted() >= 3) {
     AdService.preloadInterstitialIfEligible(UserManager.getTotalCompleted()).catch(() => {});
   }
+
+  AnalyticsService.trackEvent('level_start', {
+    mode: matchData ? 'match' : (isCustom ? 'custom' : 'map'),
+    variant,
+    level,
+    difficulty: diff
+  });
   if (matchData) {
     if ((matchData.matchId && settledMatchIds.has(matchData.matchId)) || matchData.status === 'completed') {
       return;
@@ -2067,6 +2094,7 @@ export function startGame(
                 (btnAd as HTMLButtonElement).disabled = false;
 
                 if (res.rewarded) {
+                  AnalyticsService.trackEvent('ad_rewarded_complete', { placement: 'revive' });
                   const maxMistakes = activeBoardMechanics ? activeBoardMechanics.profile.maxMistakes : 3;
                   errors = Math.max(0, maxMistakes - 1);
                   updateErrorUI();
@@ -2089,6 +2117,12 @@ export function startGame(
                 UIManager.toggleModal('second-chance-modal', false);
                 clearCurrentSavedGame();
                 AdService.recordCompletedGameForInterstitial();
+                AnalyticsService.trackEvent('level_fail', {
+                  variant: currentVariant,
+                  level: currentLevelNumber,
+                  errors,
+                  time_sec: timeElapsed
+                });
                 await AdService.tryShowInterstitialIfEligible(UserManager.getTotalCompleted());
                 UIManager.showToast(t('toast_game_over'), "error");
                 if (onReturnToMapCallback) {
@@ -2476,6 +2510,7 @@ export function initGameController(callbacks?: {
     try {
       const adRes = await AdService.showRewardedReviveAd();
       if (adRes.rewarded === true) {
+        AnalyticsService.trackEvent('ad_rewarded_complete', { placement: 'smart_hint' });
         const hint = pendingConfirmHint;
         pendingConfirmHint = null;
         UIManager.toggleModal('hint-confirm-modal', false);
@@ -2517,6 +2552,7 @@ export function initGameController(callbacks?: {
     try {
       const adRes = await AdService.showRewardedReviveAd();
       if (adRes.rewarded === true) {
+        AnalyticsService.trackEvent('ad_rewarded_complete', { placement: 'double_reward_match' });
         hasClaimedMatchDoubleReward = true;
         const extraGold = lastMatchDoubleRewardAmount;
         await UserManager.updateProgress(UserManager.getCurrentLevel(), UserManager.getGold() + extraGold);
@@ -2566,6 +2602,7 @@ export function initGameController(callbacks?: {
     try {
       const adRes = await AdService.showRewardedReviveAd();
       if (adRes.rewarded === true) {
+        AnalyticsService.trackEvent('ad_rewarded_complete', { placement: 'double_reward_single' });
         hasClaimedSingleDoubleReward = true;
         const extraGold = lastSingleVictoryRewardGold;
         await UserManager.updateProgress(UserManager.getCurrentLevel(), UserManager.getGold() + extraGold);

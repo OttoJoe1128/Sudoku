@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { AdMob, RewardAdPluginEvents } from '@capacitor-community/admob';
 import { SoundManager } from '../engine/soundManager';
+import { AnalyticsService } from './analyticsService';
 
 export const AD_CONFIG = {
   USE_TEST_ADS: false,
@@ -311,6 +312,7 @@ export const AdService = {
     try {
       SoundManager.pauseForBackground();
       await AdMob.showInterstitial();
+      AnalyticsService.trackEvent('ad_interstitial_shown', { total_completed: totalCompleted });
       return { shown: true };
     } catch (e) {
       console.warn("Interstitial ad show error:", e);

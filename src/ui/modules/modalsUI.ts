@@ -22,6 +22,7 @@ import { postcardModalTemplate } from '../templates/postcardModal';
 import { clanModalTemplate } from '../templates/clanModal';
 import { leagueModalTemplate } from '../templates/leagueModal';
 import { AdService } from '../../services/adService';
+import { AnalyticsService } from '../../services/analyticsService';
 import { getLevelModifierProfile, isBranchingLevel } from '../../engine/levelModifiers';
 import { getRelicDef } from '../../engine/relics';
 import { getMapGateDef } from '../../engine/mapGates';
@@ -416,6 +417,7 @@ export const modalsUI = {
 
       const res = await AdService.showRewardedReviveAd();
       if (res.rewarded) {
+        AnalyticsService.trackEvent('ad_rewarded_complete', { placement: 'gold_modal' });
         const newCount = currentUsed + 1;
         localStorage.setItem('sudoku_gold_ad_day_count', newCount.toString());
         await UserManager.updateProgress(UserManager.getCurrentLevel(), UserManager.getGold() + 50);

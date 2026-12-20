@@ -19,6 +19,7 @@ import { initArenaController, getSelectedArenaVariant, handleIncomingChallenge, 
 import { initModalsController, getSelectedCustomVariant, getSelectedCustomTimeSec, openPlayerProfile } from './controllers/modalsController';
 import { initGameController, startGame, handleBotMatchProgress, handleExitGameRequest, getGameRuntimeState, refreshGameLanguageUI, pauseGameTimer, resumeGameTimer, startColyseusDuelMatch, cancelColyseusDuel, persistCurrentGameImmediate } from './controllers/gameController';
 import { AdService } from './services/adService';
+import { AnalyticsService } from './services/analyticsService';
 import { initPushNotifications } from './services/pushNotifications';
 import { duelSocketClient } from './services/duelSocketClient';
 import { openOnboardingModal, isOnboardingDone } from './controllers/onboardingController';
@@ -37,6 +38,7 @@ import { AbilityId } from './engine/abilities';
 // UI Binişi & Öz-Teşhis
 UIManager.mountUI();
 AdService.init();
+AnalyticsService.init();
 
 if (import.meta.env.DEV) {
   SudokuGen.runSelfDiagnostics();
