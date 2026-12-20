@@ -5,7 +5,10 @@ import { AdService } from '../services/adService';
 import { AnalyticsService } from '../services/analyticsService';
 import { t, applyStaticTranslations } from '../i18n/translations';
 import { AbilityId, getAbilityDef } from '../engine/abilities';
-import { openAbilitiesModal } from './abilitiesController';
+import { openAbilitiesModal, updateCrystalDisplays } from './abilitiesController';
+import { STREAK_DAILY_REWARDS, getTodayStreakMilestoneInfo, claimTodayStreakMilestone } from '../engine/streakRewards';
+
+let onUpdateGoldDisplayCallback: (() => void) | null = null;
 
 export function openStreakModal(): void {
   UIManager.toggleModal('streak-modal', true);
@@ -146,12 +149,33 @@ function renderStreakModalUI(): void {
       }
 
       const dayLabel = t('streak_day_tag', { day: dayIdx });
+      const dayReward = STREAK_DAILY_REWARDS.find(r => r.day === dayIdx);
+      const rewardText = dayReward ? `+${dayReward.gold}🪙` + (dayReward.crystals ? ` +${dayReward.crystals}💎` : '') : '';
+
       card.className = classes;
       card.innerHTML = `
         <span class="text-[8px] font-black opacity-90 whitespace-nowrap leading-none tracking-tighter">${dayLabel}</span>
-        <span class="text-sm mt-0.5">${dayIcon}</span>
+        <span class="text-sm my-0.5">${dayIcon}</span>
+        <span class="text-[8px] font-mono font-bold text-[var(--accent-gold)] tracking-tighter">${rewardText}</span>
       `;
       gridEl.appendChild(card);
+    }
+  }
+
+  const milestoneInfo = getTodayStreakMilestoneInfo(streak);
+  const claimBtn = document.getElementById('btn-streak-claim-today') as HTMLButtonElement | null;
+  const claimBtnSpan = document.querySelector('#btn-streak-claim-today span');
+
+  if (claimBtn) {
+    if (milestoneInfo.alreadyClaimedToday) {
+      claimBtn.setAttribute('disabled', 'true');
+      claimBtn.className = "w-full min-h-[46px] bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)] font-bold py-2.5 rounded-2xl text-xs flex items-center justify-center opacity-60 pointer-events-none";
+      if (claimBtnSpan) claimBtnSpan.textContent = t('streak_claimed_btn');
+    } else {
+      claimBtn.removeAttribute('disabled');
+      claimBtn.className = "w-full min-h-[46px] btn-3d-gold font-black py-2.5 rounded-2xl shadow-lg active:scale-95 transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer";
+      const crystalSuffix = milestoneInfo.crystals > 0 ? ` +${milestoneInfo.crystals} 💎` : '';
+      if (claimBtnSpan) claimBtnSpan.textContent = t('streak_claim_btn', { day: milestoneInfo.dayInCycle, gold: milestoneInfo.gold, crystalSuffix });
     }
   }
 
@@ -176,6 +200,9 @@ function renderStreakModalUI(): void {
 }
 
 export function initStreakController(callbacks?: { onUpdateGoldDisplay?: () => void }): void {
+  if (callbacks?.onUpdateGoldDisplay) {
+    onUpdateGoldDisplayCallback = callbacks.onUpdateGoldDisplay;
+  }
   document.getElementById('menu-streak-capsule')?.addEventListener('click', () => {
     SoundManager.playTap();
     openStreakModal();
@@ -201,6 +228,25 @@ export function initStreakController(callbacks?: { onUpdateGoldDisplay?: () => v
     const tempInfo = UserManager.getTemporaryAbilityInfo();
     if (tempInfo.id) {
       showRewardClaimedPopup(tempInfo.id);
+    }
+  });
+
+  document.getElementById('btn-streak-claim-today')?.addEventListener('click', async () => {
+    const streak = UserManager.getDailyStreak();
+    const res = await claimTodayStreakMilestone(streak);
+    if (res.success) {
+      if (onUpdateGoldDisplayCallback) onUpdateGoldDisplayCallback();
+      updateCrystalDisplays();
+      AnalyticsService.trackEvent('streak_milestone_claim', {
+        day: res.dayInCycle || 1,
+        gold: res.gold || 0,
+        crystals: res.crystals || 0
+      });
+      const crystalSuffix = (res.crystals && res.crystals > 0) ? ` +${res.crystals} 💎` : '';
+      UIManager.showToast(t('streak_claim_toast', { gold: res.gold || 0, crystalSuffix }), "success");
+      renderStreakModalUI();
+    } else {
+      UIManager.showToast(t('streak_claimed_btn'), "info");
     }
   });
 

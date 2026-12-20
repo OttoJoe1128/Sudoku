@@ -20,6 +20,7 @@ import { initModalsController, getSelectedCustomVariant, getSelectedCustomTimeSe
 import { initGameController, startGame, handleBotMatchProgress, handleExitGameRequest, getGameRuntimeState, refreshGameLanguageUI, pauseGameTimer, resumeGameTimer, startColyseusDuelMatch, cancelColyseusDuel, persistCurrentGameImmediate } from './controllers/gameController';
 import { AdService } from './services/adService';
 import { AnalyticsService } from './services/analyticsService';
+import { LocalNotificationService } from './services/localNotifications';
 import { initPushNotifications } from './services/pushNotifications';
 import { duelSocketClient } from './services/duelSocketClient';
 import { openOnboardingModal, isOnboardingDone } from './controllers/onboardingController';
@@ -39,6 +40,7 @@ import { AbilityId } from './engine/abilities';
 UIManager.mountUI();
 AdService.init();
 AnalyticsService.init();
+LocalNotificationService.rescheduleDailyReminder();
 
 if (import.meta.env.DEV) {
   SudokuGen.runSelfDiagnostics();
@@ -54,6 +56,7 @@ if (!isAppStateListenerBound) {
       if (isActive) {
         SoundManager.resumeFromBackground();
         resumeGameTimer();
+        LocalNotificationService.rescheduleDailyReminder();
         const runtimeState = getGameRuntimeState();
         duelSocketClient.setLobbyStatus(runtimeState.isMatchMode ? 'in_duel' : 'online');
       } else {

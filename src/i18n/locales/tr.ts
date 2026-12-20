@@ -948,5 +948,10 @@ export const tr: Record<string, string> = {
 
   // Görev G2.2 — FTUE Kancaları
   ftue_oracle_tip: "⚡ İlk Yeteneğini Dene: Kâhin Gözü'ne dokun ve hücredeki adayları tara!",
-  single_victory_btn_try_duel: "⚔️ İlk 1v1 Düellonu Dene! (+50 🪙)"
+  single_victory_btn_try_duel: "⚔️ İlk 1v1 Düellonu Dene! (+50 🪙)",
+
+  // Görev G2.3 — 7 Günlük Kademeli Seri Ödülleri
+  streak_claim_btn: '🎁 {day}. Gün Seri Ödülünü Al (+{gold} 🪙{crystalSuffix})',
+  streak_claimed_btn: '✅ Bugünün Seri Ödülü Alındı',
+  streak_claim_toast: '🎉 +{gold} 🪙{crystalSuffix} Seri Ödülü Alındı!'
 };

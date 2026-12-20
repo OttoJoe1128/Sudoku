@@ -33,6 +33,9 @@ export const streakModalTemplate = `
 
             <!-- Aksiyon Butonları -->
             <div class="flex flex-col gap-2 w-full shrink-0 mt-auto">
+                <button id="btn-streak-claim-today" class="w-full min-h-[46px] btn-3d-gold font-black py-2.5 rounded-2xl shadow-lg active:scale-95 transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span data-i18n="streak_claim_btn">🎁 Bugünün Seri Ödülünü Al</span>
+                </button>
                 <button id="btn-streak-repair-ad" class="w-full min-h-[46px] bg-gradient-to-b from-emerald-500 to-emerald-700 hover:brightness-110 text-white font-black py-2.5 rounded-2xl shadow-lg active:scale-95 transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer">
                     <span>🎬</span>
                     <span data-i18n="streak_btn_repair_ad">Reklam İzle & Seriyi Koru</span>

@@ -946,5 +946,10 @@ export const en: Record<string, string> = {
 
   // Görev G2.2 — FTUE Hooks
   ftue_oracle_tip: "⚡ Try Your First Ability: Tap Oracle Eye to scan cell candidates!",
-  single_victory_btn_try_duel: "⚔️ Try Your First 1v1 Duel! (+50 🪙)"
+  single_victory_btn_try_duel: "⚔️ Try Your First 1v1 Duel! (+50 🪙)",
+
+  // Görev G2.3 — 7-Day Progressive Streak Rewards
+  streak_claim_btn: '🎁 Claim Day {day} Reward (+{gold} 🪙{crystalSuffix})',
+  streak_claimed_btn: '✅ Today\'s Streak Reward Claimed',
+  streak_claim_toast: '🎉 +{gold} 🪙{crystalSuffix} Streak Reward Claimed!'
 };

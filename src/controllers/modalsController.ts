@@ -14,6 +14,7 @@ import { refreshAuthProfileUI } from './authController';
 import { AdService } from '../services/adService';
 import { updateCrystalDisplays } from './abilitiesController';
 import { AnalyticsService } from '../services/analyticsService';
+import { LocalNotificationService } from '../services/localNotifications';
 
 let selectedCustomVariant: SudokuVariant = 'classic';
 let selectedCustomTimeSec: number = 0;
@@ -387,19 +388,23 @@ export function initModalsController(callbacks: {
         const permission = await Notification.requestPermission();
         if (permission === 'granted') {
           UserManager.saveNotificationsEnabled(true);
+          LocalNotificationService.rescheduleDailyReminder();
           UIManager.showToast(t('toast_alerts_on'), 'success');
           MatchEngine.listenIncomingChallenges((chal) => onHandleIncomingChallenge(chal));
         } else {
           (e.target as HTMLInputElement).checked = false;
           UserManager.saveNotificationsEnabled(false);
+          LocalNotificationService.cancelDailyReminder();
           UIManager.showToast(t('toast_no_alert_permission'), 'error');
         }
       } else {
         UserManager.saveNotificationsEnabled(true);
+        LocalNotificationService.rescheduleDailyReminder();
         UIManager.showToast(t('toast_alerts_active'), 'success');
       }
     } else {
       UserManager.saveNotificationsEnabled(false);
+      LocalNotificationService.cancelDailyReminder();
       UIManager.showToast(t('toast_alerts_off'), 'info');
     }
   });
