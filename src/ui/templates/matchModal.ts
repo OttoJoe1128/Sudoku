@@ -222,6 +222,9 @@ export const matchModalTemplate = `
         </div>
 
         <div class="flex flex-col gap-2 w-full relative z-10 shrink-0 mt-auto">
+            <button id="btn-match-double-reward" class="hidden w-full min-h-[46px] btn-3d-cyan font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs sm:text-sm cursor-pointer flex items-center justify-center gap-1.5 shadow-lg">
+                <span data-i18n="match_btn_double_reward">🎬 Reklam İzle • 2x Ödül (+50 🪙)</span>
+            </button>
             <button id="btn-return-arena" class="w-full min-h-[46px] btn-3d-gold font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs sm:text-sm cursor-pointer flex items-center justify-center">
                 <span data-i18n="btn_return_arena">Düello Arenasına Dön ⚔️</span>
             </button>

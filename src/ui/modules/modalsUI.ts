@@ -84,7 +84,8 @@ export const modalsUI = {
       'crystal-vault-modal',
       'second-chance-modal',
       'hint-confirm-modal',
-      'restart-game-modal'
+      'restart-game-modal',
+      'single-victory-modal'
     ];
     allModals.forEach(mId => this.toggleModal(mId, false));
     document.getElementById('challenge-popup')?.remove();

@@ -917,5 +917,16 @@ export const tr: Record<string, string> = {
   streak_reward_popup_sub: '7 Günlük Seri Hediyen Hazır!',
   streak_reward_popup_btn: 'Harika!',
   streak_reward_popup_goto: 'Yeteneklerime Git ⚡',
-  ability_temp_active_badge: '🎁 Geçici ({time})'
+  ability_temp_active_badge: '🎁 Geçici ({time})',
+
+  // Görev G1.4 — 2x Ödül (Double Reward)
+  match_btn_double_reward: '🎬 Reklam İzle • 2x Ödül (+{gold} 🪙)',
+  match_btn_double_claimed: '✅ 2x Ödül Alındı',
+  match_toast_double_success: '🎉 +{gold} Ekstra Altın Kazanıldı! (2x Ödül)',
+  single_victory_title: 'Bölüm Tamamlandı!',
+  single_victory_sub: 'Harika bir performans sergilediniz!',
+  single_victory_btn_double: '🎬 Reklam İzle • 2x Altın (+{gold} 🪙)',
+  single_victory_btn_continue: 'Devam Et ➔',
+  single_victory_btn_claimed: '✅ 2x Altın Alındı',
+  single_victory_toast_double_success: '🎉 +{gold} Ekstra Altın Kazanıldı!'
 };

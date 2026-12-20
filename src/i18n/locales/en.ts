@@ -915,5 +915,16 @@ export const en: Record<string, string> = {
   streak_reward_popup_sub: 'Your 7-Day Streak Reward is Ready!',
   streak_reward_popup_btn: 'Awesome!',
   streak_reward_popup_goto: 'Go to Abilities ⚡',
-  ability_temp_active_badge: '🎁 Temp ({time})'
+  ability_temp_active_badge: '🎁 Temp ({time})',
+
+  // Görev G1.4 — 2x Reward (Double Reward)
+  match_btn_double_reward: '🎬 Watch Ad • 2x Reward (+{gold} 🪙)',
+  match_btn_double_claimed: '✅ 2x Reward Claimed',
+  match_toast_double_success: '🎉 +{gold} Extra Gold Earned! (2x Reward)',
+  single_victory_title: 'Level Completed!',
+  single_victory_sub: 'Awesome performance!',
+  single_victory_btn_double: '🎬 Watch Ad • 2x Gold (+{gold} 🪙)',
+  single_victory_btn_continue: 'Continue ➔',
+  single_victory_btn_claimed: '✅ 2x Gold Claimed',
+  single_victory_toast_double_success: '🎉 +{gold} Extra Gold Earned!'
 };

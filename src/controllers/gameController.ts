@@ -121,6 +121,13 @@ let matchEnemyFilled = 0;
 let matchTotalEmpty = 30;
 let matchTimeRemaining = 180;
 
+let lastMatchDoubleRewardAmount = 0;
+let hasClaimedMatchDoubleReward = false;
+
+let lastSingleVictoryRewardGold = 0;
+let hasClaimedSingleDoubleReward = false;
+let pendingSingleVictoryOnContinue: (() => void) | null = null;
+
 export function isColyseusDuelActive(): boolean {
   return isColyseusDuel;
 }
@@ -608,7 +615,9 @@ const applyPendingSmartHint = async (hint: SmartHint) => {
 
       if (onUpdateGoldDisplayCallback) onUpdateGoldDisplayCallback();
       UIManager.showToast(t('toast_custom_complete', { variant: currentVariant.toUpperCase(), reward: baseReward }), "success");
-      UIManager.navigate('menu');
+      showSingleVictoryModal(baseReward, 0, () => {
+        UIManager.navigate('menu');
+      });
     } else {
       let baseReward = ECONOMY_CONFIG.mapBaseReward[currentDifficulty];
       const mult = getLevelConfig(currentLevelNumber, currentVariant).rewardMultiplier;
@@ -665,11 +674,13 @@ const applyPendingSmartHint = async (hint: SmartHint) => {
 
       UIManager.showToast(toastMsg, "success");
 
-      if (onReturnToMapCallback) {
-        onReturnToMapCallback(currentVariant, nextLevel);
-      } else {
-        UIManager.navigate('map');
-      }
+      showSingleVictoryModal(reward, crystalDelta, () => {
+        if (onReturnToMapCallback) {
+          onReturnToMapCallback(currentVariant, nextLevel);
+        } else {
+          UIManager.navigate('map');
+        }
+      });
     }
   }
 };
@@ -803,7 +814,10 @@ const startTimer = (limitSeconds: number = 0) => {
   );
 };
 
-const showMatchResult = (isWin: boolean | 'draw', rewardGold: number, enemyName: string) => {
+export const showMatchResult = (isWin: boolean | 'draw', rewardGold: number, enemyName: string) => {
+  hasClaimedMatchDoubleReward = false;
+  lastMatchDoubleRewardAmount = isWin === true ? rewardGold : 0;
+
   const iconEl = document.getElementById('match-result-icon');
   const titleEl = document.getElementById('match-result-title');
   const subtitleEl = document.getElementById('match-result-subtitle');
@@ -812,6 +826,8 @@ const showMatchResult = (isWin: boolean | 'draw', rewardGold: number, enemyName:
   const rewardEl = document.getElementById('match-result-reward');
   const btnReturn = document.getElementById('btn-return-arena');
   const btnClose = document.getElementById('btn-close-match-result');
+  const doubleRewardBtn = document.getElementById('btn-match-double-reward');
+  const doubleRewardBtnSpan = document.querySelector('#btn-match-double-reward span');
 
   const minutes = Math.floor(timeElapsed / 60).toString().padStart(2, '0');
   const seconds = (timeElapsed % 60).toString().padStart(2, '0');
@@ -833,6 +849,21 @@ const showMatchResult = (isWin: boolean | 'draw', rewardGold: number, enemyName:
   if (errorsEl) errorsEl.innerText = `${errors} / 3`;
   if (rewardEl) rewardEl.innerText = isWin === true ? `+${rewardGold} 🪙` : "0 🪙";
 
+  if (isWin === true && rewardGold > 0) {
+    if (doubleRewardBtn) {
+      doubleRewardBtn.classList.remove('hidden');
+      doubleRewardBtn.removeAttribute('disabled');
+      doubleRewardBtn.className = "w-full min-h-[46px] btn-3d-cyan font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs sm:text-sm cursor-pointer flex items-center justify-center gap-1.5 shadow-lg";
+    }
+    if (doubleRewardBtnSpan) {
+      doubleRewardBtnSpan.textContent = t('match_btn_double_reward', { gold: rewardGold });
+    }
+  } else {
+    if (doubleRewardBtn) {
+      doubleRewardBtn.classList.add('hidden');
+    }
+  }
+
   if (btnReturn) {
     btnReturn.classList.remove('hidden');
     (btnReturn as HTMLElement).style.display = '';
@@ -843,6 +874,42 @@ const showMatchResult = (isWin: boolean | 'draw', rewardGold: number, enemyName:
   }
 
   UIManager.toggleModal('match-result-modal', true);
+};
+
+export const showSingleVictoryModal = (earnedGold: number, crystalDelta: number, onContinue: () => void) => {
+  hasClaimedSingleDoubleReward = false;
+  lastSingleVictoryRewardGold = earnedGold;
+  pendingSingleVictoryOnContinue = onContinue;
+
+  const timeEl = document.getElementById('single-victory-time');
+  const errorsEl = document.getElementById('single-victory-errors');
+  const rewardEl = document.getElementById('single-victory-reward');
+  const doubleBtn = document.getElementById('btn-victory-double-reward');
+  const doubleBtnSpan = document.querySelector('#btn-victory-double-reward span');
+
+  const minutes = Math.floor(timeElapsed / 60).toString().padStart(2, '0');
+  const seconds = (timeElapsed % 60).toString().padStart(2, '0');
+
+  if (timeEl) timeEl.innerText = `${minutes}:${seconds}`;
+  if (errorsEl) errorsEl.innerText = `${errors} / 3`;
+
+  const crystalSuffix = crystalDelta > 0 ? ` • +${crystalDelta} 💎` : '';
+  if (rewardEl) rewardEl.innerText = `+${earnedGold} 🪙${crystalSuffix}`;
+
+  if (earnedGold > 0) {
+    if (doubleBtn) {
+      doubleBtn.classList.remove('hidden');
+      doubleBtn.removeAttribute('disabled');
+      doubleBtn.className = "w-full min-h-[46px] btn-3d-cyan font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs sm:text-sm cursor-pointer flex items-center justify-center gap-1.5 shadow-lg";
+    }
+    if (doubleBtnSpan) {
+      doubleBtnSpan.textContent = t('single_victory_btn_double', { gold: earnedGold });
+    }
+    UIManager.toggleModal('single-victory-modal', true);
+  } else {
+    if (doubleBtn) doubleBtn.classList.add('hidden');
+    onContinue();
+  }
 };
 
 const handleMatchTimeExpired = async () => {
@@ -1807,7 +1874,9 @@ export function startGame(
 
           if (onUpdateGoldDisplayCallback) onUpdateGoldDisplayCallback();
           UIManager.showToast(t('toast_custom_complete', { variant: currentVariant.toUpperCase(), reward: baseReward }), "success");
-          UIManager.navigate('menu');
+          showSingleVictoryModal(baseReward, 0, () => {
+            UIManager.navigate('menu');
+          });
           return;
         }
 
@@ -1878,11 +1947,13 @@ export function startGame(
         }
 
 
-        if (onReturnToMapCallback) {
-          onReturnToMapCallback(currentVariant, nextLevel);
-        } else {
-          UIManager.navigate('map');
-        }
+        showSingleVictoryModal(reward, crystalDelta, () => {
+          if (onReturnToMapCallback) {
+            onReturnToMapCallback(currentVariant, nextLevel);
+          } else {
+            UIManager.navigate('map');
+          }
+        });
       },
       async (errCount) => {
         UIManager.triggerBoardShakeAndCrack();
@@ -2421,6 +2492,113 @@ export function initGameController(callbacks?: {
     } finally {
       isHintAdLoading = false;
       if (adBtnSpan && originalText) adBtnSpan.textContent = originalText;
+    }
+  });
+
+  // 1v1 Match Result 2x Double Reward Handler
+  let isMatchDoubleRewardLoading = false;
+  document.getElementById('btn-match-double-reward')?.addEventListener('click', async () => {
+    if (hasClaimedMatchDoubleReward || lastMatchDoubleRewardAmount <= 0 || isMatchDoubleRewardLoading) return;
+    isMatchDoubleRewardLoading = true;
+    const doubleRewardBtn = document.getElementById('btn-match-double-reward');
+    const doubleRewardBtnSpan = document.querySelector('#btn-match-double-reward span');
+    const originalText = doubleRewardBtnSpan ? doubleRewardBtnSpan.textContent : '';
+    if (doubleRewardBtnSpan) doubleRewardBtnSpan.textContent = '⏳ ...';
+
+    try {
+      const adRes = await AdService.showRewardedReviveAd();
+      if (adRes.rewarded === true) {
+        hasClaimedMatchDoubleReward = true;
+        const extraGold = lastMatchDoubleRewardAmount;
+        await UserManager.updateProgress(UserManager.getCurrentLevel(), UserManager.getGold() + extraGold);
+        if (onUpdateGoldDisplayCallback) onUpdateGoldDisplayCallback();
+
+        const rewardEl = document.getElementById('match-result-reward');
+        if (rewardEl) {
+          rewardEl.innerText = `+${extraGold * 2} 🪙 (2x!)`;
+        }
+
+        if (doubleRewardBtn) {
+          doubleRewardBtn.setAttribute('disabled', 'true');
+          doubleRewardBtn.className = "w-full min-h-[46px] bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-subtle)] font-bold py-2.5 rounded-2xl text-xs sm:text-sm flex items-center justify-center opacity-60 pointer-events-none";
+        }
+        if (doubleRewardBtnSpan) {
+          doubleRewardBtnSpan.textContent = t('match_btn_double_claimed');
+        }
+
+        UIManager.showToast(t('match_toast_double_success', { gold: extraGold }), "success");
+      } else {
+        if (adRes.reason === 'offline') {
+          UIManager.showToast(t('sc_toast_ad_offline'), "error");
+        } else if (adRes.reason === 'web_unsupported') {
+          UIManager.showToast(t('crystal_vault_web_only'), "info");
+        } else {
+          UIManager.showToast(t('toast_ad_failed'), "error");
+        }
+      }
+    } finally {
+      isMatchDoubleRewardLoading = false;
+      if (!hasClaimedMatchDoubleReward && doubleRewardBtnSpan && originalText) {
+        doubleRewardBtnSpan.textContent = originalText;
+      }
+    }
+  });
+
+  // Single Player Victory 2x Double Reward Handler
+  let isSingleDoubleRewardLoading = false;
+  document.getElementById('btn-victory-double-reward')?.addEventListener('click', async () => {
+    if (hasClaimedSingleDoubleReward || lastSingleVictoryRewardGold <= 0 || isSingleDoubleRewardLoading) return;
+    isSingleDoubleRewardLoading = true;
+    const doubleBtn = document.getElementById('btn-victory-double-reward');
+    const doubleBtnSpan = document.querySelector('#btn-victory-double-reward span');
+    const originalText = doubleBtnSpan ? doubleBtnSpan.textContent : '';
+    if (doubleBtnSpan) doubleBtnSpan.textContent = '⏳ ...';
+
+    try {
+      const adRes = await AdService.showRewardedReviveAd();
+      if (adRes.rewarded === true) {
+        hasClaimedSingleDoubleReward = true;
+        const extraGold = lastSingleVictoryRewardGold;
+        await UserManager.updateProgress(UserManager.getCurrentLevel(), UserManager.getGold() + extraGold);
+        if (onUpdateGoldDisplayCallback) onUpdateGoldDisplayCallback();
+
+        const rewardEl = document.getElementById('single-victory-reward');
+        if (rewardEl) {
+          rewardEl.innerText = `+${extraGold * 2} 🪙 (2x!)`;
+        }
+
+        if (doubleBtn) {
+          doubleBtn.setAttribute('disabled', 'true');
+          doubleBtn.className = "w-full min-h-[46px] bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-subtle)] font-bold py-2.5 rounded-2xl text-xs sm:text-sm flex items-center justify-center opacity-60 pointer-events-none";
+        }
+        if (doubleBtnSpan) {
+          doubleBtnSpan.textContent = t('single_victory_btn_claimed');
+        }
+
+        UIManager.showToast(t('single_victory_toast_double_success', { gold: extraGold }), "success");
+      } else {
+        if (adRes.reason === 'offline') {
+          UIManager.showToast(t('sc_toast_ad_offline'), "error");
+        } else if (adRes.reason === 'web_unsupported') {
+          UIManager.showToast(t('crystal_vault_web_only'), "info");
+        } else {
+          UIManager.showToast(t('toast_ad_failed'), "error");
+        }
+      }
+    } finally {
+      isSingleDoubleRewardLoading = false;
+      if (!hasClaimedSingleDoubleReward && doubleBtnSpan && originalText) {
+        doubleBtnSpan.textContent = originalText;
+      }
+    }
+  });
+
+  document.getElementById('btn-victory-continue')?.addEventListener('click', () => {
+    UIManager.toggleModal('single-victory-modal', false);
+    if (pendingSingleVictoryOnContinue) {
+      const cb = pendingSingleVictoryOnContinue;
+      pendingSingleVictoryOnContinue = null;
+      cb();
     }
   });
 
