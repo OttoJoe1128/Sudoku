@@ -944,5 +944,9 @@ export const tr: Record<string, string> = {
   daily_chest_btn_ad_stage3: '🎬 Reklam İzle & Büyük Sandığı Aç (+{gold} 🪙 +{crystals} 💎)',
   daily_chest_btn_all_claimed: '✅ Bugünün Tüm Sandıkları Açıldı',
   daily_chest_toast_success: '🎉 +{gold} 🪙 ve +{crystals} 💎 Kazanıldı!',
-  daily_chest_err_order: 'Önce önceki aşama sandığını açmalısınız!'
+  daily_chest_err_order: 'Önce önceki aşama sandığını açmalısınız!',
+
+  // Görev G2.2 — FTUE Kancaları
+  ftue_oracle_tip: "⚡ İlk Yeteneğini Dene: Kâhin Gözü'ne dokun ve hücredeki adayları tara!",
+  single_victory_btn_try_duel: "⚔️ İlk 1v1 Düellonu Dene! (+50 🪙)"
 };

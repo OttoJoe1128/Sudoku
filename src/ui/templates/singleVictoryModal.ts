@@ -35,6 +35,9 @@ export const singleVictoryModalTemplate = `
             <button id="btn-victory-double-reward" class="w-full min-h-[46px] btn-3d-cyan font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs sm:text-sm cursor-pointer flex items-center justify-center gap-1.5 shadow-lg">
                 <span data-i18n="single_victory_btn_double">🎬 Reklam İzle • 2x Altın (+20 🪙)</span>
             </button>
+            <button id="btn-victory-try-duel" class="hidden w-full min-h-[46px] bg-gradient-to-r from-indigo-500 to-purple-600 hover:brightness-110 text-white font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs sm:text-sm cursor-pointer flex items-center justify-center gap-1.5 shadow-lg border border-purple-400/30">
+                <span data-i18n="single_victory_btn_try_duel">⚔️ İlk 1v1 Düellonu Dene! (+50 🪙)</span>
+            </button>
             <button id="btn-victory-continue" class="w-full min-h-[44px] btn-3d-gold font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs sm:text-sm cursor-pointer flex items-center justify-center">
                 <span data-i18n="single_victory_btn_continue">Devam Et ➔</span>
             </button>

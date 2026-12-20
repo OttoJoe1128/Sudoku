@@ -675,13 +675,14 @@ const applyPendingSmartHint = async (hint: SmartHint) => {
 
       UIManager.showToast(toastMsg, "success");
 
+      const isFtueDuelPromptEligible = !isCustomGameMode && currentLevelNumber === 2 && localStorage.getItem('sudoku_ftue_duel_prompted') !== '1';
       showSingleVictoryModal(reward, crystalDelta, () => {
         if (onReturnToMapCallback) {
           onReturnToMapCallback(currentVariant, nextLevel);
         } else {
           UIManager.navigate('map');
         }
-      });
+      }, { showDuelInvite: isFtueDuelPromptEligible });
     }
   }
 };
@@ -886,7 +887,12 @@ export const showMatchResult = (isWin: boolean | 'draw', rewardGold: number, ene
   UIManager.toggleModal('match-result-modal', true);
 };
 
-export const showSingleVictoryModal = (earnedGold: number, crystalDelta: number, onContinue: () => void) => {
+export const showSingleVictoryModal = (
+  earnedGold: number,
+  crystalDelta: number,
+  onContinue: () => void,
+  opts?: { showDuelInvite?: boolean }
+) => {
   AdService.recordCompletedGameForInterstitial();
   hasClaimedSingleDoubleReward = false;
   lastSingleVictoryRewardGold = earnedGold;
@@ -908,6 +914,7 @@ export const showSingleVictoryModal = (earnedGold: number, crystalDelta: number,
   const rewardEl = document.getElementById('single-victory-reward');
   const doubleBtn = document.getElementById('btn-victory-double-reward');
   const doubleBtnSpan = document.querySelector('#btn-victory-double-reward span');
+  const duelBtn = document.getElementById('btn-victory-try-duel');
 
   const minutes = Math.floor(timeElapsed / 60).toString().padStart(2, '0');
   const seconds = (timeElapsed % 60).toString().padStart(2, '0');
@@ -927,9 +934,22 @@ export const showSingleVictoryModal = (earnedGold: number, crystalDelta: number,
     if (doubleBtnSpan) {
       doubleBtnSpan.textContent = t('single_victory_btn_double', { gold: earnedGold });
     }
+
+    if (opts?.showDuelInvite) {
+      if (duelBtn) {
+        duelBtn.classList.remove('hidden');
+      }
+      AnalyticsService.trackEvent('ftue_duel_cta_shown', { level: 2 });
+    } else {
+      if (duelBtn) {
+        duelBtn.classList.add('hidden');
+      }
+    }
+
     UIManager.toggleModal('single-victory-modal', true);
   } else {
     if (doubleBtn) doubleBtn.classList.add('hidden');
+    if (duelBtn) duelBtn.classList.add('hidden');
     onContinue();
   }
 };
@@ -1207,7 +1227,21 @@ export function startGame(
   }
 
   UIManager.setDynamicBackground('board', variant);
-  activeEquippedAbilities = equippedAbilities;
+
+  const isFreshJourneyGame = !matchData && !isCustom && !restoredState;
+  const isFtueOracleEligible = isFreshJourneyGame && level <= 2 && localStorage.getItem('sudoku_ftue_oracle_done') !== '1';
+
+  let resolvedEquipped = equippedAbilities;
+  if (isFtueOracleEligible) {
+    const oracleProg = UserManager.getAbilityProgress('oracle_eye');
+    if (oracleProg.level >= 1 && isAbilityReady(oracleProg, 'oracle_eye')) {
+      if (!resolvedEquipped.includes('oracle_eye')) {
+        resolvedEquipped = [...resolvedEquipped, 'oracle_eye'];
+      }
+    }
+  }
+
+  activeEquippedAbilities = resolvedEquipped;
   stopTimer();
   UIManager.hideSamuraiSpace();
 
@@ -1368,7 +1402,7 @@ export function startGame(
       initialBoard || [],
       currentLevelNumber,
       currentVariant,
-      equippedAbilities,
+      activeEquippedAbilities,
       UserManager.getAbilitiesState()
     );
 
@@ -1680,6 +1714,12 @@ export function startGame(
           UIManager.showToast(t('toast_ability_no_charges'), "info");
           return;
         }
+        if (localStorage.getItem('sudoku_ftue_oracle_done') !== '1') {
+          localStorage.setItem('sudoku_ftue_oracle_done', '1');
+          UIManager.hideFtueOracleTipBanner();
+          UIManager.highlightAbilityButton('oracle_eye', false);
+          AnalyticsService.trackEvent('ftue_oracle_used', { level: currentLevelNumber });
+        }
         if (res.newlyConsumed) {
           UserManager.triggerAbilityCooldown('oracle_eye');
         }
@@ -1721,6 +1761,14 @@ export function startGame(
         UIManager.toggleModal('crystal-repair-modal', true);
       }
     }, timeElapsed);
+
+    if (isFtueOracleEligible && activeBoardMechanics && activeBoardMechanics.oracleChargesLeft > 0) {
+      UIManager.showFtueOracleTipBanner();
+      UIManager.highlightAbilityButton('oracle_eye', true);
+      AnalyticsService.trackEvent('ftue_oracle_hint_shown', { level });
+    } else {
+      UIManager.hideFtueOracleTipBanner();
+    }
 
     UIManager.updateHintButtonLabel(activeBoardMechanics ? activeBoardMechanics.freeHintsGranted : 0, hintsUsed, pendingSmartHintIsFree);
 
@@ -1986,13 +2034,14 @@ export function startGame(
         }
 
 
+        const isFtueDuelPromptEligible = !isCustomGameMode && currentLevelNumber === 2 && localStorage.getItem('sudoku_ftue_duel_prompted') !== '1';
         showSingleVictoryModal(reward, crystalDelta, () => {
           if (onReturnToMapCallback) {
             onReturnToMapCallback(currentVariant, nextLevel);
           } else {
             UIManager.navigate('map');
           }
-        });
+        }, { showDuelInvite: isFtueDuelPromptEligible });
       },
       async (errCount) => {
         UIManager.triggerBoardShakeAndCrack();
@@ -2648,11 +2697,34 @@ export function initGameController(callbacks?: {
 
   document.getElementById('btn-victory-continue')?.addEventListener('click', async () => {
     UIManager.toggleModal('single-victory-modal', false);
+    const duelBtn = document.getElementById('btn-victory-try-duel');
+    if (duelBtn && !duelBtn.classList.contains('hidden')) {
+      localStorage.setItem('sudoku_ftue_duel_prompted', '1');
+    }
     await AdService.tryShowInterstitialIfEligible(UserManager.getTotalCompleted());
     if (pendingSingleVictoryOnContinue) {
       const cb = pendingSingleVictoryOnContinue;
       pendingSingleVictoryOnContinue = null;
       cb();
+    }
+  });
+
+  document.getElementById('btn-victory-try-duel')?.addEventListener('click', async () => {
+    localStorage.setItem('sudoku_ftue_duel_prompted', '1');
+    AnalyticsService.trackEvent('ftue_duel_cta_clicked', { level: 2 });
+    UIManager.toggleModal('single-victory-modal', false);
+    pendingSingleVictoryOnContinue = null;
+
+    const btnOpenMatch = document.getElementById('btn-open-match');
+    if (btnOpenMatch) {
+      btnOpenMatch.click();
+    } else {
+      UIManager.toggleModal('match-search-modal', true);
+    }
+
+    const btnQuickMatch = document.getElementById('btn-quick-online-match');
+    if (btnQuickMatch) {
+      btnQuickMatch.click();
     }
   });
 

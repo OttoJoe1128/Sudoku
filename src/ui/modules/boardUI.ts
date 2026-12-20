@@ -566,6 +566,51 @@ export const boardUI = {
     if (stepBtn) stepBtn.classList.add('hidden');
   },
 
+  highlightAbilityButton(id: string, highlight: boolean) {
+    const btn = document.querySelector(`[data-game-ability="${id}"]`);
+    if (btn) {
+      if (highlight) {
+        btn.classList.add('ring-2', 'ring-[var(--accent-gold-bright)]', 'animate-pulse');
+      } else {
+        btn.classList.remove('ring-2', 'ring-[var(--accent-gold-bright)]', 'animate-pulse');
+      }
+    }
+  },
+
+  showFtueOracleTipBanner() {
+    let banner = document.getElementById('ftue-oracle-tip');
+    if (!banner) {
+      const container = document.getElementById('game-view');
+      if (!container) return;
+      banner = document.createElement('div');
+      banner.id = 'ftue-oracle-tip';
+      banner.className = 'w-full max-w-md mx-auto my-1 px-3 py-2 bg-gradient-to-r from-amber-500/20 via-amber-400/20 to-amber-500/20 border border-[var(--accent-gold)]/60 text-[var(--accent-gold-text)] font-black text-xs rounded-xl flex items-center justify-between shadow-md backdrop-blur-sm animate-fade-in z-20';
+      banner.innerHTML = `
+        <span class="flex-1 text-center">${t('ftue_oracle_tip')}</span>
+        <button id="btn-close-ftue-oracle-tip" class="ml-2 text-xs opacity-70 hover:opacity-100 font-bold px-1 text-[var(--text-secondary)]">✕</button>
+      `;
+      const mechanicsBar = document.getElementById('game-mechanics-bar');
+      if (mechanicsBar && mechanicsBar.parentNode) {
+        mechanicsBar.parentNode.insertBefore(banner, mechanicsBar);
+      } else {
+        container.appendChild(banner);
+      }
+      document.getElementById('btn-close-ftue-oracle-tip')?.addEventListener('click', () => {
+        this.hideFtueOracleTipBanner();
+      });
+    } else {
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+    }
+  },
+
+  hideFtueOracleTipBanner() {
+    const banner = document.getElementById('ftue-oracle-tip');
+    if (banner) {
+      banner.remove();
+    }
+  },
+
   triggerBoardShakeAndCrack(): void {
     const boardEl = document.getElementById('sudoku-grid');
     if (!boardEl) return;

@@ -942,5 +942,9 @@ export const en: Record<string, string> = {
   daily_chest_btn_ad_stage3: '🎬 Watch Ad & Open Grand Chest (+{gold} 🪙 +{crystals} 💎)',
   daily_chest_btn_all_claimed: '✅ All Today\'s Chests Opened',
   daily_chest_toast_success: '🎉 +{gold} 🪙 & +{crystals} 💎 Claimed!',
-  daily_chest_err_order: 'You must claim the previous stage chest first!'
+  daily_chest_err_order: 'You must claim the previous stage chest first!',
+
+  // Görev G2.2 — FTUE Hooks
+  ftue_oracle_tip: "⚡ Try Your First Ability: Tap Oracle Eye to scan cell candidates!",
+  single_victory_btn_try_duel: "⚔️ Try Your First 1v1 Duel! (+50 🪙)"
 };
