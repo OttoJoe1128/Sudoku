@@ -926,5 +926,21 @@ export const en: Record<string, string> = {
   single_victory_btn_double: '🎬 Watch Ad • 2x Gold (+{gold} 🪙)',
   single_victory_btn_continue: 'Continue ➔',
   single_victory_btn_claimed: '✅ 2x Gold Claimed',
-  single_victory_toast_double_success: '🎉 +{gold} Extra Gold Earned!'
+  single_victory_toast_double_success: '🎉 +{gold} Extra Gold Earned!',
+
+  // Görev G1.5 — 3-Stage Daily Chest
+  daily_chest_modal_title: 'Daily Treasure Chest',
+  daily_chest_modal_sub: 'Open 3-stage chests daily to collect rewards!',
+  daily_chest_stage1_title: 'Stage 1 — Welcome Chest',
+  daily_chest_stage2_title: 'Stage 2 — Bronze Chest',
+  daily_chest_stage3_title: 'Stage 3 — Grand Legendary Chest',
+  daily_chest_status_claimed: '✅ Claimed',
+  daily_chest_status_active: '⭐ Next',
+  daily_chest_status_locked: '🔒 Locked',
+  daily_chest_btn_free: '🎁 Claim Free (+{gold} 🪙)',
+  daily_chest_btn_ad_stage2: '🎬 Watch Ad & Open (+{gold} 🪙 +{crystals} 💎)',
+  daily_chest_btn_ad_stage3: '🎬 Watch Ad & Open Grand Chest (+{gold} 🪙 +{crystals} 💎)',
+  daily_chest_btn_all_claimed: '✅ All Today\'s Chests Opened',
+  daily_chest_toast_success: '🎉 +{gold} 🪙 & +{crystals} 💎 Claimed!',
+  daily_chest_err_order: 'You must claim the previous stage chest first!'
 };

@@ -40,10 +40,11 @@ describe('Evrensel Sabit Tek-Ekran Modal Mimarisi Regresyon Test Paketi', () => 
     'view-saved-games',
     'hint-confirm-modal',
     'restart-game-modal',
-    'single-victory-modal'
+    'single-victory-modal',
+    'daily-chest-modal'
   ];
 
-  it('1. Tüm 27 statik modal .spatial-modal-shell .modal-fixed-shell taşımalı ve dış kabukta overflow-y-auto taşımamalı', () => {
+  it('1. Tüm 28 statik modal .spatial-modal-shell .modal-fixed-shell taşımalı ve dış kabukta overflow-y-auto taşımamalı', () => {
     STATIC_MODAL_IDS.forEach((modalId) => {
       const modal = document.getElementById(modalId);
       expect(modal, `${modalId} DOM içinde bulunmalı`).not.toBeNull();

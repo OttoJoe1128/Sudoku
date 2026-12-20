@@ -28,6 +28,7 @@ import { crystalVaultModalTemplate } from '../templates/crystalVaultModal';
 import { hintConfirmModalTemplate } from '../templates/hintConfirmModal';
 import { restartGameModalTemplate } from '../templates/restartGameModal';
 import { singleVictoryModalTemplate } from '../templates/singleVictoryModal';
+import { dailyChestModalTemplate } from '../templates/dailyChestModal';
 import { getLevelModifierProfile, isBranchingLevel } from '../../engine/levelModifiers';
 import { getRelicDef } from '../../engine/relics';
 import { getMapGateDef } from '../../engine/mapGates';
@@ -122,6 +123,7 @@ export const coreUI = {
         ${hintConfirmModalTemplate}
         ${restartGameModalTemplate}
         ${singleVictoryModalTemplate}
+        ${dailyChestModalTemplate}
 
 
         <div id="game-view" class="hidden flex-col items-center p-2.5 sm:p-4 w-full h-full relative z-10 justify-between overflow-hidden" style="padding-bottom: max(env(safe-area-inset-bottom, 0px), 1.25rem);">

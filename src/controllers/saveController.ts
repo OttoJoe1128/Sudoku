@@ -366,12 +366,16 @@ export function updateSavedGamesCountUI(): void {
   }
 
   if (btnDaily && dailyDot) {
-    if (Rewards.isClaimedToday()) {
+    const chestState = Rewards.getDailyChestState();
+    if (chestState.claimedStage === 0) {
+      btnDaily.className = "relative bg-[var(--bg-elevated)] text-[var(--accent-gold)] p-2 rounded-xl active:scale-95 transition-all border border-[var(--border-strong)] flex items-center justify-center text-sm shadow-sm";
+      dailyDot.classList.remove('hidden');
+    } else if (chestState.isAllClaimed) {
       btnDaily.className = "relative bg-[var(--bg-elevated)] text-[var(--text-secondary)] opacity-60 p-2 rounded-xl active:scale-95 transition-all border border-[var(--border-subtle)] flex items-center justify-center text-sm";
       dailyDot.classList.add('hidden');
     } else {
-      btnDaily.className = "relative bg-[var(--bg-elevated)] text-[var(--accent-gold)] p-2 rounded-xl active:scale-95 transition-all border border-[var(--border-strong)] flex items-center justify-center text-sm shadow-sm";
-      dailyDot.classList.remove('hidden');
+      btnDaily.className = "relative bg-[var(--bg-elevated)] text-[var(--accent-gold)] p-2 rounded-xl active:scale-95 transition-all border border-[var(--border-subtle)] flex items-center justify-center text-sm shadow-sm";
+      dailyDot.classList.add('hidden');
     }
   }
 

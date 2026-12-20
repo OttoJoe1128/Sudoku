@@ -928,5 +928,21 @@ export const tr: Record<string, string> = {
   single_victory_btn_double: '🎬 Reklam İzle • 2x Altın (+{gold} 🪙)',
   single_victory_btn_continue: 'Devam Et ➔',
   single_victory_btn_claimed: '✅ 2x Altın Alındı',
-  single_victory_toast_double_success: '🎉 +{gold} Ekstra Altın Kazanıldı!'
+  single_victory_toast_double_success: '🎉 +{gold} Ekstra Altın Kazanıldı!',
+
+  // Görev G1.5 — 3 Aşamalı Günlük Sandık (Daily Chest)
+  daily_chest_modal_title: 'Günlük Hazine Sandığı',
+  daily_chest_modal_sub: 'Her gün 3 aşamalı sandıkları açarak hediye kazan!',
+  daily_chest_stage1_title: '1. Aşama — Hoş Geldin Sandığı',
+  daily_chest_stage2_title: '2. Aşama — Bronz Sandık',
+  daily_chest_stage3_title: '3. Aşama — Büyük Efsanevi Sandık',
+  daily_chest_status_claimed: '✅ Alındı',
+  daily_chest_status_active: '⭐ Sıradaki',
+  daily_chest_status_locked: '🔒 Kilitli',
+  daily_chest_btn_free: '🎁 Ücretsiz Al (+{gold} 🪙)',
+  daily_chest_btn_ad_stage2: '🎬 Reklam İzle & Aç (+{gold} 🪙 +{crystals} 💎)',
+  daily_chest_btn_ad_stage3: '🎬 Reklam İzle & Büyük Sandığı Aç (+{gold} 🪙 +{crystals} 💎)',
+  daily_chest_btn_all_claimed: '✅ Bugünün Tüm Sandıkları Açıldı',
+  daily_chest_toast_success: '🎉 +{gold} 🪙 ve +{crystals} 💎 Kazanıldı!',
+  daily_chest_err_order: 'Önce önceki aşama sandığını açmalısınız!'
 };

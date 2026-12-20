@@ -106,6 +106,46 @@ describe('Faz 2.3b İşlevsel & DOM Entegrasyon Test Paketi', () => {
       expect(res2.success).toBe(false);
       expect(res2.amount).toBe(0);
     });
+
+    it('3 Aşamalı Günlük Hazine Sandığı motoru (Aşama 1 -> 2 -> 3) ve sıralı kilit kuralı doğru çalışmalı', async () => {
+      let state = Rewards.getDailyChestState();
+      expect(state.claimedStage).toBe(0);
+      expect(state.nextStage).toBe(1);
+      expect(state.isAllClaimed).toBe(false);
+
+      const invalidClaim = await Rewards.claimAdStage(2);
+      expect(invalidClaim.success).toBe(false);
+
+      const res1 = await Rewards.claimReward();
+      expect(res1.success).toBe(true);
+      expect(res1.amount).toBe(50);
+
+      state = Rewards.getDailyChestState();
+      expect(state.claimedStage).toBe(1);
+      expect(state.nextStage).toBe(2);
+
+      const res2 = await Rewards.claimAdStage(2);
+      expect(res2.success).toBe(true);
+      expect(res2.gold).toBe(75);
+      expect(res2.crystals).toBe(2);
+
+      state = Rewards.getDailyChestState();
+      expect(state.claimedStage).toBe(2);
+      expect(state.nextStage).toBe(3);
+
+      const res3 = await Rewards.claimAdStage(3);
+      expect(res3.success).toBe(true);
+      expect(res3.gold).toBe(125);
+      expect(res3.crystals).toBe(5);
+
+      state = Rewards.getDailyChestState();
+      expect(state.claimedStage).toBe(3);
+      expect(state.nextStage).toBeNull();
+      expect(state.isAllClaimed).toBe(true);
+
+      const res4 = await Rewards.claimAdStage(3);
+      expect(res4.success).toBe(false);
+    });
   });
 
   describe('3. Çift Dilli (TR / EN) Uçtan Uca Denetim', () => {

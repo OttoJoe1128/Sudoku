@@ -85,7 +85,8 @@ export const modalsUI = {
       'second-chance-modal',
       'hint-confirm-modal',
       'restart-game-modal',
-      'single-victory-modal'
+      'single-victory-modal',
+      'daily-chest-modal'
     ];
     allModals.forEach(mId => this.toggleModal(mId, false));
     document.getElementById('challenge-popup')?.remove();

@@ -11,6 +11,8 @@ import { t, getLang } from '../i18n/translations';
 import { auth } from '../api/firebase';
 import { formatDisplayName } from '../utils/sanitize';
 import { refreshAuthProfileUI } from './authController';
+import { AdService } from '../services/adService';
+import { updateCrystalDisplays } from './abilitiesController';
 
 let selectedCustomVariant: SudokuVariant = 'classic';
 let selectedCustomTimeSec: number = 0;
@@ -623,18 +625,138 @@ export function initModalsController(callbacks: {
     UIManager.toggleModal('view-achievements', false);
   });
 
-  // 6. Günlük Ödül
-  document.getElementById('btn-daily-reward')?.addEventListener('click', async () => {
-    const result = await Rewards.claimReward();
-    UIManager.showToast(result.message, result.success ? "success" : "info");
-    if (result.success) {
-      onUpdateGoldDisplay();
-      onUpdateSavedGamesUI();
-      AchievementManager.checkAndUnlockBadges({
-        level: UserManager.getCurrentLevel(),
-        gold: UserManager.getGold(),
-        dailyClaimed: true
-      });
+  // 6. Günlük Hazine Sandığı
+  const closeChestModal = () => UIManager.toggleModal('daily-chest-modal', false);
+  document.getElementById('btn-close-daily-chest')?.addEventListener('click', closeChestModal);
+
+  document.getElementById('btn-daily-reward')?.addEventListener('click', () => {
+    UIManager.toggleModal('daily-chest-modal', true);
+    renderDailyChestModal();
+  });
+
+  let isChestClaimLoading = false;
+  document.getElementById('btn-daily-chest-claim')?.addEventListener('click', async () => {
+    const state = Rewards.getDailyChestState();
+    if (state.isAllClaimed || !state.nextStage || isChestClaimLoading) return;
+
+    isChestClaimLoading = true;
+    const claimBtnSpan = document.querySelector('#btn-daily-chest-claim span');
+    const originalText = claimBtnSpan ? claimBtnSpan.textContent : '';
+    if (claimBtnSpan) claimBtnSpan.textContent = '⏳ ...';
+
+    try {
+      if (state.nextStage === 1) {
+        const result = await Rewards.claimReward();
+        if (result.success) {
+          onUpdateGoldDisplay();
+          onUpdateSavedGamesUI();
+          AchievementManager.checkAndUnlockBadges({
+            level: UserManager.getCurrentLevel(),
+            gold: UserManager.getGold(),
+            dailyClaimed: true
+          });
+          UIManager.showToast(result.message, "success");
+          renderDailyChestModal();
+        } else {
+          UIManager.showToast(result.message, "info");
+        }
+      } else {
+        const adRes = await AdService.showRewardedReviveAd();
+        if (adRes.rewarded === true) {
+          const res = await Rewards.claimAdStage(state.nextStage);
+          if (res.success) {
+            onUpdateGoldDisplay();
+            updateCrystalDisplays();
+            onUpdateSavedGamesUI();
+            UIManager.showToast(res.message, "success");
+            renderDailyChestModal();
+          } else {
+            UIManager.showToast(res.message, "error");
+          }
+        } else {
+          if (adRes.reason === 'offline') {
+            UIManager.showToast(t('sc_toast_ad_offline'), "error");
+          } else if (adRes.reason === 'web_unsupported') {
+            UIManager.showToast(t('crystal_vault_web_only'), "info");
+          } else {
+            UIManager.showToast(t('toast_ad_failed'), "error");
+          }
+        }
+      }
+    } finally {
+      isChestClaimLoading = false;
+      const freshState = Rewards.getDailyChestState();
+      if (!freshState.isAllClaimed && claimBtnSpan && originalText) {
+        renderDailyChestModal();
+      }
     }
   });
+}
+
+export function renderDailyChestModal(): void {
+  const container = document.getElementById('daily-chest-stages-container');
+  const claimBtn = document.getElementById('btn-daily-chest-claim');
+  const claimBtnSpan = document.querySelector('#btn-daily-chest-claim span');
+  if (!container) return;
+
+  const state = Rewards.getDailyChestState();
+  container.innerHTML = '';
+
+  state.stages.forEach(s => {
+    const card = document.createElement('div');
+    const isClaimed = s.stage <= state.claimedStage;
+    const isActive = s.stage === state.nextStage;
+
+    let bgClass = "bg-[var(--bg-card)]/40 border-[var(--border-subtle)] opacity-70";
+    let statusText = t('daily_chest_status_locked');
+    let statusBadgeClass = "bg-slate-800/50 text-slate-400 border-slate-700/50";
+
+    if (isClaimed) {
+      bgClass = "bg-emerald-950/20 border-emerald-500/40";
+      statusText = t('daily_chest_status_claimed');
+      statusBadgeClass = "bg-emerald-500/20 text-emerald-300 border-emerald-400/50";
+    } else if (isActive) {
+      bgClass = "bg-[var(--bg-card)] border-[var(--accent-gold)] ring-1 ring-[var(--accent-gold)]/50 shadow-md";
+      statusText = t('daily_chest_status_active');
+      statusBadgeClass = "bg-amber-400/20 text-amber-300 border-amber-400/50 animate-pulse";
+    }
+
+    const stageIcon = s.stage === 1 ? '🎁' : s.stage === 2 ? '🥉' : '👑';
+    const rewardText = s.crystals > 0 ? `+${s.gold} 🪙 • +${s.crystals} 💎` : `+${s.gold} 🪙`;
+
+    card.className = `w-full spatial-glass-card rounded-2xl p-2.5 flex items-center justify-between gap-2 border transition-all ${bgClass}`;
+    card.innerHTML = `
+      <div class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+        <div class="w-9 h-9 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center text-lg shrink-0 shadow-inner">
+          ${stageIcon}
+        </div>
+        <div class="min-w-0 flex-1">
+          <h4 class="text-xs font-black text-[var(--text-primary)] truncate">${t(s.titleKey)}</h4>
+          <p class="text-[11px] font-mono font-black text-[var(--accent-gold-bright)] mt-0.5">${rewardText}</p>
+        </div>
+      </div>
+      <span class="text-[10px] font-black px-2 py-0.5 rounded-lg border shrink-0 ${statusBadgeClass}">${statusText}</span>
+    `;
+    container.appendChild(card);
+  });
+
+  if (claimBtn) {
+    if (state.nextStage === 1) {
+      claimBtn.removeAttribute('disabled');
+      claimBtn.className = "w-full min-h-[46px] btn-3d-gold font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs sm:text-sm cursor-pointer flex items-center justify-center gap-1.5 shadow-lg";
+      if (claimBtnSpan) claimBtnSpan.textContent = t('daily_chest_btn_free', { gold: 50 });
+    } else if (state.nextStage === 2) {
+      claimBtn.removeAttribute('disabled');
+      claimBtn.className = "w-full min-h-[46px] btn-3d-cyan font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs sm:text-sm cursor-pointer flex items-center justify-center gap-1.5 shadow-lg";
+      if (claimBtnSpan) claimBtnSpan.textContent = t('daily_chest_btn_ad_stage2', { gold: 75, crystals: 2 });
+    } else if (state.nextStage === 3) {
+      claimBtn.removeAttribute('disabled');
+      claimBtn.className = "w-full min-h-[46px] btn-3d-cyan font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs sm:text-sm cursor-pointer flex items-center justify-center gap-1.5 shadow-lg";
+      if (claimBtnSpan) claimBtnSpan.textContent = t('daily_chest_btn_ad_stage3', { gold: 125, crystals: 5 });
+    } else {
+      claimBtn.setAttribute('disabled', 'true');
+      claimBtn.className = "w-full min-h-[46px] bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-subtle)] font-bold py-2.5 rounded-2xl text-xs sm:text-sm flex items-center justify-center opacity-60 pointer-events-none";
+      if (claimBtnSpan) claimBtnSpan.textContent = t('daily_chest_btn_all_claimed');
+    }
+  }
 }
