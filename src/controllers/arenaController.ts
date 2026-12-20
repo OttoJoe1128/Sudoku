@@ -8,7 +8,7 @@ import { BotCharacters, BotCharacter } from '../engine/botData';
 import { Player, Leaderboard } from '../engine/leaderboard';
 import { collection, query, orderBy, limit, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '../api/firebase';
-import { getGameRuntimeState, startColyseusDuelMatch, cancelColyseusDuel } from './gameController';
+import { getGameRuntimeState, startColyseusDuelMatch, cancelColyseusDuel, getMatchProgressSnapshot } from './gameController';
 import { duelSocketClient, PresenceUser, DuelInvite, DuelTimeLimitSec } from '../services/duelSocketClient';
 import { consumePendingInviteId, onDuelInviteTap } from '../services/pushNotifications';
 
@@ -174,9 +174,13 @@ export function startBotMatch(
   onStartMatchGame(bot.level, bot.difficulty, matchData, selectedArenaVariant);
 
   const enemyName = `${bot.avatar} ${bot.name}`;
+  const adaptiveOpts = {
+    getPlayerFilled: () => getMatchProgressSnapshot().userFilled,
+    getTotalEmpty: () => getMatchProgressSnapshot().totalEmpty
+  };
   MatchEngine.startBotAI(bot.difficulty, async (botProgress) => {
     await onBotMatchProgress(botProgress, enemyName);
-  }, bot.speedMs);
+  }, undefined, adaptiveOpts);
 }
 
 export function triggerExpertBotMatch(
@@ -228,11 +232,14 @@ export function startSimulatedMatch(
   onStartMatchGame(targetPlayer.level || 1, currentArenaDiff, matchData, selectedArenaVariant);
 
   const enemyName = `${targetPlayer.avatar || '🎮'} ${targetPlayer.username}`;
-  const simSpeed = currentArenaDiff === 'basit' ? 3200 : currentArenaDiff === 'orta' ? 2400 : 1800;
+  const adaptiveOpts = {
+    getPlayerFilled: () => getMatchProgressSnapshot().userFilled,
+    getTotalEmpty: () => getMatchProgressSnapshot().totalEmpty
+  };
 
   MatchEngine.startBotAI(currentArenaDiff, async (botProgress) => {
     await onBotMatchProgress(botProgress, enemyName);
-  }, simSpeed);
+  }, undefined, adaptiveOpts);
 }
 
 export function renderFilteredLobbyPlayers() {

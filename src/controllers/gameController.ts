@@ -968,6 +968,13 @@ const handleMatchTimeExpired = async () => {
   }
 };
 
+export function getMatchProgressSnapshot(): { userFilled: number; totalEmpty: number } {
+  return {
+    userFilled: matchUserFilled,
+    totalEmpty: matchTotalEmpty || 30
+  };
+}
+
 export async function handleBotMatchProgress(botProgress: number, enemyName: string): Promise<void> {
   matchEnemyFilled = botProgress;
   UIManager.renderMatchProgress(matchUserFilled, matchEnemyFilled, enemyName, matchTotalEmpty);

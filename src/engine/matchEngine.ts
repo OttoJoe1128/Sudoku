@@ -190,6 +190,7 @@ export const MatchEngine = {
     }
     if (botTimerInterval) {
       clearInterval(botTimerInterval);
+      clearTimeout(botTimerInterval);
       botTimerInterval = null;
     }
     if (matchSearchBotTimeout) {
@@ -737,19 +738,60 @@ export const MatchEngine = {
     }
   },
 
-  startBotAI(difficulty: string, onBotProgress: (progress: number) => void, customSpeedMs?: number) {
-    if (botTimerInterval) clearInterval(botTimerInterval);
-    let botProgress = 0;
-    const intervalMs = customSpeedMs || (difficulty === 'basit' ? 2500 : difficulty === 'orta' ? 2000 : 1500);
+  startBotAI(
+    difficulty: string,
+    onBotProgress: (progress: number) => void,
+    customSpeedMs?: number,
+    adaptiveOpts?: { getPlayerFilled: () => number; getTotalEmpty: () => number }
+  ) {
+    if (botTimerInterval) {
+      clearInterval(botTimerInterval);
+      clearTimeout(botTimerInterval);
+      botTimerInterval = null;
+    }
 
-    botTimerInterval = setInterval(() => {
-      botProgress += Math.floor(Math.random() * 2) + 1;
-      if (botProgress > 81) botProgress = 81;
-      onBotProgress(botProgress);
-      if (botProgress >= 81) {
-        clearInterval(botTimerInterval);
-      }
-    }, intervalMs);
+    let botProgress = 0;
+
+    if (customSpeedMs !== undefined) {
+      botTimerInterval = setInterval(() => {
+        botProgress += Math.floor(Math.random() * 2) + 1;
+        if (botProgress > 81) botProgress = 81;
+        onBotProgress(botProgress);
+        if (botProgress >= 81) {
+          clearInterval(botTimerInterval);
+          botTimerInterval = null;
+        }
+      }, customSpeedMs);
+      return;
+    }
+
+    const scheduleNext = () => {
+      const playerFilled = adaptiveOpts ? adaptiveOpts.getPlayerFilled() : 0;
+      const totalEmpty = adaptiveOpts && adaptiveOpts.getTotalEmpty() > 0 ? adaptiveOpts.getTotalEmpty() : 45;
+
+      const tick = computeAdaptiveBotTick({
+        difficulty,
+        botFilled: botProgress,
+        playerFilled,
+        totalEmpty
+      });
+
+      botTimerInterval = setTimeout(() => {
+        botProgress += tick.stepCells;
+        const targetEmpty = Math.max(1, totalEmpty);
+        if (botProgress > targetEmpty) botProgress = targetEmpty;
+
+        onBotProgress(botProgress);
+
+        if (botProgress < targetEmpty) {
+          scheduleNext();
+        } else {
+          botTimerInterval = null;
+        }
+      }, tick.delayMs);
+    };
+
+    scheduleNext();
   },
 
   startGhostRunner(
@@ -815,3 +857,48 @@ export const MatchEngine = {
     }
   }
 };
+
+export interface AdaptiveBotTickOpts {
+  difficulty: 'basit' | 'orta' | 'zor' | string;
+  botFilled: number;
+  playerFilled: number;
+  totalEmpty?: number;
+  randomVal?: number;
+}
+
+export function computeAdaptiveBotTick(opts: AdaptiveBotTickOpts): { delayMs: number; stepCells: number } {
+  const totalEmpty = opts.totalEmpty && opts.totalEmpty > 0 ? opts.totalEmpty : 45;
+  const botPct = opts.botFilled / Math.max(1, totalEmpty);
+  const playerPct = opts.playerFilled / Math.max(1, totalEmpty);
+  const gap = botPct - playerPct;
+
+  let baseMs = 3000;
+  if (opts.difficulty === 'basit') {
+    baseMs = 4200;
+  } else if (opts.difficulty === 'orta') {
+    baseMs = 3000;
+  } else if (opts.difficulty === 'zor') {
+    baseMs = 2100;
+  }
+
+  let multiplier = 1.0;
+  if (gap > 0.12) {
+    multiplier = opts.difficulty === 'basit' ? 1.7 : 1.45;
+  } else if (gap < -0.15) {
+    multiplier = 0.77;
+  }
+
+  const rnd = opts.randomVal !== undefined ? opts.randomVal : Math.random();
+  const jitterRatio = (rnd * 0.6) - 0.3;
+  const thinkingPauseMs = rnd < 0.12 ? 1800 : 0;
+
+  let delayMs = Math.round(baseMs * multiplier * (1 + jitterRatio) + thinkingPauseMs);
+  delayMs = Math.max(900, Math.min(9000, delayMs));
+
+  let stepCells = 1;
+  if ((opts.difficulty === 'zor' || gap < -0.15) && rnd < 0.15) {
+    stepCells = 2;
+  }
+
+  return { delayMs, stepCells };
+}
