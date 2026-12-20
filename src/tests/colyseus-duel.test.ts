@@ -266,13 +266,14 @@ describe('Faz 4.4 — Colyseus Düello Akışı, 3 Hak Kuralı ve Tekil Davet Un
     expect(document.getElementById('game-view')?.classList.contains('hidden')).toBe(false);
   });
 
-  it('10. Maç Sonu Modalında #btn-return-arena Tıklandığında Arena Ekranına Dönüş', () => {
+  it('10. Maç Sonu Modalında #btn-return-arena Tıklandığında Arena Ekranına Dönüş', async () => {
     UIManager.toggleModal('match-result-modal', true);
     expect(document.getElementById('match-result-modal')?.classList.contains('hidden')).toBe(false);
 
     const btnReturn = document.getElementById('btn-return-arena');
     expect(btnReturn).not.toBeNull();
     btnReturn?.click();
+    await new Promise(r => setTimeout(r, 60));
 
     expect(document.getElementById('match-result-modal')?.classList.contains('hidden')).toBe(true);
     expect(document.getElementById('match-search-modal')?.classList.contains('hidden')).toBe(false);

@@ -815,6 +815,7 @@ const startTimer = (limitSeconds: number = 0) => {
 };
 
 export const showMatchResult = (isWin: boolean | 'draw', rewardGold: number, enemyName: string) => {
+  AdService.recordCompletedGameForInterstitial();
   hasClaimedMatchDoubleReward = false;
   lastMatchDoubleRewardAmount = isWin === true ? rewardGold : 0;
 
@@ -877,6 +878,7 @@ export const showMatchResult = (isWin: boolean | 'draw', rewardGold: number, ene
 };
 
 export const showSingleVictoryModal = (earnedGold: number, crystalDelta: number, onContinue: () => void) => {
+  AdService.recordCompletedGameForInterstitial();
   hasClaimedSingleDoubleReward = false;
   lastSingleVictoryRewardGold = earnedGold;
   pendingSingleVictoryOnContinue = onContinue;
@@ -1156,6 +1158,9 @@ export function startGame(
   equippedAbilities: AbilityId[] = []
 ) {
   UIManager.closeAllModals();
+  if (!matchData && UserManager.getTotalCompleted() >= 3) {
+    AdService.preloadInterstitialIfEligible(UserManager.getTotalCompleted()).catch(() => {});
+  }
   if (matchData) {
     if ((matchData.matchId && settledMatchIds.has(matchData.matchId)) || matchData.status === 'completed') {
       return;
@@ -2080,9 +2085,11 @@ export function startGame(
             }
 
             if (btnGiveUp) {
-              btnGiveUp.onclick = () => {
+              btnGiveUp.onclick = async () => {
                 UIManager.toggleModal('second-chance-modal', false);
                 clearCurrentSavedGame();
+                AdService.recordCompletedGameForInterstitial();
+                await AdService.tryShowInterstitialIfEligible(UserManager.getTotalCompleted());
                 UIManager.showToast(t('toast_game_over'), "error");
                 if (onReturnToMapCallback) {
                   onReturnToMapCallback(currentVariant);
@@ -2379,8 +2386,9 @@ export function initGameController(callbacks?: {
     UIManager.navigate('menu');
   };
 
-  document.getElementById('btn-return-arena')?.addEventListener('click', () => {
+  document.getElementById('btn-return-arena')?.addEventListener('click', async () => {
     UIManager.toggleModal('match-result-modal', false);
+    await AdService.tryShowInterstitialIfEligible(UserManager.getTotalCompleted());
     resetDuelStateAndReturnLobby();
     UIManager.toggleModal('match-search-modal', true);
     const btnOpenMatch = document.getElementById('btn-open-match');
@@ -2391,8 +2399,9 @@ export function initGameController(callbacks?: {
     }
   });
 
-  document.getElementById('btn-close-match-result')?.addEventListener('click', () => {
+  document.getElementById('btn-close-match-result')?.addEventListener('click', async () => {
     UIManager.toggleModal('match-result-modal', false);
+    await AdService.tryShowInterstitialIfEligible(UserManager.getTotalCompleted());
     resetDuelStateAndReturnLobby();
   });
 
@@ -2593,8 +2602,9 @@ export function initGameController(callbacks?: {
     }
   });
 
-  document.getElementById('btn-victory-continue')?.addEventListener('click', () => {
+  document.getElementById('btn-victory-continue')?.addEventListener('click', async () => {
     UIManager.toggleModal('single-victory-modal', false);
+    await AdService.tryShowInterstitialIfEligible(UserManager.getTotalCompleted());
     if (pendingSingleVictoryOnContinue) {
       const cb = pendingSingleVictoryOnContinue;
       pendingSingleVictoryOnContinue = null;

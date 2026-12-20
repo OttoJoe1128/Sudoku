@@ -6,8 +6,19 @@ export const AD_CONFIG = {
   USE_TEST_ADS: false,
   TEST_REWARDED_ANDROID_ID: 'ca-app-pub-3940256099942544/5224354917',
   PROD_REWARDED_ANDROID_ID: 'ca-app-pub-9186685815420341/4830997068',
-  REVIVE_GOLD_COST: 50
+  TEST_INTERSTITIAL_ANDROID_ID: 'ca-app-pub-3940256099942544/1033173712',
+  PROD_INTERSTITIAL_ANDROID_ID: 'ca-app-pub-9186685815420341/4019118433',
+  REVIVE_GOLD_COST: 50,
+  INTERSTITIAL_MIN_COMPLETED_GAMES: 3,
+  INTERSTITIAL_GAMES_INTERVAL: 2,
+  INTERSTITIAL_COOLDOWN_MS: 180_000,
+  INTERSTITIAL_REWARDED_GRACE_MS: 90_000
 };
+
+export function isAdsRemoved(): boolean {
+  if (typeof localStorage === 'undefined') return false;
+  return localStorage.getItem('sudoku_ads_removed') === 'true';
+}
 
 export function canOfferSecondChance(opts: { isMatchMode: boolean }): boolean {
   return !opts.isMatchMode;
@@ -22,10 +33,106 @@ export function tryGoldRevive(currentGold: number, cost: number = AD_CONFIG.REVI
 
 let isAdReady = false;
 let isPreloading = false;
+let lastRewardedAdShownAtMs = 0;
+let lastRewardedAdErrorAtMs = 0;
+
+let isInterstitialReady = false;
+let isInterstitialPreloading = false;
+let lastInterstitialShownAtMs = 0;
+let lastInterstitialErrorAtMs = 0;
+let gamesSinceLastInterstitial = 0;
+
+export interface InterstitialEligibilityCheck {
+  eligible: boolean;
+  reason?: 'ads_removed' | 'new_user_exempt' | 'rewarded_grace_period' | 'frequency_cap' | 'cooldown' | 'offline' | 'web_unsupported' | 'not_ready';
+}
+
+export function evaluateInterstitialEligibility(opts: {
+  isAdsRemoved: boolean;
+  totalCompleted: number;
+  lastRewardedAdShownAtMs: number;
+  gamesSinceLastInterstitial: number;
+  lastInterstitialShownAtMs: number;
+  isNativePlatform: boolean;
+  isOnline: boolean;
+  isInterstitialReady: boolean;
+  nowMs: number;
+}): InterstitialEligibilityCheck {
+  if (opts.isAdsRemoved) {
+    return { eligible: false, reason: 'ads_removed' };
+  }
+  if (opts.totalCompleted < AD_CONFIG.INTERSTITIAL_MIN_COMPLETED_GAMES) {
+    return { eligible: false, reason: 'new_user_exempt' };
+  }
+  if (opts.lastRewardedAdShownAtMs > 0 && opts.nowMs - opts.lastRewardedAdShownAtMs < AD_CONFIG.INTERSTITIAL_REWARDED_GRACE_MS) {
+    return { eligible: false, reason: 'rewarded_grace_period' };
+  }
+  if (opts.gamesSinceLastInterstitial < AD_CONFIG.INTERSTITIAL_GAMES_INTERVAL) {
+    return { eligible: false, reason: 'frequency_cap' };
+  }
+  if (opts.lastInterstitialShownAtMs > 0 && opts.nowMs - opts.lastInterstitialShownAtMs < AD_CONFIG.INTERSTITIAL_COOLDOWN_MS) {
+    return { eligible: false, reason: 'cooldown' };
+  }
+  if (!opts.isOnline) {
+    return { eligible: false, reason: 'offline' };
+  }
+  if (!opts.isNativePlatform) {
+    return { eligible: false, reason: 'web_unsupported' };
+  }
+  if (!opts.isInterstitialReady) {
+    return { eligible: false, reason: 'not_ready' };
+  }
+  return { eligible: true };
+}
 
 export const AdService = {
   isAdReady(): boolean {
     return isAdReady;
+  },
+
+  isInterstitialReady(): boolean {
+    return isInterstitialReady;
+  },
+
+  getGamesSinceLastInterstitial(): number {
+    return gamesSinceLastInterstitial;
+  },
+
+  getLastRewardedAdShownAtMs(): number {
+    return lastRewardedAdShownAtMs;
+  },
+
+  getLastInterstitialShownAtMs(): number {
+    return lastInterstitialShownAtMs;
+  },
+
+  recordCompletedGameForInterstitial(): void {
+    gamesSinceLastInterstitial++;
+  },
+
+  resetInterstitialStateForTests(): void {
+    isAdReady = false;
+    isPreloading = false;
+    lastRewardedAdShownAtMs = 0;
+    lastRewardedAdErrorAtMs = 0;
+
+    isInterstitialReady = false;
+    isInterstitialPreloading = false;
+    lastInterstitialShownAtMs = 0;
+    lastInterstitialErrorAtMs = 0;
+    gamesSinceLastInterstitial = 0;
+  },
+
+  setInterstitialReadyForTests(ready: boolean): void {
+    isInterstitialReady = ready;
+  },
+
+  setLastRewardedAdShownAtMsForTests(ms: number): void {
+    lastRewardedAdShownAtMs = ms;
+  },
+
+  setGamesSinceLastInterstitialForTests(count: number): void {
+    gamesSinceLastInterstitial = count;
   },
 
   async preloadRewardedAd(): Promise<void> {
@@ -36,6 +143,9 @@ export const AdService = {
       return;
     }
     if (isAdReady || isPreloading) {
+      return;
+    }
+    if (Date.now() - lastRewardedAdErrorAtMs < 30_000) {
       return;
     }
 
@@ -52,9 +162,50 @@ export const AdService = {
       isAdReady = true;
     } catch (e) {
       isAdReady = false;
-      console.warn("Reklam ön-yükleme hatası:", e);
+      lastRewardedAdErrorAtMs = Date.now();
+      console.warn("Rewarded ad preload error:", e);
     } finally {
       isPreloading = false;
+    }
+  },
+
+  async preloadInterstitialIfEligible(totalCompleted: number): Promise<void> {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return;
+    }
+    if (!Capacitor.isNativePlatform()) {
+      return;
+    }
+    if (isAdsRemoved()) {
+      return;
+    }
+    if (totalCompleted < AD_CONFIG.INTERSTITIAL_MIN_COMPLETED_GAMES) {
+      return;
+    }
+    if (isInterstitialReady || isInterstitialPreloading) {
+      return;
+    }
+    if (Date.now() - lastInterstitialErrorAtMs < 30_000) {
+      return;
+    }
+
+    isInterstitialPreloading = true;
+    try {
+      const adId = AD_CONFIG.USE_TEST_ADS
+        ? AD_CONFIG.TEST_INTERSTITIAL_ANDROID_ID
+        : AD_CONFIG.PROD_INTERSTITIAL_ANDROID_ID;
+
+      await AdMob.prepareInterstitial({
+        adId,
+        isTesting: AD_CONFIG.USE_TEST_ADS
+      });
+      isInterstitialReady = true;
+    } catch (e) {
+      isInterstitialReady = false;
+      lastInterstitialErrorAtMs = Date.now();
+      console.warn("Interstitial ad preload error:", e);
+    } finally {
+      isInterstitialPreloading = false;
     }
   },
 
@@ -92,7 +243,6 @@ export const AdService = {
           ? AD_CONFIG.TEST_REWARDED_ANDROID_ID
           : AD_CONFIG.PROD_REWARDED_ANDROID_ID;
 
-        // 15 sn timeout SADECE reklam hazirlama/yukleme (prepare) asamasi icin
         const preparePromise = AdMob.prepareRewardVideoAd({
           adId,
           isTesting: AD_CONFIG.USE_TEST_ADS
@@ -109,11 +259,12 @@ export const AdService = {
         if (timeoutId) clearTimeout(timeoutId);
       }
 
-      // Reklam gosterilmeden hemen once muzigi duraklat
       SoundManager.pauseForBackground();
-
-      // Reklam gosterimi (timeout olmadan!)
       await AdMob.showRewardVideoAd();
+
+      if (isRewarded) {
+        lastRewardedAdShownAtMs = Date.now();
+      }
 
       return { rewarded: isRewarded };
     } catch (e) {
@@ -133,6 +284,42 @@ export const AdService = {
       setTimeout(() => {
         this.preloadRewardedAd().catch(() => {});
       }, 1000);
+    }
+  },
+
+  async tryShowInterstitialIfEligible(totalCompleted: number, nowMs: number = Date.now()): Promise<{ shown: boolean; reason?: string }> {
+    const isOnline = typeof navigator === 'undefined' || navigator.onLine !== false;
+    const check = evaluateInterstitialEligibility({
+      isAdsRemoved: isAdsRemoved(),
+      totalCompleted,
+      lastRewardedAdShownAtMs,
+      gamesSinceLastInterstitial,
+      lastInterstitialShownAtMs,
+      isNativePlatform: Capacitor.isNativePlatform(),
+      isOnline,
+      isInterstitialReady,
+      nowMs
+    });
+
+    if (!check.eligible) {
+      if (check.reason === 'not_ready') {
+        this.preloadInterstitialIfEligible(totalCompleted).catch(() => {});
+      }
+      return { shown: false, reason: check.reason };
+    }
+
+    try {
+      SoundManager.pauseForBackground();
+      await AdMob.showInterstitial();
+      return { shown: true };
+    } catch (e) {
+      console.warn("Interstitial ad show error:", e);
+      return { shown: false, reason: 'show_failed' };
+    } finally {
+      isInterstitialReady = false;
+      lastInterstitialShownAtMs = Date.now();
+      gamesSinceLastInterstitial = 0;
+      SoundManager.resumeFromBackground();
     }
   }
 };
