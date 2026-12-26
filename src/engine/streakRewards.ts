@@ -24,7 +24,8 @@ export function getTodayStreakMilestoneInfo(streakCount: number): {
 } {
   const activeCycleStep = streakCount === 0 ? 1 : ((streakCount - 1) % 7) + 1;
   const reward = STREAK_DAILY_REWARDS.find(r => r.day === activeCycleStep) || STREAK_DAILY_REWARDS[0];
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const claimedDate = localStorage.getItem('sudoku_streak_milestone_claimed_date');
   const alreadyClaimedToday = claimedDate === todayStr;
 
@@ -48,7 +49,8 @@ export async function claimTodayStreakMilestone(streakCount: number): Promise<{
     return { success: false, message: 'already_claimed' };
   }
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   localStorage.setItem('sudoku_streak_milestone_claimed_date', todayStr);
 
   await UserManager.updateProgress(UserManager.getCurrentLevel(), UserManager.getGold() + info.gold);

@@ -352,7 +352,8 @@ export const modalsUI = {
     if (typeof document === 'undefined') return;
 
     const MAX_DAILY_GOLD_ADS = 5;
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const savedDate = localStorage.getItem('sudoku_gold_ad_day_date');
     if (savedDate !== todayStr) {
       localStorage.setItem('sudoku_gold_ad_day_date', todayStr);
@@ -403,7 +404,8 @@ export const modalsUI = {
     });
 
     document.getElementById('btn-watch-gold-ad')?.addEventListener('click', async () => {
-      const freshTodayStr = new Date().toISOString().slice(0, 10);
+      const freshNow = new Date();
+      const freshTodayStr = `${freshNow.getFullYear()}-${String(freshNow.getMonth() + 1).padStart(2, '0')}-${String(freshNow.getDate()).padStart(2, '0')}`;
       const freshSavedDate = localStorage.getItem('sudoku_gold_ad_day_date');
       if (freshSavedDate !== freshTodayStr) {
         localStorage.setItem('sudoku_gold_ad_day_date', freshTodayStr);
