@@ -4,7 +4,7 @@ export const clanModalTemplate = `
 <div id="clan-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[89] p-3 sm:p-4 font-sans">
     <div class="spatial-modal-shell modal-fixed-shell h-[84dvh] border-rose-500/40 text-[var(--text-primary)] drop-shadow-md rounded-3xl p-4 sm:p-5 w-full max-w-sm flex flex-col relative overflow-hidden animate-slide-up">
         <!-- 1. Üst Sinematik Header (Fixed Header) -->
-        <div class="modal-fixed-header relative -mx-4 -mt-4 sm:-mx-5 sm:-mt-5 px-4 py-2.5 mb-2.5 overflow-hidden rounded-t-3xl border-b border-rose-500/30 w-full">
+        <div class="modal-fixed-header relative -mx-4 -mt-4 sm:-mx-5 sm:-mt-5 px-4 sm:px-5 py-3 mb-2.5 overflow-hidden rounded-t-3xl border-b border-rose-500/30 w-[calc(100%+2rem)] sm:w-[calc(100%+2.5rem)] shrink-0 box-border">
             <img src="/assets/menu/bg_clan.png" alt="Clan Background" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none" onerror="this.src='/assets/menu/bg_clan.svg'">
             <div class="absolute inset-0 bg-gradient-to-r from-[#070D19]/90 via-[#0E1729]/75 to-[#0E1729]/55 pointer-events-none"></div>
 
@@ -15,7 +15,7 @@ export const clanModalTemplate = `
                     </div>
                     <div class="min-w-0 flex-1">
                         <h3 id="clan-modal-name" class="text-base sm:text-lg font-black text-rose-300 truncate" data-i18n="menu_clan_title">Guild</h3>
-                        <p id="clan-modal-desc" class="text-[10px] text-[var(--text-secondary)] font-medium truncate" data-i18n="menu_clan_sub">Weekly Samurai Challenge & Guild Rune Vault</p>
+                        <p id="clan-modal-desc" class="text-xs text-[var(--text-secondary)] font-medium leading-tight truncate mt-0.5" data-i18n="menu_clan_sub">Weekly Samurai Challenge & Guild Rune Vault</p>
                     </div>
                 </div>
                 <button id="btn-close-clan" class="spatial-close-btn modal-close-btn rounded-full flex items-center justify-center text-xs font-bold cursor-pointer shrink-0 z-30">✕</button>

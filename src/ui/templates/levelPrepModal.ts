@@ -4,14 +4,14 @@ export const levelPrepModalTemplate = `
 <div id="level-prep-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[87] p-3 sm:p-4 font-sans">
     <div class="spatial-modal-shell modal-fixed-shell text-[var(--text-primary)] drop-shadow-md rounded-3xl p-4 sm:p-5 w-full max-w-sm flex flex-col relative overflow-hidden animate-slide-up">
         <!-- 3 Katmanlı Sinematik Bölüm Hazırlık Başlığı (Fixed Header) -->
-        <div class="modal-fixed-header relative -mx-4 -mt-4 sm:-mx-5 sm:-mt-5 px-4 pt-4 pb-2 mb-2 overflow-hidden rounded-t-3xl border-b border-[var(--border-subtle)] w-full">
+        <div class="modal-fixed-header relative -mx-4 -mt-4 sm:-mx-5 sm:-mt-5 px-4 sm:px-5 pt-3.5 pb-2.5 mb-2 overflow-hidden rounded-t-3xl border-b border-[var(--border-subtle)] w-[calc(100%+2rem)] sm:w-[calc(100%+2.5rem)] shrink-0 box-border">
             <img src="/assets/menu/bg_hero.png" alt="Level Prep Background" class="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none" onerror="this.src='/assets/menu/bg_hero.svg'">
             <div class="absolute inset-0 spatial-vignette-vertical pointer-events-none"></div>
 
             <div class="relative z-10 flex items-center justify-between w-full gap-2">
-                <div class="flex items-center gap-2 min-w-0 flex-1">
-                    <h3 id="prep-level-title" class="text-base sm:text-lg font-black text-[var(--accent-gold-text)] truncate"></h3>
-                    <div id="prep-crystal-progress" class="text-[10px] font-mono font-black text-[var(--accent-cyan)] tracking-wider shrink-0 bg-[var(--bg-card)]/80 px-2 py-0.5 rounded-full border border-[var(--border-subtle)]"></div>
+                <div class="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
+                    <h3 id="prep-level-title" class="text-xs sm:text-sm font-black text-[var(--accent-gold-text)] leading-tight whitespace-nowrap shrink-0"></h3>
+                    <div id="prep-crystal-progress" class="text-[10px] font-mono font-black text-[var(--accent-cyan)] tracking-wider shrink-0 bg-[var(--bg-card)]/90 px-2 py-0.5 rounded-full border border-[var(--border-subtle)]"></div>
                 </div>
                 <button id="btn-close-level-prep" class="spatial-close-btn modal-close-btn rounded-full flex items-center justify-center text-sm font-bold cursor-pointer shrink-0 z-20">✕</button>
             </div>

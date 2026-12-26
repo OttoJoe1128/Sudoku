@@ -139,7 +139,7 @@ function renderLevelPrepModal(nowMs: number = Date.now()): void {
     }
   }
 
-  if (titleEl) titleEl.innerText = `${t('label_level')} ${level} • ${t('var_' + variant)}`;
+  if (titleEl) titleEl.innerText = `${t('label_level')} ${level} · ${t('var_' + variant)}`;
   if (energyBadgeEl) {
     energyBadgeEl.className = "inline-flex items-center gap-1.5 bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-[var(--accent-gold)] text-xs font-black px-3 py-1 rounded-full shadow-sm mb-1 cursor-pointer hover:brightness-110 active:scale-95 transition-all";
     energyBadgeEl.innerHTML = `${profile.icon} <span>${t('energy_name_' + profile.energyId)}</span> <span class="text-[10px] opacity-80 font-normal">ⓘ</span>`;

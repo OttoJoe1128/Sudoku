@@ -28,7 +28,7 @@ export const streakModalTemplate = `
                         <span id="streak-reward-desc" class="block text-[11px] text-[var(--text-secondary)] font-semibold leading-tight mt-0.5" data-i18n="streak_reward_desc">24 Saatlik Geçici Rastgele Yetenek</span>
                     </div>
                 </div>
-                <span id="streak-reward-badge" class="bg-[var(--accent-gold)]/20 text-[var(--accent-gold-text)] border border-[var(--border-strong)] text-[10px] font-black px-2.5 py-1.5 rounded-xl shrink-0 shadow-sm whitespace-nowrap">🎁 24Sa</span>
+                <span id="streak-reward-badge" class="btn-3d-gold text-xs font-black px-2.5 py-1.5 rounded-xl shrink-0 shadow-md whitespace-nowrap flex items-center gap-1">🎁 24Sa</span>
             </div>
 
             <!-- Aksiyon Butonları -->
@@ -38,12 +38,12 @@ export const streakModalTemplate = `
                 </button>
                 <!-- Yetenek & Macera Haritası Eylem Köprüsü -->
                 <div id="streak-post-claim-cta" class="w-full flex gap-2 shrink-0">
-                    <button id="btn-streak-open-abilities" class="flex-1 min-h-[42px] bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-400/50 font-black py-2 px-1.5 rounded-xl text-[11px] active:scale-95 transition-all flex items-center justify-center gap-1 cursor-pointer truncate">
-                        <span>⚡</span>
+                    <button id="btn-streak-open-abilities" class="flex-1 min-h-[42px] btn-3d-cyan font-black py-2 px-2 rounded-2xl active:scale-95 transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-md">
+                        <span class="text-sm">⚡</span>
                         <span data-i18n="streak_btn_goto_abilities">Yetenekler Tapınağı</span>
                     </button>
-                    <button id="btn-streak-open-map" class="flex-1 min-h-[42px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/50 font-black py-2 px-1.5 rounded-xl text-[11px] active:scale-95 transition-all flex items-center justify-center gap-1 cursor-pointer truncate">
-                        <span>🗺️</span>
+                    <button id="btn-streak-open-map" class="flex-1 min-h-[42px] btn-3d-gold font-black py-2 px-2 rounded-2xl active:scale-95 transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-md">
+                        <span class="text-sm">🗺️</span>
                         <span data-i18n="streak_btn_goto_map">Macera Haritası</span>
                     </button>
                 </div>
