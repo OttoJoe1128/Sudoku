@@ -27,7 +27,7 @@ import { openOnboardingModal, isOnboardingDone } from './controllers/onboardingC
 import { startAppTour, isAppTourDone } from './controllers/appTourController';
 import { initAcademyController, refreshAcademyLanguageUI } from './controllers/academyController';
 import { initAbilitiesController, refreshAbilitiesLanguageUI, updateCrystalDisplays, openAbilitiesModal, closeAbilitiesModal, closeAbilityDetailModal } from './controllers/abilitiesController';
-import { initLevelPrepController, refreshLevelPrepLanguageUI, closeLevelPrepModal } from './controllers/levelPrepController';
+import { initLevelPrepController, refreshLevelPrepLanguageUI, closeLevelPrepModal, openLevelPrepModal } from './controllers/levelPrepController';
 import { initAuthController, refreshAuthLanguageUI, refreshAuthProfileUI, closeAuthModal } from './controllers/authController';
 import { initStreakController, refreshStreakLanguageUI, closeStreakModal } from './controllers/streakController';
 import { initPostcardController, openPostcardModal, closePostcardModal } from './controllers/postcardController';
@@ -339,7 +339,14 @@ document.getElementById('btn-quick-play')?.addEventListener('click', () => {
     startGame(target.level, target.savedRecord.diff, undefined, target.savedRecord, target.variant, false);
   } else {
     const diff = SudokuGen.getDifficulty(target.level);
-    startGame(target.level, diff, undefined, undefined, target.variant);
+    openLevelPrepModal({
+      level: target.level,
+      diff,
+      variant: target.variant,
+      onConfirmStart: (selectedAbilities) => {
+        startGame(target.level, diff, undefined, undefined, target.variant, false, 0, selectedAbilities);
+      }
+    });
   }
 });
 
