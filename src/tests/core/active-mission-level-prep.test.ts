@@ -15,7 +15,7 @@ describe('Aktif Görev (Hemen Oyna) & Bölüm Giriş Modalı Döngü Testleri', 
     document.body.innerHTML = '<div id="app"></div>';
     UIManager.mountUI();
     UserManager.initUser();
-    initSaveController();
+    initSaveController({ onPlaySavedGame: () => {} });
     initLevelPrepController();
     initGameController();
   });

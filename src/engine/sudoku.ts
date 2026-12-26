@@ -1,5 +1,7 @@
 import { createSeededRng, seededShuffle } from './seededRandom';
 import { getLevelConfig, LevelRhythmConfig } from './rhythmConfig';
+import { hydrateFromSeed, flatTo2D } from './core/seedProtocol';
+import { PuzzleDifficulty } from './core/types';
 
 export type SudokuVariant = 'classic' | 'irregular' | 'killer' | 'wordoku' | 'samurai';
 
@@ -315,29 +317,19 @@ export class SudokuGen {
     difficulty: string,
     options?: { seed?: string | number; targetClues?: number }
   ): { puzzle: number[][]; solution: number[][] } {
-    const rng = options?.seed !== undefined ? createSeededRng(options.seed) : Math.random;
-    const solution = this.generateSolutionFast(rng);
-    const puzzle = solution.map(row => [...row]);
+    const seed = options?.seed !== undefined ? options.seed : Math.floor(Math.random() * 100000000);
+    const targetDiff: PuzzleDifficulty =
+      difficulty === 'basit' || difficulty === 'Kolay' ? 'Kolay' :
+      difficulty === 'orta' || difficulty === 'Orta' ? 'Orta' :
+      difficulty === 'zor' || difficulty === 'Zor' ? 'Zor' :
+      difficulty === 'uzman' || difficulty === 'Uzman' ? 'Uzman' : 'Usta';
 
-    let targetRemoves = difficulty === 'basit' ? 30 : difficulty === 'orta' ? 42 : 52;
-    if (options?.targetClues !== undefined) {
-      targetRemoves = Math.max(0, Math.min(81, 81 - options.targetClues));
-    }
+    const core = hydrateFromSeed(`v1:${targetDiff}:${seed}`, targetDiff, true);
 
-    const positions: { r: number; c: number }[] = [];
-    for (let r = 0; r < 9; r++) {
-      for (let c = 0; c < 9; c++) {
-        positions.push({ r, c });
-      }
-    }
-
-    const shuffledPositions = seededShuffle(positions, rng);
-    for (let i = 0; i < targetRemoves && i < shuffledPositions.length; i++) {
-      const { r, c } = shuffledPositions[i];
-      puzzle[r][c] = 0;
-    }
-
-    return { puzzle, solution };
+    return {
+      puzzle: flatTo2D(core.puzzle),
+      solution: flatTo2D(core.solution)
+    };
   }
 
   static generateForLevel(

@@ -6,9 +6,16 @@ import {
   findBoxLineReduction,
   findNakedPair,
   findHiddenPair,
-  findXWing
+  findNakedTriple,
+  findHiddenTriple,
+  findXWing,
+  findXYWing,
+  findSkyscraper,
+  findTwoStringKite,
+  findSwordfish
 } from './techniques';
-import { GraderResult, SolveStep, PuzzleDifficulty } from './types';
+import { GraderResult, SolveStep } from './types';
+import { PuzzleDifficulty } from '../types';
 
 export function evaluateBoard(board: number[]): GraderResult {
   const state = new GraderState(board);
@@ -16,12 +23,12 @@ export function evaluateBoard(board: number[]): GraderResult {
 
   let stuck = false;
   let iterations = 0;
-  const maxIterations = 500; // Sonsuz döngü koruması
+  const maxIterations = 800;
 
   while (!state.isSolved && !stuck && iterations < maxIterations) {
     iterations++;
 
-    // Teknikleri kolaydan zora doğru dene
+    // Teknikleri kolaydan zora hiyerarşik olarak dene (SE / HoDoKu sırası)
     let step: SolveStep | null = null;
 
     step = findNakedSingle(state);
@@ -30,7 +37,13 @@ export function evaluateBoard(board: number[]): GraderResult {
     if (!step) step = findBoxLineReduction(state);
     if (!step) step = findNakedPair(state);
     if (!step) step = findHiddenPair(state);
+    if (!step) step = findNakedTriple(state);
+    if (!step) step = findHiddenTriple(state);
     if (!step) step = findXWing(state);
+    if (!step) step = findXYWing(state);
+    if (!step) step = findSkyscraper(state);
+    if (!step) step = findTwoStringKite(state);
+    if (!step) step = findSwordfish(state);
 
     if (step) {
       steps.push(step);
@@ -58,14 +71,17 @@ export function evaluateBoard(board: number[]): GraderResult {
     steps,
     totalHumanScore,
     maxDifficulty,
-    difficultyLevel: mapDifficultyLevel(maxDifficulty)
+    difficultyLevel: mapDifficultyLevel(maxDifficulty, totalHumanScore)
   };
 }
 
-function mapDifficultyLevel(maxDiff: number): PuzzleDifficulty {
-  if (maxDiff <= 1.5) return 'Kolay';
-  if (maxDiff <= 2.2) return 'Orta';
-  if (maxDiff <= 3.2) return 'Zor';
-  if (maxDiff <= 4.0) return 'Uzman';
+/**
+ * SE (en zor teknik) ve HoDoKu (kümülatif efor) hibrit derecelendirmesi
+ */
+function mapDifficultyLevel(maxDiff: number, totalEffort: number): PuzzleDifficulty {
+  if (maxDiff <= 1.5 && totalEffort <= 100) return 'Kolay';
+  if (maxDiff <= 2.2 && totalEffort <= 180) return 'Orta';
+  if (maxDiff <= 3.6 && totalEffort <= 350) return 'Zor';
+  if (maxDiff <= 4.7 && totalEffort <= 600) return 'Uzman';
   return 'Usta';
 }
