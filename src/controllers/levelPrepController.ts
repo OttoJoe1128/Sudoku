@@ -142,7 +142,7 @@ function renderLevelPrepModal(nowMs: number = Date.now()): void {
   }
 
   if (titleEl) titleEl.innerText = `${t('label_level')} ${level} · ${t('var_' + variant)} · ${t('diff_' + diff)}`;
-  if (titleEl && level === starts[diff] && !isReplayStage && !['samurai','irregular'].includes(variant)) {
+  if (titleEl && level === starts[diff] && !isReplayStage) {
     const topic = document.createElement('span');
     topic.className = 'block rounded-xl p-2 mt-2 text-xs bg-[var(--surface-pill)] text-[var(--accent-gold-text)]';
     topic.textContent = t('tier_new') + ' · ' + t('tier_' + diff);

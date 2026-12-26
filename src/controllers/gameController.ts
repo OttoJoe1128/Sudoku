@@ -1,6 +1,6 @@
 import { hardest, lessons } from '../engine/practice';
 import { openPractice } from './practiceController';
-import { timedBest } from '../engine/tiers';
+import { freeReward, timedBest } from '../engine/tiers';
 import type { Tier } from '../engine/tiers';
 import { SudokuVariant, SudokuGen, GeneratedSudoku, KillerCage } from '../engine/sudoku';
 import { UIManager } from '../ui';
@@ -591,10 +591,7 @@ const applyPendingSmartHint = async (hint: SmartHint) => {
       showMatchResult(true, reward, getMatchEnemyName(activeMatch));
     } else if (isCustomGameMode) {
       timedBest(auth.currentUser?.uid || 'guest', currentVariant, currentDifficulty, currentTimeLimitSec, timeElapsed);
-      let baseReward = currentDifficulty === 'basit' ? 10 : currentDifficulty === 'orta' ? 20 : 35;
-      if (currentTimeLimitSec === 180) {
-        baseReward = Math.round(baseReward * 1.5);
-      }
+      const baseReward = freeReward(currentDifficulty, currentTimeLimitSec);
       const newGold = UserManager.getGold() + baseReward;
 
       await UserManager.updateProgress(UserManager.getCurrentLevel(), newGold);
@@ -825,8 +822,9 @@ const startTimer = (limitSeconds: number = 0) => {
 function showTechniqueBadge(titleId: string) {
   document.getElementById(titleId + '-technique')?.remove();
   const title = document.getElementById(titleId);
-  if (!title || currentVariant === 'irregular' || currentVariant === 'samurai') return;
-  const tech = hardest(initialBoard);
+  if (!title) return;
+  const tech = currentVariant === 'samurai' && samuraiBoards.length
+    ? hardest(samuraiBoards[0].initialBoard) : hardest(initialBoard, currentRegionMap);
   if (!tech) return;
   const badge = document.createElement('button');
   badge.id = titleId + '-technique';
@@ -1957,10 +1955,7 @@ export function startGame(
 
         if (isCustomGameMode) {
           timedBest(auth.currentUser?.uid || 'guest', currentVariant, currentDifficulty, currentTimeLimitSec, timeElapsed);
-          let baseReward = diff === 'basit' ? 10 : diff === 'orta' ? 20 : 35;
-          if (currentTimeLimitSec === 180) {
-            baseReward = Math.round(baseReward * 1.5);
-          }
+          const baseReward = freeReward(currentDifficulty, currentTimeLimitSec);
           const newGold = UserManager.getGold() + baseReward;
 
           await UserManager.updateProgress(UserManager.getCurrentLevel(), newGold);

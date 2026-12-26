@@ -4,12 +4,23 @@ import { ALL_NINE, popcount, getRowColBox, PEERS } from '../bitmaskTools';
 /**
  * GraderState, insan mantığı kurallarının işlediği çalışma alanıdır.
  */
+export function regionPeers(map: number[]) {
+  return map.map((region, i) => map.flatMap((other, j) =>
+    i !== j && (region === other || i % 9 === j % 9 || Math.floor(i / 9) === Math.floor(j / 9)) ? [j] : []));
+}
+
 export class GraderState {
   public board: number[]; // 0-9
   public candidates: number[]; // Bitmasks (0-511)
   public isSolved: boolean = false;
 
-  constructor(board: number[]) {
+  readonly peers: number[][];
+  readonly regions: number[][];
+
+  constructor(board: number[], readonly regionMap?: number[]) {
+    this.regions = Array.from({ length: 9 }, (_, b) => regionMap
+      ? regionMap.flatMap((id, i) => id === b ? [i] : []) : getBoxCells(b));
+    this.peers = regionMap ? regionPeers(regionMap) : PEERS;
     this.board = [...board];
     this.candidates = new Array(81).fill(ALL_NINE);
     this.initCandidates();
@@ -27,7 +38,7 @@ export class GraderState {
 
   private eliminateFromPeers(cell: number, digit: number) {
     const bit = 1 << (digit - 1);
-    const peers = PEERS[cell];
+    const peers = this.peers[cell];
     for (let p of peers) {
       this.candidates[p] &= ~bit;
     }
@@ -135,7 +146,7 @@ export function findHiddenSingle(state: GraderState): SolveStep | null {
 
     // Kutular
     for (let b = 0; b < 9; b++) {
-      const boxCells = getBoxCells(b);
+      const boxCells = state.regions[b];
       let count = 0, lastCell = -1;
       for (const i of boxCells) {
         if (state.board[i] === 0 && (state.candidates[i] & bit)) {
@@ -171,7 +182,7 @@ export function findPointingPairTriple(state: GraderState): SolveStep | null {
     const bit = 1 << (digit - 1);
 
     for (let b = 0; b < 9; b++) {
-      const boxCells = getBoxCells(b);
+      const boxCells = state.regions[b];
       const cellsWithDigit = boxCells.filter(c => state.board[c] === 0 && (state.candidates[c] & bit) !== 0);
 
       if (cellsWithDigit.length >= 2 && cellsWithDigit.length <= 3) {
@@ -233,10 +244,10 @@ export function findBoxLineReduction(state: GraderState): SolveStep | null {
       const cellsWithDigit = rowCells.filter(c => state.board[c] === 0 && (state.candidates[c] & bit) !== 0);
 
       if (cellsWithDigit.length >= 2 && cellsWithDigit.length <= 3) {
-        const boxes = new Set(cellsWithDigit.map(c => getRowColBox(c).b));
+        const boxes = new Set(cellsWithDigit.map(c => (state.regionMap?.[c] ?? getRowColBox(c).b)));
         if (boxes.size === 1) {
           const b = Array.from(boxes)[0];
-          const boxCells = getBoxCells(b);
+          const boxCells = state.regions[b];
           const eliminations = boxCells.filter(
             c => Math.floor(c / 9) !== r && state.board[c] === 0 && (state.candidates[c] & bit) !== 0
           );
@@ -260,10 +271,10 @@ export function findBoxLineReduction(state: GraderState): SolveStep | null {
       const cellsWithDigit = colCells.filter(cell => state.board[cell] === 0 && (state.candidates[cell] & bit) !== 0);
 
       if (cellsWithDigit.length >= 2 && cellsWithDigit.length <= 3) {
-        const boxes = new Set(cellsWithDigit.map(cell => getRowColBox(cell).b));
+        const boxes = new Set(cellsWithDigit.map(cell => (state.regionMap?.[cell] ?? getRowColBox(cell).b)));
         if (boxes.size === 1) {
           const b = Array.from(boxes)[0];
-          const boxCells = getBoxCells(b);
+          const boxCells = state.regions[b];
           const eliminations = boxCells.filter(
             cell => (cell % 9) !== c && state.board[cell] === 0 && (state.candidates[cell] & bit) !== 0
           );
@@ -292,7 +303,7 @@ export function findNakedPair(state: GraderState): SolveStep | null {
   const units = [
     ...Array.from({ length: 9 }, (_, r) => getRowCells(r)),
     ...Array.from({ length: 9 }, (_, c) => getColCells(c)),
-    ...Array.from({ length: 9 }, (_, b) => getBoxCells(b))
+    ...Array.from({ length: 9 }, (_, b) => state.regions[b])
   ];
 
   for (const unit of units) {
@@ -344,7 +355,7 @@ export function findHiddenPair(state: GraderState): SolveStep | null {
   const units = [
     ...Array.from({ length: 9 }, (_, r) => getRowCells(r)),
     ...Array.from({ length: 9 }, (_, c) => getColCells(c)),
-    ...Array.from({ length: 9 }, (_, b) => getBoxCells(b))
+    ...Array.from({ length: 9 }, (_, b) => state.regions[b])
   ];
 
   for (const unit of units) {
@@ -503,7 +514,7 @@ export function findNakedTriple(state: GraderState): SolveStep | null {
   const units = [
     ...Array.from({ length: 9 }, (_, r) => getRowCells(r)),
     ...Array.from({ length: 9 }, (_, c) => getColCells(c)),
-    ...Array.from({ length: 9 }, (_, b) => getBoxCells(b))
+    ...Array.from({ length: 9 }, (_, b) => state.regions[b])
   ];
 
   for (const unit of units) {
@@ -563,7 +574,7 @@ export function findHiddenTriple(state: GraderState): SolveStep | null {
   const units = [
     ...Array.from({ length: 9 }, (_, r) => getRowCells(r)),
     ...Array.from({ length: 9 }, (_, c) => getColCells(c)),
-    ...Array.from({ length: 9 }, (_, b) => getBoxCells(b))
+    ...Array.from({ length: 9 }, (_, b) => state.regions[b])
   ];
 
   for (const unit of units) {
@@ -632,7 +643,7 @@ export function findXYWing(state: GraderState): SolveStep | null {
   if (bivalueCells.length < 3) return null;
 
   for (const pivot of bivalueCells) {
-    const pivotPeers = PEERS[pivot.cell];
+    const pivotPeers = state.peers[pivot.cell];
     const pincers = bivalueCells.filter(b => b.cell !== pivot.cell && pivotPeers.includes(b.cell));
 
     for (let i = 0; i < pincers.length; i++) {
@@ -658,8 +669,8 @@ export function findXYWing(state: GraderState): SolveStep | null {
 
         if (sharedC !== -1) {
           const bitC = 1 << (sharedC - 1);
-          const p1Peers = PEERS[p1.cell];
-          const p2Peers = PEERS[p2.cell];
+          const p1Peers = state.peers[p1.cell];
+          const p2Peers = state.peers[p2.cell];
           const common = p1Peers.filter(c => c !== pivot.cell && c !== p1.cell && c !== p2.cell && p2Peers.includes(c));
 
           const actions: { type: 'eliminate'; cell: number; digit: number }[] = [];
@@ -741,8 +752,8 @@ export function findSkyscraper(state: GraderState): SolveStep | null {
         if (baseCol !== -1) {
           const roof1Cell = p1.r * 9 + roof1Col;
           const roof2Cell = p2.r * 9 + roof2Col;
-          const roof1Peers = PEERS[roof1Cell];
-          const roof2Peers = PEERS[roof2Cell];
+          const roof1Peers = state.peers[roof1Cell];
+          const roof2Peers = state.peers[roof2Cell];
           const commonTargets = roof1Peers.filter(c => roof2Peers.includes(c));
 
           const actions: { type: 'eliminate'; cell: number; digit: number }[] = [];
@@ -810,8 +821,8 @@ export function findSkyscraper(state: GraderState): SolveStep | null {
         if (baseRow !== -1) {
           const roof1Cell = roof1Row * 9 + p1.c;
           const roof2Cell = roof2Row * 9 + p2.c;
-          const roof1Peers = PEERS[roof1Cell];
-          const roof2Peers = PEERS[roof2Cell];
+          const roof1Peers = state.peers[roof1Cell];
+          const roof2Peers = state.peers[roof2Cell];
           const commonTargets = roof1Peers.filter(c => roof2Peers.includes(c));
 
           const actions: { type: 'eliminate'; cell: number; digit: number }[] = [];
@@ -864,7 +875,7 @@ export function findTwoStringKite(state: GraderState): SolveStep | null {
       for (const cp of colPairs) {
         for (const rCell of rp.cells) {
           for (const cCell of cp.cells) {
-            if (rCell !== cCell && getRowColBox(rCell).b === getRowColBox(cCell).b) {
+            if (rCell !== cCell && (state.regionMap?.[rCell] ?? getRowColBox(rCell).b) === (state.regionMap?.[cCell] ?? getRowColBox(cCell).b)) {
               const rEnd = rp.cells.find(c => c !== rCell)!;
               const cEnd = cp.cells.find(c => c !== cCell)!;
 

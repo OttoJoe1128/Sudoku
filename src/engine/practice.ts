@@ -40,9 +40,9 @@ export function practice(tech: Technique, index: number) {
   throw new Error('Missing practice step: ' + tech);
 }
 
-export function hardest(board: number[][]): Technique | undefined {
+export function hardest(board: number[][], regionMap?: number[][]): Technique | undefined {
   if (board?.length !== 9 || !board.flat().some(Boolean)) return;
-  const steps = evaluateBoard(board.flat()).steps;
+  const steps = evaluateBoard(board.flat(), regionMap?.flat()).steps;
   const best = steps.reduce<SolveStep | undefined>((a,b) => !a || b.difficultyScore > a.difficultyScore ? b : a, undefined);
   return techniques.find(k => k === best?.technique);
 }

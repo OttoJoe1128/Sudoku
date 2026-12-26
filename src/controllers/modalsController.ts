@@ -1,5 +1,5 @@
 import { getLeagueByRating } from '../engine/leagueSystem';
-import { tiers, timedBest, starts } from '../engine/tiers';
+import { tiers, timedBest, starts, freeReward } from '../engine/tiers';
 import type { Tier } from '../engine/tiers';
 import { SudokuVariant } from '../engine/sudoku';
 import { UIManager } from '../ui';
@@ -768,18 +768,17 @@ export function renderDailyChestModal(): void {
 
 export function refreshTiers() {
   const v = selectedCustomVariant, limit = selectedCustomTimeSec;
-  tiers.forEach((tier, i) => {
+  tiers.forEach(tier => {
     const btn = document.getElementById('btn-custom-' + tier);
     if (!btn) return;
-    const separate = v === 'irregular' || v === 'samurai';
-    btn.style.display = (tier === 'usta' && limit) || (separate && i > 2) ? 'none' : '';
+    btn.style.display = (tier === 'usta' && limit) ? 'none' : '';
     const best = timedBest(auth.currentUser?.uid || 'guest', v, tier, limit);
     const set = (id: string, value: string) => {
       const el = document.getElementById(id);
       if (el) el.textContent = value;
     };
     set('tier-best-' + tier, best ? t('tier_best') + ' ' + Math.floor(best / 60) + ':' + String(best % 60).padStart(2,'0') : '');
-    set('tier-topic-' + tier, separate ? '' : t('tier_' + tier));
-    set('badge-custom-' + tier + '-reward', '+' + Math.round([10,20,35,35,35][i] * (limit === 180 ? 1.5 : 1)) + ' ' + t('label_gold'));
+    set('tier-topic-' + tier, t('tier_' + tier));
+    set('badge-custom-' + tier + '-reward', '+' + freeReward(tier, limit) + ' ' + t('label_gold'));
   });
 }

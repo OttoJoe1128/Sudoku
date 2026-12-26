@@ -1,3 +1,4 @@
+import { freeReward, tiers } from '../../engine/tiers';
 import { menuTemplate } from '../templates/menu';
 import { mapTemplate } from '../templates/map';
 import { customModeTemplate } from '../templates/custom';
@@ -301,7 +302,7 @@ export const modalsUI = {
 
         <div class="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-2xl p-3">
           <p class="font-black text-[var(--accent-gold-text)] text-sm mb-1">${t('gold_and_blitz')}</p>
-          <p>• <span class="w-2 h-2 rounded-full inline-block bg-emerald-500 mr-1"></span>${t('diff_basit')}: +10 ${t('label_gold')} | <span class="w-2 h-2 rounded-full inline-block bg-amber-500 mr-1"></span>${t('diff_orta')}: +20 ${t('label_gold')} | <span class="w-2 h-2 rounded-full inline-block bg-rose-500 mr-1"></span>${t('diff_zor')} / ${t('diff_uzman')} / ${t('diff_usta')}: +35 ${t('label_gold')}</p>
+          <p>${tiers.map(tier => t('diff_' + tier) + ' +' + freeReward(tier) + ' ' + t('label_gold')).join(' · ')}</p>
           <p>• <span class="mr-1">${Icons.zap}</span>${t('time_3m')} Blitz: <strong class="text-[var(--accent-cyan)]">+%50 ${t('label_gold')}</strong></p>
         </div>
 

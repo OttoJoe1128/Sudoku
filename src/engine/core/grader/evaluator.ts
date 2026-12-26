@@ -17,8 +17,8 @@ import {
 import { GraderResult, SolveStep } from './types';
 import { PuzzleDifficulty } from '../types';
 
-export function evaluateBoard(board: number[]): GraderResult {
-  const state = new GraderState(board);
+export function evaluateBoard(board: number[], regionMap?: number[]): GraderResult {
+  const state = new GraderState(board, regionMap);
   const steps: SolveStep[] = [];
 
   let stuck = false;

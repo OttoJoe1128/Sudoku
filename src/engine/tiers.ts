@@ -22,3 +22,8 @@ export function timedBest(owner: string, variant: string, tier: Tier, limit: num
     if (old > 0) return old;
   } catch { /* Storage may be disabled. */ }
 }
+
+const freeGold: Record<Tier, number> = { basit: 10, orta: 20, zor: 35, uzman: 50, usta: 65 };
+export function freeReward(tier: Tier, seconds = 0): number {
+  return Math.round(freeGold[tier] * (seconds === 180 ? 1.5 : 1));
+}

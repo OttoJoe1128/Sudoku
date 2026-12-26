@@ -9,7 +9,7 @@ export class SolverState {
   // Çözülmüş (tek ihtimal kalmış) hücrelerde sadece ilgili bit 1'dir.
   public cells: Uint16Array;
 
-  constructor(cloneFrom?: Uint16Array) {
+  constructor(cloneFrom?: Uint16Array, readonly peers = PEERS) {
     if (cloneFrom) {
       this.cells = new Uint16Array(cloneFrom);
     } else {
@@ -64,7 +64,7 @@ export class SolverState {
     if (popcount(remaining) === 1) {
       // Tek aday kaldı, komşulardan bunu sil
       const remainingDigit = Math.log2(remaining) + 1;
-      const peers = PEERS[cellIndex];
+      const peers = this.peers[cellIndex];
       for (let i = 0; i < peers.length; i++) {
         if (!this.eliminate(peers[i], remainingDigit)) {
           return false;
@@ -95,8 +95,8 @@ export class CoreSolver {
    * Verilen başlangıç tahtası (boşlar 0) için çözümleri arar.
    * limit=1 veya 2 verilebilir (Tek çözüm tespiti için 2).
    */
-  public static solve(board: number[], limit: number = 2, rng?: () => number): number[][] {
-    const state = new SolverState();
+  public static solve(board: number[], limit: number = 2, rng?: () => number, peers = PEERS): number[][] {
+    const state = new SolverState(undefined, peers);
     
     // Tahtayı state'e ata
     for (let i = 0; i < 81; i++) {
@@ -163,7 +163,7 @@ export class CoreSolver {
 
     for (let i = 0; i < possibleDigits.length; i++) {
       if (solutions.length >= limit) return;
-      const nextState = new SolverState(state.cells);
+      const nextState = new SolverState(state.cells, state.peers);
       if (nextState.assign(targetCell, possibleDigits[i])) {
         this.search(nextState, solutions, limit, rng);
       }

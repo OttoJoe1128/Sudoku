@@ -36,7 +36,7 @@ export function generateHintExplanation(
       case 'hidden_single_col':
         return `In this column, ${digit} cannot be placed in any other cell.`;
       case 'hidden_single_box':
-        return `In this 3x3 box, ${digit} cannot be placed in any other cell.`;
+        return `In this region, ${digit} cannot be placed in any other cell.`;
       case 'solution_fallback':
         return `The verified solution places ${digit} here.`;
       default:
@@ -54,7 +54,7 @@ export function generateHintExplanation(
     case 'hidden_single_col':
       return `Bu sütunda ${digit} rakamının yerleşebileceği tek uygun boş hücre burasıdır.`;
     case 'hidden_single_box':
-      return `Bu 3x3 kutuda ${digit} rakamının yerleşebileceği tek uygun boş hücre burasıdır.`;
+      return `Bu bölgede ${digit} rakamının yerleşebileceği tek uygun boş hücre burasıdır.`;
     case 'solution_fallback':
       return `Doğrulanmış çözümde bu hücrenin değeri ${digit}.`;
     default:
@@ -306,8 +306,8 @@ export function findSmartHint(
   }
 
   // Never treat an elimination as a placement. Replay the proof to its first placement.
-  if (!regionMap) {
-    const steps = evaluateBoard(userBoard.flat()).steps;
+  {
+    const steps = evaluateBoard(userBoard.flat(), regionMap?.flat()).steps;
     const first = steps[0];
     const lesson = techniques.find(k => k === first?.technique);
     const placement = steps.find(s => s.actions[0]?.type === 'place')?.actions[0];
