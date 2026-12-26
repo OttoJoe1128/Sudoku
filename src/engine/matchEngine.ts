@@ -18,7 +18,7 @@ export interface MatchPlayer {
 
 export interface MatchState {
   matchId: string;
-  difficulty: 'basit' | 'orta' | 'zor';
+  difficulty: 'basit' | 'orta' | 'zor' | 'uzman';
   variant?: SudokuVariant;
   durationSec?: number;
   puzzle: number[][];
@@ -38,7 +38,7 @@ export interface ChallengeRequest {
   fromUsername: string;
   targetUid: string;
   targetUsername: string;
-  difficulty: 'basit' | 'orta' | 'zor';
+  difficulty: 'basit' | 'orta' | 'zor' | 'uzman';
   variant?: SudokuVariant;
   durationSec?: number;
   status: 'pending' | 'accepted' | 'declined' | 'expired' | 'cancelled';
@@ -54,7 +54,7 @@ export const calculateEloChange = (
   ratingA: number,
   ratingB: number,
   isWinA: boolean,
-  difficulty: 'basit' | 'orta' | 'zor' = 'basit',
+  difficulty: 'basit' | 'orta' | 'zor' | 'uzman' = 'basit',
   errorsA: number = 0,
   timeDiffSec: number = 0
 ): { newRatingA: number; mmrChangeA: number } => {
@@ -264,7 +264,7 @@ export const MatchEngine = {
   async sendDirectChallenge(
     targetUid: string,
     targetUsername: string,
-    difficulty: 'basit' | 'orta' | 'zor',
+    difficulty: 'basit' | 'orta' | 'zor' | 'uzman',
     durationSec: number = 180,
     variant: SudokuVariant = 'classic'
   ): Promise<{ challengeId: string }> {
@@ -305,7 +305,8 @@ export const MatchEngine = {
     }
 
     const challengeId = `chal_${now}`;
-    const generated = SudokuGen.generateVariant(difficulty, variant);
+    const matchId = `match_${now}`;
+    const generated = SudokuGen.generateVariant(difficulty, variant, { seed: encodeURIComponent(matchId) });
 
     const safeTargetUsername = targetUsername || 'Oyuncu';
 
@@ -322,7 +323,7 @@ export const MatchEngine = {
       createdAtMs: now,
       expiresAtMs: now + 60_000,
       matchData: {
-        matchId: `match_${now}`,
+        matchId,
         difficulty,
         durationSec,
         variant,
@@ -523,7 +524,7 @@ export const MatchEngine = {
       const difficulty = challengeData?.difficulty || 'basit';
       const durationSec = challengeData?.durationSec || 180;
       const variant = challengeData?.variant || 'classic';
-      const generated = challengeData?.matchData?.puzzle ? { puzzle: challengeData.matchData.puzzle, solution: challengeData.matchData.solution } : SudokuGen.generateVariant(difficulty, variant);
+      const generated = challengeData?.matchData?.puzzle ? { puzzle: challengeData.matchData.puzzle, solution: challengeData.matchData.solution } : SudokuGen.generateVariant(difficulty, variant, { seed: encodeURIComponent(matchId) });
 
       const match: MatchState = {
         matchId,
@@ -598,7 +599,7 @@ export const MatchEngine = {
   },
 
   async startMatchSearch(
-    difficulty: 'basit' | 'orta' | 'zor',
+    difficulty: 'basit' | 'orta' | 'zor' | 'uzman',
     onMatchFound: (match: MatchState) => void,
     onStatusUpdate?: (statusText: string) => void,
     variant: SudokuVariant = 'classic',
@@ -652,7 +653,7 @@ export const MatchEngine = {
 
     if (onStatusUpdate) onStatusUpdate("Oda oluşturuluyor, rakip bekleniyor...");
     const matchId = `match_${Date.now()}`;
-    const generated = SudokuGen.generateVariant(difficulty, variant);
+    const generated = SudokuGen.generateVariant(difficulty, variant, { seed: encodeURIComponent(matchId) });
 
     const initialMatch: MatchState = {
       matchId,
@@ -859,7 +860,7 @@ export const MatchEngine = {
 };
 
 export interface AdaptiveBotTickOpts {
-  difficulty: 'basit' | 'orta' | 'zor' | string;
+  difficulty: 'basit' | 'orta' | 'zor' | 'uzman' | string;
   botFilled: number;
   playerFilled: number;
   totalEmpty?: number;

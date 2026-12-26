@@ -1,3 +1,5 @@
+import { pools } from '../engine/tiers';
+import { DIFFICULTY_MULTIPLIERS } from '../engine/core/seedProtocol';
 import { signInAnonymously } from 'firebase/auth';
 import { doc, getDoc, setDoc, addDoc, collection, query, where, getDocs, limit, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../api/firebase';
@@ -929,7 +931,7 @@ export const UserManager = {
         completed_ai: Math.max(cats.ai, typeof currentData.completed_ai === 'number' ? currentData.completed_ai : 0)
       };
 
-      const diffKey = details.difficulty === 'basit' ? 'best_basit' : details.difficulty === 'orta' ? 'best_orta' : 'best_zor';
+      const diffKey = `best_${details.difficulty}`;
       const prevBest = typeof currentData[diffKey] === 'number' ? currentData[diffKey] : null;
 
       if (prevBest === null || details.timeElapsed < prevBest) {
@@ -939,7 +941,7 @@ export const UserManager = {
       await setDoc(userDocRef, updates, { merge: true });
 
       // Disiplin puanı kazanımı
-      const basePoints = details.difficulty === 'basit' ? 50 : details.difficulty === 'orta' ? 100 : 200;
+      const basePoints = details.category === 'custom' ? 100 * DIFFICULTY_MULTIPLIERS[pools[details.difficulty]] : details.difficulty === 'basit' ? 50 : details.difficulty === 'orta' ? 100 : 200;
       await this.updateVariantProgress(details.variant || 'classic', this.getVariantLevel(details.variant || 'classic'), basePoints);
     } catch (e) {
       console.warn("Oyun süresi ve kaydı Firebase'e yazılamadı:", e);

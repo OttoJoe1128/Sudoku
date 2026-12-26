@@ -1,3 +1,4 @@
+import type { Tier } from '../engine/tiers';
 import { SudokuVariant } from '../engine/sudoku';
 
 export const isTestRuntime = (): boolean =>
@@ -14,7 +15,7 @@ export interface CompletedByCategory {
 
 export interface GameCompletionDetails {
   level: number;
-  difficulty: 'basit' | 'orta' | 'zor';
+  difficulty: Tier;
   variant?: SudokuVariant;
   timeElapsed: number;
   timeFormatted: string;

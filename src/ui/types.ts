@@ -1,3 +1,4 @@
+import type { Tier } from '../engine/tiers';
 import { SudokuVariant, KillerCage } from '../engine/sudoku';
 import { AbilityId } from '../engine/abilities';
 
@@ -5,8 +6,9 @@ export interface SavedGameRecord {
   id: string;
   variant: SudokuVariant;
   level: number;
-  diff: 'basit' | 'orta' | 'zor';
+  diff: Tier;
   timeElapsed: number;
+  timeLimitSec?: number;
   userBoard: number[][];
   initialBoard: number[][];
   currentSolution: number[][];

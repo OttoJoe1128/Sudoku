@@ -160,7 +160,7 @@ describe('Faz 2.4-QA Gerçek DOM & İşlevsel Entegrasyon Test Paketi', () => {
       const targetLabel = document.getElementById('map-target-label');
       expect(biomeTitle?.innerText).toBe('ZÜMRÜT VADİ');
       expect(targetLabel?.innerText).toContain('Seviye');
-      expect(targetLabel?.innerText).toContain('BASİT');
+      expect(targetLabel?.innerText).toContain('KOLAY');
 
       // EN ye geç
       setLang('en');

@@ -15,7 +15,7 @@ import { consumePendingInviteId, onDuelInviteTap } from '../services/pushNotific
 const ONLINE_THRESHOLD_MS = 180_000;
 const inFlightInvites = new Set<string>();
 let selectedArenaVariant: SudokuVariant = 'classic';
-let currentArenaDiff: 'basit' | 'orta' | 'zor' = 'basit';
+let currentArenaDiff: 'basit' | 'orta' | 'zor' | 'uzman' = 'basit';
 let selectedMatchTimeSec = 180;
 let arenaUnsubLobby: (() => void) | null = null;
 let arenaUnsubOutgoingPending: (() => void) | null = null;
@@ -135,7 +135,7 @@ export function cleanupArenaLobby(): void {
 
 export function startBotMatch(
   bot: BotCharacter,
-  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void,
+  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor' | 'uzman', matchData: MatchState, variant: SudokuVariant) => void,
   onBotMatchProgress: (botProgress: number, enemyName: string) => Promise<void>
 ) {
   cleanupArenaLobby();
@@ -184,7 +184,7 @@ export function startBotMatch(
 }
 
 export function triggerExpertBotMatch(
-  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void,
+  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor' | 'uzman', matchData: MatchState, variant: SudokuVariant) => void,
   onBotMatchProgress: (botProgress: number, enemyName: string) => Promise<void>
 ): void {
   const expertBot = BotCharacters.find(b => b.level === 300) || BotCharacters[0];
@@ -193,7 +193,7 @@ export function triggerExpertBotMatch(
 
 export function startSimulatedMatch(
   targetPlayer: Player,
-  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void,
+  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor' | 'uzman', matchData: MatchState, variant: SudokuVariant) => void,
   onBotMatchProgress: (botProgress: number, enemyName: string) => Promise<void>
 ) {
   cleanupArenaLobby();
@@ -370,7 +370,7 @@ export function renderFilteredLobbyPlayers() {
 }
 
 export function loadArenaLobbyPlayers(
-  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void,
+  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor' | 'uzman', matchData: MatchState, variant: SudokuVariant) => void,
   onBotMatchProgress: (botProgress: number, enemyName: string) => Promise<void>
 ) {
   cleanupArenaLobby();
@@ -484,8 +484,8 @@ export function loadArenaLobbyPlayers(
 }
 
 export function loadBotCharactersUI(
-  diff: 'basit' | 'orta' | 'zor',
-  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void,
+  diff: 'basit' | 'orta' | 'zor' | 'uzman',
+  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor' | 'uzman', matchData: MatchState, variant: SudokuVariant) => void,
   onBotMatchProgress: (botProgress: number, enemyName: string) => Promise<void>
 ) {
   currentArenaDiff = diff;
@@ -532,8 +532,8 @@ export function setupMatchTimeButtons(): void {
 }
 
 export function startMatchWithDiff(
-  diff: 'basit' | 'orta' | 'zor',
-  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void,
+  diff: 'basit' | 'orta' | 'zor' | 'uzman',
+  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor' | 'uzman', matchData: MatchState, variant: SudokuVariant) => void,
   onBotMatchProgress?: (botProgress: number, enemyName: string) => Promise<void>
 ) {
   cancelQuickMatchmaking();
@@ -582,8 +582,14 @@ export function startMatchWithDiff(
   }
 
   try {
-    void duelSocketClient.connectLobby(UserManager.getUsername() || undefined);
-    duelSocketClient.joinMatchmaking(diff, selectedMatchTimeSec as DuelTimeLimitSec);
+    const searchTimer = activeQuickMatchTimer;
+    void duelSocketClient.connectLobby(UserManager.getUsername() || undefined).then(() => {
+      if (isQuickMatching && searchTimer === activeQuickMatchTimer) {
+        duelSocketClient.joinMatchmaking(diff, selectedMatchTimeSec as DuelTimeLimitSec);
+      }
+    }).catch(() => {
+      if (isQuickMatching && searchTimer === activeQuickMatchTimer) executeBotFallback();
+    });
 
     quickMatchUnsubFound = duelSocketClient.onMatchmakingMatchFound(async (readyData) => {
       cancelQuickMatchmaking();
@@ -614,7 +620,7 @@ export function startMatchWithDiff(
 
 export function handleIncomingChallenge(
   challenge: ChallengeRequest,
-  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void
+  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor' | 'uzman', matchData: MatchState, variant: SudokuVariant) => void
 ) {
   if (getGameRuntimeState().isMatchMode) return;
 
@@ -640,7 +646,7 @@ export function handleIncomingChallenge(
 }
 
 export function loadInboxData(
-  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void
+  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor' | 'uzman', matchData: MatchState, variant: SudokuVariant) => void
 ) {
   MatchEngine.fetchPendingChallenges().then((challenges) => {
     UIManager.renderInbox(
@@ -833,7 +839,7 @@ export function setupColyseusInviteListeners(): void {
 }
 
 export function initArenaController(callbacks: {
-  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void;
+  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor' | 'uzman', matchData: MatchState, variant: SudokuVariant) => void;
   onBotMatchProgress: (botProgress: number, enemyName: string) => Promise<void>;
   getRuleDescription: (variant: SudokuVariant) => string;
 }): void {

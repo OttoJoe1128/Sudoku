@@ -1,3 +1,6 @@
+import { getLeagueByRating } from '../engine/leagueSystem';
+import { tiers, timedBest, starts } from '../engine/tiers';
+import type { Tier } from '../engine/tiers';
 import { SudokuVariant } from '../engine/sudoku';
 import { UIManager } from '../ui';
 import { UserManager } from '../store/userState';
@@ -260,13 +263,7 @@ export function setupCustomTimeButtons(): void {
       }
     });
 
-    const mult = sec === 180 ? 1.5 : 1.0;
-    const b1 = document.getElementById('badge-custom-basit-reward');
-    const b2 = document.getElementById('badge-custom-orta-reward');
-    const b3 = document.getElementById('badge-custom-zor-reward');
-    if (b1) b1.innerText = `+${Math.round(10 * mult)} ${t('label_gold')}`;
-    if (b2) b2.innerText = `+${Math.round(20 * mult)} ${t('label_gold')}`;
-    if (b3) b3.innerText = `+${Math.round(35 * mult)} ${t('label_gold')}`;
+    refreshTiers();
   };
 
   btnNoLimit?.addEventListener('click', () => updateBtns(0));
@@ -275,8 +272,8 @@ export function setupCustomTimeButtons(): void {
 }
 
 export function initModalsController(callbacks: {
-  onStartCustomGame: (level: number, diff: 'basit' | 'orta' | 'zor', variant: SudokuVariant, timeLimitSec: number) => void;
-  onStartLevelDirect: (level: number, diff: 'basit' | 'orta' | 'zor') => void;
+  onStartCustomGame: (level: number, diff: Tier, variant: SudokuVariant, timeLimitSec: number) => void;
+  onStartLevelDirect: (level: number, diff: Tier) => void;
   onUpdateGoldDisplay: () => void;
   onUpdateSavedGamesUI: () => void;
   onTriggerExpertBotMatch: () => void;
@@ -299,6 +296,7 @@ export function initModalsController(callbacks: {
 
   // 1. Serbest Mod
   document.getElementById('btn-new-game')?.addEventListener('click', () => {
+    refreshTiers();
     UIManager.navigate('custom');
   });
 
@@ -310,6 +308,7 @@ export function initModalsController(callbacks: {
   (['classic', 'irregular', 'killer', 'wordoku', 'samurai'] as SudokuVariant[]).forEach(v => {
     document.getElementById(`btn-variant-${v}`)?.addEventListener('click', () => {
       selectedCustomVariant = v;
+      refreshTiers();
       (['classic', 'irregular', 'killer', 'wordoku', 'samurai'] as SudokuVariant[]).forEach(other => {
         const btn = document.getElementById(`btn-variant-${other}`);
         if (btn) {
@@ -331,20 +330,14 @@ export function initModalsController(callbacks: {
 
   setupCustomTimeButtons();
 
-  document.getElementById('btn-custom-basit')?.addEventListener('click', () => {
-    const userLvl = UserManager.getVariantLevel(selectedCustomVariant);
-    onStartCustomGame(userLvl, 'basit', selectedCustomVariant, selectedCustomTimeSec);
+  tiers.forEach(tier => {
+    document.getElementById(`btn-custom-${tier}`)?.addEventListener('click', () => {
+      if (tier === 'usta' && selectedCustomTimeSec) return;
+      const level = Math.max(starts[tier], UserManager.getVariantLevel(selectedCustomVariant));
+      onStartCustomGame(level, tier, selectedCustomVariant, selectedCustomTimeSec);
+    });
   });
-
-  document.getElementById('btn-custom-orta')?.addEventListener('click', () => {
-    const userLvl = Math.max(301, UserManager.getVariantLevel(selectedCustomVariant));
-    onStartCustomGame(userLvl, 'orta', selectedCustomVariant, selectedCustomTimeSec);
-  });
-
-  document.getElementById('btn-custom-zor')?.addEventListener('click', () => {
-    const userLvl = Math.max(701, UserManager.getVariantLevel(selectedCustomVariant));
-    onStartCustomGame(userLvl, 'zor', selectedCustomVariant, selectedCustomTimeSec);
-  });
+  refreshTiers();
 
   document.getElementById('btn-custom-info')?.addEventListener('click', () => {
     UIManager.showRulesAndScoringModal('custom');
@@ -420,7 +413,9 @@ export function initModalsController(callbacks: {
     UIManager.renderChallengeDurationSelectModal(targetUsername, async (durationSec) => {
       try {
         const arenaVariant = getSelectedArenaVariant();
-        await MatchEngine.sendDirectChallenge(targetUid, targetUsername, 'basit', durationSec, arenaVariant);
+        const league = getLeagueByRating((await UserManager.getUserProfileStats()).duelMmr).id;
+        const tier = league === 'bronze' ? 'basit' : league === 'silver' ? 'orta' : league === 'gold' ? 'zor' : 'uzman';
+        await MatchEngine.sendDirectChallenge(targetUid, targetUsername, tier, durationSec, arenaVariant);
         const isEn = getLang() === 'en';
         const modeText = durationSec > 0 ? (isEn ? `${Math.floor(durationSec / 60)} Min` : `${Math.floor(durationSec / 60)} Dk`) : t('time_unlimited');
         UIManager.showToast(t('toast_challenge_sent_inbox', { username: targetUsername, mode: modeText }), 'success');
@@ -769,4 +764,22 @@ export function renderDailyChestModal(): void {
       if (claimBtnSpan) claimBtnSpan.textContent = t('daily_chest_btn_all_claimed');
     }
   }
+}
+
+export function refreshTiers() {
+  const v = selectedCustomVariant, limit = selectedCustomTimeSec;
+  tiers.forEach((tier, i) => {
+    const btn = document.getElementById('btn-custom-' + tier);
+    if (!btn) return;
+    const separate = v === 'irregular' || v === 'samurai';
+    btn.style.display = (tier === 'usta' && limit) || (separate && i > 2) ? 'none' : '';
+    const best = timedBest(auth.currentUser?.uid || 'guest', v, tier, limit);
+    const set = (id: string, value: string) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    };
+    set('tier-best-' + tier, best ? t('tier_best') + ' ' + Math.floor(best / 60) + ':' + String(best % 60).padStart(2,'0') : '');
+    set('tier-topic-' + tier, separate ? '' : t('tier_' + tier));
+    set('badge-custom-' + tier + '-reward', '+' + Math.round([10,20,35,35,35][i] * (limit === 180 ? 1.5 : 1)) + ' ' + t('label_gold'));
+  });
 }

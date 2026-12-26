@@ -1,3 +1,4 @@
+import type { Tier } from '../engine/tiers';
 import { SudokuVariant, SudokuGen } from '../engine/sudoku';
 import { UIManager } from '../ui';
 import { UserManager } from '../store/userState';
@@ -11,7 +12,7 @@ import { t } from '../i18n/translations';
 let selectedMapVariant: SudokuVariant = 'classic';
 let mapWindowStart = 1;
 let mapWindowEnd = 25;
-let storedOnStartLevel: ((level: number, diff: 'basit' | 'orta' | 'zor', variant: SudokuVariant, selectedAbilities?: AbilityId[]) => void) | null = null;
+let storedOnStartLevel: ((level: number, diff: Tier, variant: SudokuVariant, selectedAbilities?: AbilityId[]) => void) | null = null;
 let storedGetRuleDescription: ((variant: SudokuVariant) => string) | null = null;
 
 export function getSelectedMapVariant(): SudokuVariant {
@@ -35,7 +36,7 @@ export function refreshMapLanguageUI(): void {
 export function openMapAtLevel(
   variant: SudokuVariant,
   highlightLevel?: number,
-  onStartLevel?: (level: number, diff: 'basit' | 'orta' | 'zor', variant: SudokuVariant) => void
+  onStartLevel?: (level: number, diff: Tier, variant: SudokuVariant) => void
 ): void {
   if (onStartLevel) {
     storedOnStartLevel = onStartLevel;
@@ -79,7 +80,7 @@ export function openMapAtLevel(
 }
 
 export function renderMapPathUI(
-  onStartLevel: (level: number, diff: 'basit' | 'orta' | 'zor', variant: SudokuVariant, selectedAbilities?: any) => void,
+  onStartLevel: (level: number, diff: Tier, variant: SudokuVariant, selectedAbilities?: any) => void,
   autoScrollToCurrent: boolean = false
 ): void {
   const userLvl = UserManager.getVariantLevel(selectedMapVariant);
@@ -128,7 +129,7 @@ export function renderMapPathUI(
 }
 
 export function setupMapScrollListener(
-  onStartLevel: (level: number, diff: 'basit' | 'orta' | 'zor', variant: SudokuVariant) => void
+  onStartLevel: (level: number, diff: Tier, variant: SudokuVariant) => void
 ): void {
   const scrollEl = document.getElementById('map-scroll-area');
   if (!scrollEl) return;
@@ -151,7 +152,7 @@ export function setupMapScrollListener(
 }
 
 export function initMapController(callbacks: {
-  onStartLevel: (level: number, diff: 'basit' | 'orta' | 'zor', variant: SudokuVariant, selectedAbilities?: AbilityId[]) => void;
+  onStartLevel: (level: number, diff: Tier, variant: SudokuVariant, selectedAbilities?: AbilityId[]) => void;
   onBackToMenu: () => void;
   getRuleDescription: (variant: SudokuVariant) => string;
 }): void {

@@ -1,3 +1,5 @@
+import { starts, tierFor } from './tiers';
+import type { Tier } from './tiers';
 import { createSeededRng, seededShuffle } from './seededRandom';
 import { getLevelConfig, LevelRhythmConfig } from './rhythmConfig';
 import { hydrateFromSeed, flatTo2D } from './core/seedProtocol';
@@ -161,17 +163,9 @@ const BASE_SAMURAI_SOLUTIONS: number[][][] = [
 ];
 
 export class SudokuGen {
-  static getStartLevelForDifficulty(diff: 'basit' | 'orta' | 'zor'): number {
-    if (diff === 'basit') return 1;
-    if (diff === 'orta') return 301;
-    return 701;
-  }
+  static getStartLevelForDifficulty(diff: Tier) { return starts[diff]; }
 
-  static getDifficulty(level: number): 'basit' | 'orta' | 'zor' {
-    if (level <= 300) return 'basit';
-    if (level <= 700) return 'orta';
-    return 'zor';
-  }
+  static getDifficulty(level: number): Tier { return tierFor(level); }
 
   // 90 Derece Saat Yönünde Matris Döndürücü
   static rotate90(grid: number[][]): number[][] {

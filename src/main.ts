@@ -1,3 +1,5 @@
+import { refreshTiers } from './controllers/modalsController';
+import type { Tier } from './engine/tiers';
 import './design/tokens.css';
 import { UIManager } from './ui';
 import { renderAvatarSVG, renderRankBadgeSVG, Icons } from './design/icons';
@@ -16,7 +18,7 @@ import { App } from '@capacitor/app';
 import { initSaveController, updateSavedGamesCountUI, reconcileLevelsWithSavedGames, getSavedGamesList, getPrimaryJourneyTarget } from './controllers/saveController';
 import { initMapController, getSelectedMapVariant, openMapAtLevel, refreshMapLanguageUI } from './controllers/mapController';
 import { initArenaController, getSelectedArenaVariant, handleIncomingChallenge, triggerExpertBotMatch, cleanupArenaLobby } from './controllers/arenaController';
-import { initModalsController, getSelectedCustomVariant, getSelectedCustomTimeSec, openPlayerProfile } from './controllers/modalsController';
+import { initModalsController, getSelectedCustomVariant, openPlayerProfile } from './controllers/modalsController';
 import { initGameController, startGame, handleBotMatchProgress, handleExitGameRequest, getGameRuntimeState, refreshGameLanguageUI, pauseGameTimer, resumeGameTimer, startColyseusDuelMatch, cancelColyseusDuel, persistCurrentGameImmediate } from './controllers/gameController';
 import { AdService } from './services/adService';
 import { AnalyticsService } from './services/analyticsService';
@@ -189,7 +191,7 @@ const updateLanguageUI = () => {
   const mults: Record<SudokuVariant, string> = { classic: '1.0x', wordoku: '1.2x', irregular: '1.5x', killer: '1.8x', samurai: '2.5x' };
 
   const customVariant = getSelectedCustomVariant();
-  const customTimeSec = getSelectedCustomTimeSec();
+
   const mapVariant = getSelectedMapVariant();
   const arenaVariant = getSelectedArenaVariant();
 
@@ -212,13 +214,7 @@ const updateLanguageUI = () => {
     notesTextEl.innerText = isNotes ? t('btn_notes_on') : t('btn_notes_off');
   }
 
-  const mult = customTimeSec === 180 ? 1.5 : 1.0;
-  const b1 = document.getElementById('badge-custom-basit-reward');
-  const b2 = document.getElementById('badge-custom-orta-reward');
-  const b3 = document.getElementById('badge-custom-zor-reward');
-  if (b1) b1.innerText = `+${Math.round(10 * mult)} ${t('label_gold')}`;
-  if (b2) b2.innerText = `+${Math.round(20 * mult)} ${t('label_gold')}`;
-  if (b3) b3.innerText = `+${Math.round(35 * mult)} ${t('label_gold')}`;
+  refreshTiers();
 };
 
 // ----------------------------------------------------
@@ -238,7 +234,7 @@ initSaveController({
 });
 
 initMapController({
-  onStartLevel: (level: number, diff: 'basit' | 'orta' | 'zor', variant: SudokuVariant, selectedAbilities?: AbilityId[]) => {
+  onStartLevel: (level: number, diff: Tier, variant: SudokuVariant, selectedAbilities?: AbilityId[]) => {
     startGame(level, diff, undefined, undefined, variant, false, 0, selectedAbilities || []);
   },
   onBackToMenu: () => {

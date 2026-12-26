@@ -1,3 +1,5 @@
+import { openPractice, practiceMenu } from './practiceController';
+import { lessons, techniques } from '../engine/practice';
 import { UIManager } from '../ui';
 import { SoundManager } from '../engine/soundManager';
 import { t } from '../i18n/translations';
@@ -65,6 +67,18 @@ export function openAcademyLesson(regionId: number, isAutoIntro: boolean = false
   if (lessonSummary) lessonSummary.innerText = t('academy_summary_' + lesson.techniqueId);
   if (lessonTip) lessonTip.innerText = t('academy_tip_' + lesson.techniqueId);
 
+  const practiceBtn = document.getElementById('academy-practice');
+  if (practiceBtn) {
+    const related: Record<string, string> = {
+      row_col_scan: 'hidden_single', box_elimination: 'hidden_single', pencil_marks: 'naked_single',
+      crosshatching: 'hidden_single', locked_candidates: 'pointing_pairs', xy_chain: 'y_wing',
+      unique_rectangle: 'naked_pairs', grandmaster_synthesis: 'kite'
+    };
+    const technique = techniques.find(k => lessons[k] === (related[lesson.techniqueId] || lesson.techniqueId));
+    if (technique) practiceBtn.textContent = t('practice_link') + ' ' + t('tech_' + lessons[technique]);
+    practiceBtn.style.display = technique ? 'block' : 'none';
+    practiceBtn.onclick = technique ? () => { stopAcademyDemo(); openPractice(technique); } : null;
+  }
   const coverImg = document.getElementById('academy-lesson-cover') as HTMLImageElement;
   if (coverImg) {
     const regionIdStr = region.id.toString().padStart(2, '0');
@@ -181,6 +195,7 @@ export function openAcademyBooklet(maxUnlockedLevel?: number): void {
 
   if (listContainer) {
     listContainer.innerHTML = '';
+    practiceMenu(listContainer);
     ACADEMY_LESSONS.forEach(lesson => {
       const region = REGIONS.find(r => r.id === lesson.regionId) || REGIONS[0];
       const unlocked = isLessonUnlocked(lesson, maxLvl);

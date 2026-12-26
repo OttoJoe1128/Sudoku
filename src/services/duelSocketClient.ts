@@ -7,7 +7,7 @@ export const DEFAULT_DUEL_SERVER_URL =
   'wss://sudokumap-duel.duckdns.org';
 
 export type PresenceStatus = 'online' | 'in_duel' | 'away';
-export type DuelDifficulty = 'basit' | 'orta' | 'zor';
+export type DuelDifficulty = 'basit' | 'orta' | 'zor' | 'uzman';
 export type DuelTimeLimitSec = 180 | 420 | 0;
 
 export interface PresenceUser {

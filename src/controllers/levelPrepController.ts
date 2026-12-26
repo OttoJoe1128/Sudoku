@@ -1,3 +1,5 @@
+import { starts } from '../engine/tiers';
+import type { Tier } from '../engine/tiers';
 import { UIManager } from '../ui';
 import { UserManager } from '../store/userState';
 import { SoundManager } from '../engine/soundManager';
@@ -21,7 +23,7 @@ let selectedLoadout: AbilityId[] = [];
 let activePrepInfoKey: string | null = null;
 let currentPrepParams: {
   level: number;
-  diff: 'basit' | 'orta' | 'zor';
+  diff: Tier;
   variant: SudokuVariant;
   onConfirmStart: (selectedAbilities: AbilityId[]) => void;
 } | null = null;
@@ -42,7 +44,7 @@ export function closeLevelPrepModal(): void {
 
 export function openLevelPrepModal(params: {
   level: number;
-  diff: 'basit' | 'orta' | 'zor';
+  diff: Tier;
   variant: SudokuVariant;
   onConfirmStart: (selectedAbilities: AbilityId[]) => void;
   nowMs?: number;
@@ -139,7 +141,13 @@ function renderLevelPrepModal(nowMs: number = Date.now()): void {
     }
   }
 
-  if (titleEl) titleEl.innerText = `${t('label_level')} ${level} · ${t('var_' + variant)}`;
+  if (titleEl) titleEl.innerText = `${t('label_level')} ${level} · ${t('var_' + variant)} · ${t('diff_' + diff)}`;
+  if (titleEl && level === starts[diff] && !isReplayStage && !['samurai','irregular'].includes(variant)) {
+    const topic = document.createElement('span');
+    topic.className = 'block rounded-xl p-2 mt-2 text-xs bg-[var(--surface-pill)] text-[var(--accent-gold-text)]';
+    topic.textContent = t('tier_new') + ' · ' + t('tier_' + diff);
+    titleEl.append(topic);
+  }
   if (energyBadgeEl) {
     energyBadgeEl.className = "inline-flex items-center gap-1.5 bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-[var(--accent-gold)] text-xs font-black px-3 py-1 rounded-full shadow-sm mb-1 cursor-pointer hover:brightness-110 active:scale-95 transition-all";
     energyBadgeEl.innerHTML = `${profile.icon} <span>${t('energy_name_' + profile.energyId)}</span> <span class="text-[10px] opacity-80 font-normal">ⓘ</span>`;

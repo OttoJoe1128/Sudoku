@@ -1,3 +1,5 @@
+import { tiers, pools } from '../../engine/tiers';
+import { DIFFICULTY_MULTIPLIERS } from '../../engine/core/seedProtocol';
 import { Icons } from '../../design/icons';
 
 export const customModeTemplate = `
@@ -74,65 +76,16 @@ export const customModeTemplate = `
 
     <!-- Bento Cam Zorluk Kartları (Ana Menü Bento Dili) -->
     <div class="flex flex-col gap-2.5 w-full pb-4">
-        <!-- Basit -->
-        <button id="btn-custom-basit" class="w-full min-h-[56px] bg-[var(--diff-easy-bg)] border-2 border-[var(--diff-easy-border)] hover:border-emerald-400 rounded-2xl p-3.5 text-left panel-tactile shadow-lg group relative overflow-hidden cursor-pointer flex items-center justify-between gap-3">
-            <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-emerald-500/15 blur-xl pointer-events-none group-hover:bg-emerald-500/25 transition-all"></div>
-            <div class="flex items-center gap-3 z-10 min-w-0 flex-1">
-                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-110 transition-transform">
-                    <span class="w-3 h-3 rounded-full bg-emerald-400 shadow inline-block"></span>
-                </div>
-                <div class="flex flex-col justify-center min-w-0">
-                    <span class="text-sm font-black text-[var(--diff-easy-text)] tracking-wide leading-tight mb-0.5" data-i18n="diff_basit">Basit</span>
-                    <p class="text-xs text-[var(--diff-easy-sub)] font-medium truncate" data-i18n="diff_basit_desc">Yeni başlayanlar için rahat ve dinlendirici bir bulmaca.</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2 z-10 shrink-0">
-                <span id="badge-custom-basit-reward" class="bg-[var(--surface-pill)] text-[var(--diff-easy-text)] border border-[var(--diff-easy-border)] text-xs font-mono font-black px-2.5 py-1 rounded-xl shadow-sm">
-                    +10 Gold
-                </span>
-                <span class="text-[var(--diff-easy-text)] font-black text-sm group-hover:translate-x-0.5 transition-transform">➔</span>
-            </div>
-        </button>
-
-        <!-- Orta -->
-        <button id="btn-custom-orta" class="w-full min-h-[56px] bg-[var(--diff-med-bg)] border-2 border-[var(--diff-med-border)] hover:border-amber-400 rounded-2xl p-3.5 text-left panel-tactile shadow-lg group relative overflow-hidden cursor-pointer flex items-center justify-between gap-3">
-            <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-amber-500/15 blur-xl pointer-events-none group-hover:bg-amber-500/25 transition-all"></div>
-            <div class="flex items-center gap-3 z-10 min-w-0 flex-1">
-                <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-110 transition-transform">
-                    <span class="w-3 h-3 rounded-full bg-amber-400 shadow inline-block"></span>
-                </div>
-                <div class="flex flex-col justify-center min-w-0">
-                    <span class="text-sm font-black text-[var(--diff-med-text)] tracking-wide leading-tight mb-0.5" data-i18n="diff_orta">Orta</span>
-                    <p class="text-xs text-[var(--diff-med-sub)] font-medium truncate" data-i18n="diff_orta_desc">Biraz dikkat ve mantık yürütme gerektiren dengeli bir zorluk.</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2 z-10 shrink-0">
-                <span id="badge-custom-orta-reward" class="bg-[var(--surface-pill)] text-[var(--diff-med-text)] border border-[var(--diff-med-border)] text-xs font-mono font-black px-2.5 py-1 rounded-xl shadow-sm">
-                    +20 Gold
-                </span>
-                <span class="text-[var(--diff-med-text)] font-black text-sm group-hover:translate-x-0.5 transition-transform">➔</span>
-            </div>
-        </button>
-
-        <!-- Zor -->
-        <button id="btn-custom-zor" class="w-full min-h-[56px] bg-[var(--diff-hard-bg)] border-2 border-[var(--diff-hard-border)] hover:border-rose-400 rounded-2xl p-3.5 text-left panel-tactile shadow-lg group relative overflow-hidden cursor-pointer flex items-center justify-between gap-3">
-            <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-rose-500/15 blur-xl pointer-events-none group-hover:bg-rose-500/25 transition-all"></div>
-            <div class="flex items-center gap-3 z-10 min-w-0 flex-1">
-                <div class="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-110 transition-transform">
-                    <span class="w-3 h-3 rounded-full bg-rose-400 shadow inline-block"></span>
-                </div>
-                <div class="flex flex-col justify-center min-w-0">
-                    <span class="text-sm font-black text-[var(--diff-hard-text)] tracking-wide leading-tight mb-0.5" data-i18n="diff_zor">Zor</span>
-                    <p class="text-xs text-[var(--diff-hard-sub)] font-medium truncate" data-i18n="diff_zor_desc">Sudoku ustaları için derin eleme ve kombinasyon mücadelesi.</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2 z-10 shrink-0">
-                <span id="badge-custom-zor-reward" class="bg-[var(--surface-pill)] text-[var(--diff-hard-text)] border border-[var(--diff-hard-border)] text-xs font-mono font-black px-2.5 py-1 rounded-xl shadow-sm">
-                    +35 Gold
-                </span>
-                <span class="text-[var(--diff-hard-text)] font-black text-sm group-hover:translate-x-0.5 transition-transform">➔</span>
-            </div>
-        </button>
+${tiers.map((tier, i) => `
+        <button id="btn-custom-${tier}" class="panel-tactile flex items-center gap-3 w-full min-h-[64px] rounded-2xl text-left p-3 border border-[var(--border-subtle)] bg-[var(--surface-pill)] active:translate-y-0.5" style="border-inline-start:4px solid ${['#34d399','#eab308','#fb7185','#a78bfa','#38bdf8'][i]}">
+          <span class="flex-1 min-w-0">
+            <strong class="text-sm" data-i18n="diff_${tier}"></strong>
+            <span class="text-xs font-bold ml-2">${DIFFICULTY_MULTIPLIERS[pools[tier]].toFixed(1)}× <span data-i18n="tier_points"></span></span>
+            <span class="block text-xs text-[var(--text-secondary)]" id="tier-topic-${tier}"></span>
+            <span class="block text-xs font-mono" id="tier-best-${tier}"></span>
+          </span>
+          <span class="text-xs font-black text-[var(--accent-gold-text)]" id="badge-custom-${tier}-reward"></span>
+        </button>`).join('')}
     </div>
 </div>
 `;

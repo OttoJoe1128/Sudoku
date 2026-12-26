@@ -3,9 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "build:engine": "esbuild ../src/engine/core/seedProtocol.ts --bundle --platform=node --outfile=dist/engine/seedProtocol.js",
+    "predev": "npm run build:engine",
     "dev": "tsx watch src/index.ts",
-    "build": "tsc",
-    "test": "npm run build && NODE_ENV=test ALLOW_TEST_AUTH=1 node test/e2e-duel.mjs",
+    "build": "npm run build:engine && tsc",
+    "test": "npm run build && node test/ranked.cjs && NODE_ENV=test ALLOW_TEST_AUTH=1 node test/e2e-duel.mjs",
     "start": "node dist/index.js"
   },
   "dependencies": {
@@ -22,6 +24,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "esbuild": "0.28.2"
   }
 }

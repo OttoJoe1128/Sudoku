@@ -30,7 +30,7 @@ export interface UpgradeCost {
 }
 
 export const ECONOMY_CONFIG = {
-  mapBaseReward: { basit: 5, orta: 10, zor: 15 },
+  mapBaseReward: { basit: 5, orta: 10, zor: 15, uzman: 15, usta: 15 },
   abilityRechargeGoldCost: 15,
   crackedCrystalRepairGoldCost: 15,
   maxLoadoutSlots: 2

@@ -1,3 +1,4 @@
+import type { Tier } from './tiers';
 import { doc, collection, getDocs, setDoc, deleteDoc, query, where } from 'firebase/firestore';
 import { auth, db } from '../api/firebase';
 import { UserManager } from '../store/userState';
@@ -656,7 +657,7 @@ export const ClanManager = {
   },
 
   async recordPuzzleContribution(
-    diff: 'basit' | 'orta' | 'zor',
+    diff: Tier,
     variant: SudokuVariant = 'classic',
     isFlawless: boolean = false
   ): Promise<{

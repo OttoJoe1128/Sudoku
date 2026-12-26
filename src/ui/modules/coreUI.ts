@@ -192,6 +192,7 @@ export const coreUI = {
                     <button id="btn-dismiss-smart-hint" class="spatial-close-btn rounded-full !w-8 !h-8 !min-w-[32px] !min-h-[32px] flex items-center justify-center text-xs font-bold cursor-pointer shrink-0">✕</button>
                 </div>
                 <p id="smart-hint-text" class="text-xs leading-snug text-[var(--text-primary)]/95 bg-[var(--bg-elevated)]/70 border border-[var(--border-subtle)]/60 rounded-xl px-3 py-2 text-left"></p>
+                <button id="hint-practice" class="min-h-[44px] text-xs font-bold text-[var(--accent-gold-text)]" data-i18n="practice_link"></button>
                 <div id="smart-hint-actions" class="flex gap-2 w-full mt-1">
                     <button id="btn-step-smart-hint" class="hidden flex-1 rounded-xl min-h-[40px] spatial-inner-panel border border-[var(--border-strong)] text-[var(--text-primary)] font-black text-xs px-3 active:scale-95 transition-all cursor-pointer flex items-center justify-center">
                         <span id="btn-step-smart-hint-label" data-i18n="hint_btn_next_step">Adımı İncele ➔</span>

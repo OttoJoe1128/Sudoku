@@ -1,20 +1,8 @@
 import { SudokuVariant } from './sudoku';
 import { getCandidatesBitmask, SudokuBitmaskBoard, bitToDigit, digitToBit } from './bitmaskEngine';
-import { findAdvancedTechnique } from './advancedTechniques';
-import {
-  GraderState,
-  findPointingPairTriple,
-  findBoxLineReduction,
-  findNakedPair,
-  findHiddenPair,
-  findNakedTriple,
-  findHiddenTriple,
-  findXWing,
-  findXYWing,
-  findSkyscraper,
-  findTwoStringKite,
-  findSwordfish
-} from './core/grader/techniques';
+import { evaluateBoard } from './core/grader/evaluator';
+import { coordinate, lessons, techniques, type Technique } from './practice';
+import { TRANSLATIONS } from '../i18n/translations';
 
 export type HintTechnique =
   | 'user_error_warning'
@@ -28,7 +16,8 @@ export type HintTechnique =
   | 'x_wing'
   | 'swordfish'
   | 'xy_wing'
-  | 'solution_fallback';
+  | 'solution_fallback'
+  | Technique;
 
 export function generateHintExplanation(
   technique: HintTechnique,
@@ -49,7 +38,7 @@ export function generateHintExplanation(
       case 'hidden_single_box':
         return `In this 3x3 box, ${digit} cannot be placed in any other cell.`;
       case 'solution_fallback':
-        return `By deduction, ${digit} is the only valid number for this cell.`;
+        return `The verified solution places ${digit} here.`;
       default:
         return `Apply logical deduction to place ${digit}.`;
     }
@@ -67,7 +56,7 @@ export function generateHintExplanation(
     case 'hidden_single_box':
       return `Bu 3x3 kutuda ${digit} rakamının yerleşebileceği tek uygun boş hücre burasıdır.`;
     case 'solution_fallback':
-      return `Mantıksal çıkarım sonucunda bu hücreye ${digit} yerleştirilmelidir.`;
+      return `Doğrulanmış çözümde bu hücrenin değeri ${digit}.`;
     default:
       return `Mantıksal çıkarım sonucunda bu hücreye ${digit} yerleşmelidir.`;
   }
@@ -78,6 +67,7 @@ export interface SmartHint {
   col: number;
   digit: number;
   technique: HintTechnique;
+  lesson?: Technique;
   unitType: 'cell' | 'row' | 'col' | 'box';
   unitIndex: number;
   relatedCells: { r: number; c: number }[];
@@ -315,76 +305,29 @@ export function findSmartHint(
     }
   }
 
-  // 5. İLERİ MANTIK: Naked/Hidden Pairs, Triples, X-Wing, Skyscraper, Two-String Kite, Swordfish, XY-Wing
-  const adv = findAdvancedTechnique(userBoard, regionMap, options?.sealedCells);
-  if (adv) {
-    const targetCell = adv.targetEliminations[0] || adv.primaryCells[0];
-    const targetDigit = solution[targetCell.r][targetCell.c];
-    return {
-      row: targetCell.r,
-      col: targetCell.c,
-      digit: targetDigit,
-      technique: adv.technique as HintTechnique,
-      unitType: adv.unitType || 'cell',
-      unitIndex: adv.unitIndices ? adv.unitIndices[0] : 0,
-      relatedCells: getRelatedCells(targetCell.r, targetCell.c, regionMap),
-      primaryCells: adv.primaryCells,
-      eliminatedCells: adv.targetEliminations.map(e => ({ r: e.r, c: e.c })),
-      explanationText: lang === 'en' ? adv.explanation.en : adv.explanation.tr
-    };
-  }
-
-  // Core Grader Techniques Kontrolü (İkili yapı olmaması için)
-  const flatBoard = userBoard.flat();
-  const graderState = new GraderState(flatBoard);
-  const coreTechniqueStep =
-    findPointingPairTriple(graderState) ||
-    findBoxLineReduction(graderState) ||
-    findNakedPair(graderState) ||
-    findHiddenPair(graderState) ||
-    findNakedTriple(graderState) ||
-    findHiddenTriple(graderState) ||
-    findXWing(graderState) ||
-    findXYWing(graderState) ||
-    findSkyscraper(graderState) ||
-    findTwoStringKite(graderState) ||
-    findSwordfish(graderState);
-
-  if (coreTechniqueStep) {
-    const primaryCellIdx = coreTechniqueStep.causeCells[0] || 0;
-    const primaryR = Math.floor(primaryCellIdx / 9);
-    const primaryC = primaryCellIdx % 9;
-    const targetAction = coreTechniqueStep.actions[0];
-    const targetR = targetAction ? Math.floor(targetAction.cell / 9) : primaryR;
-    const targetC = targetAction ? targetAction.cell % 9 : primaryC;
-    const digit = targetAction ? targetAction.digit : solution[targetR][targetC];
-
-    const techMap: Record<string, HintTechnique> = {
-      'Pointing Pair/Triple': 'pointing_deduction',
-      'Box/Line Reduction': 'pointing_deduction',
-      'Naked Pair': 'naked_pair',
-      'Hidden Pair': 'hidden_pair',
-      'X-Wing': 'x_wing',
-      'XY-Wing': 'xy_wing',
-      'Swordfish': 'swordfish'
-    };
-
-    const hintTech = techMap[coreTechniqueStep.technique] || 'pointing_deduction';
-
-    return {
-      row: targetR,
-      col: targetC,
-      digit,
-      technique: hintTech,
-      unitType: 'cell',
-      unitIndex: targetR * 9 + targetC,
-      relatedCells: getRelatedCells(targetR, targetC, regionMap),
-      primaryCells: coreTechniqueStep.causeCells.map(c => ({ r: Math.floor(c / 9), c: c % 9 })),
-      eliminatedCells: coreTechniqueStep.actions.filter(a => a.type === 'eliminate').map(a => ({ r: Math.floor(a.cell / 9), c: a.cell % 9 })),
-      explanationText: lang === 'en'
-        ? `Logical deduction via ${coreTechniqueStep.technique} eliminates candidate ${digit}.`
-        : `${coreTechniqueStep.technique} mantığı kullanılarak ${digit} adayı elenir.`
-    };
+  // Never treat an elimination as a placement. Replay the proof to its first placement.
+  if (!regionMap) {
+    const steps = evaluateBoard(userBoard.flat()).steps;
+    const first = steps[0];
+    const lesson = techniques.find(k => k === first?.technique);
+    const placement = steps.find(s => s.actions[0]?.type === 'place')?.actions[0];
+    const point = (i: number) => ({ r: Math.floor(i/9), c: i%9 });
+    if (lesson && first.actions[0]?.type === 'eliminate' && placement) {
+      const { r, c } = point(placement.cell);
+      if (!isSealed(r,c) && placement.digit === solution[r][c]) {
+        const tr = TRANSLATIONS[lang];
+        const removed = first.actions.map(a => coordinate(a.cell) + ' − ' + a.digit);
+        return {
+          row: r, col: c, digit: placement.digit, technique: lesson, lesson,
+          unitType: 'cell', unitIndex: placement.cell,
+          relatedCells: getRelatedCells(r,c,regionMap),
+          primaryCells: first.causeCells.map(point),
+          eliminatedCells: first.actions.map(a => point(a.cell)),
+          explanationText: tr['academy_summary_' + lessons[lesson]] + ' ' +
+            tr.hint_eliminations + ' · ' + removed.join(', ')
+        };
+      }
+    }
   }
 
   // 6. FALLBACK: solution_fallback (En az adayı olan boş hücreyi seç)

@@ -143,12 +143,10 @@ describe('Faz S2 - Kapsamlı Matris ve 200 Adımlı Stres Testi', () => {
   // ----------------------------------------------------
   describe('Grup 2: 1..1000 Seviyeler & Sınır Değer Tarama Testi', () => {
     it('1..1000 Seviye Zorluk Derecesi Dağılımı Doğrulaması', () => {
-      expect(SudokuGen.getDifficulty(1)).toBe('basit');
-      expect(SudokuGen.getDifficulty(300)).toBe('basit');
-      expect(SudokuGen.getDifficulty(301)).toBe('orta');
-      expect(SudokuGen.getDifficulty(700)).toBe('orta');
-      expect(SudokuGen.getDifficulty(701)).toBe('zor');
-      expect(SudokuGen.getDifficulty(1000)).toBe('zor');
+      for (let i = 1; i <= 1000; i++) {
+        const expected = i <= 150 ? 'basit' : i <= 350 ? 'orta' : i <= 600 ? 'zor' : i <= 850 ? 'uzman' : 'usta';
+        expect(SudokuGen.getDifficulty(i)).toBe(expected);
+      }
     });
 
     it('computeNextJourneyLevel Sınır Değerleri ve Seviye 1000 Üst Sınırı', () => {
