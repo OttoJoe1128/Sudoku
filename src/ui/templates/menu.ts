@@ -6,19 +6,18 @@ import { renderBentoGridModes } from '../components/menu/BentoGridModes';
 import { renderSlideDrawerMenu } from '../components/menu/SlideDrawerMenu';
 
 export const menuTemplate = `
-<div id="view-menu" class="flex-1 flex flex-col px-4 gap-3 sm:gap-4 overflow-y-auto hidden-scrollbar relative justify-start h-full font-sans select-none safe-pt" style="padding-bottom: calc(max(var(--safe-bottom, 0px), 16px) + 84px);">
+<div id="view-menu" class="flex-1 flex flex-col px-4 gap-3 sm:gap-4 overflow-y-auto hidden-scrollbar relative justify-start min-h-0 font-sans select-none">
 
     ${renderSlideDrawerMenu()}
     ${renderHeaderStatusMatrix()}
 
-    ${renderLiveOpsPromoCard()}
-
-    <div class="w-full flex flex-col shrink-0 mt-1">
+    <div class="journey-focus w-full shrink-0">
         ${renderHeroAdventureCard()}
     </div>
 
     ${renderSavedGamesStrip()}
 
     ${renderBentoGridModes()}
+    ${renderLiveOpsPromoCard()}
 </div>
 `;

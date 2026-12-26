@@ -68,6 +68,7 @@ export const tr: Record<string, string> = {
   btn_play: 'OYNA',
   btn_start_now: 'Hemen Oyna',
   select_discipline: 'Oyun Disiplini Seç',
+  free_clock: 'Süre',
   select_time_mode: 'Süre Modu Seç',
   diff_level_label: 'Zorluk Seviyesi',
   time_unlimited: 'Süresiz',

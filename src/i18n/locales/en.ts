@@ -68,6 +68,7 @@ export const en: Record<string, string> = {
   btn_play: 'PLAY',
   btn_start_now: 'Play Now',
   select_discipline: 'Select Game Discipline',
+  free_clock: 'Time',
   select_time_mode: 'Select Time Mode',
   diff_level_label: 'Difficulty Level',
   time_unlimited: 'Unlimited',

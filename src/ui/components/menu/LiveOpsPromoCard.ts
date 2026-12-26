@@ -30,12 +30,12 @@ export function renderLiveOpsPromoCard(): string {
 
   return `
     <!-- KATMAN 3: SİNEMATİK KOMPAKT CANLI ETKİNLİK AFİŞİ -->
-    <div class="w-full flex flex-col gap-2 shrink-0 my-0">
+    <div class="season-row w-full flex flex-col gap-2 shrink-0 my-0">
 
         <!-- 📮 Sezon Kartpostalı Holografik Afişi (Kompakt Üst Banner) -->
         <button id="btn-open-postcards" class="w-full min-h-[52px] panel-tactile rounded-2xl p-2.5 sm:p-3 flex justify-between items-center cursor-pointer relative overflow-hidden group text-left border border-[var(--border-strong)] shadow-xl">
             <!-- Canlı Diorama Arka Planı -->
-            <img src="/assets/season/${uiDef.bgImageId}.webp" alt="Season" class="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-700 pointer-events-none" onerror="this.onerror=null; this.src='/assets/season/${uiDef.bgImageId}.png'; this.onerror=function(){this.src='/assets/season/season_kyoto_bg.svg'};">
+            <img src="/assets/season/${uiDef.bgImageId}.webp" alt="" class="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-700 pointer-events-none" onerror="this.onerror=null; this.src='/assets/season/${uiDef.bgImageId}.png'; this.onerror=function(){this.src='/assets/season/season_kyoto_bg.svg'};">
             <div class="absolute inset-0 bg-gradient-to-r from-[var(--bg-app)] via-[var(--bg-app)]/85 to-transparent pointer-events-none"></div>
             ${SeasonalUI.renderParticles()}
             <div class="absolute top-0 right-0 w-48 h-full bg-gradient-to-l from-[var(--season-primary)]/20 to-transparent mix-blend-overlay pointer-events-none"></div>

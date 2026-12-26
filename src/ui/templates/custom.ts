@@ -3,9 +3,9 @@ import { DIFFICULTY_MULTIPLIERS } from '../../engine/core/seedProtocol';
 import { Icons } from '../../design/icons';
 
 export const customModeTemplate = `
-<div id="view-custom" class="hidden flex-1 flex flex-col p-3 sm:p-4 gap-2.5 sm:gap-3 relative text-[var(--text-primary)] overflow-y-auto hidden-scrollbar z-10">
+<div id="view-custom" class="hidden flex-1 flex flex-col min-h-0 relative text-[var(--text-primary)] overflow-y-auto z-10">
     <!-- 3 Katmanlı Sinematik Üst HUD Başlık Kartı (3 Sütunlu Simetrik Mimari) -->
-    <div class="w-full spatial-glass-card rounded-2xl p-3 flex justify-between items-center mb-0.5 shrink-0 relative overflow-hidden">
+    <div class="free-title w-full spatial-glass-card rounded-2xl p-3 flex justify-between items-center mb-0.5 shrink-0 relative overflow-hidden">
         <img src="/assets/menu/bg_new_game.png" alt="Free Mode Background" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none" onerror="this.src='/assets/menu/bg_new_game.svg'">
         <div class="absolute inset-0 bg-gradient-to-r from-[var(--bg-app)]/90 via-[var(--bg-app)]/75 to-transparent pointer-events-none"></div>
 
@@ -22,7 +22,7 @@ export const customModeTemplate = `
     </div>
 
     <!-- 5 Sudoku Disiplini Stil Seçici Bar (Spatial Glass) -->
-    <div class="w-full spatial-glass-card rounded-2xl p-3">
+    <div class="free-discipline w-full spatial-glass-card rounded-2xl p-3">
         <p class="text-xs font-black text-[var(--text-secondary)] uppercase tracking-widest text-left mb-2 flex justify-between items-center">
             <span data-i18n="select_discipline">Oyun Disiplini Seç</span>
             <span id="custom-variant-multiplier-badge" class="bg-[var(--surface-pill)] text-[var(--accent-gold-text)] border border-[var(--border-strong)] px-2.5 py-0.5 rounded-full font-mono font-black text-xs">1.0x Pts</span>
@@ -55,9 +55,9 @@ export const customModeTemplate = `
         </div>
     </div>
 
-    <!-- Süre Modu Seçici Bar -->
-    <div class="w-full spatial-glass-card rounded-2xl p-3">
-        <p class="text-xs font-black text-[var(--text-secondary)] uppercase tracking-widest text-left mb-2" data-i18n="select_time_mode">Süre Modu Seç</p>
+    <!-- Süreici Bar -->
+    <div class="free-clock w-full spatial-glass-card rounded-2xl p-3">
+        <p class="text-xs font-black text-[var(--text-secondary)] uppercase tracking-widest text-left mb-2" data-i18n="free_clock">Süre</p>
         <div class="flex gap-1.5 p-1.5 spatial-pill-group rounded-2xl">
             <button id="btn-custom-time-no-limit" data-time="0" class="custom-time-btn flex-1 min-h-[44px] py-2 rounded-xl font-black text-xs bg-[var(--surface-pill-active)] text-[var(--text-on-pill-active)] border border-[var(--accent-gold)] shadow-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer">
                 <span>${Icons.infinity}</span>
@@ -75,16 +75,17 @@ export const customModeTemplate = `
     </div>
 
     <!-- Bento Cam Zorluk Kartları (Ana Menü Bento Dili) -->
-    <div class="flex flex-col gap-2.5 w-full pb-4">
+    <div class="free-tiers">
 ${tiers.map((tier, i) => `
-        <button id="btn-custom-${tier}" class="panel-tactile flex items-center gap-3 w-full min-h-[64px] rounded-2xl text-left p-3 border border-[var(--border-subtle)] bg-[var(--surface-pill)] active:translate-y-0.5" style="border-inline-start:4px solid ${['#34d399','#eab308','#fb7185','#a78bfa','#38bdf8'][i]}">
-          <span class="flex-1 min-w-0">
+        <button id="btn-custom-${tier}" class="tier-pick panel-tactile flex items-center gap-3 w-full min-h-[64px] rounded-2xl text-left p-3 border border-[var(--border-subtle)] bg-[var(--surface-pill)] active:translate-y-0.5" style="--tier-color:${['#34d399','#eab308','#fb7185','#a78bfa','#38bdf8'][i]}">
+          <span class="tier-meter" aria-hidden="true">${tiers.map((_,n) => `<i style="height:${5+n*3}px;opacity:${n<=i ? 1 : 0.18}"></i>`).join('')}</span>
+          <span class="tier-copy flex-1 min-w-0">
             <strong class="text-sm" data-i18n="diff_${tier}"></strong>
             <span class="text-xs font-bold ml-2">${DIFFICULTY_MULTIPLIERS[pools[tier]].toFixed(1)}× <span data-i18n="tier_points"></span></span>
             <span class="block text-xs text-[var(--text-secondary)]" id="tier-topic-${tier}"></span>
             <span class="block text-xs font-mono" id="tier-best-${tier}"></span>
           </span>
-          <span class="text-xs font-black text-[var(--accent-gold-text)]" id="badge-custom-${tier}-reward"></span>
+          <span class="tier-pay"><span id="badge-custom-${tier}-reward"></span></span>
         </button>`).join('')}
     </div>
 </div>

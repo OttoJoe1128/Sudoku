@@ -1,3 +1,4 @@
+import { navigationBackdrop } from '../../design/backgrounds';
 import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { menuTemplate } from '../templates/menu';
@@ -68,7 +69,7 @@ export const coreUI = {
         </div>
 
         <!-- Sabit Global Üst Kontrol Çubuğu (Tüm Ekranlarda Görünür - Cinematic Spatial Header) -->
-        <div id="global-utility-bar" class="w-full border-b border-white/10 px-3.5 py-1.5 flex justify-between items-center z-50 shrink-0 min-h-12 box-border relative overflow-hidden spatial-hud-bar rounded-none transition-all duration-300 bg-[#0E1729]/95" style="padding-top: max(env(safe-area-inset-top, 0px), 8px);">
+        <div id="global-utility-bar" class="w-full border-b border-white/10 px-3.5 py-1.5 flex justify-between items-center z-50 shrink-0 min-h-12 box-border relative overflow-hidden spatial-hud-bar rounded-none transition-all duration-300 bg-[#0E1729]/95">
             <div class="flex items-center gap-2 z-10">
                 <!-- Ses Aç / Kapa Düğmesi -->
                 <button id="btn-sound-toggle" title="Ses Aç / Kapa" data-i18n-title="tooltip_sound_toggle" class="min-w-[48px] min-h-[48px] border-0 bg-transparent text-[var(--accent-gold)] px-3 py-2 rounded-xl active:scale-95 transition-all flex items-center justify-center text-xs cursor-pointer shadow-sm">
@@ -342,6 +343,8 @@ export const coreUI = {
       el.classList.toggle('flex', id === viewId);
     });
 
+    const backdrop = document.querySelector<HTMLElement>('#dynamic-bg-container > div');
+    if (backdrop) backdrop.style.background = ['menu','map','custom'].includes(viewId) ? navigationBackdrop : '';
     const globalBar = document.getElementById('global-utility-bar');
     if (globalBar) {
       if (viewId === 'game') {

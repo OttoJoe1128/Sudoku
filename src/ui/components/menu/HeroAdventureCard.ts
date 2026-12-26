@@ -3,7 +3,7 @@ import { renderCustomButton } from '../core/CustomButton';
 export function renderHeroAdventureCard(): string {
   return `
     <!-- KATMAN 2: YATAY SİNEMATİK MACERA & HARİTA BANNERI (Edge-to-Edge) -->
-    <div class="w-full flex flex-col shrink-0 my-1">
+    <div class="w-full flex flex-col shrink-0">
 
         <button id="btn-quick-play" class="w-full min-h-[64px] panel-tactile rounded-2xl p-4 flex justify-between items-center cursor-pointer relative overflow-hidden group text-left border border-[var(--accent-gold)]/40 shadow-xl">
 
@@ -19,12 +19,12 @@ export function renderHeroAdventureCard(): string {
             <div class="flex flex-col justify-center z-10 w-2/3 pr-2 py-1">
                 <!-- Üst Bilgi (Aktif Görev) -->
                 <div class="flex items-center gap-1.5 min-w-0 mb-1">
-                    <span class="w-2 h-2 rounded-full bg-[var(--accent-gold)] shadow-[0_0_6px_var(--accent-gold)] animate-pulse shrink-0"></span>
+                    <span class="w-2 h-2 rounded-full bg-[var(--accent-gold)] shadow-[0_0_6px_var(--accent-gold)]  shrink-0"></span>
                     <span class="text-xs font-black text-[var(--accent-cyan)] truncate uppercase tracking-widest drop-shadow-md" data-i18n="menu_active_mission">AKTİF GÖREV</span>
                 </div>
 
                 <!-- Ana Başlık (YENİ OYUN / YOLCULUĞA DEVAM ET) -->
-                <h3 id="quick-play-title" class="text-base sm:text-lg font-black text-[var(--text-primary)] drop-shadow-lg leading-tight truncate mb-1.5 group-active:scale-[0.98] transition-transform origin-left">
+                <h3 id="quick-play-title" class="text-xl sm:text-2xl font-black text-[var(--text-primary)] drop-shadow-lg leading-tight truncate mb-1.5 group-active:scale-[0.98] transition-transform origin-left">
                     YENİ OYUN
                 </h3>
 
@@ -38,7 +38,7 @@ export function renderHeroAdventureCard(): string {
 
             <!-- SAĞ KATMAN: Görsel Vurgu (Enerji & Ok) -->
             <!-- Pul matrisi mantığıyla transform edilmiş şık cam blok -->
-            <div class="z-10 bg-[var(--surface-pill)] p-2 rounded-xl border border-[var(--accent-gold)]/30 shadow-lg transform rotate-2 group-hover:rotate-0 transition-transform flex flex-col items-center gap-1.5 shrink-0 min-w-[70px]">
+            <div class="z-10 bg-[var(--surface-pill)] p-2 rounded-xl border border-[var(--accent-gold)]/30 shadow-lg transform transition-transform flex flex-col items-center gap-1.5 shrink-0 min-w-[70px]">
 
                 <!-- Enerji Rozeti -->
                 <div id="hero-energy-badge" class="text-[var(--accent-gold-text)] text-xs font-mono font-black flex items-center justify-center text-center leading-none">

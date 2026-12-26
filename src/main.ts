@@ -1,6 +1,7 @@
 import { refreshTiers } from './controllers/modalsController';
 import type { Tier } from './engine/tiers';
 import './design/tokens.css';
+import './design/navigation.css';
 import { UIManager } from './ui';
 import { renderAvatarSVG, renderRankBadgeSVG, Icons } from './design/icons';
 import { getLang, setLang, t, applyStaticTranslations, translateRankName, initDefaultLang } from './i18n/translations';
