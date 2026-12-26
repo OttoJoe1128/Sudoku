@@ -2359,7 +2359,8 @@ export function startGame(
       const hint = findSmartHint(userBoard, currentSolution, {
         preferredCell: selectedCell,
         regionMap: currentRegionMap,
-        sealedCells
+        sealedCells,
+        lang: getLang()
       });
 
       if (!hint) {

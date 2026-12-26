@@ -3,6 +3,7 @@ import { getCandidatesBitmask, SudokuBitmaskBoard, bitToDigit, digitToBit } from
 import { findAdvancedTechnique } from './advancedTechniques';
 
 export type HintTechnique =
+  | 'user_error_warning'
   | 'naked_single'
   | 'hidden_single_row'
   | 'hidden_single_col'
@@ -14,6 +15,49 @@ export type HintTechnique =
   | 'swordfish'
   | 'xy_wing'
   | 'solution_fallback';
+
+export function generateHintExplanation(
+  technique: HintTechnique,
+  digit: number,
+  unitType: 'cell' | 'row' | 'col' | 'box',
+  lang: 'tr' | 'en' = 'tr'
+): string {
+  if (lang === 'en') {
+    switch (technique) {
+      case 'user_error_warning':
+        return `An incorrect digit was placed here! It conflicts with the solution. Please correct it first.`;
+      case 'naked_single':
+        return `All other numbers are blocked in this row, column, and box, leaving only ${digit}.`;
+      case 'hidden_single_row':
+        return `In this row, ${digit} cannot be placed in any other cell.`;
+      case 'hidden_single_col':
+        return `In this column, ${digit} cannot be placed in any other cell.`;
+      case 'hidden_single_box':
+        return `In this 3x3 box, ${digit} cannot be placed in any other cell.`;
+      case 'solution_fallback':
+        return `By deduction, ${digit} is the only valid number for this cell.`;
+      default:
+        return `Apply logical deduction to place ${digit}.`;
+    }
+  }
+
+  switch (technique) {
+    case 'user_error_warning':
+      return `Bu hücreye hatalı bir rakam girilmiş! Bulmaca çözümüyle çelişiyor, önce bu hatayı düzeltmelisiniz.`;
+    case 'naked_single':
+      return `Bu hücrenin satır, sütun ve kutusundaki diğer rakamlar elendiğinde geriye sadece ${digit} kalıyor.`;
+    case 'hidden_single_row':
+      return `Bu satırda ${digit} rakamının yerleşebileceği tek uygun boş hücre burasıdır.`;
+    case 'hidden_single_col':
+      return `Bu sütunda ${digit} rakamının yerleşebileceği tek uygun boş hücre burasıdır.`;
+    case 'hidden_single_box':
+      return `Bu 3x3 kutuda ${digit} rakamının yerleşebileceği tek uygun boş hücre burasıdır.`;
+    case 'solution_fallback':
+      return `Mantıksal çıkarım sonucunda bu hücreye ${digit} yerleştirilmelidir.`;
+    default:
+      return `Mantıksal çıkarım sonucunda bu hücreye ${digit} yerleşmelidir.`;
+  }
+}
 
 export interface SmartHint {
   row: number;
@@ -77,13 +121,32 @@ function getRelatedCells(r: number, c: number, regionMap?: number[][]): { r: num
 export function findSmartHint(
   userBoard: number[][],
   solution: number[][],
-  options?: { preferredCell?: { r: number; c: number } | null; regionMap?: number[][]; sealedCells?: { r: number; c: number }[] }
+  options?: { preferredCell?: { r: number; c: number } | null; regionMap?: number[][]; sealedCells?: { r: number; c: number }[]; lang?: 'tr' | 'en' }
 ): SmartHint | null {
   if (!userBoard || !solution) return null;
 
   const regionMap = options?.regionMap;
   const preferred = options?.preferredCell;
   const isSealed = (r: number, c: number) => Boolean(options?.sealedCells?.some(sc => sc.r === r && sc.c === c));
+  const lang = options?.lang || 'tr';
+
+  // 0. CANLI TAHTA ANALİZİ / KULLANICI HATASI TESPİTİ (T5.1)
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (userBoard[r][c] !== 0 && userBoard[r][c] !== solution[r][c] && !isSealed(r, c)) {
+        return {
+          row: r,
+          col: c,
+          digit: solution[r][c],
+          technique: 'user_error_warning',
+          unitType: 'cell',
+          unitIndex: r * 9 + c,
+          relatedCells: getRelatedCells(r, c, regionMap),
+          explanationText: generateHintExplanation('user_error_warning', solution[r][c], 'cell', lang)
+        };
+      }
+    }
+  }
 
   // 1. Adayları hesapla
   const candidatesGrid: number[][][] = Array.from({ length: 9 }, () =>
@@ -114,7 +177,8 @@ export function findSmartHint(
         technique: 'naked_single',
         unitType: 'cell',
         unitIndex: preferred.r * 9 + preferred.c,
-        relatedCells: getRelatedCells(preferred.r, preferred.c, regionMap)
+        relatedCells: getRelatedCells(preferred.r, preferred.c, regionMap),
+        explanationText: generateHintExplanation('naked_single', cands[0], 'cell', lang)
       };
     }
   }
@@ -131,7 +195,8 @@ export function findSmartHint(
             technique: 'naked_single',
             unitType: 'cell',
             unitIndex: r * 9 + c,
-            relatedCells: getRelatedCells(r, c, regionMap)
+            relatedCells: getRelatedCells(r, c, regionMap),
+            explanationText: generateHintExplanation('naked_single', cands[0], 'cell', lang)
           };
         }
       }
@@ -172,7 +237,8 @@ export function findSmartHint(
             technique: 'hidden_single_box',
             unitType: 'box',
             unitIndex: b,
-            relatedCells: boxCells
+            relatedCells: boxCells,
+            explanationText: generateHintExplanation('hidden_single_box', digit, 'box', lang)
           };
         }
       }
@@ -199,7 +265,8 @@ export function findSmartHint(
             technique: 'hidden_single_row',
             unitType: 'row',
             unitIndex: r,
-            relatedCells: rowCells
+            relatedCells: rowCells,
+            explanationText: generateHintExplanation('hidden_single_row', digit, 'row', lang)
           };
         }
       }
@@ -226,7 +293,8 @@ export function findSmartHint(
             technique: 'hidden_single_col',
             unitType: 'col',
             unitIndex: c,
-            relatedCells: colCells
+            relatedCells: colCells,
+            explanationText: generateHintExplanation('hidden_single_col', digit, 'col', lang)
           };
         }
       }
@@ -248,12 +316,11 @@ export function findSmartHint(
       relatedCells: getRelatedCells(targetCell.r, targetCell.c, regionMap),
       primaryCells: adv.primaryCells,
       eliminatedCells: adv.targetEliminations.map(e => ({ r: e.r, c: e.c })),
-      explanationText: adv.explanation.tr
+      explanationText: lang === 'en' ? adv.explanation.en : adv.explanation.tr
     };
   }
 
   // 6. FALLBACK: solution_fallback (En az adayı olan boş hücreyi seç)
-  // 5. FALLBACK: solution_fallback (En az adayı olan boş hücreyi seç)
   let bestR = -1;
   let bestC = -1;
   let minCands = 99;
@@ -285,7 +352,8 @@ export function findSmartHint(
       technique: 'solution_fallback',
       unitType: 'cell',
       unitIndex: bestR * 9 + bestC,
-      relatedCells: getRelatedCells(bestR, bestC, regionMap)
+      relatedCells: getRelatedCells(bestR, bestC, regionMap),
+      explanationText: generateHintExplanation('solution_fallback', digit, 'cell', lang)
     };
   }
 
