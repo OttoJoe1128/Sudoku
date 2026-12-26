@@ -953,5 +953,7 @@ export const tr: Record<string, string> = {
   // Görev G2.3 — 7 Günlük Kademeli Seri Ödülleri
   streak_claim_btn: '🎁 {day}. Gün Seri Ödülünü Al (+{gold} 🪙{crystalSuffix})',
   streak_claimed_btn: '✅ Bugünün Seri Ödülü Alındı',
-  streak_claim_toast: '🎉 +{gold} 🪙{crystalSuffix} Seri Ödülü Alındı!'
+  streak_claim_toast: '🎉 +{gold} 🪙{crystalSuffix} Seri Ödülü Alındı!',
+  streak_btn_goto_abilities: 'Yetenekler Tapınağı',
+  streak_btn_goto_map: 'Macera Haritası'
 };

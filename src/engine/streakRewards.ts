@@ -7,13 +7,13 @@ export interface StreakDayReward {
 }
 
 export const STREAK_DAILY_REWARDS: StreakDayReward[] = [
-  { day: 1, gold: 20, crystals: 0 },
-  { day: 2, gold: 30, crystals: 0 },
-  { day: 3, gold: 40, crystals: 1 },
-  { day: 4, gold: 50, crystals: 0 },
-  { day: 5, gold: 60, crystals: 2 },
-  { day: 6, gold: 80, crystals: 0 },
-  { day: 7, gold: 100, crystals: 3 }
+  { day: 1, gold: 30, crystals: 1 },
+  { day: 2, gold: 40, crystals: 1 },
+  { day: 3, gold: 50, crystals: 2 },
+  { day: 4, gold: 65, crystals: 2 },
+  { day: 5, gold: 80, crystals: 3 },
+  { day: 6, gold: 100, crystals: 3 },
+  { day: 7, gold: 150, crystals: 5 }
 ];
 
 export function getTodayStreakMilestoneInfo(streakCount: number): {

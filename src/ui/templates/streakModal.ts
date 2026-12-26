@@ -16,8 +16,8 @@ export const streakModalTemplate = `
         <div class="modal-fixed-body items-center justify-between gap-2.5 w-full">
             <p id="streak-modal-subtitle" class="text-xs text-[var(--text-secondary)] font-medium leading-snug shrink-0"></p>
 
-            <!-- 7 Günlük Görsel Takvim -->
-            <div id="streak-calendar-grid" class="grid grid-cols-7 gap-1 w-full spatial-inner-panel p-2 rounded-2xl shrink-0"></div>
+            <!-- 7 Günlük Görsel Takvim (Eşit ve Sabit Hücre Izgarası) -->
+            <div id="streak-calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5 w-full spatial-inner-panel p-2 sm:p-2.5 rounded-2xl shrink-0 box-border items-stretch"></div>
 
             <!-- 7 Günlük Büyük Ödül Rozet Kartı -->
             <div id="streak-reward-banner" class="w-full bg-slate-900/80 border border-amber-400/60 p-3 rounded-2xl text-xs font-bold text-[var(--accent-gold)] flex items-center justify-between shadow-lg shrink-0 relative overflow-hidden">
@@ -36,7 +36,18 @@ export const streakModalTemplate = `
                 <button id="btn-streak-claim-today" class="w-full min-h-[46px] btn-3d-gold font-black py-2.5 rounded-2xl shadow-lg active:scale-95 transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer">
                     <span data-i18n="streak_claim_btn">🎁 Bugünün Seri Ödülünü Al</span>
                 </button>
-                <button id="btn-streak-repair-ad" class="w-full min-h-[46px] bg-gradient-to-b from-emerald-500 to-emerald-700 hover:brightness-110 text-white font-black py-2.5 rounded-2xl shadow-lg active:scale-95 transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                <!-- Yetenek & Macera Haritası Eylem Köprüsü -->
+                <div id="streak-post-claim-cta" class="w-full flex gap-2 shrink-0">
+                    <button id="btn-streak-open-abilities" class="flex-1 min-h-[42px] bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-400/50 font-black py-2 px-1.5 rounded-xl text-[11px] active:scale-95 transition-all flex items-center justify-center gap-1 cursor-pointer truncate">
+                        <span>⚡</span>
+                        <span data-i18n="streak_btn_goto_abilities">Yetenekler Tapınağı</span>
+                    </button>
+                    <button id="btn-streak-open-map" class="flex-1 min-h-[42px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/50 font-black py-2 px-1.5 rounded-xl text-[11px] active:scale-95 transition-all flex items-center justify-center gap-1 cursor-pointer truncate">
+                        <span>🗺️</span>
+                        <span data-i18n="streak_btn_goto_map">Macera Haritası</span>
+                    </button>
+                </div>
+                <button id="btn-streak-repair-ad" class="w-full min-h-[42px] bg-gradient-to-b from-emerald-500 to-emerald-700 hover:brightness-110 text-white font-black py-2 rounded-2xl shadow-lg active:scale-95 transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer">
                     <span>🎬</span>
                     <span data-i18n="streak_btn_repair_ad">Reklam İzle & Seriyi Koru</span>
                 </button>

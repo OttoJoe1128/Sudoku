@@ -951,5 +951,7 @@ export const en: Record<string, string> = {
   // Görev G2.3 — 7-Day Progressive Streak Rewards
   streak_claim_btn: '🎁 Claim Day {day} Reward (+{gold} 🪙{crystalSuffix})',
   streak_claimed_btn: '✅ Today\'s Streak Reward Claimed',
-  streak_claim_toast: '🎉 +{gold} 🪙{crystalSuffix} Streak Reward Claimed!'
+  streak_claim_toast: '🎉 +{gold} 🪙{crystalSuffix} Streak Reward Claimed!',
+  streak_btn_goto_abilities: 'Abilities Temple',
+  streak_btn_goto_map: 'Adventure Map'
 };

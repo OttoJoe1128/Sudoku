@@ -129,14 +129,14 @@ function renderStreakModalUI(): void {
 
     for (let dayIdx = 1; dayIdx <= 7; dayIdx++) {
       const card = document.createElement('div');
-      let classes = 'flex flex-col items-center justify-center p-1.5 rounded-xl border text-[10px] font-black transition-all ';
+      let classes = 'flex flex-col justify-between items-center p-1 sm:p-1.5 rounded-xl border box-border text-center transition-all select-none min-h-[72px] h-[72px] ';
 
       let dayIcon = '🔒';
       if (dayIdx < activeCycleStep) {
-        classes += 'bg-[var(--bg-card)] text-[var(--accent-gold)] border-[var(--border-strong)]';
+        classes += 'bg-[var(--bg-card)] text-[var(--accent-gold)] border-[var(--border-strong)] opacity-90';
         dayIcon = '🔥';
       } else if (dayIdx === activeCycleStep) {
-        classes += 'bg-amber-500/20 text-amber-300 border-amber-400/60 shadow-md ring-2 ring-amber-400/40 z-10';
+        classes += 'bg-amber-500/25 text-amber-300 border-2 border-amber-400 shadow-md shadow-amber-500/20 z-10';
         dayIcon = dayIdx === 7 ? '🎁' : '🔥';
       } else {
         if (dayIdx === 7) {
@@ -149,14 +149,16 @@ function renderStreakModalUI(): void {
       }
 
       const dayLabel = t('streak_day_tag', { day: dayIdx });
-      const dayReward = STREAK_DAILY_REWARDS.find(r => r.day === dayIdx);
-      const rewardText = dayReward ? `+${dayReward.gold}🪙` + (dayReward.crystals ? ` +${dayReward.crystals}💎` : '') : '';
+      const dayReward = STREAK_DAILY_REWARDS.find(r => r.day === dayIdx) || { gold: 30, crystals: 1 };
 
       card.className = classes;
       card.innerHTML = `
-        <span class="text-[8px] font-black opacity-90 whitespace-nowrap leading-none tracking-tighter">${dayLabel}</span>
-        <span class="text-sm my-0.5">${dayIcon}</span>
-        <span class="text-[8px] font-mono font-bold text-[var(--accent-gold)] tracking-tighter">${rewardText}</span>
+        <span class="text-[8px] font-black opacity-80 uppercase tracking-tighter leading-none h-3 flex items-center justify-center truncate w-full whitespace-nowrap">${dayLabel}</span>
+        <span class="text-base my-auto leading-none flex items-center justify-center">${dayIcon}</span>
+        <div class="flex flex-col items-center justify-center leading-none tracking-tighter w-full min-h-[18px]">
+          <span class="text-[8px] font-mono font-bold text-[var(--accent-gold)] leading-tight">+${dayReward.gold}🪙</span>
+          ${dayReward.crystals > 0 ? `<span class="text-[8px] font-mono font-black text-cyan-300 leading-tight">+${dayReward.crystals}💎</span>` : ''}
+        </div>
       `;
       gridEl.appendChild(card);
     }
@@ -231,12 +233,30 @@ export function initStreakController(callbacks?: { onUpdateGoldDisplay?: () => v
     }
   });
 
+  document.getElementById('btn-streak-open-abilities')?.addEventListener('click', () => {
+    SoundManager.playTap();
+    closeStreakModal();
+    openAbilitiesModal();
+  });
+
+  document.getElementById('btn-streak-open-map')?.addEventListener('click', () => {
+    SoundManager.playTap();
+    closeStreakModal();
+    const mapBtn = document.getElementById('btn-open-map');
+    if (mapBtn) {
+      mapBtn.click();
+    } else {
+      UIManager.navigate('map');
+    }
+  });
+
   document.getElementById('btn-streak-claim-today')?.addEventListener('click', async () => {
     const streak = UserManager.getDailyStreak();
     const res = await claimTodayStreakMilestone(streak);
     if (res.success) {
       if (onUpdateGoldDisplayCallback) onUpdateGoldDisplayCallback();
       updateCrystalDisplays();
+      triggerRewardFlightAnimation();
       AnalyticsService.trackEvent('streak_milestone_claim', {
         day: res.dayInCycle || 1,
         gold: res.gold || 0,
