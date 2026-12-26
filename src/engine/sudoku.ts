@@ -96,18 +96,6 @@ export const IRREGULAR_TEMPLATES: { regionMap: number[][]; solution: number[][] 
   }
 ];
 
-const BASE_SUDOKU_SOLUTION: number[][] = [
-  [1,2,3, 4,5,6, 7,8,9],
-  [4,5,6, 7,8,9, 1,2,3],
-  [7,8,9, 1,2,3, 4,5,6],
-  [2,3,1, 5,6,4, 8,9,7],
-  [5,6,4, 8,9,7, 2,3,1],
-  [8,9,7, 2,3,1, 5,6,4],
-  [3,1,2, 6,4,5, 9,7,8],
-  [6,4,5, 9,7,8, 3,1,2],
-  [9,7,8, 3,1,2, 6,4,5]
-];
-
 // 5 Adet %100 Matematiksel Geçerli Kenetlenmiş Samurai Taban Çözümü
 const BASE_SAMURAI_SOLUTIONS: number[][][] = [
   // 0: Merkez
@@ -197,17 +185,20 @@ export class SudokuGen {
     return res;
   }
 
-  // 0.01 Saniyede Anında Geçerli Çözüm Üretici (Rakam Permütasyonu)
-  static generateSolutionFast(rng: () => number = Math.random): number[][] {
-    const perm = seededShuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], rng);
-    return BASE_SUDOKU_SOLUTION.map(row => row.map(num => perm[num - 1]));
-  }
-
   static generateVariant(
     difficulty: string,
     variant: SudokuVariant = 'classic',
     options?: { seed?: string | number; targetClues?: number }
   ): GeneratedSudoku {
+    if (variant === 'classic') {
+      const gen = this.generate(difficulty, options);
+      return {
+        puzzle: gen.puzzle,
+        solution: gen.solution,
+        variant: 'classic'
+      };
+    }
+
     const rng = options?.seed !== undefined ? createSeededRng(options.seed) : Math.random;
 
     if (variant === 'samurai') {

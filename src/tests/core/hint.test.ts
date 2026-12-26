@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { findSmartHint, generateHintExplanation } from '../../engine/hintSolver';
+import { CoreSolver } from '../../engine/core/solver';
+import { flatTo2D } from '../../engine/core/seedProtocol';
 
 describe('Faz 5: Akıllı İpucu Motoru (Hint Engine)', () => {
   const solution = [
@@ -46,5 +48,21 @@ describe('Faz 5: Akıllı İpucu Motoru (Hint Engine)', () => {
     expect(hint!.technique).toBe('naked_single');
     expect(hint!.digit).toBe(9);
     expect(hint!.explanationText).toContain('9');
+  });
+
+  it('İleri teknikler tıkandığında (Usta seviyesi zincir adımları) çökmeden solution_fallback dönmeli', () => {
+    // AI Escargot başlangıç tahtası (temel tekniklerin tıkandığı ultra zor durum)
+    const aiEscargotStr = '100007090030020008009600500005300900010080002600004000300000010040000007007000300';
+    const flatBoard = aiEscargotStr.split('').map(Number);
+
+    const solFlat = CoreSolver.solve(flatBoard, 1)[0];
+    const userBoard2D = flatTo2D(flatBoard);
+    const sol2D = flatTo2D(solFlat);
+
+    const hint = findSmartHint(userBoard2D, sol2D, { lang: 'tr' });
+    expect(hint).not.toBeNull();
+    expect(userBoard2D[hint!.row][hint!.col]).toBe(0);
+    expect(hint!.digit).toBe(sol2D[hint!.row][hint!.col]);
+    expect(hint!.explanationText).toBeTruthy();
   });
 });

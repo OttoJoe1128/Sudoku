@@ -71,17 +71,20 @@ export function evaluateBoard(board: number[]): GraderResult {
     steps,
     totalHumanScore,
     maxDifficulty,
-    difficultyLevel: mapDifficultyLevel(maxDifficulty, totalHumanScore)
+    difficultyLevel: mapDifficultyLevel(maxDifficulty, totalHumanScore, state.isSolved)
   };
 }
 
 /**
- * SE (en zor teknik) ve HoDoKu (kümülatif efor) hibrit derecelendirmesi
+ * SE (en zor teknik) ve mantıksal çözülebilirlik kesin kademe derecelendirmesi
  */
-function mapDifficultyLevel(maxDiff: number, totalEffort: number): PuzzleDifficulty {
-  if (maxDiff <= 1.5 && totalEffort <= 100) return 'Kolay';
-  if (maxDiff <= 2.2 && totalEffort <= 180) return 'Orta';
-  if (maxDiff <= 3.6 && totalEffort <= 350) return 'Zor';
-  if (maxDiff <= 4.7 && totalEffort <= 600) return 'Uzman';
+function mapDifficultyLevel(maxDiff: number, totalEffort: number, isSolvableByLogic: boolean): PuzzleDifficulty {
+  if (!isSolvableByLogic) {
+    return 'Usta'; // Standart tekniklerin ötesinde zincir veya deneme gerektiren ultra zor tahtalar
+  }
+  if (maxDiff <= 1.5) return 'Kolay';  // Yalnızca Naked/Hidden Single
+  if (maxDiff <= 2.2) return 'Orta';   // Pointing, Box/Line Reduction, Naked Pair
+  if (maxDiff <= 3.6) return 'Zor';    // Hidden Pair, Triples, X-Wing
+  if (maxDiff <= 5.2) return 'Uzman';  // XY-Wing, Skyscraper, Two-String Kite, Swordfish
   return 'Usta';
 }
