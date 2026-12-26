@@ -18,6 +18,8 @@ export const APP_TOUR_STEPS: AppTourStep[] = [
 
 let currentTourIndex = 0;
 let savedGamesWasHiddenTemp = false;
+let activeScrollCleanup: (() => void) | null = null;
+let currentTargetStepId: string | null = null;
 
 export function isAppTourDone(): boolean {
   try {
@@ -37,6 +39,12 @@ export function finishAppTour(): void {
     // ignore
   }
 
+  if (activeScrollCleanup) {
+    activeScrollCleanup();
+    activeScrollCleanup = null;
+  }
+  currentTargetStepId = null;
+
   if (typeof document === 'undefined') return;
 
   const overlay = document.getElementById('app-tour-overlay');
@@ -55,14 +63,46 @@ export function finishAppTour(): void {
   currentTourIndex = 0;
 }
 
-function updateSpotlightPosition(step: AppTourStep) {
-  if (typeof document === 'undefined') return;
+function syncSpotlightToTarget(): void {
+  if (typeof document === 'undefined' || !currentTargetStepId) return;
 
-  const targetEl = document.getElementById(step.targetId);
+  const targetEl = document.getElementById(currentTargetStepId);
   const spotlightBox = document.getElementById('tour-spotlight-box');
   const tooltipCard = document.getElementById('tour-tooltip-card');
 
   if (!targetEl || !spotlightBox || !tooltipCard) return;
+
+  const rect = targetEl.getBoundingClientRect();
+  const pad = 6;
+
+  spotlightBox.style.top = `${rect.top - pad}px`;
+  spotlightBox.style.left = `${rect.left - pad}px`;
+  spotlightBox.style.width = `${rect.width + (pad * 2)}px`;
+  spotlightBox.style.height = `${rect.height + (pad * 2)}px`;
+
+  const isTopHalf = rect.top < (window.innerHeight / 2);
+  const cardWidth = Math.min(300, window.innerWidth - 32);
+  const cardLeft = Math.max(16, Math.min(window.innerWidth - cardWidth - 16, rect.left + (rect.width / 2) - (cardWidth / 2)));
+
+  tooltipCard.style.width = `${cardWidth}px`;
+  tooltipCard.style.left = `${cardLeft}px`;
+
+  if (isTopHalf) {
+    tooltipCard.style.top = `${rect.bottom + 14}px`;
+    tooltipCard.style.bottom = 'auto';
+  } else {
+    tooltipCard.style.bottom = `${(window.innerHeight - rect.top) + 14}px`;
+    tooltipCard.style.top = 'auto';
+  }
+}
+
+function updateSpotlightPosition(step: AppTourStep) {
+  if (typeof document === 'undefined') return;
+
+  const targetEl = document.getElementById(step.targetId);
+  if (!targetEl) return;
+
+  currentTargetStepId = step.targetId;
 
   // Handle temporary display of saved games if hidden
   if (step.targetId === 'btn-open-saved-games' && targetEl.classList.contains('hidden')) {
@@ -80,32 +120,40 @@ function updateSpotlightPosition(step: AppTourStep) {
     savedGamesWasHiddenTemp = false;
   }
 
-  targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-  setTimeout(() => {
-    const rect = targetEl.getBoundingClientRect();
-    const pad = 6;
-
-    spotlightBox.style.top = `${rect.top - pad}px`;
-    spotlightBox.style.left = `${rect.left - pad}px`;
-    spotlightBox.style.width = `${rect.width + (pad * 2)}px`;
-    spotlightBox.style.height = `${rect.height + (pad * 2)}px`;
-
-    const isTopHalf = rect.top < (window.innerHeight / 2);
-    const cardWidth = Math.min(300, window.innerWidth - 32);
-    const cardLeft = Math.max(16, Math.min(window.innerWidth - cardWidth - 16, rect.left + (rect.width / 2) - (cardWidth / 2)));
-
-    tooltipCard.style.width = `${cardWidth}px`;
-    tooltipCard.style.left = `${cardLeft}px`;
-
-    if (isTopHalf) {
-      tooltipCard.style.top = `${rect.bottom + 14}px`;
-      tooltipCard.style.bottom = 'auto';
+  // Scroll target into view immediately without smooth animation latency to avoid coordinate mismatch
+  if (step.targetId === 'btn-open-drawer') {
+    const viewMenu = document.getElementById('view-menu');
+    if (viewMenu) {
+      viewMenu.scrollTo({ top: 0, behavior: 'auto' });
     } else {
-      tooltipCard.style.bottom = `${(window.innerHeight - rect.top) + 14}px`;
-      tooltipCard.style.top = 'auto';
+      targetEl.scrollIntoView({ behavior: 'auto', block: 'center' });
     }
-  }, 100);
+  } else {
+    targetEl.scrollIntoView({ behavior: 'auto', block: 'center' });
+  }
+
+  // Double sync: immediate and post-layout paint
+  syncSpotlightToTarget();
+  requestAnimationFrame(() => {
+    syncSpotlightToTarget();
+  });
+  setTimeout(syncSpotlightToTarget, 50);
+
+  // Attach live scroll and resize listeners if not already active
+  if (!activeScrollCleanup) {
+    const viewMenu = document.getElementById('view-menu');
+    const onScrollOrResize = () => syncSpotlightToTarget();
+
+    viewMenu?.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+
+    activeScrollCleanup = () => {
+      viewMenu?.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+    };
+  }
 }
 
 export function renderTourStep(index: number): void {
