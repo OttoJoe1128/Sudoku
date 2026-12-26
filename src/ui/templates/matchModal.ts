@@ -19,7 +19,7 @@ export const matchModalTemplate = `
                                 ${Icons.info}
                             </button>
                         </div>
-                        <p class="text-[10px] text-slate-200 font-medium leading-tight text-left truncate mt-0.5" data-i18n="arena_modal_desc">Canlı oyuncularla yarış veya YZ Karakterlere meydan oku!</p>
+                        <p class="text-[10px] text-[var(--text-secondary)] font-medium leading-tight text-left truncate mt-0.5" data-i18n="arena_modal_desc">Canlı oyuncularla yarış veya YZ Karakterlere meydan oku!</p>
                     </div>
                 </div>
                 <button id="close-match-search" class="spatial-close-btn modal-close-btn rounded-full flex items-center justify-center text-xs font-bold shrink-0 z-20 cursor-pointer text-[var(--text-primary)]">✕</button>

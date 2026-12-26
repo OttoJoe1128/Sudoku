@@ -167,7 +167,7 @@
   --accent-cyan: #E11D48;
 
   --text-primary: #FCE7F3;
-  --text-secondary: #9E7084;
+  --text-secondary: #E2B8CB;
   --text-on-gold: #0F090C;
 
   --surface-pill: rgba(24, 13, 19, 0.82);
@@ -185,7 +185,7 @@
 
   --hero-bg: linear-gradient(135deg, #2B131E 0%, #190B12 60%, #11070C 100%);
   --hero-text: #FCE7F3;
-  --hero-subtext: #C491A7;
+  --hero-subtext: #E2B8CB;
 
   --diff-easy-bg: rgba(6, 78, 59, 0.35);
   --diff-easy-border: rgba(16, 185, 129, 0.40);
@@ -223,7 +223,7 @@
   --accent-cyan: #E879F9;
 
   --text-primary: #F5D0FE;
-  --text-secondary: #8B7AA3;
+  --text-secondary: #D1C4E9;
   --text-on-gold: #0B0718;
 
   --surface-pill: rgba(18, 12, 36, 0.82);
@@ -241,7 +241,7 @@
 
   --hero-bg: linear-gradient(135deg, #221445 0%, #140D2E 60%, #0D081F 100%);
   --hero-text: #F5D0FE;
-  --hero-subtext: #A78BFA;
+  --hero-subtext: #D1C4E9;
 
   --diff-easy-bg: rgba(6, 78, 59, 0.35);
   --diff-easy-border: rgba(16, 185, 129, 0.40);
@@ -279,7 +279,7 @@
   --accent-cyan: #10B981;
 
   --text-primary: #ECFDF5;
-  --text-secondary: #6B9B8E;
+  --text-secondary: #A7D8CB;
   --text-on-gold: #051613;
 
   --surface-pill: rgba(8, 32, 28, 0.82);
@@ -297,7 +297,7 @@
 
   --hero-bg: linear-gradient(135deg, #0E332B 0%, #08221D 60%, #051613 100%);
   --hero-text: #ECFDF5;
-  --hero-subtext: #6EE7B7;
+  --hero-subtext: #A7D8CB;
 
   --diff-easy-bg: rgba(6, 78, 59, 0.35);
   --diff-easy-border: rgba(16, 185, 129, 0.40);

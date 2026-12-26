@@ -15,7 +15,7 @@ export const clanModalTemplate = `
                     </div>
                     <div class="min-w-0 flex-1">
                         <h3 id="clan-modal-name" class="text-base sm:text-lg font-black text-rose-300 truncate" data-i18n="menu_clan_title">Guild</h3>
-                        <p id="clan-modal-desc" class="text-[10px] text-slate-200 font-medium truncate" data-i18n="menu_clan_sub">Weekly Samurai Challenge & Guild Rune Vault</p>
+                        <p id="clan-modal-desc" class="text-[10px] text-[var(--text-secondary)] font-medium truncate" data-i18n="menu_clan_sub">Weekly Samurai Challenge & Guild Rune Vault</p>
                     </div>
                 </div>
                 <button id="btn-close-clan" class="spatial-close-btn modal-close-btn rounded-full flex items-center justify-center text-xs font-bold cursor-pointer shrink-0 z-30">✕</button>

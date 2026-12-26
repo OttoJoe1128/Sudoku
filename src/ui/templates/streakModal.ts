@@ -20,15 +20,15 @@ export const streakModalTemplate = `
             <div id="streak-calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5 w-full spatial-inner-panel p-2 sm:p-2.5 rounded-2xl shrink-0 box-border items-stretch"></div>
 
             <!-- 7 Günlük Büyük Ödül Rozet Kartı -->
-            <div id="streak-reward-banner" class="w-full bg-slate-900/80 border border-amber-400/60 p-3 rounded-2xl text-xs font-bold text-[var(--accent-gold)] flex items-center justify-between shadow-lg shrink-0 relative overflow-hidden">
+            <div id="streak-reward-banner" class="w-full spatial-inner-panel border border-[var(--border-strong)] p-3 rounded-2xl text-xs font-bold text-[var(--accent-gold-text)] flex items-center justify-between shadow-lg shrink-0 relative overflow-hidden">
                 <div class="flex items-center gap-2.5 text-left min-w-0 flex-1 pr-2">
                     <span class="text-2xl shrink-0 drop-shadow">🎁</span>
                     <div class="min-w-0 flex-1">
                         <span class="block text-xs font-black text-[var(--text-primary)] leading-tight" data-i18n="streak_reward_title">7 Günlük Seri Hediyesi</span>
-                        <span id="streak-reward-desc" class="block text-[11px] text-amber-200/90 font-semibold leading-tight mt-0.5" data-i18n="streak_reward_desc">24 Saatlik Geçici Rastgele Yetenek</span>
+                        <span id="streak-reward-desc" class="block text-[11px] text-[var(--text-secondary)] font-semibold leading-tight mt-0.5" data-i18n="streak_reward_desc">24 Saatlik Geçici Rastgele Yetenek</span>
                     </div>
                 </div>
-                <span id="streak-reward-badge" class="bg-amber-500/30 text-amber-200 border border-amber-400/70 text-[10px] font-black px-2.5 py-1.5 rounded-xl shrink-0 shadow-sm whitespace-nowrap">🎁 24Sa</span>
+                <span id="streak-reward-badge" class="bg-[var(--accent-gold)]/20 text-[var(--accent-gold-text)] border border-[var(--border-strong)] text-[10px] font-black px-2.5 py-1.5 rounded-xl shrink-0 shadow-sm whitespace-nowrap">🎁 24Sa</span>
             </div>
 
             <!-- Aksiyon Butonları -->
