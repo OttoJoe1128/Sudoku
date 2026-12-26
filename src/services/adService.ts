@@ -39,7 +39,19 @@ let lastRewardedAdErrorAtMs = 0;
 
 let isInterstitialReady = false;
 let isInterstitialPreloading = false;
-let lastInterstitialShownAtMs = 0;
+
+function getLastInterstitialTime(): number {
+  if (typeof localStorage !== 'undefined') {
+    const stored = localStorage.getItem('sudoku_last_interstitial_ms');
+    if (stored) return parseInt(stored, 10);
+    const now = Date.now();
+    localStorage.setItem('sudoku_last_interstitial_ms', now.toString());
+    return now;
+  }
+  return Date.now();
+}
+
+let lastInterstitialShownAtMs = getLastInterstitialTime();
 let lastInterstitialErrorAtMs = 0;
 let gamesSinceLastInterstitial = 0;
 
@@ -320,6 +332,9 @@ export const AdService = {
     } finally {
       isInterstitialReady = false;
       lastInterstitialShownAtMs = Date.now();
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('sudoku_last_interstitial_ms', lastInterstitialShownAtMs.toString());
+      }
       gamesSinceLastInterstitial = 0;
       SoundManager.resumeFromBackground();
     }
