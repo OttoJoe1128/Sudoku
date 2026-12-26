@@ -12,6 +12,9 @@
 - [x] **Kullanıcı Adı Giriş Modal'ı (Mobil UX):** Ekrana sığmama, klavye açıldığında taşma sorunu.
 - [x] **Günlük Giriş Ödülü Hataları:** Tarih kaymaları (UTC vs Local), çift claim alma veya ödülün hiç alınamaması problemleri.
 - [x] **Reklam Gösterim & Sıklık Sorunu:** Oyuna başlarken art arda gelen veya hemen ilk açılışta tetiklenen spam reklam gösterimlerinin engellenmesi ve mantıklı cooldown süresinin stabil çalışması.
+- [x] **Oyun Tanıtım Turu (App Tour) Hedefleme:** Adım 4 (Çok Oyunculu) ve Adım 5 (Yan Menü) için smooth scroll gecikmesinden kaynaklanan hedef kaymasının giderilmesi; canlı scroll/resize senkronizasyonu.
+- [x] **Günlük Seri Takvim Hizalaması (Streak Grid):** 7 günlük grid üzerinde kristal metinlerinin kırılmasıyla oluşan zikzak (aşağı/yukarı) görünümün sabit dikey yuvalarla (72px) tek düzlemde eşitlenmesi.
+- [x] **Günlük Ödüllerin Yetenekler ve Macera Haritasına Entegrasyonu:** Her gün kristal ödülü verilmesi, ödül alındığında Yetenekler Tapınağı ve Macera Haritası eylem köprüsünün (CTA) eklenmesi ve uçuş animasyonu ile geri bildirim sağlanması.
 
 ### P1 (Oyun Deneyimi & Kararlılık)
 - PWA/Web performans optimizasyonları (Render gecikmeleri, asset preloading).
