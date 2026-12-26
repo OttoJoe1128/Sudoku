@@ -2,7 +2,7 @@ import { Icons } from '../../design/icons';
 
 export const usernameModalTemplate = `
 <div id="username-modal" class="fixed inset-0 spatial-modal-backdrop hidden flex-col items-center justify-center z-[90] p-2 sm:p-4 font-sans">
-    <div class="spatial-modal-shell modal-fixed-shell text-[var(--text-primary)] rounded-3xl p-4 sm:p-5 w-[95%] sm:w-full max-w-sm text-center relative overflow-y-auto max-h-[95vh] flex flex-col box-border">
+    <div class="spatial-modal-shell modal-fixed-shell text-[var(--text-primary)] rounded-3xl p-4 sm:p-5 w-[95%] sm:w-full max-w-sm text-center relative overflow-hidden max-h-[95vh] flex flex-col box-border">
         <img src="/assets/menu/bg_hero.png" alt="Welcome Background" class="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none" onerror="this.src='/assets/menu/bg_hero.svg'">
 
         <!-- Fixed Top Strip (Header) -->
