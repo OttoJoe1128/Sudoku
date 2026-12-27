@@ -1,3 +1,4 @@
+import { AnalyticsService as metrics } from '../services/analyticsService';
 import { UIManager } from '../ui';
 import { SoundManager } from '../engine/soundManager';
 import { ClanManager, ClanDef, getActorUid, getMaxPlayerLevel } from '../engine/clanSystem';
@@ -149,6 +150,7 @@ function renderPublicClansList(): void {
       if (!clanId) return;
       SoundManager.playTap();
       const res = await ClanManager.requestToJoinClan(clanId);
+      if (res.success) metrics.trackEvent('clan_action',{action:'requestToJoinClan'});
       if (res.success) {
         UIManager.showToast('Başvuru gönderildi!', 'success');
         renderClanModalUI();
@@ -306,6 +308,7 @@ function renderDungeonPanelUI(clan: ClanDef, actorUid: string): void {
       donateBtn.onclick = async () => {
         SoundManager.playNumber();
         const res = await ClanManager.donateRuneDust(5);
+        if (res.success) metrics.trackEvent('clan_action',{action:'donateRuneDust'});
         if (res.success) {
           UIManager.showToast(t('clan_toast_donated', { amount: res.donatedDust }), 'success');
           if (res.dungeonUnlockedNow) {
@@ -337,6 +340,7 @@ function renderDungeonPanelUI(clan: ClanDef, actorUid: string): void {
         claimBtn.onclick = async () => {
           SoundManager.playNumber();
           const res = await ClanManager.claimWeeklyClanChest();
+          if (res.success) metrics.trackEvent('clan_action',{action:'claimWeeklyClanChest'});
           if (res.success) {
             UIManager.showToast(`🎁 +${res.rewardGold} 🪙 +${res.rewardCrystals} 💎`, 'success');
             UIManager.updateHeaderGold(UserManager.getGold());
@@ -467,6 +471,7 @@ function renderManagePanelUI(clan: ClanDef): void {
       if (!targetName) return;
       SoundManager.playTap();
       const res = await ClanManager.sendClanInvite(clan.id, targetName);
+      if (res.success) metrics.trackEvent('clan_action',{action:'sendClanInvite'});
       if (res.success) {
         UIManager.showToast('Davet gönderildi!', 'success');
         inviteInput.value = '';
@@ -502,6 +507,7 @@ function renderManagePanelUI(clan: ClanDef): void {
         if (!uid) return;
         SoundManager.playTap();
         const res = await ClanManager.approveJoinRequest(clan.id, uid);
+        if (res.success) metrics.trackEvent('clan_action',{action:'approveJoinRequest'});
         if (res.success) {
           UIManager.showToast('Başvuru onaylandı!', 'success');
         } else {

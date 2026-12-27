@@ -1,0 +1,144 @@
+/* Shared dialog geometry. Keep scrolling inside the panel on short screens. */
+.spatial-modal-backdrop {
+  background: rgb(8 16 29 / .48);
+  overscroll-behavior: contain;
+}
+body > .spatial-modal-backdrop { z-index: 10000; }
+#view-profile { z-index: 135; }
+#avatar-gallery-modal, #auth-modal, #username-modal { z-index: 145; }
+.spatial-modal-backdrop > .spatial-modal-shell {
+  color: var(--text-primary);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 18px 48px rgb(4 9 20 / .26);
+  max-height: calc(100dvh - max(16px,var(--safe-top,0px)) - max(16px,var(--safe-bottom,0px)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-width: 0;
+}
+.modal-fixed-shell > .modal-fixed-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  justify-content: flex-start;
+  scrollbar-width: thin;
+}
+.modal-fixed-body > :not(.modal-scroll-list) { flex-shrink: 0; }
+.modal-fixed-body > .modal-scroll-list { min-height: min(120px,25dvh); }
+.modal-fixed-shell .modal-fixed-header h3 {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  font-size: 1rem;
+  letter-spacing: normal;
+}
+.spatial-modal-backdrop :is(.modal-close-btn,.spatial-close-btn), #btn-arena-info {
+  min-width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+}
+.modal-fixed-footer button, #btn-claim-postcard-reward {
+  min-height: 48px;
+  height: auto;
+  white-space: normal;
+  line-height: 1.35;
+  min-width: 0;
+}
+#postcard-tablet-body { width:min(52vw,28dvh,216px); height:auto; }
+#postcard-modal .modal-fixed-body { gap: 10px; }
+#postcard-modal :is(p,span[data-i18n]) { font-size: 12px; line-height:1.45; }
+#btn-claim-postcard-reward { width:100%; padding:12px 8px; }
+#slide-drawer-menu .overflow-y-auto {min-height:0;overscroll-behavior:contain;padding:12px;gap:6px;}
+#slide-drawer-menu .overflow-y-auto button {flex-shrink:0;border-radius:14px;}
+#slide-drawer-menu button:active {background:var(--surface-pill);}
+#view-profile .modal-fixed-body {padding:3px 2px 6px;}
+#view-profile :is(#profile-panel-settings,#profile-panel-overview) {gap:12px;}
+#view-profile :is(button,.avatar-option-btn) {min-height:44px;}
+#view-profile .spatial-inner-panel {border-radius:16px;box-shadow:none;}
+#view-profile .modal-fixed-body :is(p,span[data-i18n]) {font-size:max(12px,.75rem);line-height:1.4;}
+#view-profile #profile-username {overflow-wrap:anywhere;white-space:normal;}
+#btn-notification-toggle[aria-pressed=false]::after {
+  content:"";
+  position:absolute;
+  width:23px;
+  height:2px;
+  background:currentColor;
+  box-shadow:0 -2px var(--bg-elevated);
+  transform:rotate(48deg);
+  border-radius:2px;
+}
+#btn-notification-toggle[aria-pressed=true] {color:var(--accent-gold-text);}
+#view-custom :is(.custom-time-btn,.custom-variant-btn), #match-search-modal button {
+  touch-action: manipulation;
+  transition:none;
+}
+#view-custom :is(.custom-time-btn,.custom-variant-btn)[aria-pressed=false],
+#match-search-modal .arena-diff-btn[aria-pressed=false] {
+  background:transparent;
+  border-color:transparent;
+  color:var(--text-secondary);
+  box-shadow:none;
+  font-weight:700;
+}
+#view-custom :is(.custom-time-btn,.custom-variant-btn):is(:active,[aria-pressed=true]),
+#match-search-modal .arena-diff-btn[aria-pressed=true] {
+  background:var(--surface-pill-active);
+  color:var(--text-on-pill-active);
+  border-color:var(--accent-gold);
+  font-weight:800;
+  box-shadow:none;
+}
+#level-prep-modal .modal-fixed-body {gap:12px;padding:2px 0 12px;}
+#level-prep-modal .modal-fixed-header {align-items:flex-start;}
+#prep-level-title {white-space:normal;line-height:1.4;}
+#prep-level-title span {padding:0;margin:2px 0;background:none;font-weight:600;}
+#prep-modifiers-summary {flex-wrap:wrap;max-width:100%;}
+#prep-energy-badge, #prep-modifiers-summary button {min-height:44px;}
+#prep-energy-desc {font-size:12px;text-align:start;line-height:1.45;}
+#prep-abilities-grid {gap:8px;margin-top:8px;}
+#prep-abilities-grid button {overflow-wrap:anywhere;min-width:0;}
+#prep-abilities-grid [aria-pressed=true] {background:var(--surface-pill-active);color:var(--text-on-pill-active);}
+#prep-slot-0,#prep-slot-1,#level-prep-modal [data-remove-slot] {height:auto;min-height:44px;}
+#prep-relic-status {font-size:12px;margin-left:auto;text-align:end;}
+#level-prep-modal details[open] summary > :last-child {transform:rotate(180deg);}
+#prep-relics-row button {min-height:52px;transform:none;opacity:1;}
+#match-search-modal .modal-fixed-body {gap:12px;}
+#match-search-modal :is(button,input) {min-height:44px;}
+#match-search-modal .arena-league {
+  padding:10px;
+  border-radius:12px;
+  color:var(--accent-gold-text);
+  background:var(--surface-pill);
+  font-size:13px;
+  font-weight:700;
+  text-align:center;
+}
+#match-search-modal:has(#section-arena-bots.hidden) .bot-option,
+#match-search-modal:has(#section-arena-lobby.hidden) .arena-league {display:none;}
+#match-search-modal .arena-diff-btn {flex:1;min-width:0;font-size:12px;padding:2px;border-radius:10px;}
+#match-search-modal .arena-variant-btn span {font-size:11px;white-space:normal;}
+#match-search-modal .modal-fixed-body p {font-size:12px;letter-spacing:normal;}
+#arena-variant-rule-desc {font-size:12px;line-height:1.4;}
+#section-arena-lobby,#section-arena-bots {flex:1 0 auto;gap:10px;}
+#lobby-players-list,#bot-characters-list {overflow:visible;flex:none;}
+@media (max-height:510px) {
+  .modal-fixed-shell > .modal-fixed-body {flex:none;overflow:visible;}
+  .modal-fixed-shell > .modal-fixed-body > .modal-scroll-list {flex:none;overflow:visible;}
+  .modal-fixed-shell > :not(.absolute) {flex-shrink:0;}
+}
+
+#view-profile .modal-fixed-body .spatial-inner-panel { min-width:0; }
+#view-profile .modal-fixed-body div:has(> #profile-stat-pvp-mmr) {flex-wrap:wrap;gap:4px;}
+#view-profile .avatar-option-btn span {font-size:11px;display:block;overflow-wrap:anywhere;}
+#view-profile #profile-avatar-selector {grid-template-columns:repeat(4,minmax(0,1fr));}
+#bot-characters-list p {display:block;overflow:visible;line-height:1.35;}
+#prep-modifiers-summary button {min-width:44px;justify-content:center;}
+#prep-modifiers-summary {gap:2px;padding:0 4px;}
+#prep-modifiers-summary > span {display:none;}
+
+#level-prep-modal .modal-fixed-header .spatial-vignette-vertical {background:var(--bg-elevated);opacity:.9;}
+#postcard-modal-subtitle {white-space:normal;letter-spacing:normal;}
+#profile-panel-settings #profile-own-controls {gap:12px;}
+#profile-panel-settings #profile-own-controls > .spatial-inner-panel {padding:12px;}
+#profile-tab-overview, #profile-tab-settings {transition:none;}
+#view-profile .modal-fixed-header, #match-search-modal .modal-fixed-header {background:var(--bg-card);}
+#view-profile .modal-fixed-body {scroll-padding-block:12px;}

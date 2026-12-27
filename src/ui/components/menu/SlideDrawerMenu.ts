@@ -3,9 +3,9 @@ import { Icons } from '../../../design/icons';
 export function renderSlideDrawerMenu(): string {
   return `
     <!-- YANDAN AÇILIR ÇEKMECE MENÜ (Slide Drawer Menu - Theme Aware) -->
-    <div id="slide-drawer-menu" class="fixed inset-y-0 left-0 w-64 bg-[var(--bg-elevated)] text-[var(--text-primary)] border-r border-[var(--border-strong)] shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 ease-out flex flex-col hidden overflow-hidden" style="padding-top: max(env(safe-area-inset-top, 0px), 16px); padding-bottom: max(env(safe-area-inset-bottom, 0px), 16px);">
+    <div id="slide-drawer-menu" class="fixed inset-y-0 left-0 w-72 max-w-[90vw] bg-[var(--bg-elevated)] text-[var(--text-primary)] border-r border-[var(--border-strong)] shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 ease-out flex flex-col hidden overflow-hidden" style="padding-top: max(env(safe-area-inset-top, 0px), 16px); padding-bottom: max(env(safe-area-inset-bottom, 0px), 16px);">
         <!-- Tematik Arka Plan Katmanı -->
-        <img src="/assets/menu/bg_drawer.png" alt="Drawer Background" class="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none" onerror="this.src='/assets/menu/bg_drawer.svg'">
+        <img src="/assets/menu/bg_drawer.png" alt="" class="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none" onerror="this.src='/assets/menu/bg_drawer.svg'">
         <div class="absolute inset-0 bg-gradient-to-b from-[var(--bg-card)]/90 via-[var(--bg-card)]/80 to-[var(--bg-card)]/95 pointer-events-none"></div>
 
         <!-- Çekmece Üst Başlık (Header) -->

@@ -1,3 +1,4 @@
+import { AnalyticsService as metrics } from '../services/analyticsService';
 import { SudokuVariant } from '../engine/sudoku';
 import { AbilityId, AbilityProgress, createDefaultAbilitiesState } from '../engine/abilities';
 import { RelicId, RELICS, isRelicUnlocked } from '../engine/relics';
@@ -22,6 +23,8 @@ export const userStorage = {
 
   setGold(gold: number, timestampMs: number = Date.now()): void {
     if (typeof localStorage === 'undefined') return;
+    const delta = gold - this.getGold();
+    if (delta && arguments.length === 1) metrics.trackEvent('currency_change',{currency:'gold',delta});
     localStorage.setItem('sudoku_gold', gold.toString());
     localStorage.setItem('sudoku_gold_updated_at', timestampMs.toString());
   },

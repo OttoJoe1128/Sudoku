@@ -3,7 +3,7 @@ import { Icons } from '../../design/icons';
 export const mapTemplate = `
 <div id="view-map" class="hidden flex-1 flex-col items-center p-2.5 sm:p-4 text-[var(--text-primary)] relative overflow-hidden font-sans z-10">
     <!-- Sabit Üst Bölüm (Spatial Glass HUD & Bento Kartları) -->
-    <div class="w-full flex flex-col items-center shrink-0 z-20">
+    <div class="map-summary w-full flex flex-col items-center shrink-0 z-20">
         <!-- Yüzen Cam Üst Bar -->
         <div class="w-full spatial-hud-bar rounded-2xl p-2 flex justify-between items-center mb-2 shrink-0 relative overflow-hidden">
             <div class="absolute -top-8 left-1/2 -translate-x-1/2 w-44 h-8 bg-[var(--accent-gold)]/15 blur-xl pointer-events-none"></div>
@@ -30,7 +30,7 @@ export const mapTemplate = `
         </div>
 
         <!-- 5 Sudoku Disiplini Seçici Bar -->
-        <div class="w-full mb-2 shrink-0">
+        <div class="map-choices w-full mb-2 shrink-0">
             <div class="grid grid-cols-5 gap-1.5 spatial-pill-group p-1.5 rounded-2xl mb-1.5">
                 <button id="map-variant-classic" data-variant="classic" class="map-variant-btn min-h-[48px] p-1.5 rounded-xl bg-[var(--surface-pill-active)] text-[var(--text-on-pill-active)] border border-[var(--accent-gold)] shadow-md flex flex-col items-center justify-center gap-1 transition-all cursor-pointer" title="Klasik" data-i18n-title="var_classic">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
@@ -96,7 +96,7 @@ export const mapTemplate = `
         </div>
 
         <!-- 2'li Taktiksel Aksiyon Çubuğu (Akademi + Yetenekler) -->
-        <div class="grid grid-cols-2 gap-2.5 w-full mt-1.5 mb-1.5 z-10 shrink-0">
+        <div class="map-actions grid grid-cols-2 gap-2.5 w-full mt-1.5 mb-1.5 z-10 shrink-0">
             <button id="btn-open-academy" class="panel-tactile rounded-xl p-2.5 min-h-[52px] flex items-center justify-center gap-2 border border-[var(--border-subtle)] hover:border-[var(--accent-gold)] text-[var(--text-primary)] cursor-pointer active:scale-95 transition-all shadow-md group">
                 <div class="w-7 h-7 rounded-lg bg-amber-500/15 text-[var(--accent-gold-text)] flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
                     ${Icons.book}
@@ -114,7 +114,7 @@ export const mapTemplate = `
     </div>
 
     <!-- Kaydırılabilir Sonsuz Patika Alanı & Yumuşak Perde Maskeleri -->
-    <div class="relative flex-1 w-full overflow-hidden z-10">
+    <div class="relative min-h-0 flex-1 w-full overflow-hidden z-10">
         <div class="pointer-events-none absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-black/30 to-transparent z-20"></div>
         <div id="map-scroll-area" class="w-full h-full overflow-y-auto hidden-scrollbar relative z-10 pt-4 pb-28">
             <div id="map-path-container" class="w-[320px] mx-auto relative py-4">

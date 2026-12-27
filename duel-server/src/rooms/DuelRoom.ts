@@ -2,11 +2,11 @@ import { Room, Client, ServerError, Delayed, CloseCode } from "colyseus";
 import { DuelState, DuelPlayerState } from "../schema/DuelState.js";
 import { verifyClientAuth, VerifiedUser, AuthOptions } from "../services/auth.js";
 import { saveMatchResultToFirestore } from "../services/matchResultService.js";
-import { SudokuGen } from "../shared/sudoku.js";
+import { duelBoard, DuelTier } from "../shared/ranked.js";
 
 export interface DuelRoomCreateOptions {
   matchId?: string;
-  difficulty?: "basit" | "orta" | "zor";
+  difficulty?: DuelTier;
   allowedUids?: string[];
   timeLimitSec?: number; // 180 (3dk), 420 (7dk), 0 (Süresiz)
 }
@@ -30,7 +30,7 @@ export class DuelRoom extends Room<{ state: DuelState }> {
     this.setState(new DuelState());
 
     const diff =
-      options?.difficulty === "basit" || options?.difficulty === "zor"
+      options?.difficulty === "uzman" || options?.difficulty === "basit" || options?.difficulty === "zor"
         ? options.difficulty
         : "orta";
 
@@ -58,13 +58,8 @@ export class DuelRoom extends Room<{ state: DuelState }> {
       }
     }
 
-    const generated = SudokuGen.generate(diff) as unknown as {
-      puzzle?: number[][];
-      board?: number[][];
-      grid?: number[][];
-      solution: number[][];
-    };
-    this.initialPuzzle = generated.puzzle || generated.board || generated.grid || [];
+    const generated = duelBoard(diff, this.state.matchId);
+    this.initialPuzzle = generated.puzzle;
     this.solution = generated.solution;
 
     let flat = "";

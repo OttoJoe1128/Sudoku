@@ -10,3 +10,6 @@ export function getAmbientBackgroundHTML(): string {
     </div>
   `;
 }
+
+// Keep the board backdrop independent from menu and map contrast.
+export const navigationBackdrop = 'linear-gradient(180deg, var(--bg-app), transparent 32%, var(--bg-app) 96%)';

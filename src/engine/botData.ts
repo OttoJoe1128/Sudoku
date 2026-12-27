@@ -4,7 +4,7 @@ export interface BotCharacter {
   title: string;
   avatar: string;
   level: number;
-  difficulty: 'basit' | 'orta' | 'zor';
+  difficulty: 'basit' | 'orta' | 'zor' | 'uzman' | 'usta';
   speedMs: number;
   desc: string;
   descEn: string;

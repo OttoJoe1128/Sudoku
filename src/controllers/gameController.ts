@@ -1,3 +1,8 @@
+import { countMatchSpaces } from './game/gameCalculations';
+import { hardest, lessons } from '../engine/practice';
+import { openPractice } from './practiceController';
+import { freeReward, timedBest } from '../engine/tiers';
+import type { Tier } from '../engine/tiers';
 import { SudokuVariant, SudokuGen, GeneratedSudoku, KillerCage } from '../engine/sudoku';
 import { UIManager } from '../ui';
 import { GameEngine } from '../engine/gameEngine';
@@ -87,13 +92,14 @@ let selectedCell: { r: number; c: number } | null = null;
 let errors = 0;
 let hintsUsed = 0;
 let timeElapsed = 0;
-let currentDifficulty: 'basit' | 'orta' | 'zor' = 'basit';
+let currentDifficulty: Tier = 'basit';
 let currentVariant: SudokuVariant = 'classic';
 let activeGeneratedSudoku: GeneratedSudoku | null = null;
 let isNotesMode = false;
 let currentLevelNumber = 1;
 let isCustomGameMode = false;
 let currentTimeLimitSec = 0;
+let customSaveId: string | undefined;
 let currentRegionMap: number[][] | undefined = undefined;
 let currentCages: KillerCage[] | undefined = undefined;
 
@@ -490,20 +496,15 @@ const applyPendingSmartHint = async (hint: SmartHint) => {
     const totalSteps = 2;
 
     const updateHintStepUI = () => {
-      let techKey = 'academy_title';
-      if (hint.technique === 'naked_single') techKey = 'tech_naked_single';
-      else if (hint.technique === 'hidden_single_row') techKey = 'tech_hidden_single';
-      else if (hint.technique === 'hidden_single_col') techKey = 'tech_hidden_single';
-      else if (hint.technique === 'hidden_single_box') techKey = 'tech_hidden_single';
-      else if (hint.technique === 'pointing_deduction') techKey = 'tech_pointing_pairs';
-      else if (hint.technique === 'naked_pair') techKey = 'tech_naked_pairs';
-      else if (hint.technique === 'hidden_pair') techKey = 'tech_hidden_pairs';
-      else if (hint.technique === 'x_wing') techKey = 'tech_x_wing';
-      else if (hint.technique === 'swordfish') techKey = 'tech_swordfish';
-      else if (hint.technique === 'xy_wing') techKey = 'tech_y_wing';
-      else techKey = 'tech_crosshatching';
-
-      const techLabel = t(techKey);
+      const lesson = hint.lesson ?? (hint.technique === 'naked_single' ? 'Naked Single' :
+        hint.technique.startsWith('hidden_single') ? 'Hidden Single' : undefined);
+      const techLabel = lesson ? t('hint_found') + ' · ' + t('tech_' + lessons[lesson]) :
+        t(hint.technique === 'user_error_warning' ? 'hint_error_title' : 'hint_solution_title');
+      const practiceButton = document.getElementById('hint-practice');
+      if (practiceButton) {
+        practiceButton.style.display = lesson ? 'block' : 'none';
+        practiceButton.onclick = lesson ? () => openPractice(lesson) : null;
+      }
       const symbol = formatHintSymbol(hint.digit, currentVariant);
       let reasonText = '';
 
@@ -542,6 +543,11 @@ const applyPendingSmartHint = async (hint: SmartHint) => {
       }
     };
 
+    const analyticLesson = hint.lesson ?? (hint.technique === 'naked_single' ? 'Naked Single' :
+      hint.technique.startsWith('hidden_single') ? 'Hidden Single' : undefined);
+    AnalyticsService.trackEvent('hint_view',{technique:analyticLesson ? lessons[analyticLesson] : hint.technique});
+    pendingSmartHint = hint;
+    if (activeRefreshFn) activeRefreshFn();
     updateHintStepUI();
     UIManager.showToast(t('toast_hint_placed'), "success");
   } else {
@@ -588,10 +594,8 @@ const applyPendingSmartHint = async (hint: SmartHint) => {
       UIManager.hideMatchHeader();
       showMatchResult(true, reward, getMatchEnemyName(activeMatch));
     } else if (isCustomGameMode) {
-      let baseReward = currentDifficulty === 'basit' ? 10 : currentDifficulty === 'orta' ? 20 : 35;
-      if (currentTimeLimitSec === 180) {
-        baseReward = Math.round(baseReward * 1.5);
-      }
+      timedBest(auth.currentUser?.uid || 'guest', currentVariant, currentDifficulty, currentTimeLimitSec, timeElapsed);
+      const baseReward = freeReward(currentDifficulty, currentTimeLimitSec);
       const newGold = UserManager.getGold() + baseReward;
 
       await UserManager.updateProgress(UserManager.getCurrentLevel(), newGold);
@@ -740,6 +744,8 @@ const persistCurrentGame = (immediate: boolean = false) => {
       variant: currentVariant,
       level: currentLevelNumber,
       diff: currentDifficulty,
+      timeLimitSec: currentTimeLimitSec,
+      customSaveId,
       timeElapsed,
       userBoard,
       initialBoard,
@@ -775,11 +781,12 @@ export function persistCurrentGameImmediate(): void {
 
 const clearCurrentSavedGame = () => {
   cancelPersistDebounce();
-  clearSavedGame(currentVariant, currentLevelNumber, isCustomGameMode, activeMatch?.matchId);
+  clearSavedGame(currentVariant, currentLevelNumber, isCustomGameMode, activeMatch?.matchId, customSaveId);
   updateSavedGamesCountUI();
 };
 
 const startTimer = (limitSeconds: number = 0) => {
+  if (isCustomGameMode && limitSeconds) limitSeconds = Math.max(1, limitSeconds - timeElapsed);
   setGameTimeElapsed(timeElapsed);
   setMatchTimeRemaining(limitSeconds);
   startTimerInternal(
@@ -816,6 +823,22 @@ const startTimer = (limitSeconds: number = 0) => {
   );
 };
 
+function showTechniqueBadge(titleId: string) {
+  document.getElementById(titleId + '-technique')?.remove();
+  const title = document.getElementById(titleId);
+  if (!title) return;
+  const tech = currentVariant === 'samurai' && samuraiBoards.length
+    ? hardest(samuraiBoards[0].initialBoard) : hardest(initialBoard, currentRegionMap);
+  if (!tech) return;
+  const badge = document.createElement('button');
+  badge.id = titleId + '-technique';
+  badge.className = 'relative min-h-[44px] text-xs font-bold text-[var(--accent-gold-text)]';
+  badge.textContent = t('practice_badge') + ' · ' + t('tech_' + lessons[tech]) + ' →';
+  badge.onclick = () => openPractice(tech);
+  title.after(badge);
+  return tech;
+}
+
 export const showMatchResult = (isWin: boolean | 'draw', rewardGold: number, enemyName: string) => {
   AdService.recordCompletedGameForInterstitial();
   hasClaimedMatchDoubleReward = false;
@@ -829,6 +852,7 @@ export const showMatchResult = (isWin: boolean | 'draw', rewardGold: number, ene
     errors
   });
 
+  showTechniqueBadge('match-result-title');
   const iconEl = document.getElementById('match-result-icon');
   const titleEl = document.getElementById('match-result-title');
   const subtitleEl = document.getElementById('match-result-subtitle');
@@ -898,7 +922,9 @@ export const showSingleVictoryModal = (
   lastSingleVictoryRewardGold = earnedGold;
   pendingSingleVictoryOnContinue = onContinue;
 
+  const technique = showTechniqueBadge('single-victory-title');
   AnalyticsService.trackEvent('level_complete', {
+    technique:technique ? lessons[technique] : 'unknown',
     mode: isCustomGameMode ? 'custom' : 'map',
     variant: currentVariant,
     level: currentLevelNumber,
@@ -1196,7 +1222,7 @@ export async function handleExitGameRequest(): Promise<boolean> {
 
 export function startGame(
   level: number,
-  diff: 'basit' | 'orta' | 'zor',
+  diff: Tier,
   matchData?: MatchState,
   restoredState?: any,
   variant: SudokuVariant = 'classic',
@@ -1209,12 +1235,6 @@ export function startGame(
     AdService.preloadInterstitialIfEligible(UserManager.getTotalCompleted()).catch(() => {});
   }
 
-  AnalyticsService.trackEvent('level_start', {
-    mode: matchData ? 'match' : (isCustom ? 'custom' : 'map'),
-    variant,
-    level,
-    difficulty: diff
-  });
   if (matchData) {
     if ((matchData.matchId && settledMatchIds.has(matchData.matchId)) || matchData.status === 'completed') {
       return;
@@ -1279,6 +1299,7 @@ export function startGame(
   currentLevelNumber = level;
   isCustomGameMode = isCustom;
   currentTimeLimitSec = resolvedRestoredState?.timeLimitSec ?? (matchData ? (matchData.durationSec || 0) : customTimeLimitSec);
+  customSaveId = isCustom ? (resolvedRestoredState?.id || `saved_custom_${variant}_${level}_${diff}_${currentTimeLimitSec}`) : undefined;
   noteUndoStack = [];
 
   UserManager.setPresence(isMatchMode ? 'in_duel' : 'in_game');
@@ -1289,6 +1310,12 @@ export function startGame(
     Array.isArray(resolvedRestoredState.initialBoard) && resolvedRestoredState.initialBoard.length === 9 &&
     Array.isArray(resolvedRestoredState.currentSolution) && resolvedRestoredState.currentSolution.length === 9
   );
+
+  AnalyticsService.trackEvent(isValidRestored ? 'level_resume' : 'level_start', {
+    mode: isMatchMode ? 'duel' : isCustomGameMode ? 'custom' : 'map',
+    level, difficulty:diff, variant, timer_sec:currentTimeLimitSec,
+    is_bot:!!activeMatch?.player2?.isBot
+  });
 
   if (isValidRestored) {
     if (Array.isArray(resolvedRestoredState.equippedAbilities) && resolvedRestoredState.equippedAbilities.length > 0) {
@@ -1346,7 +1373,7 @@ export function startGame(
     paceMetrics = createInitialPaceMetrics();
 
 
-    if (isMatchMode && matchData) {
+    if (isMatchMode && matchData && !matchData.botSamurai) {
       currentVariant = matchData.variant || variant;
       currentDifficulty = matchData.difficulty || diff;
       currentRegionMap = matchData.regionMap;
@@ -1358,9 +1385,9 @@ export function startGame(
       samuraiBoards = [];
     } else {
       const isJourneyMode = !isMatchMode && !isCustomGameMode;
-      const generated = isJourneyMode
+      const generated = matchData?.botSamurai ?? (isJourneyMode
         ? SudokuGen.generateForLevel(currentLevelNumber, currentVariant)
-        : SudokuGen.generateVariant(diff, currentVariant);
+        : SudokuGen.generateVariant(diff, currentVariant));
 
       activeGeneratedSudoku = generated;
       currentRegionMap = generated.regionMap;
@@ -1485,12 +1512,8 @@ export function startGame(
   if (isMatchMode && activeMatch) {
     matchUserFilled = 0;
     matchEnemyFilled = 0;
-    matchTotalEmpty = 0;
-    initialBoard.forEach(row => {
-      row.forEach(val => {
-        if (val === 0) matchTotalEmpty++;
-      });
-    });
+    matchTotalEmpty = countMatchSpaces(samuraiBoards.length === 5
+      ? samuraiBoards.map(board => board.initialBoard) : [initialBoard]);
 
     const enemyName = getMatchEnemyName(activeMatch);
     UIManager.renderMatchProgress(0, 0, enemyName, matchTotalEmpty);
@@ -1906,7 +1929,7 @@ export function startGame(
           let gainedMmr = 25;
 
           if (!isBot && activeMatch?.player2) {
-            const eloRes = calculateEloChange(1000, 1000, true, diff, errors, timeElapsed);
+            const eloRes = calculateEloChange(1000, 1000, true, activeMatch.difficulty, errors, timeElapsed);
             gainedMmr = eloRes.mmrChangeA;
           } else {
             reward = diff === 'basit' ? 25 : diff === 'orta' ? 50 : 100;
@@ -1933,10 +1956,8 @@ export function startGame(
         }
 
         if (isCustomGameMode) {
-          let baseReward = diff === 'basit' ? 10 : diff === 'orta' ? 20 : 35;
-          if (currentTimeLimitSec === 180) {
-            baseReward = Math.round(baseReward * 1.5);
-          }
+          timedBest(auth.currentUser?.uid || 'guest', currentVariant, currentDifficulty, currentTimeLimitSec, timeElapsed);
+          const baseReward = freeReward(currentDifficulty, currentTimeLimitSec);
           const newGold = UserManager.getGold() + baseReward;
 
           await UserManager.updateProgress(UserManager.getCurrentLevel(), newGold);
@@ -2144,7 +2165,7 @@ export function startGame(
                 btnAd.innerHTML = `<span class="animate-pulse">${t('sc_ad_loading')}</span>`;
                 (btnAd as HTMLButtonElement).disabled = true;
 
-                const res = await AdService.showRewardedReviveAd();
+                const res = await AdService.showRewardedReviveAd('revive');
 
                 btnAd.innerHTML = originalText;
                 (btnAd as HTMLButtonElement).disabled = false;
@@ -2359,7 +2380,8 @@ export function startGame(
       const hint = findSmartHint(userBoard, currentSolution, {
         preferredCell: selectedCell,
         regionMap: currentRegionMap,
-        sealedCells
+        sealedCells,
+        lang: getLang()
       });
 
       if (!hint) {
@@ -2564,7 +2586,7 @@ export function initGameController(callbacks?: {
     if (adBtnSpan) adBtnSpan.textContent = '⏳ ...';
 
     try {
-      const adRes = await AdService.showRewardedReviveAd();
+      const adRes = await AdService.showRewardedReviveAd('smart_hint');
       if (adRes.rewarded === true) {
         AnalyticsService.trackEvent('ad_rewarded_complete', { placement: 'smart_hint' });
         const hint = pendingConfirmHint;
@@ -2606,7 +2628,7 @@ export function initGameController(callbacks?: {
     if (doubleRewardBtnSpan) doubleRewardBtnSpan.textContent = '⏳ ...';
 
     try {
-      const adRes = await AdService.showRewardedReviveAd();
+      const adRes = await AdService.showRewardedReviveAd('double_reward_match');
       if (adRes.rewarded === true) {
         AnalyticsService.trackEvent('ad_rewarded_complete', { placement: 'double_reward_match' });
         hasClaimedMatchDoubleReward = true;
@@ -2656,7 +2678,7 @@ export function initGameController(callbacks?: {
     if (doubleBtnSpan) doubleBtnSpan.textContent = '⏳ ...';
 
     try {
-      const adRes = await AdService.showRewardedReviveAd();
+      const adRes = await AdService.showRewardedReviveAd('double_reward_single');
       if (adRes.rewarded === true) {
         AnalyticsService.trackEvent('ad_rewarded_complete', { placement: 'double_reward_single' });
         hasClaimedSingleDoubleReward = true;
@@ -2782,7 +2804,7 @@ export function initGameController(callbacks?: {
   });
 
   document.getElementById('btn-repair-crystal-ad')?.addEventListener('click', async () => {
-    const res = await AdService.showRewardedReviveAd();
+    const res = await AdService.showRewardedReviveAd('crystal_repair');
     if (res.rewarded) {
       repairActiveCrystalWithAd();
       UIManager.toggleModal('crystal-repair-modal', false);

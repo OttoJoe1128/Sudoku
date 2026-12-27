@@ -1,5 +1,6 @@
-import { Capacitor } from '@capacitor/core';
-import { PushNotifications } from '@capacitor/push-notifications';
+import { navigationBackdrop } from '../../design/backgrounds';
+import { changeNotifications, syncNotificationControls } from '../../services/notificationPreference';
+
 import { menuTemplate } from '../templates/menu';
 import { mapTemplate } from '../templates/map';
 import { customModeTemplate } from '../templates/custom';
@@ -49,7 +50,6 @@ import { SamuraiViewport, renderSamuraiBoard, SamuraiBoardData } from '../samura
 import { SoundManager } from '../../engine/soundManager';
 import { escapeHTML, formatDisplayName } from '../../utils/sanitize';
 import { SavedGameRecord } from '../types';
-import { modalsUI } from './modalsUI';
 
 let gamePopoverTimer: any = null;
 
@@ -68,13 +68,14 @@ export const coreUI = {
         </div>
 
         <!-- Sabit Global Üst Kontrol Çubuğu (Tüm Ekranlarda Görünür - Cinematic Spatial Header) -->
-        <div id="global-utility-bar" class="w-full border-b border-white/10 px-3.5 py-1.5 flex justify-between items-center z-50 shrink-0 min-h-12 box-border relative overflow-hidden spatial-hud-bar rounded-none transition-all duration-300 bg-[#0E1729]/95" style="padding-top: max(env(safe-area-inset-top, 0px), 8px);">
+        <div id="global-utility-bar" class="w-full border-b border-white/10 px-3.5 py-1.5 flex justify-between items-center z-50 shrink-0 min-h-12 box-border relative overflow-hidden spatial-hud-bar rounded-none transition-all duration-300 bg-[#0E1729]/95">
             <div class="flex items-center gap-2 z-10">
                 <!-- Ses Aç / Kapa Düğmesi -->
                 <button id="btn-sound-toggle" title="Ses Aç / Kapa" data-i18n-title="tooltip_sound_toggle" class="min-w-[48px] min-h-[48px] border-0 bg-transparent text-[var(--accent-gold)] px-3 py-2 rounded-xl active:scale-95 transition-all flex items-center justify-center text-xs cursor-pointer shadow-sm">
                     ${Icons.volumeOn}
                 </button>
                 <!-- İnteraktif Rehber (?) Düğmesi -->
+                <button id="btn-notification-toggle" type="button" aria-pressed="false" class="relative flex items-center justify-center text-[var(--text-primary)]">${Icons.bell}</button>
                 <button id="btn-open-help" title="Nasıl Oynanır?" data-i18n-title="tooltip_how_to_play" class="min-w-[48px] min-h-[48px] border-0 bg-transparent text-[var(--accent-gold-bright)] px-3 py-2 rounded-xl active:scale-95 transition-all flex items-center justify-center text-sm font-black cursor-pointer shadow-sm">
                     ?
                 </button>
@@ -192,6 +193,7 @@ export const coreUI = {
                     <button id="btn-dismiss-smart-hint" class="spatial-close-btn rounded-full !w-8 !h-8 !min-w-[32px] !min-h-[32px] flex items-center justify-center text-xs font-bold cursor-pointer shrink-0">✕</button>
                 </div>
                 <p id="smart-hint-text" class="text-xs leading-snug text-[var(--text-primary)]/95 bg-[var(--bg-elevated)]/70 border border-[var(--border-subtle)]/60 rounded-xl px-3 py-2 text-left"></p>
+                <button id="hint-practice" class="min-h-[44px] text-xs font-bold text-[var(--accent-gold-text)]" data-i18n="practice_link"></button>
                 <div id="smart-hint-actions" class="flex gap-2 w-full mt-1">
                     <button id="btn-step-smart-hint" class="hidden flex-1 rounded-xl min-h-[40px] spatial-inner-panel border border-[var(--border-strong)] text-[var(--text-primary)] font-black text-xs px-3 active:scale-95 transition-all cursor-pointer flex items-center justify-center">
                         <span id="btn-step-smart-hint-label" data-i18n="hint_btn_next_step">Adımı İncele ➔</span>
@@ -305,21 +307,11 @@ export const coreUI = {
     });
 
     // Çekmece İçi Modallara Yönlendirmeler
-    const setupDrawerNav = (btnId: string, modalId: string) => {
-      document.getElementById(btnId)?.addEventListener('click', () => {
-        closeDrawer();
-        setTimeout(() => modalsUI.toggleModal(modalId, true), 200);
-      });
-    };
+    // Controllers own navigation. A delayed second open can resurrect a dismissed panel.
+    for (const id of ['btn-leaderboard', 'btn-achievements', 'btn-shop', 'btn-menu-open-academy', 'btn-menu-open-abilities']) {
+      document.getElementById(id)?.addEventListener('click', closeDrawer);
+    }
 
-    setupDrawerNav('btn-leaderboard', 'view-leaderboard');
-    setupDrawerNav('btn-achievements', 'view-achievements');
-    setupDrawerNav('btn-shop', 'view-shop');
-    setupDrawerNav('btn-menu-open-academy', 'academy-modal');
-    setupDrawerNav('btn-menu-open-abilities', 'abilities-modal');
-
-    document.getElementById('btn-new-game')?.addEventListener('click', () => this.navigate('custom'));
-    document.getElementById('btn-open-map')?.addEventListener('click', () => this.navigate('map'));
   },
 
   navigate(viewId: 'menu' | 'map' | 'custom' | 'game') {
@@ -341,6 +333,8 @@ export const coreUI = {
       el.classList.toggle('flex', id === viewId);
     });
 
+    const backdrop = document.querySelector<HTMLElement>('#dynamic-bg-container > div');
+    if (backdrop) backdrop.style.background = ['menu','map','custom'].includes(viewId) ? navigationBackdrop : '';
     const globalBar = document.getElementById('global-utility-bar');
     if (globalBar) {
       if (viewId === 'game') {
@@ -367,6 +361,9 @@ export const coreUI = {
     const resolvedTheme = validThemes.includes(themeId) ? themeId : 'theme-ivory';
 
     container.classList.add(resolvedTheme);
+    document.body.classList.remove(...validThemes);
+    document.body.classList.add(resolvedTheme);
+    syncNotificationControls();
 
     const dayOpt = document.getElementById('theme-opt-day');
     const nightOpt = document.getElementById('theme-opt-night');
@@ -482,33 +479,7 @@ export const coreUI = {
   },
 
   async promptNotificationPermission(reason: 'startup' | 'duel' = 'startup'): Promise<boolean> {
-    if (UserManager.getNotificationsEnabled()) {
-      return true;
-    }
-
-    if (Capacitor.isNativePlatform()) {
-      try {
-        const permStatus = await PushNotifications.checkPermissions();
-        if (permStatus.receive === 'granted') {
-          UserManager.saveNotificationsEnabled(true);
-          if (typeof localStorage !== 'undefined') {
-            localStorage.setItem('sudoku_notify_prompted', '1');
-          }
-          return true;
-        }
-      } catch (e) {
-        console.warn('Native checkPermissions error:', e);
-      }
-    } else {
-      if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
-        UserManager.saveNotificationsEnabled(true);
-        if (typeof localStorage !== 'undefined') {
-          localStorage.setItem('sudoku_notify_prompted', '1');
-        }
-        return true;
-      }
-    }
-
+    if (UserManager.getNotificationsEnabled()) return true;
     if (reason === 'startup' && typeof localStorage !== 'undefined' && localStorage.getItem('sudoku_notify_prompted') === '1') {
       return false;
     }
@@ -522,10 +493,11 @@ export const coreUI = {
       modal.className = 'fixed inset-0 spatial-modal-backdrop flex flex-col items-center justify-center z-[10000] p-4 transition-opacity duration-300 pointer-events-auto';
 
       const isEn = getLang() === 'en';
-      const title = isEn ? 'Live Duel Notifications' : 'Canlı Düello Bildirimleri';
-      const desc = reason === 'duel'
-        ? (isEn ? 'Allow notifications to get notified instantly when your opponent accepts your duel invite.' : 'Rakibiniz düello davetinizi kabul ettiğinde anında haberdar olmak için bildirimlere izin verin.')
-        : (isEn ? 'Would you like to allow notifications so you never miss live duel invites from friends?' : 'Arkadaşlarınızdan gelen canlı düello davetlerini kaçırmamak için bildirimlere izin vermek ister misiniz?');
+      const title = t('profile_live_alerts');
+      const desc = t('notification_intro');
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-label', title);
 
       modal.innerHTML = `
         <div class="spatial-modal-shell modal-fixed-shell rounded-3xl p-5 sm:p-6 w-full max-w-xs flex flex-col items-center text-center transform scale-95 transition-transform duration-300 relative overflow-hidden">
@@ -554,61 +526,23 @@ export const coreUI = {
       });
 
       const cleanup = () => {
+        modal.style.pointerEvents = 'none';
         modal.classList.remove('opacity-100');
         modal.classList.add('opacity-0');
         setTimeout(() => modal.remove(), 300);
       };
 
+      localStorage.setItem('sudoku_notify_prompted', '1');
       document.getElementById('btn-notify-allow')?.addEventListener('click', async () => {
         cleanup();
-        if (typeof localStorage !== 'undefined') {
-          localStorage.setItem('sudoku_notify_prompted', '1');
-        }
-        if (Capacitor.isNativePlatform()) {
-          try {
-            const reqStatus = await PushNotifications.requestPermissions();
-            if (reqStatus.receive === 'granted') {
-              await PushNotifications.register();
-              UserManager.saveNotificationsEnabled(true);
-              const msg = isEn ? 'Notifications enabled!' : 'Bildirimler açıldı!';
-              coreUI.showToast(msg, 'success');
-              resolve(true);
-              return;
-            }
-          } catch (e) {
-            console.warn('Native requestPermissions error:', e);
-          }
-          UserManager.saveNotificationsEnabled(false);
-          resolve(false);
-          return;
-        }
-
-        try {
-          if (typeof window !== 'undefined' && 'Notification' in window) {
-            const permission = await Notification.requestPermission();
-            if (permission === 'granted') {
-              UserManager.saveNotificationsEnabled(true);
-              const msg = isEn ? 'Notifications enabled!' : 'Bildirimler açıldı!';
-              coreUI.showToast(msg, 'success');
-              resolve(true);
-              return;
-            }
-          }
-        } catch {
-          // ignore
-        }
-        UserManager.saveNotificationsEnabled(false);
-        resolve(false);
-      });
-
+        const enabled = await changeNotifications(true);
+        this.showToast(t(enabled ? 'toast_alerts_on' : 'toast_no_alert_permission'), enabled ? 'success' : 'error');
+        resolve(enabled);
+      }, { once: true });
       document.getElementById('btn-notify-cancel')?.addEventListener('click', () => {
         cleanup();
-        if (typeof localStorage !== 'undefined') {
-          localStorage.setItem('sudoku_notify_prompted', '1');
-        }
-        UserManager.saveNotificationsEnabled(false);
         resolve(false);
-      });
+      }, { once: true });
     });
   },
 

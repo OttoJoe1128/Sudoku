@@ -1,10 +1,12 @@
+import { rankedTier, DuelTier } from "../shared/ranked.js";
+import { getFirestore, isFirebaseReady } from "../services/firebase.js";
 import crypto from "crypto";
 import { Room, Client, Delayed, matchMaker } from "colyseus";
 import { verifyClientAuth, VerifiedUser, AuthOptions } from "../services/auth.js";
 import { sendDuelInvitePush } from "../services/fcmService.js";
 
 export type PresenceStatus = "online" | "in_duel" | "away";
-export type DuelDifficulty = "basit" | "orta" | "zor";
+export type DuelDifficulty = DuelTier;
 
 interface OnlineEntry {
   uid: string;
@@ -38,6 +40,7 @@ interface MatchmakingEntry {
 const INVITE_TTL_MS = 45_000;
 
 export class LobbyRoom extends Room {
+  private ranks = new Map<string, DuelTier>();
   private users = new Map<string, OnlineEntry>();
   private invites = new Map<string, PendingInvite>();
   private matchmakingQueue: MatchmakingEntry[] = [];
@@ -70,10 +73,10 @@ export class LobbyRoom extends Room {
         const user = client.auth as VerifiedUser | undefined;
         if (!user) return;
 
-        const difficulty: DuelDifficulty =
-          payload?.difficulty === "basit" || payload?.difficulty === "zor"
+        const difficulty: DuelDifficulty = this.ranks.get(user.uid) ?? (
+          payload?.difficulty === "uzman" || payload?.difficulty === "basit" || payload?.difficulty === "zor"
             ? payload.difficulty
-            : "orta";
+            : "orta");
         const timeLimitSec =
           payload?.timeLimitSec === 0 || payload?.timeLimitSec === 420
             ? payload.timeLimitSec
@@ -163,10 +166,10 @@ export class LobbyRoom extends Room {
         if (!sender) return;
 
         const targetUid = payload?.targetUid?.trim();
-        const difficulty: DuelDifficulty =
-          payload?.difficulty === "basit" || payload?.difficulty === "zor"
+        const difficulty: DuelDifficulty = this.ranks.get(sender.uid) ?? (
+          payload?.difficulty === "uzman" || payload?.difficulty === "basit" || payload?.difficulty === "zor"
             ? payload.difficulty
-            : "orta";
+            : "orta");
         const timeLimitSec =
           payload?.timeLimitSec === 0 || payload?.timeLimitSec === 420
             ? payload.timeLimitSec
@@ -312,7 +315,20 @@ export class LobbyRoom extends Room {
   }
 
   async onAuth(_client: Client, options: AuthOptions): Promise<VerifiedUser> {
-    return verifyClientAuth(options);
+    const user = await verifyClientAuth(options);
+    if (isFirebaseReady() && process.env.NODE_ENV !== "test") {
+      // Keep the lobby available if the rank lookup is temporarily unavailable.
+      let rating = 1000;
+      try {
+        const profile = await getFirestore().collection("leaderboard").doc(user.uid).get();
+        const mmr = profile.data()?.duel_mmr;
+        if (typeof mmr === "number" && Number.isFinite(mmr)) rating = mmr;
+      } catch {
+        console.warn("[LobbyRoom] Lig puanı okunamadı, başlangıç puanı kullanılacak.");
+      }
+      this.ranks.set(user.uid, rankedTier(rating));
+    }
+    return user;
   }
 
   onJoin(client: Client, _options: AuthOptions, auth: VerifiedUser) {
@@ -349,6 +365,7 @@ export class LobbyRoom extends Room {
     const current = this.users.get(auth.uid);
     if (current && current.client.sessionId === client.sessionId) {
       this.users.delete(auth.uid);
+      this.ranks.delete(auth.uid);
       this.broadcastPresence();
     }
   }

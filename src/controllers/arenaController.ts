@@ -1,3 +1,4 @@
+import { AnalyticsService as metrics } from '../services/analyticsService';
 import { SudokuVariant, SudokuGen } from '../engine/sudoku';
 import { UIManager } from '../ui';
 import { UserManager } from '../store/userState';
@@ -15,7 +16,8 @@ import { consumePendingInviteId, onDuelInviteTap } from '../services/pushNotific
 const ONLINE_THRESHOLD_MS = 180_000;
 const inFlightInvites = new Set<string>();
 let selectedArenaVariant: SudokuVariant = 'classic';
-let currentArenaDiff: 'basit' | 'orta' | 'zor' = 'basit';
+let botTier: BotCharacter['difficulty'] = 'basit';
+const currentArenaDiff: 'basit' | 'orta' | 'zor' | 'uzman' = 'basit';
 let selectedMatchTimeSec = 180;
 let arenaUnsubLobby: (() => void) | null = null;
 let arenaUnsubOutgoingPending: (() => void) | null = null;
@@ -28,6 +30,12 @@ let cachedLobbyPlayers: Player[] = [];
 let lastLobbyRenderKey = '';
 let activeQuickMatchTimer: ReturnType<typeof setInterval> | null = null;
 let quickMatchFallbackTimeout: ReturnType<typeof setTimeout> | null = null;
+let queueStart = 0;
+function queueEnd(result: string) {
+  if (!queueStart) return;
+  metrics.trackEvent('arena_result',{result,value_ms:Math.round(performance.now()-queueStart)});
+  queueStart = 0;
+}
 let isQuickMatching = false;
 let quickMatchUnsubFound: (() => void) | null = null;
 
@@ -46,6 +54,7 @@ export function cancelQuickMatchmaking(): void {
   }
 
   if (isQuickMatching) {
+    queueEnd('cancelled');
     isQuickMatching = false;
     duelSocketClient.leaveMatchmaking();
     const box = document.getElementById('match-search-status-box');
@@ -135,7 +144,7 @@ export function cleanupArenaLobby(): void {
 
 export function startBotMatch(
   bot: BotCharacter,
-  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void,
+  onStartMatchGame: (level: number, diff: BotCharacter['difficulty'], matchData: MatchState, variant: SudokuVariant) => void,
   onBotMatchProgress: (botProgress: number, enemyName: string) => Promise<void>
 ) {
   cleanupArenaLobby();
@@ -148,6 +157,7 @@ export function startBotMatch(
   const matchData: MatchState = {
     matchId: `match_${Date.now()}`,
     difficulty: bot.difficulty,
+    ...(generated.samuraiGrids ? { botSamurai: generated } : {}),
     variant: selectedArenaVariant,
     durationSec: selectedMatchTimeSec,
     puzzle: generated.puzzle,
@@ -184,7 +194,7 @@ export function startBotMatch(
 }
 
 export function triggerExpertBotMatch(
-  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void,
+  onStartMatchGame: (level: number, diff: BotCharacter['difficulty'], matchData: MatchState, variant: SudokuVariant) => void,
   onBotMatchProgress: (botProgress: number, enemyName: string) => Promise<void>
 ): void {
   const expertBot = BotCharacters.find(b => b.level === 300) || BotCharacters[0];
@@ -193,7 +203,7 @@ export function triggerExpertBotMatch(
 
 export function startSimulatedMatch(
   targetPlayer: Player,
-  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void,
+  onStartMatchGame: (level: number, diff: BotCharacter['difficulty'], matchData: MatchState, variant: SudokuVariant) => void,
   onBotMatchProgress: (botProgress: number, enemyName: string) => Promise<void>
 ) {
   cleanupArenaLobby();
@@ -290,9 +300,7 @@ export function renderFilteredLobbyPlayers() {
       const targetKey = targetPlayer.uid || targetPlayer.username;
       if (inFlightInvites.has(targetKey)) return;
 
-      if (!UserManager.getNotificationsEnabled()) {
-        await UIManager.promptNotificationPermission('duel');
-      }
+
 
       inFlightInvites.add(targetKey);
 
@@ -370,7 +378,7 @@ export function renderFilteredLobbyPlayers() {
 }
 
 export function loadArenaLobbyPlayers(
-  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void,
+  onStartMatchGame: (level: number, diff: BotCharacter['difficulty'], matchData: MatchState, variant: SudokuVariant) => void,
   onBotMatchProgress: (botProgress: number, enemyName: string) => Promise<void>
 ) {
   cleanupArenaLobby();
@@ -484,27 +492,16 @@ export function loadArenaLobbyPlayers(
 }
 
 export function loadBotCharactersUI(
-  diff: 'basit' | 'orta' | 'zor',
-  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void,
+  diff: BotCharacter['difficulty'],
+  onStartMatchGame: (level: number, diff: BotCharacter['difficulty'], matchData: MatchState, variant: SudokuVariant) => void,
   onBotMatchProgress: (botProgress: number, enemyName: string) => Promise<void>
 ) {
-  currentArenaDiff = diff;
-  const filtered = BotCharacters.filter(b => b.difficulty === diff);
-
-  ['basit', 'orta', 'zor'].forEach(d => {
-    const btn = document.getElementById(`btn-diff-${d}`);
-    if (btn) {
-      if (d === diff) {
-        let bgClass = "bg-emerald-600";
-        if (d === 'orta') bgClass = "bg-amber-600";
-        if (d === 'zor') bgClass = "bg-rose-600";
-        btn.className = `arena-diff-btn flex-1 min-h-[34px] py-1 rounded-lg font-black text-xs transition-all ${bgClass} text-white shadow-sm cursor-pointer flex items-center justify-center`;
-      } else {
-        btn.className = "arena-diff-btn flex-1 min-h-[34px] py-1 rounded-lg font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent bg-transparent cursor-pointer flex items-center justify-center";
-      }
-    }
-  });
-
+  botTier = diff;
+  const roster = diff === 'uzman' || diff === 'usta' ? 'zor' : diff;
+  const filtered = BotCharacters.filter(b => b.difficulty === roster).map(bot => ({ ...bot, difficulty: diff }));
+  for (const btn of document.querySelectorAll('.arena-diff-btn')) {
+    btn.setAttribute('aria-pressed', String(btn.getAttribute('data-diff') === diff));
+  }
   UIManager.renderBotCharacters(filtered, (selectedBot) => startBotMatch(selectedBot, onStartMatchGame, onBotMatchProgress));
 }
 
@@ -532,8 +529,8 @@ export function setupMatchTimeButtons(): void {
 }
 
 export function startMatchWithDiff(
-  diff: 'basit' | 'orta' | 'zor',
-  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void,
+  diff: 'basit' | 'orta' | 'zor' | 'uzman',
+  onStartMatchGame: (level: number, diff: BotCharacter['difficulty'], matchData: MatchState, variant: SudokuVariant) => void,
   onBotMatchProgress?: (botProgress: number, enemyName: string) => Promise<void>
 ) {
   cancelQuickMatchmaking();
@@ -542,6 +539,8 @@ export function startMatchWithDiff(
   const textEl = document.getElementById('match-search-status-text');
 
   if (box) box.classList.remove('hidden');
+  queueStart = performance.now();
+  metrics.trackEvent('arena_queue',{timer_sec:selectedMatchTimeSec});
   isQuickMatching = true;
 
   let remainingSec = 8;
@@ -564,6 +563,7 @@ export function startMatchWithDiff(
   }, 1000);
 
   const executeBotFallback = (reason?: string) => {
+    queueEnd('bot');
     cancelQuickMatchmaking();
     if (box) box.classList.add('hidden');
     UIManager.showToast(
@@ -582,10 +582,17 @@ export function startMatchWithDiff(
   }
 
   try {
-    void duelSocketClient.connectLobby(UserManager.getUsername() || undefined);
-    duelSocketClient.joinMatchmaking(diff, selectedMatchTimeSec as DuelTimeLimitSec);
+    const searchTimer = activeQuickMatchTimer;
+    void duelSocketClient.connectLobby(UserManager.getUsername() || undefined).then(() => {
+      if (isQuickMatching && searchTimer === activeQuickMatchTimer) {
+        duelSocketClient.joinMatchmaking(diff, selectedMatchTimeSec as DuelTimeLimitSec);
+      }
+    }).catch(() => {
+      if (isQuickMatching && searchTimer === activeQuickMatchTimer) executeBotFallback();
+    });
 
     quickMatchUnsubFound = duelSocketClient.onMatchmakingMatchFound(async (readyData) => {
+      queueEnd('live');
       cancelQuickMatchmaking();
       if (box) box.classList.add('hidden');
       UIManager.toggleModal('match-search-modal', false);
@@ -614,7 +621,7 @@ export function startMatchWithDiff(
 
 export function handleIncomingChallenge(
   challenge: ChallengeRequest,
-  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void
+  onStartMatchGame: (level: number, diff: BotCharacter['difficulty'], matchData: MatchState, variant: SudokuVariant) => void
 ) {
   if (getGameRuntimeState().isMatchMode) return;
 
@@ -640,7 +647,7 @@ export function handleIncomingChallenge(
 }
 
 export function loadInboxData(
-  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void
+  onStartMatchGame: (level: number, diff: BotCharacter['difficulty'], matchData: MatchState, variant: SudokuVariant) => void
 ) {
   MatchEngine.fetchPendingChallenges().then((challenges) => {
     UIManager.renderInbox(
@@ -696,7 +703,7 @@ export function setupColyseusInviteListeners(): void {
       targetUsername: UserManager.getUsername() || '',
       difficulty: invite.difficulty,
       durationSec: invite.timeLimitSec,
-      variant: selectedArenaVariant,
+      variant: 'classic',
       status: 'pending'
     };
 
@@ -833,7 +840,7 @@ export function setupColyseusInviteListeners(): void {
 }
 
 export function initArenaController(callbacks: {
-  onStartMatchGame: (level: number, diff: 'basit' | 'orta' | 'zor', matchData: MatchState, variant: SudokuVariant) => void;
+  onStartMatchGame: (level: number, diff: BotCharacter['difficulty'], matchData: MatchState, variant: SudokuVariant) => void;
   onBotMatchProgress: (botProgress: number, enemyName: string) => Promise<void>;
   getRuleDescription: (variant: SudokuVariant) => string;
 }): void {
@@ -902,6 +909,7 @@ export function initArenaController(callbacks: {
   });
 
   document.getElementById('tab-arena-lobby')?.addEventListener('click', () => {
+    document.getElementById('arena-variant-classic')?.click();
     document.getElementById('section-arena-lobby')?.classList.remove('hidden');
     document.getElementById('section-arena-lobby')?.classList.add('flex');
     document.getElementById('section-arena-bots')?.classList.add('hidden');
@@ -918,6 +926,7 @@ export function initArenaController(callbacks: {
   });
 
   document.getElementById('tab-arena-bots')?.addEventListener('click', () => {
+    cancelQuickMatchmaking();
     cleanupArenaLobby();
     document.getElementById('section-arena-bots')?.classList.remove('hidden');
     document.getElementById('section-arena-bots')?.classList.add('flex');
@@ -928,12 +937,12 @@ export function initArenaController(callbacks: {
     const tabBots = document.getElementById('tab-arena-bots');
     if (tabBots) tabBots.className = "flex-1 min-h-[36px] py-1 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold-text)] border border-[var(--border-strong)] shadow-sm flex items-center justify-center gap-1.5 cursor-pointer";
     if (tabLobby) tabLobby.className = "flex-1 min-h-[36px] py-1 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent flex items-center justify-center gap-1.5 cursor-pointer";
-    loadBotCharactersUI(currentArenaDiff, onStartMatchGame, onBotMatchProgress);
+    loadBotCharactersUI(botTier, onStartMatchGame, onBotMatchProgress);
   });
 
-  document.getElementById('btn-diff-basit')?.addEventListener('click', () => loadBotCharactersUI('basit', onStartMatchGame, onBotMatchProgress));
-  document.getElementById('btn-diff-orta')?.addEventListener('click', () => loadBotCharactersUI('orta', onStartMatchGame, onBotMatchProgress));
-  document.getElementById('btn-diff-zor')?.addEventListener('click', () => loadBotCharactersUI('zor', onStartMatchGame, onBotMatchProgress));
+  for (const tier of ['basit', 'orta', 'zor', 'uzman', 'usta'] as const) {
+    document.getElementById('btn-diff-' + tier)?.addEventListener('click', () => loadBotCharactersUI(tier, onStartMatchGame, onBotMatchProgress));
+  }
 
   document.getElementById('btn-open-match')?.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -945,8 +954,7 @@ export function initArenaController(callbacks: {
     lastLobbyRenderKey = '';
     requestAnimationFrame(() => {
       try {
-        loadArenaLobbyPlayers(onStartMatchGame, onBotMatchProgress);
-        loadBotCharactersUI(currentArenaDiff, onStartMatchGame, onBotMatchProgress);
+        document.getElementById('tab-arena-lobby')?.click();
       } catch (err) {
         console.warn('Arena init err:', err);
       }

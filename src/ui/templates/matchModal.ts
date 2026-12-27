@@ -7,19 +7,19 @@ export const matchModalTemplate = `
         <!-- Sabit Üst Başlık Katmanı (Fixed Header) -->
         <div class="modal-fixed-header relative shrink-0 px-4 py-2.5 border-b border-[var(--border-subtle)] overflow-hidden rounded-t-3xl bg-[var(--glass-elevated)] w-full">
             <img src="/assets/ui/backgrounds/bg_arena.webp" alt="Arena Background" class="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none" onerror="this.onerror=null; this.src='/assets/menu/bg_arena.png';">
-            <div class="absolute inset-0 bg-gradient-to-r from-[#070D19]/90 via-[#0E1729]/75 to-[#0E1729]/55 pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-[var(--bg-elevated)] via-[var(--bg-elevated)]/90 to-[var(--bg-elevated)]/75 pointer-events-none"></div>
 
             <div class="relative z-10 flex items-center justify-between w-full gap-2">
                 <div class="flex items-center gap-2 min-w-0 flex-1">
                     <img src="/logo.png" alt="Arena" class="w-7 h-7 rounded-xl object-contain shrink-0">
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-1.5">
-                            <h3 class="text-sm sm:text-base font-black text-amber-300 leading-none truncate" data-i18n="arena_modal_title">Düello Arenası</h3>
-                            <button id="btn-arena-info" title="Puan & Ödül Bilgisi" data-i18n-title="tooltip_info_rewards" class="text-amber-300 spatial-inner-panel p-0.5 rounded-lg border border-[var(--border-strong)] text-xs font-black transition-transform active:scale-95 cursor-pointer min-w-[28px] min-h-[28px] flex items-center justify-center shrink-0">
+                            <h3 class="text-sm sm:text-base font-black text-[var(--accent-gold-text)] leading-none truncate" data-i18n="arena_modal_title">Düello Arenası</h3>
+                            <button id="btn-arena-info" title="Arena" data-i18n-title="arena_guide" class="text-[var(--accent-gold-text)] spatial-inner-panel p-0.5 rounded-lg border border-[var(--border-strong)] text-xs font-black transition-transform active:scale-95 cursor-pointer min-w-[28px] min-h-[28px] flex items-center justify-center shrink-0">
                                 ${Icons.info}
                             </button>
                         </div>
-                        <p class="text-[10px] text-slate-200 font-medium leading-tight text-left truncate mt-0.5" data-i18n="arena_modal_desc">Canlı oyuncularla yarış veya YZ Karakterlere meydan oku!</p>
+
                     </div>
                 </div>
                 <button id="close-match-search" class="spatial-close-btn modal-close-btn rounded-full flex items-center justify-center text-xs font-bold shrink-0 z-20 cursor-pointer text-[var(--text-primary)]">✕</button>
@@ -28,8 +28,20 @@ export const matchModalTemplate = `
 
         <!-- Sabit Ayarlar + Esnek Liste Gövdesi -->
         <div class="modal-fixed-body gap-2 p-3 sm:p-3.5">
+            <!-- İkili Ana Sekme: Canlı Oyuncu Lobisi vs. Yapay Zekâ Botları -->
+            <div class="flex gap-1 p-1 spatial-pill-group rounded-2xl w-full shrink-0">
+                <button id="tab-arena-lobby" class="flex-1 min-h-[36px] py-1 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold-text)] border border-[var(--border-strong)] shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>${Icons.user}</span>
+                    <span data-i18n="tab_player_lobby">Oyuncu Lobisi</span>
+                </button>
+                <button id="tab-arena-bots" class="flex-1 min-h-[36px] py-1 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>${Icons.bot}</span>
+                    <span data-i18n="tab_ai_rivals">YZ Rakipler</span>
+                </button>
+            </div>
+            <p class="arena-league" data-i18n="arena_league_hint">Klasik · Lige göre Kolay–Uzman</p>
             <!-- Disiplin Seçimi (5 Sembol) -->
-            <div class="w-full shrink-0">
+            <div class="bot-option w-full shrink-0">
                 <p class="text-[10px] font-black text-[var(--text-secondary)] uppercase tracking-wider text-left mb-0.5 flex justify-between items-center">
                     <span data-i18n="select_discipline">Oyun Disiplini</span>
                     <span id="arena-variant-multiplier-badge" class="text-[var(--accent-gold-bright)] font-bold">1.0x Pts</span>
@@ -62,8 +74,6 @@ export const matchModalTemplate = `
                 </div>
             </div>
 
-            <!-- Süre & Zorluk Birleşik Ayar Grubu -->
-            <div class="w-full spatial-inner-panel rounded-2xl p-1.5 space-y-1.5 border border-[var(--border-subtle)] shrink-0">
                 <!-- Süre Modu -->
                 <div>
                     <p class="text-[9px] font-black text-[var(--text-secondary)] uppercase tracking-wider text-left mb-0.5" data-i18n="select_time_mode">Süre Modu</p>
@@ -84,7 +94,7 @@ export const matchModalTemplate = `
                 </div>
 
                 <!-- Zorluk Seviyesi -->
-                <div>
+                <div class="bot-option">
                     <p class="text-[9px] font-black text-[var(--text-secondary)] uppercase tracking-wider text-left mb-0.5" data-i18n="diff_level_label">Zorluk Seviyesi</p>
                     <div class="flex gap-1 p-0.5 spatial-pill-group rounded-xl">
                         <button id="btn-diff-basit" data-diff="basit" class="arena-diff-btn flex-1 min-h-[34px] py-1 rounded-lg font-black text-xs transition-all bg-emerald-600 text-white shadow-sm cursor-pointer flex items-center justify-center">
@@ -96,34 +106,23 @@ export const matchModalTemplate = `
                         <button id="btn-diff-zor" data-diff="zor" class="arena-diff-btn flex-1 min-h-[34px] py-1 rounded-lg font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent bg-transparent cursor-pointer flex items-center justify-center">
                             <span data-i18n="diff_zor">Zor</span>
                         </button>
+                        <button id="btn-diff-uzman" class="arena-diff-btn" data-diff="uzman" data-i18n="diff_uzman">Uzman</button>
+                        <button id="btn-diff-usta" class="arena-diff-btn" data-diff="usta" data-i18n="diff_usta">Usta</button>
                     </div>
                 </div>
-            </div>
-
-            <!-- İkili Ana Sekme: Canlı Oyuncu Lobisi vs. Yapay Zekâ Botları -->
-            <div class="flex gap-1 p-1 spatial-pill-group rounded-2xl w-full shrink-0">
-                <button id="tab-arena-lobby" class="flex-1 min-h-[36px] py-1 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold-text)] border border-[var(--border-strong)] shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
-                    <span>${Icons.user}</span>
-                    <span data-i18n="tab_player_lobby">Oyuncu Lobisi</span>
-                </button>
-                <button id="tab-arena-bots" class="flex-1 min-h-[36px] py-1 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent flex items-center justify-center gap-1.5 cursor-pointer">
-                    <span>${Icons.bot}</span>
-                    <span data-i18n="tab_ai_rivals">YZ Rakipler</span>
-                </button>
-            </div>
 
             <!-- SEKME 1: CANLI OYUNCU LOBİSİ -->
             <div id="section-arena-lobby" class="w-full flex-1 min-h-0 flex flex-col gap-1.5">
+                <button id="btn-quick-online-match" class="w-full min-h-[42px] btn-3d-gold font-black py-2 rounded-2xl active:scale-95 transition-all text-xs flex items-center justify-center gap-2 mt-0.5 cursor-pointer shrink-0">
+                    <span>${Icons.dice}</span>
+                    <span data-i18n="btn_quick_online">Rastgele Çevrimiçi Rakip Ara</span>
+                </button>
                 <div class="relative w-full shrink-0">
                     <input id="arena-lobby-search" type="search" placeholder="Oyuncu ara..." data-i18n-placeholder="arena_lobby_search_placeholder" class="w-full min-h-[36px] px-3 py-1.5 rounded-xl spatial-inner-panel border border-[var(--border-subtle)] focus:border-[var(--accent-gold)] outline-none text-xs font-semibold text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70" autocomplete="off" />
                 </div>
                 <div id="lobby-players-list" class="modal-scroll-list flex-1 min-h-0 flex flex-col gap-1.5 pr-0.5">
                     <!-- Canlı Oyuncular Render Edilecek -->
                 </div>
-                <button id="btn-quick-online-match" class="w-full min-h-[42px] btn-3d-gold font-black py-2 rounded-2xl active:scale-95 transition-all text-xs flex items-center justify-center gap-2 mt-0.5 cursor-pointer shrink-0">
-                    <span>${Icons.dice}</span>
-                    <span data-i18n="btn_quick_online">Rastgele Çevrimiçi Rakip Ara</span>
-                </button>
             </div>
 
             <!-- SEKME 2: YAPAY ZEKÂ BOT RAKİPLERİ -->

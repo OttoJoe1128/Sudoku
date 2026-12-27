@@ -1,4 +1,9 @@
+import { Capacitor } from '@capacitor/core';
+import { refreshTiers } from './controllers/modalsController';
+import type { Tier } from './engine/tiers';
 import './design/tokens.css';
+import './design/navigation.css';
+import './design/dialogs.css';
 import { UIManager } from './ui';
 import { renderAvatarSVG, renderRankBadgeSVG, Icons } from './design/icons';
 import { getLang, setLang, t, applyStaticTranslations, translateRankName, initDefaultLang } from './i18n/translations';
@@ -16,18 +21,20 @@ import { App } from '@capacitor/app';
 import { initSaveController, updateSavedGamesCountUI, reconcileLevelsWithSavedGames, getSavedGamesList, getPrimaryJourneyTarget } from './controllers/saveController';
 import { initMapController, getSelectedMapVariant, openMapAtLevel, refreshMapLanguageUI } from './controllers/mapController';
 import { initArenaController, getSelectedArenaVariant, handleIncomingChallenge, triggerExpertBotMatch, cleanupArenaLobby } from './controllers/arenaController';
-import { initModalsController, getSelectedCustomVariant, getSelectedCustomTimeSec, openPlayerProfile } from './controllers/modalsController';
+import { initModalsController, getSelectedCustomVariant, openPlayerProfile } from './controllers/modalsController';
 import { initGameController, startGame, handleBotMatchProgress, handleExitGameRequest, getGameRuntimeState, refreshGameLanguageUI, pauseGameTimer, resumeGameTimer, startColyseusDuelMatch, cancelColyseusDuel, persistCurrentGameImmediate } from './controllers/gameController';
 import { AdService } from './services/adService';
-import { AnalyticsService } from './services/analyticsService';
+import { observeUsage } from './services/usage';
+import { AnalyticsService, preference, initErrorTracking } from './services/analyticsService';
 import { LocalNotificationService } from './services/localNotifications';
+import { syncNotificationControls } from './services/notificationPreference';
 import { initPushNotifications } from './services/pushNotifications';
 import { duelSocketClient } from './services/duelSocketClient';
 import { openOnboardingModal, isOnboardingDone } from './controllers/onboardingController';
 import { startAppTour, isAppTourDone } from './controllers/appTourController';
 import { initAcademyController, refreshAcademyLanguageUI } from './controllers/academyController';
 import { initAbilitiesController, refreshAbilitiesLanguageUI, updateCrystalDisplays, openAbilitiesModal, closeAbilitiesModal, closeAbilityDetailModal } from './controllers/abilitiesController';
-import { initLevelPrepController, refreshLevelPrepLanguageUI, closeLevelPrepModal } from './controllers/levelPrepController';
+import { initLevelPrepController, refreshLevelPrepLanguageUI, closeLevelPrepModal, openLevelPrepModal } from './controllers/levelPrepController';
 import { initAuthController, refreshAuthLanguageUI, refreshAuthProfileUI, closeAuthModal } from './controllers/authController';
 import { initStreakController, refreshStreakLanguageUI, closeStreakModal } from './controllers/streakController';
 import { initPostcardController, openPostcardModal, closePostcardModal } from './controllers/postcardController';
@@ -38,8 +45,36 @@ import { AbilityId } from './engine/abilities';
 
 // UI Binişi & Öz-Teşhis
 UIManager.mountUI();
-AdService.init();
-AnalyticsService.init();
+if (!isTestRuntime()) {
+  initErrorTracking();
+  void AnalyticsService.init();
+  observeUsage();
+  void AdService.init();
+  const syncPrivacy = () => {
+    document.querySelectorAll<HTMLInputElement>('[data-pref]').forEach(el => {
+      el.checked = preference(el.dataset.pref === 'metrics' ? 'metrics' : 'diagnostics');
+    });
+    document.getElementById('feedback-area')?.classList.toggle('hidden', !preference('metrics') ||
+      Date.now() - Number(localStorage.getItem('feedback_at') || 0) < 7 * 86400000);
+  };
+  syncPrivacy();
+  if (Capacitor.getPlatform() === 'android') document.getElementById('privacy-diagnostics')?.classList.replace('hidden','flex');
+  document.querySelectorAll<HTMLInputElement>('[data-pref]').forEach(el => el.onchange = () => {
+    localStorage.setItem('sudoku_' + el.dataset.pref + '_v1', el.checked ? '1' : '0');
+    void AnalyticsService.init();
+    syncPrivacy();
+    window.dispatchEvent(new Event('metrics-state'));
+  });
+  document.getElementById('privacy-ads')?.addEventListener('click', () => void AdService.init(true));
+  document.querySelectorAll<HTMLElement>('[data-feedback]').forEach(el => el.onclick = () => {
+    if (!preference('metrics')) return;
+    AnalyticsService.trackEvent('ux_feedback',{choice:el.dataset.feedback!});
+    localStorage.setItem('feedback_at',String(Date.now()));
+    syncPrivacy();
+    UIManager.showToast(t('feedback_thanks'),'success');
+  });
+  requestAnimationFrame(() => AnalyticsService.trackEvent('app_timing',{metric:'mount',value_ms:Math.round(performance.now())}));
+}
 LocalNotificationService.rescheduleDailyReminder();
 
 if (import.meta.env.DEV) {
@@ -53,6 +88,7 @@ if (!isAppStateListenerBound) {
   isAppStateListenerBound = true;
   try {
     App.addListener('appStateChange', ({ isActive }) => {
+      window.dispatchEvent(new CustomEvent('metrics-background',{detail:!isActive}));
       if (isActive) {
         SoundManager.resumeFromBackground();
         resumeGameTimer();
@@ -138,6 +174,7 @@ const getRuleDescription = (variant: SudokuVariant): string => {
 
 // Canlı Dil Değişimi Arayüz Güncelleme
 const updateLanguageUI = () => {
+  syncNotificationControls();
   const currentLang = getLang();
   if (typeof document !== 'undefined' && document.documentElement) {
     document.documentElement.lang = currentLang;
@@ -189,7 +226,7 @@ const updateLanguageUI = () => {
   const mults: Record<SudokuVariant, string> = { classic: '1.0x', wordoku: '1.2x', irregular: '1.5x', killer: '1.8x', samurai: '2.5x' };
 
   const customVariant = getSelectedCustomVariant();
-  const customTimeSec = getSelectedCustomTimeSec();
+
   const mapVariant = getSelectedMapVariant();
   const arenaVariant = getSelectedArenaVariant();
 
@@ -212,13 +249,7 @@ const updateLanguageUI = () => {
     notesTextEl.innerText = isNotes ? t('btn_notes_on') : t('btn_notes_off');
   }
 
-  const mult = customTimeSec === 180 ? 1.5 : 1.0;
-  const b1 = document.getElementById('badge-custom-basit-reward');
-  const b2 = document.getElementById('badge-custom-orta-reward');
-  const b3 = document.getElementById('badge-custom-zor-reward');
-  if (b1) b1.innerText = `+${Math.round(10 * mult)} ${t('label_gold')}`;
-  if (b2) b2.innerText = `+${Math.round(20 * mult)} ${t('label_gold')}`;
-  if (b3) b3.innerText = `+${Math.round(35 * mult)} ${t('label_gold')}`;
+  refreshTiers();
 };
 
 // ----------------------------------------------------
@@ -238,7 +269,7 @@ initSaveController({
 });
 
 initMapController({
-  onStartLevel: (level: number, diff: 'basit' | 'orta' | 'zor', variant: SudokuVariant, selectedAbilities?: AbilityId[]) => {
+  onStartLevel: (level: number, diff: Tier, variant: SudokuVariant, selectedAbilities?: AbilityId[]) => {
     startGame(level, diff, undefined, undefined, variant, false, 0, selectedAbilities || []);
   },
   onBackToMenu: () => {
@@ -339,7 +370,14 @@ document.getElementById('btn-quick-play')?.addEventListener('click', () => {
     startGame(target.level, target.savedRecord.diff, undefined, target.savedRecord, target.variant, false);
   } else {
     const diff = SudokuGen.getDifficulty(target.level);
-    startGame(target.level, diff, undefined, undefined, target.variant);
+    openLevelPrepModal({
+      level: target.level,
+      diff,
+      variant: target.variant,
+      onConfirmStart: (selectedAbilities) => {
+        startGame(target.level, diff, undefined, undefined, target.variant, false, 0, selectedAbilities);
+      }
+    });
   }
 });
 
@@ -501,11 +539,6 @@ const checkUser = async () => {
       console.warn("Bulut senkronizasyonu hatası:", e);
     });
 
-    setTimeout(() => {
-      if (!UserManager.getNotificationsEnabled() && localStorage.getItem('sudoku_notify_prompted') !== '1') {
-        UIManager.promptNotificationPermission('startup');
-      }
-    }, 1200);
   } else {
     const user = await UserManager.initUser();
     refreshAuthProfileUI();
@@ -519,17 +552,13 @@ const checkUser = async () => {
 
       startChallengeListeners();
 
-      setTimeout(() => {
-        if (!UserManager.getNotificationsEnabled() && localStorage.getItem('sudoku_notify_prompted') !== '1') {
-          UIManager.promptNotificationPermission('startup');
-        }
-      }, 1200);
     }
   }
 };
 
 document.getElementById('save-username')?.addEventListener('click', async () => {
   const input = document.getElementById('username-input') as HTMLInputElement;
+  const firstName = !UserManager.getUsername();
   const newName = sanitizeUsername(input?.value || '');
   if (newName.length >= 3) {
     const check = await UserManager.checkUsernameAvailability(newName);
@@ -548,13 +577,12 @@ document.getElementById('save-username')?.addEventListener('click', async () => 
     UIManager.toggleModal('username-modal', false);
     UIManager.showToast(t('toast_username_updated', { username: user.username }), 'success');
 
+    if (firstName) await UIManager.promptNotificationPermission('startup');
     setTimeout(() => {
       if (!isAppTourDone()) {
         startAppTour();
       } else if (!isOnboardingDone()) {
         openOnboardingModal();
-      } else if (!UserManager.getNotificationsEnabled() && localStorage.getItem('sudoku_notify_prompted') !== '1') {
-        UIManager.promptNotificationPermission('startup');
       }
     }, 1200);
   } else {
@@ -583,6 +611,8 @@ checkUser();
 
 // Android Donanım Geri Tuşu Mantığı (Capacitor)
 App.addListener('backButton', async () => {
+  const topDismiss = document.querySelector<HTMLElement>('#btn-notify-cancel, #close-rules-scoring-modal');
+  if (topDismiss) { topDismiss.click(); return; }
   const detailModal = document.getElementById('ability-detail-modal');
   if (detailModal && !detailModal.classList.contains('hidden')) {
     closeAbilityDetailModal();

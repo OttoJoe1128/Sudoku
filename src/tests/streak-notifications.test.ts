@@ -16,25 +16,27 @@ describe('Görev G2.3 — 7 Günlük Kademeli Seri Ödülleri & Akıllı Yerel B
   describe('1. 7 Günlük Kademeli Seri Ödülleri & Anti-Exploit', () => {
     it('1-7 gün arası ödül tablosu doğru tanımlanmalı', () => {
       expect(STREAK_DAILY_REWARDS.length).toBe(7);
-      expect(STREAK_DAILY_REWARDS[0]).toEqual({ day: 1, gold: 20, crystals: 0 });
-      expect(STREAK_DAILY_REWARDS[2]).toEqual({ day: 3, gold: 40, crystals: 1 });
-      expect(STREAK_DAILY_REWARDS[4]).toEqual({ day: 5, gold: 60, crystals: 2 });
-      expect(STREAK_DAILY_REWARDS[6]).toEqual({ day: 7, gold: 100, crystals: 3 });
+      expect(STREAK_DAILY_REWARDS[0]).toEqual({ day: 1, gold: 30, crystals: 1 });
+      expect(STREAK_DAILY_REWARDS[2]).toEqual({ day: 3, gold: 50, crystals: 2 });
+      expect(STREAK_DAILY_REWARDS[4]).toEqual({ day: 5, gold: 80, crystals: 3 });
+      expect(STREAK_DAILY_REWARDS[6]).toEqual({ day: 7, gold: 150, crystals: 5 });
     });
 
     it('getTodayStreakMilestoneInfo seri sayısına göre doğru döngü adımı ve ödülü vermeli', () => {
       const day1 = getTodayStreakMilestoneInfo(1);
       expect(day1.dayInCycle).toBe(1);
-      expect(day1.gold).toBe(20);
+      expect(day1.gold).toBe(30);
+      expect(day1.crystals).toBe(1);
 
       const day3 = getTodayStreakMilestoneInfo(3);
       expect(day3.dayInCycle).toBe(3);
-      expect(day3.gold).toBe(40);
-      expect(day3.crystals).toBe(1);
+      expect(day3.gold).toBe(50);
+      expect(day3.crystals).toBe(2);
 
       const day8 = getTodayStreakMilestoneInfo(8); // 8. gün -> döngü 1. adım
       expect(day8.dayInCycle).toBe(1);
-      expect(day8.gold).toBe(20);
+      expect(day8.gold).toBe(30);
+      expect(day8.crystals).toBe(1);
     });
 
     it('claimTodayStreakMilestone ilk kullanımda ödül vermeli, aynı gün 2. kez alımda engellemeli (anti-exploit)', async () => {
@@ -43,11 +45,11 @@ describe('Görev G2.3 — 7 Günlük Kademeli Seri Ödülleri & Akıllı Yerel B
 
       const res1 = await claimTodayStreakMilestone(3);
       expect(res1.success).toBe(true);
-      expect(res1.gold).toBe(40);
-      expect(res1.crystals).toBe(1);
+      expect(res1.gold).toBe(50);
+      expect(res1.crystals).toBe(2);
 
-      expect(UserManager.getGold()).toBe(initialGold + 40);
-      expect(UserManager.getCrystals()).toBe(initialCrystals + 1);
+      expect(UserManager.getGold()).toBe(initialGold + 50);
+      expect(UserManager.getCrystals()).toBe(initialCrystals + 2);
 
       // İkinci kez aynı gün isteme
       const res2 = await claimTodayStreakMilestone(3);

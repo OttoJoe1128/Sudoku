@@ -1,3 +1,6 @@
+import { AnalyticsService as metrics } from '../services/analyticsService';
+import { starts } from '../engine/tiers';
+import type { Tier } from '../engine/tiers';
 import { UIManager } from '../ui';
 import { UserManager } from '../store/userState';
 import { SoundManager } from '../engine/soundManager';
@@ -21,7 +24,7 @@ let selectedLoadout: AbilityId[] = [];
 let activePrepInfoKey: string | null = null;
 let currentPrepParams: {
   level: number;
-  diff: 'basit' | 'orta' | 'zor';
+  diff: Tier;
   variant: SudokuVariant;
   onConfirmStart: (selectedAbilities: AbilityId[]) => void;
 } | null = null;
@@ -42,7 +45,7 @@ export function closeLevelPrepModal(): void {
 
 export function openLevelPrepModal(params: {
   level: number;
-  diff: 'basit' | 'orta' | 'zor';
+  diff: Tier;
   variant: SudokuVariant;
   onConfirmStart: (selectedAbilities: AbilityId[]) => void;
   nowMs?: number;
@@ -139,7 +142,13 @@ function renderLevelPrepModal(nowMs: number = Date.now()): void {
     }
   }
 
-  if (titleEl) titleEl.innerText = `${t('label_level')} ${level} • ${t('var_' + variant)}`;
+  if (titleEl) titleEl.innerText = `${t('label_level')} ${level} · ${t('var_' + variant)} · ${t('diff_' + diff)}`;
+  if (titleEl && level === starts[diff] && !isReplayStage) {
+    const topic = document.createElement('span');
+    topic.className = 'block rounded-xl p-2 mt-2 text-xs bg-[var(--surface-pill)] text-[var(--accent-gold-text)]';
+    topic.textContent = t('tier_new') + ' · ' + t('tier_' + diff);
+    titleEl.append(topic);
+  }
   if (energyBadgeEl) {
     energyBadgeEl.className = "inline-flex items-center gap-1.5 bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-[var(--accent-gold)] text-xs font-black px-3 py-1 rounded-full shadow-sm mb-1 cursor-pointer hover:brightness-110 active:scale-95 transition-all";
     energyBadgeEl.innerHTML = `${profile.icon} <span>${t('energy_name_' + profile.energyId)}</span> <span class="text-[10px] opacity-80 font-normal">ⓘ</span>`;
@@ -191,10 +200,10 @@ function renderLevelPrepModal(nowMs: number = Date.now()): void {
     if (abilityId) {
       const def = getAbilityDef(abilityId);
       container.innerHTML = `
-        <div class="flex items-center gap-1.5 w-full min-w-0 overflow-hidden bg-[var(--bg-elevated)] border border-[var(--accent-gold)] p-1.5 rounded-lg text-xs font-black text-[var(--accent-gold)] cursor-pointer shadow-sm active:scale-95 transition-all" data-remove-slot="${slotIdx}">
+        <button class="flex items-center gap-1.5 w-full min-w-0 bg-[var(--bg-elevated)] border border-[var(--accent-gold)] p-1.5 rounded-lg text-xs font-black text-[var(--accent-gold)] cursor-pointer shadow-sm active:scale-95 transition-all" data-remove-slot="${slotIdx}">
           <span class="w-6 h-6 inline-flex items-center justify-center shrink-0 overflow-hidden">${def.icon}</span>
-          <span class="truncate text-[10px] text-[var(--text-primary)]">${t('ability_name_' + abilityId)}</span>
-        </div>
+          <span class="text-[11px] text-[var(--text-primary)]">${t('ability_name_' + abilityId)}</span>
+        </button>
       `;
     } else {
       container.innerHTML = `<span class="text-[10px] font-bold text-[var(--text-secondary)] opacity-60">${t('prep_slot_empty')}</span>`;
@@ -214,8 +223,10 @@ function renderLevelPrepModal(nowMs: number = Date.now()): void {
       const ready = isAbilityReady(prog, def.id, nowMs);
       const selected = selectedLoadout.includes(def.id);
 
-      const cell = document.createElement('div');
-      let boxClasses = 'w-11 h-11 rounded-xl relative overflow-hidden flex items-center justify-center text-lg cursor-pointer border shadow-sm transition-all active:scale-95 ';
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.setAttribute('aria-pressed', String(selected));
+      let boxClasses = 'min-h-[66px] p-1 flex-col rounded-xl relative overflow-hidden flex items-center justify-center text-lg cursor-pointer border shadow-sm transition-all active:scale-95 ';
 
       if (selected) {
         boxClasses += 'border-2 border-[var(--accent-gold)] bg-[var(--accent-gold)]/20 shadow-md ring-2 ring-[var(--accent-gold)] z-10';
@@ -238,6 +249,7 @@ function renderLevelPrepModal(nowMs: number = Date.now()): void {
 
       cell.innerHTML = `
         <span class="w-8 h-8 inline-flex items-center justify-center shrink-0 overflow-hidden">${def.icon}</span>
+        <span class="text-[11px] leading-tight font-bold">${t('ability_name_' + def.id)}</span>
         ${cdOverlayHTML}
       `;
 
@@ -299,7 +311,7 @@ function renderLevelPrepModal(nowMs: number = Date.now()): void {
       relicStatus.innerText = `✓ ${t(def.nameKey)}`;
       relicStatus.className = 'text-[9px] font-bold text-[var(--accent-gold)]';
     } else {
-      relicStatus.innerText = t('relic_toast_unequipped');
+      relicStatus.innerText = t('relic_empty');
       relicStatus.className = 'text-[9px] font-bold text-[var(--text-secondary)]';
     }
   }
@@ -325,7 +337,7 @@ function renderLevelPrepModal(nowMs: number = Date.now()): void {
       relicBtn.setAttribute('title', `${t(relic.nameKey)} - ${t(relic.descKey)}`);
       relicBtn.innerHTML = `
         <span class="text-base mb-0.5">${relic.icon}</span>
-        <span class="text-[8px] font-black truncate max-w-full leading-none">${isUnlocked ? (isEquipped ? '✓' : t(relic.nameKey).slice(0, 5)) : `🔒${relic.unlockLevel}`}</span>
+        <span class="text-[11px] font-bold leading-tight">${isUnlocked ? (isEquipped ? '✓ ' : '') : `🔒 ${relic.unlockLevel} · `}${t(relic.nameKey)}</span>
       `;
 
       if (isUnlocked) {
@@ -419,6 +431,8 @@ export function initLevelPrepController(): void {
   document.getElementById('btn-prep-start-game')?.addEventListener('click', () => {
     closeLevelPrepModal();
     if (currentPrepParams) {
+      metrics.trackEvent('prep_confirm',{level:currentPrepParams.level,count:selectedLoadout.length,relic_id:UserManager.getEquippedRelic() || 'none'});
+      for (const ability_id of selectedLoadout) metrics.trackEvent('prep_ability',{ability_id,level:currentPrepParams.level});
       currentPrepParams.onConfirmStart([...selectedLoadout]);
     }
   });

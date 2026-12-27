@@ -28,7 +28,7 @@ export const academyModalTemplate = `
         </div>
 
         <!-- 2. GÖRÜNÜM: TEKİL DERS KART VE DİYAGRAM DETAYI -->
-        <div id="academy-detail-view" class="modal-fixed-body hidden items-center text-center w-full justify-between">
+        <div id="academy-detail-view" style="overflow-y:auto" class="modal-fixed-body hidden items-center text-center w-full justify-between">
             <!-- Büyük Bölge Arka Plan Kartı (Dersin Görseli & Başlığı) -->
             <div id="academy-lesson-cover-wrapper" class="w-full h-20 rounded-2xl relative overflow-hidden shadow-lg border border-[var(--border-strong)] mx-auto mb-1.5 shrink-0 bg-gradient-to-br from-[#0F2421] via-[#0E1729] to-[#070D19] flex flex-col justify-end p-2 text-left">
                 <img id="academy-lesson-cover" src="" class="absolute inset-0 w-full h-full object-cover z-0 opacity-75" onerror="this.style.display='none'" />
@@ -55,6 +55,7 @@ export const academyModalTemplate = `
             <p id="academy-lesson-summary" class="text-[11px] text-[var(--text-secondary)] font-medium leading-snug mb-1 shrink-0 px-1 text-center"></p>
 
             <!-- Nasıl Görülür Kutusu -->
+            <button id="academy-practice" class="shrink-0 min-h-[44px] font-bold text-xs text-[var(--accent-gold-text)]" data-i18n="practice_link"></button>
             <div id="academy-lesson-tip-box" class="w-full spatial-inner-panel rounded-xl p-2 text-left mb-1.5 shrink-0">
                 <p class="text-[10px] font-black uppercase tracking-wider text-[var(--accent-gold-text)] mb-0.5 flex items-center gap-1">
                     <span>💡</span>

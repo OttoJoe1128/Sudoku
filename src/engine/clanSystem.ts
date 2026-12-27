@@ -1,3 +1,4 @@
+import type { Tier } from './tiers';
 import { doc, collection, getDocs, setDoc, deleteDoc, query, where } from 'firebase/firestore';
 import { auth, db } from '../api/firebase';
 import { UserManager } from '../store/userState';
@@ -41,6 +42,7 @@ export interface ClanInvite {
   fromUid: string;
   fromUsername: string;
   toUsername: string;
+  toUid?: string;
   createdAtMs: number;
 }
 
@@ -175,6 +177,36 @@ function saveLocalInvites(invites: ClanInvite[]): void {
   }
 }
 
+const secureClans = import.meta.env.VITE_CLAN_COMMANDS === '1' && !isTestRuntime();
+
+// Never downgrade an authenticated command to a Firestore write after an error.
+async function command(clanId: string, action: string, fields: Record<string, unknown> = {}) {
+  const user = auth.currentUser;
+  if (!user || isLocalMode()) return {success:false, error:'offline'};
+  try {
+    const url = new URL(import.meta.env.VITE_DUEL_SERVER_URL || 'wss://sudokumap-duel.duckdns.org');
+    if (url.protocol === 'wss:') url.protocol = 'https:';
+    if (url.protocol !== 'https:') throw new Error('HTTPS required');
+    const token = await user.getIdToken();
+    const response = await fetch(new URL('/clan/command', url), {
+      method:'POST', redirect:'error', signal:AbortSignal.timeout(12000),
+      headers:{'Content-Type':'application/json', Authorization:'Bearer '+token},
+      body:JSON.stringify({...fields,clanId,action})
+    });
+    if (!response.ok || auth.currentUser?.uid !== user.uid) throw new Error('Clan request rejected');
+    const result: {clan?:ClanDef|null} = await response.json();
+    if (result.clan !== undefined) {
+      const local = getLocalClans().filter(c=>c.id!==clanId);
+      if (result.clan) local.push(result.clan);
+      saveLocalClans(local);
+      cachedUserClan = null;
+    }
+    return {success:true, clan:result.clan ?? undefined};
+  } catch {
+    return {success:false, error:'clan_sync_failed'};
+  }
+}
+
 export const ClanManager = {
   getCachedUserClan(): ClanDef | null {
     const actorUid = getActorUid();
@@ -218,7 +250,7 @@ export const ClanManager = {
       if (!snap.empty) {
         const clan = snap.docs[0].data() as ClanDef;
         const wasReset = checkAndResetClanWeek(clan);
-        if (wasReset) {
+        if (wasReset && !secureClans) {
           await setDoc(doc(db, 'clans', clan.id), clan, { merge: true });
         }
         cachedUserClan = clan;
@@ -245,7 +277,7 @@ export const ClanManager = {
       snap.forEach(d => {
         const clan = d.data() as ClanDef;
         const wasReset = checkAndResetClanWeek(clan);
-        if (wasReset) {
+        if (wasReset && !secureClans) {
           setDoc(doc(db, 'clans', clan.id), clan, { merge: true }).catch(() => {});
         }
         clans.push(clan);
@@ -310,6 +342,15 @@ export const ClanManager = {
     const actorUid = getActorUid();
     const username = UserManager.getUsername() || 'Oyuncu';
 
+    if (secureClans) {
+      const id = 'clan_' + crypto.randomUUID();
+      const result = await command(id,'create',{name:name.trim(),tag:cleanTag,description:description.trim(),icon});
+      if (result.success) {
+        await UserManager.spendCrystals(CLAN_CREATE_COST_CRYSTALS);
+        await UserManager.updateProgress(UserManager.getCurrentLevel(), UserManager.getGold()-CLAN_CREATE_COST_GOLD);
+      }
+      return result;
+    }
     await UserManager.spendCrystals(CLAN_CREATE_COST_CRYSTALS);
     await UserManager.updateProgress(UserManager.getCurrentLevel(), UserManager.getGold() - CLAN_CREATE_COST_GOLD);
 
@@ -352,6 +393,7 @@ export const ClanManager = {
   },
 
   async requestToJoinClan(clanId: string, overrideActorUid?: string): Promise<{ success: boolean; error?: string }> {
+    if (secureClans) return command(clanId,'request');
     const actorUid = overrideActorUid || getActorUid();
     if (this.getUserClan() && !overrideActorUid) {
       return { success: false, error: 'already_in_clan' };
@@ -383,6 +425,7 @@ export const ClanManager = {
   },
 
   async approveJoinRequest(clanId: string, targetUid: string, overrideActorUid?: string): Promise<{ success: boolean; error?: string }> {
+    if (secureClans) return command(clanId,'approve',{target:targetUid});
     const actorUid = overrideActorUid || getActorUid();
     const localClans = getLocalClans();
     const clan = localClans.find(c => c.id === clanId);
@@ -423,6 +466,7 @@ export const ClanManager = {
   },
 
   async rejectJoinRequest(clanId: string, targetUid: string, overrideActorUid?: string): Promise<{ success: boolean; error?: string }> {
+    if (secureClans) return command(clanId,'reject',{target:targetUid});
     const actorUid = overrideActorUid || getActorUid();
     const localClans = getLocalClans();
     const clan = localClans.find(c => c.id === clanId);
@@ -447,6 +491,7 @@ export const ClanManager = {
     newRole: 'officer' | 'member',
     overrideActorUid?: string
   ): Promise<{ success: boolean; error?: string }> {
+    if (secureClans) return command(clanId,'role',{target:targetUid,role:newRole});
     const actorUid = overrideActorUid || getActorUid();
     const localClans = getLocalClans();
     const clan = localClans.find(c => c.id === clanId);
@@ -469,6 +514,7 @@ export const ClanManager = {
   },
 
   async kickMember(clanId: string, targetUid: string, overrideActorUid?: string): Promise<{ success: boolean; error?: string }> {
+    if (secureClans) return command(clanId,'kick',{target:targetUid});
     const actorUid = overrideActorUid || getActorUid();
     const localClans = getLocalClans();
     const clan = localClans.find(c => c.id === clanId);
@@ -507,6 +553,7 @@ export const ClanManager = {
     const clan = clans.find(c => c.memberUids?.includes(actorUid) || c.members?.some(m => m.uid === actorUid));
     if (!clan) return { success: false, error: 'not_in_clan' };
 
+    if (secureClans) return command(clan.id,'leave');
     clan.members = clan.members.filter(m => m.uid !== actorUid);
     clan.memberUids = clan.memberUids.filter(id => id !== actorUid);
 
@@ -532,6 +579,7 @@ export const ClanManager = {
   },
 
   async sendClanInvite(clanId: string, targetUsername: string, overrideActorUid?: string): Promise<{ success: boolean; error?: string }> {
+    if (secureClans) return command(clanId,'invite',{target:targetUsername});
     const actorUid = overrideActorUid || getActorUid();
     const localClans = getLocalClans();
     const clan = localClans.find(c => c.id === clanId);
@@ -571,13 +619,13 @@ export const ClanManager = {
 
   async fetchIncomingInvites(): Promise<ClanInvite[]> {
     const username = UserManager.getUsername();
-    if (!username) return [];
+    if (!username || (secureClans && !auth.currentUser)) return [];
 
     if (isLocalMode()) {
-      return getLocalInvites().filter(i => i.toUsername === username);
+      return getLocalInvites().filter(i => secureClans ? i.toUid === getActorUid() : i.toUsername === username);
     }
     try {
-      const q = query(collection(db, 'clan_invites'), where('toUsername', '==', username));
+      const q = query(collection(db, 'clan_invites'), secureClans ? where('toUid', '==', getActorUid()) : where('toUsername', '==', username));
       const snap = await getDocs(q);
       const list: ClanInvite[] = [];
       snap.forEach(d => list.push(d.data() as ClanInvite));
@@ -585,7 +633,7 @@ export const ClanManager = {
       return list;
     } catch (e) {
       console.warn('fetchIncomingInvites error:', e);
-      return getLocalInvites().filter(i => i.toUsername === username);
+      return getLocalInvites().filter(i => secureClans ? i.toUid === getActorUid() : i.toUsername === username);
     }
   },
 
@@ -595,6 +643,13 @@ export const ClanManager = {
     }
 
     const invites = getLocalInvites();
+    if (secureClans) {
+      const item = invites.find(i=>i.id===inviteId && i.toUid===getActorUid());
+      if (!item) return {success:false,error:'invite_not_found'};
+      const result = await command(item.clanId,'accept',{inviteId});
+      if (result.success) saveLocalInvites(invites.filter(i=>i.id!==inviteId));
+      return result;
+    }
     const inviteIdx = invites.findIndex(i => i.id === inviteId);
     if (inviteIdx === -1) return { success: false, error: 'invite_not_found' };
 
@@ -639,6 +694,13 @@ export const ClanManager = {
 
   async declineClanInvite(inviteId: string): Promise<{ success: boolean; error?: string }> {
     const invites = getLocalInvites();
+    if (secureClans) {
+      const item = invites.find(i=>i.id===inviteId && i.toUid===getActorUid());
+      if (!item) return {success:false,error:'invite_not_found'};
+      const result = await command(item.clanId,'decline',{inviteId});
+      if (result.success) saveLocalInvites(invites.filter(i=>i.id!==inviteId));
+      return result;
+    }
     const inviteIdx = invites.findIndex(i => i.id === inviteId);
     if (inviteIdx !== -1) {
       invites.splice(inviteIdx, 1);
@@ -656,7 +718,7 @@ export const ClanManager = {
   },
 
   async recordPuzzleContribution(
-    diff: 'basit' | 'orta' | 'zor',
+    diff: Tier,
     variant: SudokuVariant = 'classic',
     isFlawless: boolean = false
   ): Promise<{
@@ -676,6 +738,11 @@ export const ClanManager = {
     if (!clan.isDungeonUnlocked) {
       const baseDust = diff === 'basit' ? 15 : (diff === 'orta' ? 30 : 50);
       const dustGained = Math.round(baseDust * multiplier);
+      if (secureClans) {
+        const result = await command(clan.id,'dust',{amount:dustGained});
+        if (!result.clan) return {contributed:false};
+        return {contributed:true,dustGained,dungeonUnlockedNow:result.clan.isDungeonUnlocked};
+      }
       clan.runeDustBank += dustGained;
       if (member) member.weeklyDust = (member.weeklyDust || 0) + dustGained;
 
@@ -689,6 +756,11 @@ export const ClanManager = {
     } else if (!clan.isBossDefeated) {
       const baseDamage = diff === 'basit' ? 150 : (diff === 'orta' ? 350 : 600);
       const damageDealt = Math.round(baseDamage * multiplier * (isFlawless ? 1.5 : 1));
+      if (secureClans) {
+        const result = await command(clan.id,'damage',{amount:damageDealt});
+        if (!result.clan) return {contributed:false};
+        return {contributed:true,damageDealt,bossDefeatedNow:result.clan.isBossDefeated};
+      }
       clan.weeklyBossCurrentHealth = Math.max(0, clan.weeklyBossCurrentHealth - damageDealt);
       if (member) member.weeklyDamage = (member.weeklyDamage || 0) + damageDealt;
 
@@ -716,6 +788,13 @@ export const ClanManager = {
       return { success: false, error: 'already_unlocked', donatedDust: 0, dungeonUnlockedNow: false };
     }
 
+    if (secureClans) {
+      const failed = {success:false,donatedDust:0,dungeonUnlockedNow:false};
+      if (!Number.isSafeInteger(amountCrystals) || amountCrystals>UserManager.getCrystals()) return failed;
+      const result = await command(clan.id,'dust',{amount:amountCrystals*10});
+      if (!result.clan || !await UserManager.spendCrystals(amountCrystals)) return failed;
+      return {success:true,donatedDust:amountCrystals*10,dungeonUnlockedNow:result.clan.isDungeonUnlocked};
+    }
     const spent = await UserManager.spendCrystals(amountCrystals);
     if (!spent) {
       return { success: false, error: 'insufficient_crystals', donatedDust: 0, dungeonUnlockedNow: false };
@@ -765,6 +844,11 @@ export const ClanManager = {
       return { success: false, error: 'already_claimed' };
     }
 
+    if (secureClans) {
+      const result = await command(clan.id,'claim');
+      if (!result.clan) return {success:false,error:'clan_sync_failed'};
+      clan.members = result.clan.members;
+    }
     const sortedMembers = [...clan.members].sort((a, b) => {
       const dmgDiff = (b.weeklyDamage || 0) - (a.weeklyDamage || 0);
       if (dmgDiff !== 0) return dmgDiff;
@@ -778,8 +862,10 @@ export const ClanManager = {
     await UserManager.updateProgress(UserManager.getCurrentLevel(), UserManager.getGold() + rewardGold);
     await UserManager.addCrystals(rewardCrystals);
 
-    clan.claimedRewardUids.push(actorUid);
-    await this.saveClan(clan);
+    if (!secureClans) {
+      clan.claimedRewardUids.push(actorUid);
+      await this.saveClan(clan);
+    }
 
     return {
       success: true,
@@ -793,6 +879,11 @@ export const ClanManager = {
     const clan = this.getUserClan();
     if (!clan || !clan.isDungeonUnlocked || clan.isBossDefeated) {
       return { bossDefeated: clan?.isBossDefeated || false, remainingHp: clan?.weeklyBossCurrentHealth || 0 };
+    }
+    if (secureClans) {
+      const result = await command(clan.id,'damage',{amount:damageHp});
+      const current = result.clan || clan;
+      return {bossDefeated:current.isBossDefeated,remainingHp:current.weeklyBossCurrentHealth};
     }
     clan.weeklyBossCurrentHealth = Math.max(0, clan.weeklyBossCurrentHealth - damageHp);
     if (clan.weeklyBossCurrentHealth === 0) {
@@ -812,7 +903,7 @@ export const ClanManager = {
     if (idx !== -1) local[idx] = clan; else local.push(clan);
     saveLocalClans(local);
 
-    if (!isLocalMode()) {
+    if (!secureClans && !isLocalMode()) {
       try {
         await setDoc(doc(db, 'clans', clan.id), clan);
       } catch (e) {
@@ -829,7 +920,7 @@ export const ClanManager = {
       cachedUserClan = null;
     }
 
-    if (!isLocalMode()) {
+    if (!secureClans && !isLocalMode()) {
       try {
         await deleteDoc(doc(db, 'clans', clanId));
       } catch (e) {

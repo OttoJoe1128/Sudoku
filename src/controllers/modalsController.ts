@@ -1,3 +1,9 @@
+import { getDoc as readPrivateStats, doc as privateDoc } from 'firebase/firestore';
+import { db as privateDb } from '../api/firebase';
+import { isTestRuntime } from '../store/userTypes';
+import { getLeagueByRating } from '../engine/leagueSystem';
+import { tiers, timedBest, starts, freeReward } from '../engine/tiers';
+import type { Tier } from '../engine/tiers';
 import { SudokuVariant } from '../engine/sudoku';
 import { UIManager } from '../ui';
 import { UserManager } from '../store/userState';
@@ -14,7 +20,7 @@ import { refreshAuthProfileUI } from './authController';
 import { AdService } from '../services/adService';
 import { updateCrystalDisplays } from './abilitiesController';
 import { AnalyticsService } from '../services/analyticsService';
-import { LocalNotificationService } from '../services/localNotifications';
+import { changeNotifications, syncNotificationControls } from '../services/notificationPreference';
 
 let selectedCustomVariant: SudokuVariant = 'classic';
 let selectedCustomTimeSec: number = 0;
@@ -33,6 +39,7 @@ export function getSelectedCustomTimeSec(): number {
   return selectedCustomTimeSec;
 }
 
+let profileRequest = 0;
 export async function openPlayerProfile(targetData?: any): Promise<void> {
   const nameEl = document.getElementById('profile-username');
   const levelEl = document.getElementById('profile-level-badge');
@@ -60,12 +67,13 @@ export async function openPlayerProfile(targetData?: any): Promise<void> {
   if (ortaEl) ortaEl.innerText = '--:--';
   if (zorEl) zorEl.innerText = '--:--';
 
-  UIManager.toggleModal('view-profile', true);
+  const request = ++profileRequest;
+  document.getElementById('profile-live-record')?.classList.add('hidden');
   const currentUsername = UserManager.getUsername();
   const currentUid = auth.currentUser ? auth.currentUser.uid : undefined;
 
   let isOwn = true;
-  if (!targetData || (targetData.username && targetData.username === currentUsername) || (targetData.uid && currentUid && targetData.uid === currentUid)) {
+  if (!targetData || (!targetData.uid && targetData.username && targetData.username === currentUsername) || (targetData.uid && currentUid && targetData.uid === currentUid)) {
     isOwn = true;
     currentlyViewedTargetUid = currentUid || '';
     currentlyViewedTargetUsername = currentUsername || 'Oyuncu';
@@ -76,9 +84,32 @@ export async function openPlayerProfile(targetData?: any): Promise<void> {
   }
 
   let stats: any;
+  const show = () => {
+    const badges = isOwn ? AchievementManager.getAllBadgesWithStatus(stats.level, stats.gold, stats.totalCompleted) : [];
+    UIManager.renderProfileModal(stats, badges, isOwn);
+    UIManager.toggleModal('view-profile', true);
+  };
 
   if (isOwn) {
-    stats = await UserManager.getUserProfileStats();
+    stats = await UserManager.getUserProfileStats(undefined, true);
+    if (request !== profileRequest) return;
+    show();
+    const liveRecord = document.getElementById('profile-live-record');
+    if (liveRecord && currentUid && import.meta.env.VITE_SERVER_RECORDS === 'true' && !isTestRuntime()) {
+      void readPrivateStats(privateDoc(privateDb,'users',currentUid)).then(snapshot => {
+        if (request !== profileRequest || !snapshot.exists()) return;
+        const record = snapshot.data();
+        if (typeof record.duelWins !== 'number' || typeof record.duelLosses !== 'number') return;
+        liveRecord.textContent = t('metrics_live_record') + ' · ' + t('duel_wl',{w:record.duelWins,l:record.duelLosses});
+        liveRecord.classList.remove('hidden');
+      }).catch(() => {});
+    }
+    void UserManager.getUserProfileStats().then(fresh => {
+      if (request !== profileRequest || document.getElementById('view-profile')?.classList.contains('hidden')) return;
+      stats = fresh;
+      UIManager.renderProfileModal(stats, AchievementManager.getAllBadgesWithStatus(stats.level, stats.gold, stats.totalCompleted), true, true);
+      syncNotificationControls();
+    }).catch(error => console.warn('Profile refresh', error));
   } else {
     const tLevel = typeof targetData.level === 'number' ? targetData.level : parseInt(targetData.level) || 1;
     const tGold = typeof targetData.gold === 'number' ? targetData.gold : parseInt(targetData.gold) || 0;
@@ -119,6 +150,7 @@ export async function openPlayerProfile(targetData?: any): Promise<void> {
       variantLevels: targetData.variantLevels || { classic: 1, irregular: 1, killer: 1, wordoku: 1, samurai: 1 }
     };
 
+    show();
     if (targetData.uid) {
       try {
         const fetched = await UserManager.getUserProfileStats(targetData.uid);
@@ -145,8 +177,8 @@ export async function openPlayerProfile(targetData?: any): Promise<void> {
     }
   }
 
-  const badges = isOwn ? AchievementManager.getAllBadgesWithStatus(stats.level, stats.gold, stats.totalCompleted) : [];
-  UIManager.renderProfileModal(stats, badges, isOwn);
+  if (request !== profileRequest || document.getElementById('view-profile')?.classList.contains('hidden')) return;
+  if (!isOwn) UIManager.renderProfileModal(stats, [], false);
 
   const tabOverview = document.getElementById('profile-tab-overview');
   const tabSettings = document.getElementById('profile-tab-settings');
@@ -253,20 +285,10 @@ export function setupCustomTimeButtons(): void {
     [btnNoLimit, btn7m, btn3m].forEach(b => {
       if (!b) return;
       const bSec = parseInt(b.getAttribute('data-time') || '0');
-      if (bSec === sec) {
-        b.className = "custom-time-btn flex-1 min-h-[44px] py-2 rounded-xl font-black text-xs bg-[var(--surface-pill-active)] text-[var(--text-on-pill-active)] border border-[var(--accent-gold)] shadow-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer";
-      } else {
-        b.className = "custom-time-btn flex-1 min-h-[44px] py-2 rounded-xl font-bold text-xs bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent flex items-center justify-center gap-1.5 transition-all cursor-pointer";
-      }
+      b.setAttribute('aria-pressed', String(bSec === sec));
     });
 
-    const mult = sec === 180 ? 1.5 : 1.0;
-    const b1 = document.getElementById('badge-custom-basit-reward');
-    const b2 = document.getElementById('badge-custom-orta-reward');
-    const b3 = document.getElementById('badge-custom-zor-reward');
-    if (b1) b1.innerText = `+${Math.round(10 * mult)} ${t('label_gold')}`;
-    if (b2) b2.innerText = `+${Math.round(20 * mult)} ${t('label_gold')}`;
-    if (b3) b3.innerText = `+${Math.round(35 * mult)} ${t('label_gold')}`;
+    refreshTiers();
   };
 
   btnNoLimit?.addEventListener('click', () => updateBtns(0));
@@ -275,8 +297,8 @@ export function setupCustomTimeButtons(): void {
 }
 
 export function initModalsController(callbacks: {
-  onStartCustomGame: (level: number, diff: 'basit' | 'orta' | 'zor', variant: SudokuVariant, timeLimitSec: number) => void;
-  onStartLevelDirect: (level: number, diff: 'basit' | 'orta' | 'zor') => void;
+  onStartCustomGame: (level: number, diff: Tier, variant: SudokuVariant, timeLimitSec: number) => void;
+  onStartLevelDirect: (level: number, diff: Tier) => void;
   onUpdateGoldDisplay: () => void;
   onUpdateSavedGamesUI: () => void;
   onTriggerExpertBotMatch: () => void;
@@ -291,14 +313,13 @@ export function initModalsController(callbacks: {
     onUpdateGoldDisplay,
     onUpdateSavedGamesUI,
     onTriggerExpertBotMatch,
-    getSelectedArenaVariant,
     getSelectedMapVariant,
-    getRuleDescription,
-    onHandleIncomingChallenge
+    getRuleDescription
   } = callbacks;
 
   // 1. Serbest Mod
   document.getElementById('btn-new-game')?.addEventListener('click', () => {
+    refreshTiers();
     UIManager.navigate('custom');
   });
 
@@ -310,41 +331,30 @@ export function initModalsController(callbacks: {
   (['classic', 'irregular', 'killer', 'wordoku', 'samurai'] as SudokuVariant[]).forEach(v => {
     document.getElementById(`btn-variant-${v}`)?.addEventListener('click', () => {
       selectedCustomVariant = v;
+      refreshTiers();
       (['classic', 'irregular', 'killer', 'wordoku', 'samurai'] as SudokuVariant[]).forEach(other => {
         const btn = document.getElementById(`btn-variant-${other}`);
-        if (btn) {
-          if (other === v) {
-            btn.className = "custom-variant-btn min-h-[52px] p-2 rounded-xl bg-[var(--surface-pill-active)] text-[var(--text-on-pill-active)] border border-[var(--accent-gold)] shadow-md flex flex-col items-center justify-center gap-1 transition-all cursor-pointer";
-          } else {
-            btn.className = "custom-variant-btn min-h-[52px] p-2 rounded-xl bg-[var(--surface-pill)] text-[var(--text-secondary)] border border-transparent hover:border-[var(--border-subtle)] hover:text-[var(--text-primary)] flex flex-col items-center justify-center gap-1 transition-all cursor-pointer";
-          }
-        }
+        btn?.setAttribute('aria-pressed', String(other === v));
       });
 
       const badge = document.getElementById('custom-variant-multiplier-badge');
       const descEl = document.getElementById('custom-variant-rule-desc');
       const mults: Record<SudokuVariant, string> = { classic: '1.0x', wordoku: '1.2x', irregular: '1.5x', killer: '1.8x', samurai: '2.5x' };
-      if (badge) badge.innerText = t('pts_multiplier', { mult: mults[v] || '1.0x' });
-      if (descEl) descEl.innerText = getRuleDescription(v);
+      if (badge) badge.textContent = t('pts_multiplier', { mult: mults[v] || '1.0x' });
+      if (descEl) descEl.textContent = getRuleDescription(v);
     });
   });
 
   setupCustomTimeButtons();
 
-  document.getElementById('btn-custom-basit')?.addEventListener('click', () => {
-    const userLvl = UserManager.getVariantLevel(selectedCustomVariant);
-    onStartCustomGame(userLvl, 'basit', selectedCustomVariant, selectedCustomTimeSec);
+  tiers.forEach(tier => {
+    document.getElementById(`btn-custom-${tier}`)?.addEventListener('click', () => {
+      if (tier === 'usta' && selectedCustomTimeSec) return;
+      const level = Math.max(starts[tier], UserManager.getVariantLevel(selectedCustomVariant));
+      onStartCustomGame(level, tier, selectedCustomVariant, selectedCustomTimeSec);
+    });
   });
-
-  document.getElementById('btn-custom-orta')?.addEventListener('click', () => {
-    const userLvl = Math.max(301, UserManager.getVariantLevel(selectedCustomVariant));
-    onStartCustomGame(userLvl, 'orta', selectedCustomVariant, selectedCustomTimeSec);
-  });
-
-  document.getElementById('btn-custom-zor')?.addEventListener('click', () => {
-    const userLvl = Math.max(701, UserManager.getVariantLevel(selectedCustomVariant));
-    onStartCustomGame(userLvl, 'zor', selectedCustomVariant, selectedCustomTimeSec);
-  });
+  refreshTiers();
 
   document.getElementById('btn-custom-info')?.addEventListener('click', () => {
     UIManager.showRulesAndScoringModal('custom');
@@ -381,33 +391,14 @@ export function initModalsController(callbacks: {
     document.getElementById('btn-achievements')?.click();
   });
 
-  document.getElementById('toggle-notifications')?.addEventListener('change', async (e) => {
-    const checked = (e.target as HTMLInputElement).checked;
-    if (checked) {
-      if (typeof window !== 'undefined' && 'Notification' in window) {
-        const permission = await Notification.requestPermission();
-        if (permission === 'granted') {
-          UserManager.saveNotificationsEnabled(true);
-          LocalNotificationService.rescheduleDailyReminder();
-          UIManager.showToast(t('toast_alerts_on'), 'success');
-          MatchEngine.listenIncomingChallenges((chal) => onHandleIncomingChallenge(chal));
-        } else {
-          (e.target as HTMLInputElement).checked = false;
-          UserManager.saveNotificationsEnabled(false);
-          LocalNotificationService.cancelDailyReminder();
-          UIManager.showToast(t('toast_no_alert_permission'), 'error');
-        }
-      } else {
-        UserManager.saveNotificationsEnabled(true);
-        LocalNotificationService.rescheduleDailyReminder();
-        UIManager.showToast(t('toast_alerts_active'), 'success');
-      }
-    } else {
-      UserManager.saveNotificationsEnabled(false);
-      LocalNotificationService.cancelDailyReminder();
-      UIManager.showToast(t('toast_alerts_off'), 'info');
-    }
-  });
+  const toggleAlerts = async (desired: boolean) => {
+    const enabled = await changeNotifications(desired);
+    UIManager.showToast(t(enabled ? 'toast_alerts_on' : desired ? 'toast_no_alert_permission' : 'toast_alerts_off'),
+      enabled ? 'success' : desired ? 'error' : 'info');
+  };
+  syncNotificationControls();
+  document.getElementById('btn-notification-toggle')?.addEventListener('click', () => toggleAlerts(!UserManager.getNotificationsEnabled()));
+  document.getElementById('toggle-notifications')?.addEventListener('change', e => toggleAlerts((e.target as HTMLInputElement).checked));
 
   document.getElementById('btn-challenge-player')?.addEventListener('click', () => {
     const targetUsername = currentlyViewedTargetUsername || document.getElementById('profile-username')?.innerText || 'Oyuncu';
@@ -419,8 +410,10 @@ export function initModalsController(callbacks: {
 
     UIManager.renderChallengeDurationSelectModal(targetUsername, async (durationSec) => {
       try {
-        const arenaVariant = getSelectedArenaVariant();
-        await MatchEngine.sendDirectChallenge(targetUid, targetUsername, 'basit', durationSec, arenaVariant);
+        const arenaVariant = "classic" as const;
+        const league = getLeagueByRating((await UserManager.getUserProfileStats()).duelMmr).id;
+        const tier = league === 'bronze' ? 'basit' : league === 'silver' ? 'orta' : league === 'gold' ? 'zor' : 'uzman';
+        await MatchEngine.sendDirectChallenge(targetUid, targetUsername, tier, durationSec, arenaVariant);
         const isEn = getLang() === 'en';
         const modeText = durationSec > 0 ? (isEn ? `${Math.floor(durationSec / 60)} Min` : `${Math.floor(durationSec / 60)} Dk`) : t('time_unlimited');
         UIManager.showToast(t('toast_challenge_sent_inbox', { username: targetUsername, mode: modeText }), 'success');
@@ -669,7 +662,7 @@ export function initModalsController(callbacks: {
         }
       } else {
         const currentNextStage = state.nextStage;
-        const adRes = await AdService.showRewardedReviveAd();
+        const adRes = await AdService.showRewardedReviveAd('daily_chest');
         if (adRes.rewarded === true) {
           const res = await Rewards.claimAdStage(currentNextStage);
           if (res.success) {
@@ -769,4 +762,21 @@ export function renderDailyChestModal(): void {
       if (claimBtnSpan) claimBtnSpan.textContent = t('daily_chest_btn_all_claimed');
     }
   }
+}
+
+export function refreshTiers() {
+  const v = selectedCustomVariant, limit = selectedCustomTimeSec;
+  tiers.forEach(tier => {
+    const btn = document.getElementById('btn-custom-' + tier);
+    if (!btn) return;
+    btn.style.display = (tier === 'usta' && limit) ? 'none' : '';
+    const best = limit && timedBest(auth.currentUser?.uid || 'guest', v, tier, limit);
+    const set = (id: string, value: string) => {
+      const el = document.getElementById(id);
+      if (el && el.textContent !== value) el.textContent = value;
+    };
+    set('tier-best-' + tier, best ? t('tier_best') + ' ' + Math.floor(best / 60) + ':' + String(best % 60).padStart(2,'0') : '');
+    set('tier-topic-' + tier, t('tier_' + tier));
+    set('badge-custom-' + tier + '-reward', '+' + freeReward(tier, limit) + ' ' + t('label_gold'));
+  });
 }

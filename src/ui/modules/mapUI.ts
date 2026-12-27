@@ -1,3 +1,4 @@
+import { starts, tiers } from '../../engine/tiers';
 import { menuTemplate } from '../templates/menu';
 import { mapTemplate } from '../templates/map';
 import { customModeTemplate } from '../templates/custom';
@@ -102,7 +103,9 @@ export const mapUI = {
     }
 
     if (tierProgress) {
-      const pct = Math.min(100, Math.max(5, Math.round(((currentLevel % 300) / 300) * 100)));
+      const next = tiers[tiers.indexOf(diff) + 1];
+      const end = next ? starts[next] - 1 : 1000;
+      const pct = Math.min(100, Math.max(0, (currentLevel - starts[diff] + 1) * 100 / (end - starts[diff] + 1)));
       tierProgress.style.width = `${pct}%`;
     }
     const scrollArea = document.getElementById('map-scroll-area');

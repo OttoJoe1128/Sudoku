@@ -28,19 +28,19 @@ describe('Faz 2.5a Deterministik Seed & 1.000 Bölüm Ritim Motoru Test Paketi',
       expect(getRegionForLevel(1).difficulty).toBe('basit');
 
       expect(getRegionForLevel(300).biome).toBe('emerald');
-      expect(getRegionForLevel(300).difficulty).toBe('basit');
+      expect(getRegionForLevel(300).difficulty).toBe('orta');
 
       expect(getRegionForLevel(301).biome).toBe('hextech');
       expect(getRegionForLevel(301).difficulty).toBe('orta');
 
       expect(getRegionForLevel(700).biome).toBe('hextech');
-      expect(getRegionForLevel(700).difficulty).toBe('orta');
+      expect(getRegionForLevel(700).difficulty).toBe('uzman');
 
       expect(getRegionForLevel(701).biome).toBe('crimson');
-      expect(getRegionForLevel(701).difficulty).toBe('zor');
+      expect(getRegionForLevel(701).difficulty).toBe('uzman');
 
       expect(getRegionForLevel(1000).biome).toBe('crimson');
-      expect(getRegionForLevel(1000).difficulty).toBe('zor');
+      expect(getRegionForLevel(1000).difficulty).toBe('usta');
     });
   });
 

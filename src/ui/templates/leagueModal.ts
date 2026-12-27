@@ -13,7 +13,7 @@ export const leagueModalTemplate = `
                     <h3 id="league-modal-name" class="text-base sm:text-lg font-black text-[var(--accent-gold-text)] truncate" data-i18n="league_gold">Gold League</h3>
                     <div class="flex items-center gap-1.5 mt-0.5">
                         <span id="league-modal-rating" class="text-xs font-mono text-[var(--accent-gold)] font-bold">1500 MMR</span>
-                        <span class="text-slate-500 text-[10px]">•</span>
+                        <span class="text-[var(--text-secondary)] text-[10px]">•</span>
                         <span id="league-season-days-label" class="text-[10px] text-amber-300 font-bold">6 Days Left</span>
                     </div>
                 </div>
@@ -28,7 +28,7 @@ export const leagueModalTemplate = `
                     <span class="text-[10px] font-black uppercase text-[var(--text-secondary)] tracking-wider" data-i18n="league_next_tier_title">Next Tier</span>
                     <span id="league-next-name-label" class="text-xs font-bold text-cyan-400">Platinum</span>
                 </div>
-                <div class="w-full bg-[#070D19]/40 h-2.5 rounded-full overflow-hidden flex border border-[var(--border-subtle)] shadow-inner">
+                <div class="w-full bg-[var(--bg-elevated)]/60 h-2.5 rounded-full overflow-hidden flex border border-[var(--border-subtle)] shadow-inner">
                     <div id="league-progress-bar" class="bg-gradient-to-r from-amber-400 to-cyan-400 h-full transition-all duration-300 rounded-full" style="width: 50%"></div>
                 </div>
                 <p id="league-mmr-remaining-label" class="text-[11px] font-mono text-[var(--text-secondary)] font-medium mt-1">

@@ -1,0 +1,28 @@
+const {transition}=require('../dist/services/clanCommands.js');
+const assert=require('node:assert/strict');
+const time=Date.UTC(2026,11,20);
+const apply=(state,uid,action,extra={},invite=false,day=time)=>
+  transition(state,{clanId:'clan_1',action,...extra},uid,uid,101,day,invite);
+const clan=apply(undefined,'a','create',{name:'Puzzle',icon:'A',description:'',tag:'PQ'});
+assert.throws(()=>apply(clan,'b','accept'));
+assert.throws(()=>apply(clan,'b','dust',{amount:10}));
+const pending=apply(clan,'b','request');
+assert.throws(()=>apply(pending,'b','approve',{target:'b'}));
+const joined=apply(pending,'a','approve',{target:'b'});
+assert.throws(()=>apply(joined,'b','role',{target:'b',role:'officer'}));
+const team=apply(joined,'a','role',{target:'b',role:'officer'});
+const invited=apply(team,'c','accept',{},true);
+assert.throws(()=>apply(invited,'b','kick',{target:'a'}));
+assert.throws(()=>apply(invited,'c','kick',{target:'b'}));
+assert.throws(()=>apply(invited,'b','damage',{amount:50}));
+assert.throws(()=>apply(invited,'b','dust',{amount:-1}));
+let dungeon=apply(invited,'c','dust',{amount:500});
+for(const amount of [1800,1800,1400]) dungeon=apply(dungeon,'b','damage',{amount});
+assert.throws(()=>apply(dungeon,'a','claim'));
+const claimed=apply(dungeon,'b','claim');
+assert.throws(()=>apply(claimed,'b','claim'));
+assert.equal(apply(claimed,'a','leave').leaderUid,'b');
+assert.equal(apply(claimed,'a','dust',{amount:10},false,time+7*86400000).runeDustBank,10);
+assert.equal(apply(clan,'a','leave'),null);
+assert.equal(clan.members.length,1);
+console.log('Clan command checks passed');

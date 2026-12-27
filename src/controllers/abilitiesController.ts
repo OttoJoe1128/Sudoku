@@ -42,7 +42,8 @@ export function updateCrystalDisplays(): void {
 }
 
 function getDailyAdCountInfo(): { count: number; left: number; todayStr: string } {
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const savedDate = localStorage.getItem('sudoku_crystal_ad_day_date');
   if (savedDate !== todayStr) {
     localStorage.setItem('sudoku_crystal_ad_day_date', todayStr);
@@ -392,7 +393,7 @@ function renderAbilitiesList(nowMs: number = Date.now()): void {
       const id = (e.currentTarget as HTMLElement).getAttribute('data-recharge-ad') as AbilityId;
       if (!id) return;
 
-      const adRes = await AdService.showRewardedReviveAd();
+      const adRes = await AdService.showRewardedReviveAd('ability_recharge');
       if (adRes.rewarded) {
         AnalyticsService.trackEvent('ad_rewarded_complete', { placement: 'ability_recharge' });
         const res = await UserManager.rechargeAbilityWithAd(id);
@@ -455,7 +456,7 @@ export function initAbilitiesController(): void {
       return;
     }
 
-    const res = await AdService.showRewardedReviveAd();
+    const res = await AdService.showRewardedReviveAd('crystal_vault');
     if (res.rewarded === true) {
       AnalyticsService.trackEvent('ad_rewarded_complete', { placement: 'crystal_vault' });
       await UserManager.addCrystals(5);

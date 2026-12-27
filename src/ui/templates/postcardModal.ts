@@ -36,7 +36,7 @@ export const postcardModalTemplate = `
                     <span class="text-[10px] font-black uppercase text-[var(--text-secondary)] tracking-wider" data-i18n="season_progress_title">Progress</span>
                     <span id="postcard-stamps-count-label" class="text-[10px] font-mono font-black text-[var(--accent-gold-text)]"></span>
                 </div>
-                <div class="w-full bg-[#070D19]/40 h-2 rounded-full overflow-hidden flex border border-[var(--border-subtle)] shadow-inner">
+                <div class="w-full bg-[var(--bg-elevated)]/60 h-2 rounded-full overflow-hidden flex border border-[var(--border-subtle)] shadow-inner">
                     <div id="postcard-progress-bar" class="bg-gradient-to-r from-[var(--accent-gold)] to-[var(--accent-gold-bright)] h-full transition-all duration-300 rounded-full" style="width: 0%"></div>
                 </div>
                 <p class="text-[10px] text-[var(--text-secondary)] font-medium mt-1.5 leading-tight" data-i18n="season_modal_info">
@@ -46,7 +46,8 @@ export const postcardModalTemplate = `
                     Every level victory on the Adventure Map awards 1 new seasonal stamp.
                 </p>
             </div>
-
+        </div>
+        <div class="modal-fixed-footer relative z-10 pt-3">
             <!-- Ödül Alma veya Macera Haritasına Yönlendirme Düğmesi -->
             <button id="btn-claim-postcard-reward" class="w-full min-h-[44px] btn-3d-gold font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer mt-1 shrink-0">
                 <span data-i18n="season_btn_claim">Complete Postcard & Claim Reward</span>

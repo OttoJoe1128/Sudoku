@@ -1,3 +1,4 @@
+import type { Tier } from '../engine/tiers';
 import { SavedGameRecord, UIManager } from '../ui';
 import { validateSavedGameRecord } from '../engine/saveValidator';
 import { SudokuVariant, SudokuGen, KillerCage } from '../engine/sudoku';
@@ -20,8 +21,10 @@ export interface ActiveGameSnapshot {
   isCustomGameMode: boolean;
   variant: SudokuVariant;
   level: number;
-  diff: 'basit' | 'orta' | 'zor';
+  diff: Tier;
   timeElapsed: number;
+  timeLimitSec?: number;
+  customSaveId?: string;
   userBoard: number[][];
   initialBoard: number[][];
   currentSolution: number[][];
@@ -591,13 +594,14 @@ export function saveActiveGameRecord(snapshot: ActiveGameSnapshot): void {
       }));
     } else {
       const list = getSavedGamesList().filter(item => item.isCustomMode && !item.isMatchMode);
-      const gameId = `saved_custom_${snapshot.variant}_${snapshot.level}`;
+      const gameId = snapshot.customSaveId || `saved_custom_${snapshot.variant}_${snapshot.level}`;
       const record: SavedGameRecord = {
         id: gameId,
         variant: snapshot.variant,
         level: snapshot.level,
         diff: snapshot.diff,
         timeElapsed: snapshot.timeElapsed,
+        timeLimitSec: snapshot.timeLimitSec,
         userBoard: snapshot.userBoard,
         initialBoard: snapshot.initialBoard,
         currentSolution: snapshot.currentSolution,
@@ -656,9 +660,9 @@ export function deleteSavedGameRecord(gameId: string): void {
   updateSavedGamesCountUI();
 }
 
-export function clearSavedGame(variant: SudokuVariant, level: number, isCustomGameMode?: boolean, matchId?: string): void {
+export function clearSavedGame(variant: SudokuVariant, level: number, isCustomGameMode?: boolean, matchId?: string, customSaveId?: string): void {
   if (isCustomGameMode) {
-    deleteSavedGameRecord(`saved_custom_${variant}_${level}`);
+    deleteSavedGameRecord(customSaveId || `saved_custom_${variant}_${level}`);
   } else {
     localStorage.removeItem(`sudoku_map_save_${variant}_${level}`);
   }

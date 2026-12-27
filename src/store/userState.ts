@@ -1,3 +1,6 @@
+import { AnalyticsService as metrics } from '../services/analyticsService';
+import { pools } from '../engine/tiers';
+import { DIFFICULTY_MULTIPLIERS } from '../engine/core/seedProtocol';
 import { signInAnonymously } from 'firebase/auth';
 import { doc, getDoc, setDoc, addDoc, collection, query, where, getDocs, limit, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../api/firebase';
@@ -929,7 +932,7 @@ export const UserManager = {
         completed_ai: Math.max(cats.ai, typeof currentData.completed_ai === 'number' ? currentData.completed_ai : 0)
       };
 
-      const diffKey = details.difficulty === 'basit' ? 'best_basit' : details.difficulty === 'orta' ? 'best_orta' : 'best_zor';
+      const diffKey = `best_${details.difficulty}`;
       const prevBest = typeof currentData[diffKey] === 'number' ? currentData[diffKey] : null;
 
       if (prevBest === null || details.timeElapsed < prevBest) {
@@ -939,14 +942,14 @@ export const UserManager = {
       await setDoc(userDocRef, updates, { merge: true });
 
       // Disiplin puanı kazanımı
-      const basePoints = details.difficulty === 'basit' ? 50 : details.difficulty === 'orta' ? 100 : 200;
+      const basePoints = details.category === 'custom' ? 100 * DIFFICULTY_MULTIPLIERS[pools[details.difficulty]] : details.difficulty === 'basit' ? 50 : details.difficulty === 'orta' ? 100 : 200;
       await this.updateVariantProgress(details.variant || 'classic', this.getVariantLevel(details.variant || 'classic'), basePoints);
     } catch (e) {
       console.warn("Oyun süresi ve kaydı Firebase'e yazılamadı:", e);
     }
   },
 
-  async getUserProfileStats(targetUid?: string): Promise<ProfileStats> {
+  async getUserProfileStats(targetUid?: string, localOnly = false): Promise<ProfileStats> {
     const isSelf = !targetUid || (auth.currentUser && targetUid === auth.currentUser.uid);
 
     if (isSelf) {
@@ -982,7 +985,7 @@ export const UserManager = {
       };
 
       const uid = auth.currentUser ? auth.currentUser.uid : undefined;
-      if (uid && !isTestRuntime()) {
+      if (!localOnly && uid && !isTestRuntime()) {
         try {
           const snap = await getDoc(doc(db, 'leaderboard', uid));
           if (snap.exists()) {
@@ -1129,6 +1132,7 @@ export const UserManager = {
     const newTotal = this.getCrystals() + amount;
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem('sudoku_crystals', newTotal.toString());
+      metrics.trackEvent('currency_change',{currency:'crystal',delta:amount});
     }
     if (isTestRuntime()) return newTotal;
     try {
@@ -1151,6 +1155,7 @@ export const UserManager = {
     const newTotal = current - amount;
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem('sudoku_crystals', newTotal.toString());
+      metrics.trackEvent('currency_change',{currency:'crystal',delta:-amount});
     }
     if (isTestRuntime()) return true;
 

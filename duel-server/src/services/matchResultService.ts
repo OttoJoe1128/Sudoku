@@ -19,39 +19,51 @@ export interface MatchSettlementRecord {
   }>;
 }
 
+export async function settle(db: ReturnType<typeof getFirestore>, record: MatchSettlementRecord) {
+  const batch = db.batch();
+  const matchRef = db.collection("duel_matches").doc(record.matchId);
+  // Atomic create precondition protects every counter, including concurrent retries.
+  batch.create(matchRef, {
+    ...record, settledAt: FieldValue.serverTimestamp(), engineVersion: "colyseus-v1"
+  });
+  const draw = !record.winnerUid || record.winnerUid === "DRAW";
+  if (!draw) {
+    for (const p of record.players) {
+      const won = p.uid === record.winnerUid;
+      batch.set(db.collection("users").doc(p.uid), {
+        duelWins: FieldValue.increment(won ? 1 : 0),
+        duelLosses: FieldValue.increment(won ? 0 : 1),
+        lastDuelAt: FieldValue.serverTimestamp()
+      }, {merge:true});
+    }
+  }
+  const day = new Date().toISOString().slice(0,10);
+  const bucket = day + "_" + record.difficulty.replace(/[^a-z0-9]/gi, "_");
+  batch.set(db.collection("duel_daily").doc(bucket), {
+    day, difficulty:record.difficulty, matches:FieldValue.increment(1),
+    draws:FieldValue.increment(draw ? 1 : 0),
+    elapsedMs:FieldValue.increment(record.elapsedMs),
+    mistakes:FieldValue.increment(record.players.reduce((sum,p) => sum + p.mistakes,0)),
+    reasons:{[record.finishReason]: FieldValue.increment(1)}
+  }, {merge:true});
+  try {
+    await batch.commit();
+    return true;
+  } catch (error) {
+    if ((error as {code?:number}).code === 6) return false;
+    throw error;
+  }
+}
+
 export async function saveMatchResultToFirestore(record: MatchSettlementRecord): Promise<void> {
   if (!isFirebaseReady()) return;
-
-  try {
-    const db = getFirestore();
-    const batch = db.batch();
-
-    const matchRef = db.collection("duel_matches").doc(record.matchId);
-    batch.set(matchRef, {
-      ...record,
-      settledAt: FieldValue.serverTimestamp(),
-      engineVersion: "colyseus-v1",
-    });
-
-    if (record.winnerUid && record.winnerUid !== "DRAW") {
-      for (const p of record.players) {
-        const userRef = db.collection("users").doc(p.uid);
-        const isWinner = p.uid === record.winnerUid;
-        batch.set(
-          userRef,
-          {
-            duelWins: FieldValue.increment(isWinner ? 1 : 0),
-            duelLosses: FieldValue.increment(isWinner ? 0 : 1),
-            lastDuelAt: FieldValue.serverTimestamp(),
-          },
-          { merge: true }
-        );
-      }
+  for (const delay of [0, 500, 2000]) {
+    if (delay) await new Promise(resolve => setTimeout(resolve,delay));
+    try {
+      await settle(getFirestore(), record);
+      return;
+    } catch (error) {
+      console.error("[settlement] write failed", (error as {code?:number}).code);
     }
-
-    await batch.commit();
-    console.log(`[Firestore] Maç sonucu kaydedildi: ${record.matchId} -> ${record.winnerUid} (${record.finishReason})`);
-  } catch (err) {
-    console.error("[Firestore] Maç sonucu kayıt hatası:", err);
   }
 }

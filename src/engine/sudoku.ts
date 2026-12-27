@@ -1,5 +1,11 @@
+import masks from './core/pool/data/irregular.json';
+import { evaluateBoard } from './core/grader/evaluator';
+import { starts, tierFor } from './tiers';
+import type { Tier } from './tiers';
 import { createSeededRng, seededShuffle } from './seededRandom';
 import { getLevelConfig, LevelRhythmConfig } from './rhythmConfig';
+import { hydrateFromSeed, flatTo2D } from './core/seedProtocol';
+import { PuzzleDifficulty } from './core/types';
 
 export type SudokuVariant = 'classic' | 'irregular' | 'killer' | 'wordoku' | 'samurai';
 
@@ -94,94 +100,17 @@ export const IRREGULAR_TEMPLATES: { regionMap: number[][]; solution: number[][] 
   }
 ];
 
-const BASE_SUDOKU_SOLUTION: number[][] = [
-  [1,2,3, 4,5,6, 7,8,9],
-  [4,5,6, 7,8,9, 1,2,3],
-  [7,8,9, 1,2,3, 4,5,6],
-  [2,3,1, 5,6,4, 8,9,7],
-  [5,6,4, 8,9,7, 2,3,1],
-  [8,9,7, 2,3,1, 5,6,4],
-  [3,1,2, 6,4,5, 9,7,8],
-  [6,4,5, 9,7,8, 3,1,2],
-  [9,7,8, 3,1,2, 6,4,5]
-];
-
-// 5 Adet %100 Matematiksel Geçerli Kenetlenmiş Samurai Taban Çözümü
-const BASE_SAMURAI_SOLUTIONS: number[][][] = [
-  // 0: Merkez
-  [
-    [1, 2, 3, 4, 5, 6, 7, 8, 9],
-    [4, 5, 6, 7, 8, 9, 1, 2, 3],
-    [7, 8, 9, 1, 2, 3, 4, 5, 6],
-    [2, 3, 1, 5, 6, 4, 8, 9, 7],
-    [5, 6, 4, 8, 9, 7, 2, 3, 1],
-    [8, 9, 7, 2, 3, 1, 5, 6, 4],
-    [3, 1, 2, 6, 4, 5, 9, 7, 8],
-    [6, 4, 5, 9, 7, 8, 3, 1, 2],
-    [9, 7, 8, 3, 1, 2, 6, 4, 5]
-  ],
-  // 1: Sol-Üst (Sağ-Alt 3x3 = Merkez Sol-Üst 3x3)
-  [
-    [9, 4, 1, 8, 5, 3, 6, 7, 2],
-    [3, 8, 2, 6, 1, 7, 5, 9, 4],
-    [6, 5, 7, 4, 9, 2, 8, 3, 1],
-    [4, 7, 5, 3, 6, 9, 2, 1, 8],
-    [1, 2, 3, 7, 8, 4, 9, 6, 5],
-    [8, 9, 6, 1, 2, 5, 3, 4, 7],
-    [7, 6, 9, 5, 4, 8, 1, 2, 3],
-    [2, 3, 8, 9, 7, 1, 4, 5, 6],
-    [5, 1, 4, 2, 3, 6, 7, 8, 9]
-  ],
-  // 2: Sağ-Üst (Sol-Alt 3x3 = Merkez Sağ-Üst 3x3)
-  [
-    [5, 1, 2, 3, 7, 4, 8, 9, 6],
-    [6, 7, 4, 2, 8, 9, 5, 1, 3],
-    [9, 3, 8, 1, 6, 5, 4, 2, 7],
-    [2, 4, 7, 6, 9, 3, 1, 5, 8],
-    [8, 9, 5, 4, 1, 7, 6, 3, 2],
-    [3, 6, 1, 8, 5, 2, 7, 4, 9],
-    [7, 8, 9, 5, 2, 1, 3, 6, 4],
-    [1, 2, 3, 7, 4, 6, 9, 8, 5],
-    [4, 5, 6, 9, 3, 8, 2, 7, 1]
-  ],
-  // 3: Sol-Alt (Sağ-Üst 3x3 = Merkez Sol-Alt 3x3)
-  [
-    [7, 6, 9, 4, 5, 8, 3, 1, 2],
-    [3, 8, 2, 7, 9, 1, 6, 4, 5],
-    [1, 5, 4, 3, 6, 2, 9, 7, 8],
-    [2, 1, 6, 5, 7, 3, 4, 8, 9],
-    [9, 3, 8, 2, 4, 6, 7, 5, 1],
-    [5, 4, 7, 8, 1, 9, 2, 3, 6],
-    [4, 9, 1, 6, 8, 7, 5, 2, 3],
-    [8, 2, 5, 9, 3, 4, 1, 6, 7],
-    [6, 7, 3, 1, 2, 5, 8, 9, 4]
-  ],
-  // 4: Sağ-Alt (Sol-Üst 3x3 = Merkez Sağ-Alt 3x3)
-  [
-    [9, 7, 8, 3, 1, 4, 6, 2, 5],
-    [3, 1, 2, 8, 5, 6, 7, 9, 4],
-    [6, 4, 5, 7, 2, 9, 3, 8, 1],
-    [2, 3, 6, 1, 4, 7, 8, 5, 9],
-    [4, 5, 9, 6, 8, 2, 1, 7, 3],
-    [7, 8, 1, 5, 9, 3, 4, 6, 2],
-    [5, 6, 4, 2, 3, 8, 9, 1, 7],
-    [8, 2, 3, 9, 7, 1, 5, 4, 6],
-    [1, 9, 7, 4, 6, 5, 2, 3, 8]
-  ]
-];
+function resolvePool(difficulty: string): PuzzleDifficulty {
+  return difficulty === 'basit' || difficulty === 'Kolay' ? 'Kolay' :
+      difficulty === 'orta' || difficulty === 'Orta' ? 'Orta' :
+      difficulty === 'zor' || difficulty === 'Zor' ? 'Zor' :
+      difficulty === 'uzman' || difficulty === 'Uzman' ? 'Uzman' : 'Usta';
+}
 
 export class SudokuGen {
-  static getStartLevelForDifficulty(diff: 'basit' | 'orta' | 'zor'): number {
-    if (diff === 'basit') return 1;
-    if (diff === 'orta') return 301;
-    return 701;
-  }
+  static getStartLevelForDifficulty(diff: Tier) { return starts[diff]; }
 
-  static getDifficulty(level: number): 'basit' | 'orta' | 'zor' {
-    if (level <= 300) return 'basit';
-    if (level <= 700) return 'orta';
-    return 'zor';
-  }
+  static getDifficulty(level: number): Tier { return tierFor(level); }
 
   // 90 Derece Saat Yönünde Matris Döndürücü
   static rotate90(grid: number[][]): number[][] {
@@ -195,105 +124,68 @@ export class SudokuGen {
     return res;
   }
 
-  // 0.01 Saniyede Anında Geçerli Çözüm Üretici (Rakam Permütasyonu)
-  static generateSolutionFast(rng: () => number = Math.random): number[][] {
-    const perm = seededShuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], rng);
-    return BASE_SUDOKU_SOLUTION.map(row => row.map(num => perm[num - 1]));
-  }
-
   static generateVariant(
     difficulty: string,
     variant: SudokuVariant = 'classic',
     options?: { seed?: string | number; targetClues?: number }
   ): GeneratedSudoku {
-    const rng = options?.seed !== undefined ? createSeededRng(options.seed) : Math.random;
-
-    if (variant === 'samurai') {
-      const perm = seededShuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], rng);
-      const targetRemoves = difficulty === 'basit' ? 24 : difficulty === 'orta' ? 34 : 44;
-
-      const samuraiGrids = BASE_SAMURAI_SOLUTIONS.map(baseSol => {
-        const solution = baseSol.map(row => row.map(num => perm[num - 1]));
-        const puzzle = solution.map(row => [...row]);
-
-        const positions: { r: number; c: number }[] = [];
-        for (let r = 0; r < 9; r++) {
-          for (let c = 0; c < 9; c++) {
-            positions.push({ r, c });
-          }
-        }
-        const shuffledPositions = seededShuffle(positions, rng);
-        for (let i = 0; i < targetRemoves && i < shuffledPositions.length; i++) {
-          const { r, c } = shuffledPositions[i];
-          puzzle[r][c] = 0;
-        }
-
-        return { puzzle, solution };
-      });
-
-      const center = samuraiGrids[0];
-      const topLeft = samuraiGrids[1];
-      const topRight = samuraiGrids[2];
-      const bottomLeft = samuraiGrids[3];
-      const bottomRight = samuraiGrids[4];
-
-      // Kesişen 3x3 köşelerin maskesini Merkez tahtadan dış tahtalara birebir aktar
-      for (let r = 0; r < 3; r++) {
-        for (let c = 0; c < 3; c++) {
-          topLeft.puzzle[r + 6][c + 6] = center.puzzle[r][c];
-          topRight.puzzle[r + 6][c] = center.puzzle[r][c + 6];
-          bottomLeft.puzzle[r][c + 6] = center.puzzle[r + 6][c];
-          bottomRight.puzzle[r][c] = center.puzzle[r + 6][c + 6];
-        }
-      }
-
+    if (variant === 'classic') {
+      const gen = this.generate(difficulty, options);
       return {
-        puzzle: center.puzzle,
-        solution: center.solution,
-        variant: 'samurai',
-        samuraiGrids
+        puzzle: gen.puzzle,
+        solution: gen.solution,
+        variant: 'classic'
       };
     }
 
-    if (variant === 'irregular') {
-      const templateIdx = Math.floor(rng() * IRREGULAR_TEMPLATES.length);
-      const template = IRREGULAR_TEMPLATES[templateIdx];
-      let regionMap = template.regionMap.map(r => [...r]);
-      let baseSolution = template.solution.map(r => [...r]);
+    const rng = options?.seed !== undefined ? createSeededRng(options.seed) : Math.random;
 
-      const rotations = Math.floor(rng() * 4);
-      for (let i = 0; i < rotations; i++) {
-        regionMap = this.rotate90(regionMap);
-        baseSolution = this.rotate90(baseSolution);
-      }
-
-      const perm = seededShuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], rng);
-      const solution = baseSolution.map(row => row.map(num => perm[num - 1]));
-      const puzzle = solution.map(row => [...row]);
-
-      let targetRemoves = difficulty === 'basit' ? 32 : difficulty === 'orta' ? 44 : 54;
-      if (options?.targetClues !== undefined) {
-        targetRemoves = Math.max(0, Math.min(81, 81 - options.targetClues));
-      }
-
-      const positions: { r: number; c: number }[] = [];
-      for (let r = 0; r < 9; r++) {
-        for (let c = 0; c < 9; c++) {
-          positions.push({ r, c });
+    if (variant === 'samurai') {
+      // The center fixes each shared box. Relabel each wing bijectively so its
+      // shared solution matches, then inherit only the center's clue mask.
+      const seed = encodeURIComponent(String(options?.seed ?? Math.floor(rng() * 2 ** 32)));
+      const center = this.generate(difficulty, { seed });
+      const samuraiGrids = [center];
+      for (const [row, col] of [[0,0], [0,6], [6,0], [6,6]]) {
+        const wing = this.generate(difficulty, { seed: `${seed}-wing-${row}-${col}` });
+        const digits = [0];
+        for (let r=0; r<3; r++) for (let c=0; c<3; c++) {
+          digits[wing.solution[6-row+r][6-col+c]] = center.solution[row+r][col+c];
         }
+        const relabel = (grid: number[][]) => grid.map(line => line.map(d => digits[d]));
+        const puzzle = relabel(wing.puzzle);
+        for (let r=0; r<3; r++) for (let c=0; c<3; c++) {
+          puzzle[6-row+r][6-col+c] = center.puzzle[row+r][col+c];
+        }
+        samuraiGrids.push({ puzzle, solution: relabel(wing.solution) });
       }
-      const shuffledPositions = seededShuffle(positions, rng);
-      for (let i = 0; i < targetRemoves && i < shuffledPositions.length; i++) {
-        const { r, c } = shuffledPositions[i];
-        puzzle[r][c] = 0;
-      }
+      return { ...center, variant, samuraiGrids };
+    }
 
-      return {
-        puzzle,
-        solution,
-        variant: 'irregular',
-        regionMap
+    if (variant === 'irregular') {
+      const tier = resolvePool(difficulty);
+      const pool = masks[tier];
+      // First character = template index, remaining 81 bits = given cells.
+      const mask = pool[Math.floor(rng() * pool.length)];
+      const template = IRREGULAR_TEMPLATES[Number(mask[0])];
+      const original = template.solution.map((row,r) =>
+        row.map((d,c) => mask[1 + 9*r + c] === '1' ? d : 0));
+      const digits = seededShuffle([1,2,3,4,5,6,7,8,9], rng);
+      const rotations = Math.floor(rng() * 4);
+      const rotate = (grid: number[][]) => {
+        let result = grid.map(row => row.slice());
+        for (let i=0; i<rotations; i++) result = this.rotate90(result);
+        return result;
       };
+      const transform = (grid: number[][]) => rotate(grid).map(row => row.map(d => d ? digits[d-1] : 0));
+      const regionMap = rotate(template.regionMap);
+      const puzzle = transform(original);
+      // A different scan order can change the grader's preferred path.
+      if (evaluateBoard(puzzle.flat(), regionMap.flat()).difficultyLevel === tier) {
+        return { variant, puzzle, regionMap, solution: transform(template.solution) };
+      }
+      return { variant, puzzle: original, solution: template.solution.map(r => r.slice()),
+        regionMap: template.regionMap.map(r => r.slice()) };
     }
 
     const gen = this.generate(difficulty, options);
@@ -315,29 +207,15 @@ export class SudokuGen {
     difficulty: string,
     options?: { seed?: string | number; targetClues?: number }
   ): { puzzle: number[][]; solution: number[][] } {
-    const rng = options?.seed !== undefined ? createSeededRng(options.seed) : Math.random;
-    const solution = this.generateSolutionFast(rng);
-    const puzzle = solution.map(row => [...row]);
+    const seed = options?.seed !== undefined ? options.seed : Math.floor(Math.random() * 100000000);
+    const targetDiff = resolvePool(difficulty);
 
-    let targetRemoves = difficulty === 'basit' ? 30 : difficulty === 'orta' ? 42 : 52;
-    if (options?.targetClues !== undefined) {
-      targetRemoves = Math.max(0, Math.min(81, 81 - options.targetClues));
-    }
+    const core = hydrateFromSeed(`v1:${targetDiff}:${seed}`, targetDiff, true);
 
-    const positions: { r: number; c: number }[] = [];
-    for (let r = 0; r < 9; r++) {
-      for (let c = 0; c < 9; c++) {
-        positions.push({ r, c });
-      }
-    }
-
-    const shuffledPositions = seededShuffle(positions, rng);
-    for (let i = 0; i < targetRemoves && i < shuffledPositions.length; i++) {
-      const { r, c } = shuffledPositions[i];
-      puzzle[r][c] = 0;
-    }
-
-    return { puzzle, solution };
+    return {
+      puzzle: flatTo2D(core.puzzle),
+      solution: flatTo2D(core.solution)
+    };
   }
 
   static generateForLevel(

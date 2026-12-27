@@ -70,6 +70,7 @@ export const profileModalTemplate = `
                         </div>
                     </div>
 
+                    <p id="profile-live-record" class="hidden text-xs text-center font-bold"></p>
                     <!-- Rekor Süreler Grid -->
                     <div class="grid grid-cols-3 gap-1.5">
                         <div class="bg-[var(--diff-easy-bg)] border border-[var(--diff-easy-border)] rounded-xl p-1.5 text-center">
@@ -105,6 +106,37 @@ export const profileModalTemplate = `
             <!-- Sekme 2: Avatar Seçici + Bildirimler + Hesap İşlemleri (Kendi profilimiz) -->
             <div id="profile-panel-settings" class="hidden flex-col gap-2.5 w-full">
                 <div id="profile-own-controls" class="flex flex-col gap-2.5">
+                    <!-- Bildirim Toggle -->
+                    <div class="spatial-inner-panel rounded-2xl p-2.5 flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm text-[var(--accent-gold)]">${Icons.bell}</span>
+                            <div class="text-left">
+                                <p class="text-xs font-black text-[var(--text-primary)]" id="profile-alerts-label" data-i18n="profile_live_alerts">Canlı Düello Bildirimleri</p>
+                                <p class="text-[10px] text-[var(--text-secondary)] font-medium" data-i18n="profile_live_alerts_desc">Anlık meydan okuma istekleri al</p>
+                            </div>
+                        </div>
+                        <label class="inline-flex items-center justify-center cursor-pointer min-w-[44px] min-h-[44px] shrink-0">
+                            <input type="checkbox" aria-labelledby="profile-alerts-label" id="toggle-notifications" class="sr-only peer">
+                            <div class="relative w-10 h-6 bg-[var(--text-secondary)] border border-[var(--border-subtle)] peer-focus:outline-none rounded-full peer transition-colors peer-checked:bg-[var(--accent-gold)] peer-checked:border-[var(--accent-gold-bright)] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-[18px] after:w-[18px] after:shadow-sm after:transition-transform peer-checked:after:translate-x-4"></div>
+                        </label>
+                    </div>
+
+                    <section class="spatial-inner-panel flex flex-col gap-2 text-xs leading-relaxed">
+                        <h4 class="font-black" data-i18n="privacy_title"></h4>
+                        <a class="flex items-center underline min-h-[44px]" href="/privacy.html" data-i18n="privacy_link"></a>
+                        <label class="flex items-center gap-3 min-h-[44px]"><input class="w-5 h-5 shrink-0" type="checkbox" data-pref="metrics"><span data-i18n="metrics_consent"></span></label>
+                        <label id="privacy-diagnostics" class="hidden items-center gap-3 min-h-[44px]"><input class="w-5 h-5 shrink-0" type="checkbox" data-pref="diagnostics"><span data-i18n="diagnostics_consent"></span></label>
+                        <button id="privacy-ads" class="hidden min-h-[44px] font-bold" data-i18n="ads_privacy"></button>
+                        <div id="feedback-area" class="hidden">
+                            <p class="font-bold" data-i18n="feedback_question"></p>
+                            <div class="grid grid-cols-2 gap-1">
+                                <button class="rounded-xl spatial-inner-panel" data-feedback="difficulty" data-i18n="feedback_difficulty"></button>
+                                <button class="rounded-xl spatial-inner-panel" data-feedback="controls" data-i18n="feedback_controls"></button>
+                                <button class="rounded-xl spatial-inner-panel" data-feedback="ads" data-i18n="feedback_ads"></button>
+                                <button class="rounded-xl spatial-inner-panel" data-feedback="performance" data-i18n="feedback_performance"></button>
+                            </div>
+                        </div>
+                    </section>
                     <!-- Avatar Seçici -->
                     <div class="spatial-inner-panel rounded-2xl p-2.5 text-left">
                         <div class="flex justify-between items-center mb-1.5">
@@ -116,21 +148,6 @@ export const profileModalTemplate = `
                         <div id="profile-avatar-selector" class="grid grid-cols-4 gap-2">
                             <!-- 8 İllüstrasyonlu Önizleme Avatarları -->
                         </div>
-                    </div>
-
-                    <!-- Bildirim Toggle -->
-                    <div class="spatial-inner-panel rounded-2xl p-2.5 flex justify-between items-center">
-                        <div class="flex items-center gap-2">
-                            <span class="text-sm text-[var(--accent-gold)]">${Icons.bell}</span>
-                            <div class="text-left">
-                                <p class="text-xs font-black text-[var(--text-primary)]" data-i18n="profile_live_alerts">Canlı Düello Bildirimleri</p>
-                                <p class="text-[10px] text-[var(--text-secondary)] font-medium" data-i18n="profile_live_alerts_desc">Anlık meydan okuma istekleri al</p>
-                            </div>
-                        </div>
-                        <label class="inline-flex items-center justify-center cursor-pointer min-w-[44px] min-h-[40px] shrink-0">
-                            <input type="checkbox" id="toggle-notifications" class="sr-only peer">
-                            <div class="relative w-10 h-6 bg-slate-600/80 border border-[var(--border-subtle)] peer-focus:outline-none rounded-full peer transition-colors peer-checked:bg-[var(--accent-gold)] peer-checked:border-[var(--accent-gold-bright)] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-[18px] after:w-[18px] after:shadow-sm after:transition-transform peer-checked:after:translate-x-4"></div>
-                        </label>
                     </div>
 
                     <!-- Hesap & Bulut Yedekleme Bölümü -->
@@ -146,7 +163,7 @@ export const profileModalTemplate = `
                             <span data-i18n="auth_btn_logout">Çıkış Yap</span>
                         </button>
 
-                        <button id="btn-profile-delete-account" class="hidden w-full min-h-[42px] bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-500/50 font-black py-2 rounded-xl text-xs active:scale-95 transition-all cursor-pointer flex items-center justify-center">
+                        <button id="btn-profile-delete-account" class="hidden w-full min-h-[44px] bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-500/50 font-black py-2 rounded-xl text-xs active:scale-95 transition-all cursor-pointer flex items-center justify-center">
                             <span data-i18n="auth_btn_delete">Hesabı Kalıcı Olarak Sil</span>
                         </button>
                     </div>

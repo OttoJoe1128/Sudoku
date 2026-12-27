@@ -16,19 +16,19 @@ export const streakModalTemplate = `
         <div class="modal-fixed-body items-center justify-between gap-2.5 w-full">
             <p id="streak-modal-subtitle" class="text-xs text-[var(--text-secondary)] font-medium leading-snug shrink-0"></p>
 
-            <!-- 7 Günlük Görsel Takvim -->
-            <div id="streak-calendar-grid" class="grid grid-cols-7 gap-1 w-full spatial-inner-panel p-2 rounded-2xl shrink-0"></div>
+            <!-- 7 Günlük Görsel Takvim (Eşit ve Sabit Hücre Izgarası) -->
+            <div id="streak-calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5 w-full spatial-inner-panel p-2 sm:p-2.5 rounded-2xl shrink-0 box-border items-stretch"></div>
 
             <!-- 7 Günlük Büyük Ödül Rozet Kartı -->
-            <div id="streak-reward-banner" class="w-full bg-slate-900/80 border border-amber-400/60 p-3 rounded-2xl text-xs font-bold text-[var(--accent-gold)] flex items-center justify-between shadow-lg shrink-0 relative overflow-hidden">
+            <div id="streak-reward-banner" class="w-full spatial-inner-panel border border-[var(--border-strong)] p-3 rounded-2xl text-xs font-bold text-[var(--accent-gold-text)] flex items-center justify-between shadow-lg shrink-0 relative overflow-hidden">
                 <div class="flex items-center gap-2.5 text-left min-w-0 flex-1 pr-2">
                     <span class="text-2xl shrink-0 drop-shadow">🎁</span>
                     <div class="min-w-0 flex-1">
                         <span class="block text-xs font-black text-[var(--text-primary)] leading-tight" data-i18n="streak_reward_title">7 Günlük Seri Hediyesi</span>
-                        <span id="streak-reward-desc" class="block text-[11px] text-amber-200/90 font-semibold leading-tight mt-0.5" data-i18n="streak_reward_desc">24 Saatlik Geçici Rastgele Yetenek</span>
+                        <span id="streak-reward-desc" class="block text-[11px] text-[var(--text-secondary)] font-semibold leading-tight mt-0.5" data-i18n="streak_reward_desc">24 Saatlik Geçici Rastgele Yetenek</span>
                     </div>
                 </div>
-                <span id="streak-reward-badge" class="bg-amber-500/30 text-amber-200 border border-amber-400/70 text-[10px] font-black px-2.5 py-1.5 rounded-xl shrink-0 shadow-sm whitespace-nowrap">🎁 24Sa</span>
+                <span id="streak-reward-badge" class="btn-3d-gold text-xs font-black px-2.5 py-1.5 rounded-xl shrink-0 shadow-md whitespace-nowrap flex items-center gap-1">🎁 24Sa</span>
             </div>
 
             <!-- Aksiyon Butonları -->
@@ -36,7 +36,18 @@ export const streakModalTemplate = `
                 <button id="btn-streak-claim-today" class="w-full min-h-[46px] btn-3d-gold font-black py-2.5 rounded-2xl shadow-lg active:scale-95 transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer">
                     <span data-i18n="streak_claim_btn">🎁 Bugünün Seri Ödülünü Al</span>
                 </button>
-                <button id="btn-streak-repair-ad" class="w-full min-h-[46px] bg-gradient-to-b from-emerald-500 to-emerald-700 hover:brightness-110 text-white font-black py-2.5 rounded-2xl shadow-lg active:scale-95 transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                <!-- Yetenek & Macera Haritası Eylem Köprüsü -->
+                <div id="streak-post-claim-cta" class="w-full flex gap-2 shrink-0">
+                    <button id="btn-streak-open-abilities" class="flex-1 min-h-[42px] btn-3d-cyan font-black py-2 px-2 rounded-2xl active:scale-95 transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-md">
+                        <span class="text-sm">⚡</span>
+                        <span data-i18n="streak_btn_goto_abilities">Yetenekler Tapınağı</span>
+                    </button>
+                    <button id="btn-streak-open-map" class="flex-1 min-h-[42px] btn-3d-gold font-black py-2 px-2 rounded-2xl active:scale-95 transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-md">
+                        <span class="text-sm">🗺️</span>
+                        <span data-i18n="streak_btn_goto_map">Macera Haritası</span>
+                    </button>
+                </div>
+                <button id="btn-streak-repair-ad" class="w-full min-h-[42px] bg-gradient-to-b from-emerald-500 to-emerald-700 hover:brightness-110 text-white font-black py-2 rounded-2xl shadow-lg active:scale-95 transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer">
                     <span>🎬</span>
                     <span data-i18n="streak_btn_repair_ad">Reklam İzle & Seriyi Koru</span>
                 </button>
