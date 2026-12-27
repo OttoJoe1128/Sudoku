@@ -34,12 +34,14 @@ LABELS = {
     "experiment_exposure": "Reklam aralığı|Yapılandırma|Oyuncu|–|–",
 }
 
-def query(dataset, until, dry):
+def query(dataset, until, dry, platform="ANDROID"):
+    if platform not in ("ANDROID","WEB"):
+        raise ValueError("Geçersiz platform")
     if not re.fullmatch(r'analytics_[0-9]+', dataset):
         raise ValueError('Geçersiz Analytics veri kümesi')
     sql = Path(__file__).with_name('daily.sql').read_text().replace('DATASET_ID', dataset)
-    cmd = ['bq','--project_id=sudokumap','--format=json','query','--use_legacy_sql=false',
-           '--maximum_bytes_billed=1000000000','--max_rows=100000','--parameter=until:DATE:'+until.isoformat()]
+    cmd = ['bq','--project_id=sudokumap','--location=EU','--format=json','query','--use_legacy_sql=false',
+           '--parameter=platform:STRING:'+platform,'--maximum_bytes_billed=1000000000','--max_rows=100000','--parameter=until:DATE:'+until.isoformat()]
     if dry:
         subprocess.run(cmd+['--dry_run'],input=sql,text=True,check=True)
         return []
@@ -63,7 +65,7 @@ def warnings(rows):
         messages[-1] += ' · ' + row['day'] + ' · ' + row['segment']
     return messages
 
-def render(rows):
+def render(rows, platform="ANDROID"):
     esc = html.escape
     parts = ['''<!doctype html><html lang="tr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -103,18 +105,19 @@ aside{color:#9a3b13}tr:hover{background:#effaf4}</style>
                 parts.append('<td>'+val+'</td>')
             parts.append('</tr>')
         parts.append('</tbody></table></div></details>')
-    return ''.join(parts)+'</html>'
+    return ''.join(parts).replace('SUDOKUMAP / ANDROID','SUDOKUMAP / '+esc(platform),1)+'</html>'
 
 if __name__ == '__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('dataset')
+    parser.add_argument('--platform',choices=['ANDROID','WEB'],default='ANDROID')
     parser.add_argument('--until',type=dt.date.fromisoformat,required=True)
     parser.add_argument('--dry-run',action='store_true')
     args=parser.parse_args()
-    data=query(args.dataset,args.until,args.dry_run)
+    data=query(args.dataset,args.until,args.dry_run,args.platform)
     if not args.dry_run:
         output=Path.home()/'SudokuMap-Analytics'
         output.mkdir(mode=0o700,exist_ok=True)
-        filename=output/(args.until.isoformat()+'.html')
-        filename.write_text(render(data),encoding='utf-8')
+        filename=output/(args.until.isoformat()+'-'+args.platform.lower()+'.html')
+        filename.write_text(render(data,args.platform),encoding='utf-8')
         print(filename)

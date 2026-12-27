@@ -82,7 +82,8 @@ describe('Consent and analytics transport',()=>{
   });
   it('includes ssv userId and customData placement options in rewarded ad requests',async()=>{
     const ssv = getAdSsvOptions('double_reward');
-    expect(ssv.userId).toBe('test_user_ssv_123');
+    expect(ssv.userId).not.toBe('test_user_ssv_123');
+    expect(ssv.userId).not.toBe(getAdSsvOptions().userId);
     expect(ssv.customData).toBe('double_reward');
 
     fake.requestConsentInfo.mockResolvedValue({status:'OBTAINED',canRequestAds:true});
@@ -101,13 +102,13 @@ describe('Consent and analytics transport',()=>{
     // Diagnostics açıldığında hata iletilir
     localStorage.setItem('sudoku_diagnostics_v1','1');
     const sensitiveErr = new Error('Database failed for user player@example.com with token=xyz123secret');
+    sensitiveErr.stack = sensitiveErr.message+'\n at f (https://localhost/assets/game.js:20:12)';
     recordJsError(sensitiveErr, 'onerror');
 
     expect(fake.recordException).toHaveBeenCalledTimes(1);
     const callArg = fake.recordException.mock.calls[0][0] as { name: string; message: string; stack?: string };
     expect(callArg.name).toBe('onerror:Error');
-    expect(callArg.message).toContain('[email]');
-    expect(callArg.message).toContain('token=[redacted]');
+    expect(JSON.stringify(callArg)).not.toMatch(/player@example|xyz123secret/);
     expect(callArg.message).not.toContain('player@example.com');
     expect(callArg.message).not.toContain('xyz123secret');
 

@@ -27,5 +27,14 @@ class Dashboard(unittest.TestCase):
         self.assertIn('sudokumap.analytics_123.events_*',args.kwargs['input'])
         self.assertNotIn('DATASET_ID',args.kwargs['input'])
 
+    @patch('report.subprocess.run')
+    def test_web(self,run):
+        report.query('analytics_123',datetime.date(2026,12,21),True,'WEB')
+        self.assertIn('--parameter=platform:STRING:WEB',run.call_args.args[0])
+        self.assertIn('--location=EU',run.call_args.args[0])
+        self.assertIn('first_visit',run.call_args.kwargs['input'])
+        self.assertIn('SUDOKUMAP / WEB',report.render([], 'WEB'))
+        self.assertRaises(ValueError,report.query,'analytics_123',datetime.date.today(),True,'*')
+
 if __name__=='__main__':
     unittest.main()

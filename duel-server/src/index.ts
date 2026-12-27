@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { clanCommand } from "./services/clanCommands.js";
 import { receiveReward } from "./services/rewardAudit.js";
 import http from "http";
 import express from "express";
@@ -16,6 +17,7 @@ initFirebase();
 const app = express();
 app.use(cors());
 app.use(express.json());
+if (process.env.CLAN_COMMANDS === "1") app.post("/clan/command", clanCommand);
 if (process.env.ADMOB_REWARDED_UNIT) app.get("/admob/ssv", receiveReward);
 
 app.get("/health", (_req, res) => {

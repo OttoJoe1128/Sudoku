@@ -38,7 +38,7 @@ public class GameMetricsPlugin extends Plugin {
 
     @PluginMethod
     public void recordException(PluginCall call) {
-        boolean isDiagnosticsAllowed = diagnosticsEnabled || getContext().getSharedPreferences("privacy", 0).getBoolean("diagnostics", false);
+        boolean isDiagnosticsAllowed = diagnosticsEnabled;
         if (!isDiagnosticsAllowed) {
             call.resolve();
             return;
@@ -49,7 +49,7 @@ public class GameMetricsPlugin extends Plugin {
 
         FirebaseCrashlytics crashes = FirebaseCrashlytics.getInstance();
         crashes.setCustomKey("js_error_name", name.length() > 100 ? name.substring(0, 100) : name);
-        if (!stack.isEmpty()) {
+        {
             crashes.setCustomKey("js_stack", stack.length() > 500 ? stack.substring(0, 500) : stack);
         }
         crashes.recordException(new Exception("[JS:" + name + "] " + (message.length() > 200 ? message.substring(0, 200) : message)));

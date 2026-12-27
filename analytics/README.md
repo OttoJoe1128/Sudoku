@@ -31,3 +31,29 @@ python3 analytics/report.py analytics_123456789 --until 2026-12-25
 - ad_request gösterim girişimidir. Ön yükleme veya reklam teklifi sayısı değildir. ad_visible SDK gösterimidir. ad_result ödül veya hata sonucudur. placement_value reklam gelirinin tahmini mikro birimini taşır. Otomatik ad_impression ile toplanmaz. Para birimlerini birleştirmeyin. Aynı gösterim kimliği yalnız bellekte son 256 kayıtta kontrol edilir. Ödeme mutabakatında AdMob esas alınır.
 - currency_change ölçümlenen yerel bakiye hareketidir. Bulut eşitlemesi ve eski doğrudan yazımlar nedeniyle muhasebe defteri olarak kullanılmamalı. ux_feedback isteğe bağlı, yedi günde bir profil üzerinden gönderilebilir.
 - Rapor uyarıları ön inceleme içindir. Günlük grup başına en az 30 denemede %15 reklam hatası veya %40 açık çıkış eşiği kullanılır. Otomatik ayar değiştirme veya harici bildirim yoktur.
+
+## Web ve Android raporları
+
+EU konumunda her platformu ayrı sorgulayın. Web için komuta `--platform WEB` ekleyin.
+Android varsayılandır. Dosya adları sırasıyla `-web.html` ve `-android.html` ile biter.
+Web kohortu first_visit, Android kohortu first_open kullanır. Kullanıcı sayılarını platformlar arasında toplamayın.
+Eski şemasız özel olaylar rapora dahil edilmez. Reklam denetimindeki userId her hazırlamada yenilenen rastgele bir referanstır.
+Ön yüklemeyle gelen SSV kayıtlarında customData preload olabilir. Yerleşim kırılımını placement_value üzerinden okuyun.
+
+## Klan yazma geçişi
+
+Bu sürümde varsayılan kurallar ve eski istemci protokolü korunuyor. Yeni kurallar ayrı tutulur.
+Canlıya geçmeden önce bir test projesinde aşağıdaki sırayı doğrulayın.
+
+1. Klan üyeleri, roller, lider UID ve eski davetleri doğrulayın. Eski kullanıcı adına bağlı davetler yeniden gönderilmeli.
+2. Sunucuda CLAN_COMMANDS=1, istemcide VITE_CLAN_COMMANDS=1 ayarlayın. VITE_DUEL_SERVER_URL aynı güvenilir sunucunun wss adresi olmalı. HTTPS üzerinden /clan/command yolunu etkinleştirin.
+3. Yerel test komutunu çalıştırın.
+
+~~~sh
+firebase emulators:exec --config firebase.clan-test.json --only firestore --project demo-sudokumap "node analytics/clan-emulator.mjs"
+~~~
+
+4. İki hesapla davet, kabul, ayrılma, hafta geçişi, bağış ve sandık kontrollerini yapın. Çevrimdışıyken yazma reddedilir.
+5. Eski istemciler güncellenmeden firestore.server-clans.rules dosyasını canlıya uygulamayın. Geçişte diğer canlı kuralları karşılaştırın. Sonrasında yalnız sunucu yazabilmeli. Sunucu devre dışı kalırsa klan yazmalarını durdurun.
+
+Sunucu üyelik, işlem türü ve yetki kontrolü yapar. Katkı miktarlarının gerçek oyun sonucuna dayanması ve cihazdaki altın/kristal işlemlerinin sunucuyla atomik olması henüz garanti edilmez. Mevcut bakiyeler ve rolleri denetlemeden rekabet ödüllerini açmayın.

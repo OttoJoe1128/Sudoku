@@ -7,7 +7,7 @@
     "predev": "npm run build:engine",
     "dev": "tsx watch src/index.ts",
     "build": "npm run build:engine && tsc",
-    "test": "npm run build && node test/metrics.cjs && node test/ranked.cjs && NODE_ENV=test ALLOW_TEST_AUTH=1 node test/e2e-duel.mjs",
+    "test": "npm run build && node test/metrics.cjs && node test/clans.cjs && node test/ranked.cjs && NODE_ENV=test ALLOW_TEST_AUTH=1 node test/e2e-duel.mjs",
     "start": "node dist/index.js"
   },
   "dependencies": {

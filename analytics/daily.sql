@@ -1,4 +1,4 @@
--- Standard SQL. Only final Android tables. The CLI validates and replaces DATASET_ID.
+-- Standard SQL. Final daily tables, one platform per report. The CLI validates and replaces DATASET_ID.
 WITH raw AS (
  SELECT PARSE_DATE('%Y%m%d',event_date) AS day, event_timestamp AS ts,
   app_info.version AS app_version, user_pseudo_id AS player, event_name AS action_name,
@@ -32,8 +32,8 @@ WITH raw AS (
   (SELECT value.int_value FROM UNNEST(event_params) WHERE key='ga_session_id') AS session_id
  FROM `sudokumap.DATASET_ID.events_*`
  WHERE _TABLE_SUFFIX BETWEEN FORMAT_DATE('%Y%m%d', DATE_SUB(@until, INTERVAL 59 DAY)) AND FORMAT_DATE('%Y%m%d', @until)
-   AND platform='ANDROID' AND app_info.id='com.ottojoe.sudokumap' AND user_pseudo_id IS NOT NULL
-   AND (event_name='first_open' OR EXISTS (SELECT 1 FROM UNNEST(event_params) WHERE key='schema_rev' AND value.int_value=1))
+   AND platform=@platform AND (@platform='WEB' OR app_info.id='com.ottojoe.sudokumap') AND user_pseudo_id IS NOT NULL
+   AND (event_name=IF(@platform='WEB','first_visit','first_open') OR EXISTS (SELECT 1 FROM UNNEST(event_params) WHERE key='schema_rev' AND value.int_value=1))
 ), active AS (
  SELECT DISTINCT day,player FROM raw WHERE action_name IN ('surface_time','level_start','level_resume','lesson_practice')
 ), days AS (
@@ -55,7 +55,7 @@ WITH raw AS (
  FROM raw WHERE attempt IS NOT NULL AND mode IN ('map','custom')
  GROUP BY player,attempt
 ), summary AS (
- SELECT day,'audience' AS section,'android' AS segment,dau AS n,wau AS x,mau AS y,0.0 AS z FROM audience
+ SELECT day,'audience' AS section,LOWER(@platform) AS segment,dau AS n,wau AS x,mau AS y,0.0 AS z FROM audience
  UNION ALL
  SELECT first_day,'retention',CONCAT('D',CAST(age AS STRING)),COUNT(*),COUNT(a.player),0,0
  FROM cohorts c CROSS JOIN UNNEST([1,7,30]) AS age
@@ -87,7 +87,7 @@ WITH raw AS (
  SAFE_DIVIDE(SUM(micros),1000000*MAX(a.dau))
  FROM raw r JOIN audience a USING(day) WHERE action_name='placement_value' GROUP BY r.day,currency
  UNION ALL
- SELECT day,'sessions','android',COUNT(*),COUNT(DISTINCT player),SUM(ms),AVG(ms)/1000
+ SELECT day,'sessions',LOWER(@platform),COUNT(*),COUNT(DISTINCT player),SUM(ms),AVG(ms)/1000
  FROM (SELECT day,player,session_id,SUM(active_ms) AS ms FROM raw WHERE action_name='surface_time'
  AND session_id IS NOT NULL GROUP BY day,player,session_id) GROUP BY day
  UNION ALL

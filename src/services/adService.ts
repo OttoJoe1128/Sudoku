@@ -1,28 +1,13 @@
 import { Capacitor } from '@capacitor/core';
 import { AdMob, RewardAdPluginEvents, InterstitialAdPluginEvents, type AdMobRevenueData } from '@capacitor-community/admob';
-import { auth } from '../api/firebase';
 import { SoundManager } from '../engine/soundManager';
 import { AnalyticsService, adInterval } from './analyticsService';
 
 export function getAdSsvOptions(placement?: string): { userId: string; customData: string } {
-  let uid = '';
-  try {
-    if (auth && auth.currentUser?.uid) {
-      uid = auth.currentUser.uid;
-    }
-  } catch {
-    // ignore
-  }
-  if (!uid && typeof localStorage !== 'undefined') {
-    uid = localStorage.getItem('sudoku_local_uid') || '';
-    if (!uid) {
-      uid = 'anon_' + Math.random().toString(36).substring(2, 10);
-      try { localStorage.setItem('sudoku_local_uid', uid); } catch {}
-    }
-  }
-  if (!uid) uid = 'anonymous_player';
-  const customData = placement ? placement.slice(0, 64) : 'rewarded';
-  return { userId: uid, customData };
+  // Receipts are audited by transaction_id. Never send a Firebase or device UID.
+  const userId = crypto.randomUUID();
+  const customData = placement && /^[a-z0-9_]{1,64}$/.test(placement) ? placement : 'rewarded';
+  return {userId, customData};
 }
 
 export const AD_CONFIG = {

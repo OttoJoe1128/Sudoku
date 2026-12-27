@@ -21,50 +21,31 @@ export function recordJsError(error: unknown, context = 'window'): void {
   if (!preference('diagnostics')) return;
   if (reportedErrors.size >= MAX_SESSION_ERRORS) return;
 
-  let name = 'Error';
-  let message = 'Unknown error';
-  let stack = '';
-
-  if (error instanceof Error) {
-    name = error.name || 'Error';
-    message = error.message || 'Error with no message';
-    stack = (error.stack || '').split('\n').slice(0, 5).join('\n');
-  } else if (typeof error === 'string') {
-    message = error;
-  } else if (error && typeof error === 'object') {
-    try {
-      message = JSON.stringify(error);
-    } catch {
-      message = String(error);
-    }
-  }
-
-  message = message
-    .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[email]')
-    .replace(/(token|auth|key|secret|password)=[^&\s]+/gi, '$1=[redacted]')
-    .slice(0, 200);
-
-  stack = stack
-    .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[email]')
-    .slice(0, 500);
-
-  const key = `${name}:${message.slice(0, 50)}`;
+  // Keep only known error classes and bundle positions. Never send free-form
+  // messages, rejected objects, URLs, account identifiers or request headers.
+  const known = ['Error','TypeError','ReferenceError','RangeError','SyntaxError','FirebaseError','NetworkError'];
+  const name = error instanceof Error && known.includes(error.name) ? error.name : 'Error';
+  const origin = ['window','onerror','unhandledrejection'].includes(context) ? context : 'window';
+  const stack = error instanceof Error && typeof error.stack === 'string'
+    ? error.stack.split('\n').slice(1, 10).flatMap(line => {
+        const frame = line.match(/\/(?:assets\/)?([a-zA-Z0-9_.-]{1,80}\.js:\d+:\d+)\)?$/);
+        return frame ? [frame[1]] : [];
+      }).slice(0,5).join('\n') : '';
+  const message = stack.split('\n')[0] || 'WebView error';
+  const key = origin+':'+name+':'+message;
   if (reportedErrors.has(key)) return;
   reportedErrors.add(key);
-
   if (android()) {
-    void native.recordException({ name: `${context}:${name}`, message, stack });
+    void native.recordException({name:origin+':'+name,message,stack}).catch(()=>{});
   }
 }
 
+let errorTracking = false;
 export function initErrorTracking(): void {
-  if (typeof window === 'undefined') return;
-  window.onerror = (message, source, lineno, colno, error) => {
-    recordJsError(error || `${message} at ${source}:${lineno}:${colno}`, 'onerror');
-  };
-  window.onunhandledrejection = (event: PromiseRejectionEvent) => {
-    recordJsError(event.reason, 'unhandledrejection');
-  };
+  if (typeof window === 'undefined' || errorTracking) return;
+  errorTracking = true;
+  window.addEventListener('error', event => recordJsError(event.error, 'onerror'));
+  window.addEventListener('unhandledrejection', event => recordJsError(event.reason, 'unhandledrejection'));
 }
 const fields = new Set(('mode level variant difficulty time_sec errors hints_used reward_gold ' +
   'placement total_completed stage gold crystals ability_id new_level is_bot result day milestone ' +

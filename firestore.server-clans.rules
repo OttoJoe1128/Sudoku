@@ -1,0 +1,91 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Liderlik Tablosu & Oyuncu Profilleri
+    match /leaderboard/{uid} {
+      allow read: if true;
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && (!('username' in request.resource.data) || (request.resource.data.username is string && request.resource.data.username.size() <= 25))
+        && (!('gold' in request.resource.data) || (request.resource.data.gold is number && request.resource.data.gold >= 0 && request.resource.data.gold <= 1000000))
+        && (!('level' in request.resource.data) || (request.resource.data.level is number && request.resource.data.level >= 1 && request.resource.data.level <= 1000));
+      allow update: if isSignedIn()
+        && request.auth.uid == uid
+        && (!('username' in request.resource.data) || (request.resource.data.username is string && request.resource.data.username.size() <= 25))
+        && (!('gold' in request.resource.data) || (request.resource.data.gold is number && request.resource.data.gold >= 0 && request.resource.data.gold <= 1000000))
+        && (!('level' in request.resource.data) || (request.resource.data.level is number && request.resource.data.level >= 1 && request.resource.data.level <= 1000))
+        && (!('gold' in request.resource.data) || !('gold' in resource.data) || request.resource.data.gold <= resource.data.gold + 1000);
+      allow delete: if isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Oyun Tamamlama Kayıtları (Sadece Ekleme)
+    match /game_records/{recordId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Canlı Düello Davetleri
+    match /challenges/{challengeId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.fromUid == request.auth.uid;
+      allow update: if isSignedIn()
+        && (resource.data.fromUid == request.auth.uid || resource.data.targetUid == request.auth.uid);
+      allow delete: if isSignedIn()
+        && resource.data.fromUid == request.auth.uid;
+    }
+
+    // Aktif PvP Maçları
+    match /matches/{matchId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && (
+          request.resource.data.player1.uid == request.auth.uid
+          || (request.resource.data.player2 != null && request.resource.data.player2.uid == request.auth.uid)
+        );
+      allow update: if isSignedIn()
+        && (
+          resource.data.player1.uid == request.auth.uid
+          || resource.data.status == 'waiting'
+          || (resource.data.player2 != null && resource.data.player2.uid == request.auth.uid)
+        );
+      allow delete: if false;
+    }
+
+    // Private, owner-only device registration. No client writes to match counters.
+    match /users/{uid} {
+      function own() { return isSignedIn() && request.auth.uid == uid; }
+      function registration() {
+        return request.resource.data.fcmToken is string
+          && request.resource.data.fcmToken.size() > 0
+          && request.resource.data.fcmToken.size() <= 4096
+          && request.resource.data.fcmUpdatedAt == request.time;
+      }
+      allow get: if own();
+      allow create: if own() && registration()
+        && request.resource.data.keys().hasOnly(['fcmToken','fcmUpdatedAt']);
+      allow update: if own() && registration()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fcmToken','fcmUpdatedAt']);
+    }
+
+    // Enable only after the authenticated clan command server and client are deployed.
+    match /clans/{id} {
+      allow read: if isSignedIn();
+    }
+    match /clan_invites/{id} {
+      allow read: if isSignedIn() && resource.data.toUid == request.auth.uid;
+    }
+
+    // Diğer tüm koleksiyonlar kapalı
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
