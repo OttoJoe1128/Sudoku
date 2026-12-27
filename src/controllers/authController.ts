@@ -59,7 +59,7 @@ export function refreshAuthProfileUI(): void {
   } else {
     openAuthBtn?.classList.remove('hidden');
     logoutBtn?.classList.add('hidden');
-    deleteBtn?.classList.add('hidden');
+    deleteBtn?.classList.toggle('hidden', !info.uid);
   }
 }
 
@@ -185,13 +185,14 @@ export function initAuthController(callbacks?: { onAuthSynced?: () => void }): v
     const confirmed = typeof window !== 'undefined' ? window.confirm(t('auth_delete_confirm')) : true;
     if (!confirmed) return;
 
-    const res = await deleteAccountPermanently();
+    const button = document.querySelector<HTMLButtonElement>('#btn-profile-delete-account');
+    if (button?.disabled) return;
+    if (button) button.disabled = true;
+    const res = await deleteAccountPermanently().finally(() => { if (button) button.disabled = false; });
     if (res.ok) {
       UIManager.showToast(t('auth_toast_deleted'), 'info');
-      UIManager.toggleModal('view-profile', false);
-      refreshAuthProfileUI();
-      if (onAuthSyncedCallback) onAuthSyncedCallback();
-      UIManager.toggleModal('username-modal', true);
+      // Discard cached UI, duel and profile state before opening another account.
+      window.location.reload();
     } else if (res.code === 'auth/requires-recent-login') {
       UIManager.showToast(t('auth_err_relogin_required'), 'error');
     } else {

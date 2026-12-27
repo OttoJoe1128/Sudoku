@@ -100,5 +100,6 @@ function enabled() {
 
 export async function stopPushNotifications() {
   currentFcmToken = null;
-  await PushNotifications.unregister();
+  pendingInviteId = null;
+  if (Capacitor.isNativePlatform()) await PushNotifications.unregister();
 }

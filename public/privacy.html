@@ -75,6 +75,9 @@
             opacity: 0.7;
             margin-bottom: 20px;
         }
+    a {display:inline-flex; align-items:center; min-height:44px; color:var(--accent-cyan); overflow-wrap:anywhere}
+        body {padding-top:calc(16px + env(safe-area-inset-top)); padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+        .lang-switch {flex-wrap:wrap}
     </style>
 </head>
 <body>
@@ -83,77 +86,43 @@
             <a href="#turkish">🇹🇷 Türkçe</a> | <a href="#english">🇬🇧 English</a>
         </div>
 
-        <!-- TÜRKÇE BÖLÜMÜ -->
+        <a href="/">Oyuna dön / Back to game</a>
         <section id="turkish">
-            <h1>SudokuMap Gizlilik Politikası</h1>
-            <div class="update-date">Son Güncelleme Tarihi: Kasım 2026</div>
-
-            <p><strong>SudokuMap</strong> ("biz", "uygulamamız"), kullanıcılarımızın gizliliğine büyük önem vermektedir. Bu Gizlilik Politikası, SudokuMap uygulamasını kullandığınızda hangi verilerin toplandığını, nasıl kullanıldığını ve korunduğunu açıklamaktadır.</p>
-
-            <h2>1. Toplanan Veriler</h2>
-            <p>SudokuMap, kullanıcı deneyimini ve oyun içi liderlik tablosunu sağlamak amacıyla yalnızca temel oyun verilerini toplar:</p>
-            <ul>
-                <li><strong>Oyun İçi Kullanıcı Adı:</strong> Oyuncunun kendi belirlediği takma ad (Nickname).</li>
-                <li><strong>Oyun İlerlemesi ve Skorlar:</strong> Tamamlanan seviyeler, oyun zorluk dereceleri, en iyi tamamlama süreleri, oyun içi altın miktarı ve düello (PvP/YZ) puanları (MMR).</li>
-                <li><strong>Anonim Kimlik Tanımlayıcı (Firebase Anonim Auth UID):</strong> Hesabınızı şifresiz ve kişisel bilgi vermeden güvenle tanımak için oluşturulan rastgele karakter dizisi.</li>
-            </ul>
-            <p><em>Not: Uygulamamız ad, soyad, e-posta adresi, telefon numarası, gerçek konum veya ödeme bilgisi <strong>TOPLAMAZ</strong>.</em></p>
-
-            <h2>2. Veri Kullanımı ve Güvenliği</h2>
-            <p>Toplanan veriler yalnızca şu amaçlarla kullanılır:</p>
-            <ul>
-                <li>Oyuncunun oyun içi seviye ve altın ilerlemesini kaydetmek.</li>
-                <li>Küresel Sıralama (Leaderboard) ve Canlı Düello eşleşmelerini yürütmek.</li>
-            </ul>
-            <p>Verileriniz aktarım sırasında HTTPS/TLS protokolü ile şifrelenir. Kişisel verileriniz hiçbir üçüncü tarafa satılmaz, kiralanmaz veya pazarlama amacıyla paylaşılmaz.</p>
-
-            <h2>3. Kullanıcı Hakları ve Veri Silme Talebi</h2>
-            <p>Kullanıcılar oyun içi verilerinin silinmesini talep etme hakkına sahiptir. Verilerinizin ve anonim hesabınızın tamamen silinmesini istemek için aşağıdaki e-posta adresi üzerinden bizimle iletişime geçebilirsiniz:</p>
-            <div class="contact-box">
-                📧 Veri Silme İletişim E-Postası: <strong>sudokumap.app@gmail.com</strong>
-            </div>
-
-            <h2>4. Üçüncü Taraf Hizmetleri ve Reklamlar (Google AdMob)</h2>
-            <p>Uygulamamız, opsiyonel ödüllü reklamlar (İkinci Şans - Can Yenileme) sunmak amacıyla <strong>Google AdMob</strong> (Google Ireland Limited) altyapısını kullanmaktadır. AdMob, reklamların sunumu ve cihaz düzeyinde sahteciliği önlemek amacıyla anonim <strong>Android Reklam Kimliği (AD_ID)</strong> ve cihaz performans verilerini işleyebilir.</p>
-            <p>Kişiselleştirilmiş reklam tercihlerinizi cihazınızın <em>Ayarlar > Google > Reklamlar</em> menüsünden dilediğiniz zaman değiştirebilir veya devre dışı bırakabilirsiniz.</p>
+          <h1>SudokuMap gizlilik politikası</h1>
+          <div class="update-date">27 Aralık 2026</div>
+          <h2>Oyuncu hesabı ve oyun verileri</h2>
+          <p>Misafir olarak oynayabilirsin. Firebase Authentication hesabına bir kimlik atar. Hesabını e-postayla bağlarsan giriş, şifre sıfırlama ve ilerlemeyi geri yüklemek için e-posta adresin de işlenir.</p>
+          <p>İlerleme, skorlar, takma ad, sanal bakiyeler ve tercihler cihazda veya Firebase üzerinde tutulur. Oyun sunucusu eşleşme, klan ve düello işlemlerini yürütür. Takma adın, profilin ve oyun istatistiklerin diğer oyunculara görünebilir. Takma adında kişisel bilgi kullanma.</p>
+          <h2>Bildirim, analiz ve hata raporları</h2>
+          <p>Bildirimleri açarsan Firebase Cloud Messaging düello davetlerini iletmek için cihazın bildirim belirtecini kullanır. Hatırlatıcılar cihazda planlanır. Çan düğmesiyle bildirimleri yönetebilirsin.</p>
+          <p>İzin verirsen Google Analytics ekranlarda geçirdiğin etkin süreyi, oyun seçimlerini, bölüm sonuçlarını, ipuçlarını, reklam olaylarını ve isteğe bağlı geri bildirimlerini işler. Cihaz ve uygulama bilgileri, uygulama örneği veya tarayıcı tanımlayıcıları ve yaklaşık bölge bilgileri de işlenebilir. Oyun deneyimini iyileştirmek için bu kayıtları BigQuery üzerinden analiz edebiliriz.</p>
+          <p>Android’de ayrı olarak izin verdiğinde Firebase Crashlytics hata ve çökme raporlarını, uygulama sürümünü, cihaz ve tanılama bilgilerini alır. Profilde Veri ve gizlilik bölümünden iki izni ayrı ayrı yönetebilirsin. İzni geri almak önceki kayıtları kendiliğinden silmez.</p>
+          <h2>Reklamlar ve hizmet sağlayıcılar</h2>
+          <p>Android’de ödüllü ve geçiş reklamları için Google AdMob kullanılır. Reklam sunumu, ölçümü ve sahteciliğin önlenmesi için IP adresi, reklam veya cihaz tanımlayıcıları, etkileşimler ve tanılama bilgileri işlenebilir. Uygun bölgelerde reklam tercihlerini profilinden değiştirebilirsin. Firebase Remote Config oyun ayarlarını dağıtır. Google Play ile bağlantı gelir ve kararlılık raporlarını destekler.</p>
+          <h2 id="silme">Hesap ve veri silme</h2>
+          <p>Profilindeki hesap bölümünden hesabını silebilirsin. Güvenlik için yeniden giriş yapman gerekebilir. İşlem giriş hesabını, sıralama profilini ve yerel oyun kayıtlarını kaldırır. Uygulamaya erişimin yoksa veya maç, davet, bildirim ve klan kayıtları gibi diğer veriler için aşağıdaki bağlantıdan silme talebi gönder. Oyuncu adını ve varsa hesap e-postanı belirt. Şifreni veya doğrulama kodunu gönderme.</p>
+          <p>Cihaz verilerini uygulama verilerini temizleyerek de kaldırabilirsin. Bulut verileri ayrıca silinmelidir. Paylaşılan oyun geçmişi, güvenlik ve hizmet kayıtları hesap silme işlemi sonrasında kalabilir. Google hizmetlerinin saklama süreleri ürün ve proje ayarlarına göre değişir. BigQuery Sandbox tablolarının süresi 60 gündür.</p>
+          <a class="contact-box" href="mailto:sudokumap.app@gmail.com?subject=SudokuMap%20veri%20silme">Silme talebi gönder · sudokumap.app@gmail.com</a>
         </section>
-
-        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 40px 0;">
-
-        <!-- ENGLISH SECTION -->
-        <section id="english">
-            <h1>SudokuMap Privacy Policy</h1>
-            <div class="update-date">Last Updated: November 2026</div>
-
-            <p><strong>SudokuMap</strong> ("we", "our app") values the privacy of our users. This Privacy Policy explains what data is collected, how it is used, and how it is protected when you use the SudokuMap application.</p>
-
-            <h2>1. Information We Collect</h2>
-            <p>SudokuMap collects only essential gameplay data to provide the gaming experience and global leaderboards:</p>
-            <ul>
-                <li><strong>In-Game Username:</strong> A user-defined nickname.</li>
-                <li><strong>Game Progress & Statistics:</strong> Completed levels, difficulty choices, best completion times, in-game gold balance, and duel ratings (MMR).</li>
-                <li><strong>Anonymous Identifier (Firebase Anonymous Auth UID):</strong> A randomly generated string used to securely recognize your account without requiring personal information.</li>
-            </ul>
-            <p><em>Note: Our application does <strong>NOT</strong> collect real names, email addresses, phone numbers, location data, or payment information.</em></p>
-
-            <h2>2. Data Security & Usage</h2>
-            <p>Collected data is strictly used for:</p>
-            <ul>
-                <li>Saving your level and gold progression.</li>
-                <li>Operating Global Leaderboards and Live Duel matchmaking.</li>
-            </ul>
-            <p>Data is encrypted in transit via HTTPS/TLS protocols. Your data is never sold, rented, or shared with third parties for marketing purposes.</p>
-
-            <h2>3. User Rights & Data Deletion Requests</h2>
-            <p>Users have the right to request the deletion of their stored gameplay data. To request complete removal of your data and anonymous account, please contact us at:</p>
-            <div class="contact-box">
-                📧 Data Deletion Contact Email: <strong>sudokumap.app@gmail.com</strong>
-            </div>
-
-            <h2>4. Third-Party Services & Advertisements (Google AdMob)</h2>
-            <p>Our app integrates <strong>Google AdMob</strong> (Google Ireland Limited) to deliver optional rewarded video advertisements (Second Chance - Life Revive). AdMob may process anonymous <strong>Android Advertising ID (AD_ID)</strong> and device performance metrics to serve ads and prevent fraud.</p>
-            <p>You can manage or opt out of personalized ad preferences at any time via your device settings: <em>Settings > Google > Ads</em>.</p>
+        <section id="english" lang="en">
+          <h1>SudokuMap privacy policy</h1>
+          <div class="update-date">27 December 2026</div>
+          <h2>Accounts and gameplay</h2>
+          <p>You can play as a guest. Firebase Authentication assigns an account ID. If you link an email address, it is used for sign-in, password resets and progress recovery.</p>
+          <p>Progress, scores, nicknames, virtual balances and preferences are stored on your device or in Firebase. The game server handles matchmaking, clans and duels. Other players may see your nickname, profile and stats. Avoid personal details in your nickname.</p>
+          <h2>Notifications, analytics and diagnostics</h2>
+          <p>If enabled, Firebase Cloud Messaging uses a device token for duel invites. Reminders are scheduled locally. Use the bell to manage notifications.</p>
+          <p>With your permission, Google Analytics processes active screen time, game choices, level outcomes, hints, ad events and optional feedback. Device and app details, app instance or browser identifiers and approximate region may also be processed. We may analyze these records in BigQuery to improve gameplay.</p>
+          <p>With separate permission on Android, Firebase Crashlytics receives error and crash reports, app version, device and diagnostic information. Manage each choice in Data and privacy on your profile. Withdrawing consent does not automatically erase earlier records.</p>
+          <h2>Advertising and providers</h2>
+          <p>Google AdMob serves rewarded and interstitial ads on Android. Ad delivery, measurement and fraud prevention may involve IP addresses, advertising or device identifiers, interactions and diagnostics. Where available, manage ad preferences in your profile. Firebase Remote Config distributes game settings. Google Play integration supports stability and revenue reporting.</p>
+          <h2 id="deletion">Account and data deletion</h2>
+          <p>Use the delete account option in your profile. You may need to sign in again. This removes your login, leaderboard profile and local saves. If you cannot use the app or want other records removed, including matches, invitations, messaging and clan records, email us below with your nickname and linked email if applicable. Never send passwords or verification codes.</p>
+          <p>Clearing app storage also clears local data. Cloud records require separate deletion. Shared match history, security and service logs may remain after account deletion. Google service retention varies by product and project settings. BigQuery Sandbox tables expire after 60 days.</p>
+          <a class="contact-box" href="mailto:sudokumap.app@gmail.com?subject=SudokuMap%20data%20deletion">Request deletion · sudokumap.app@gmail.com</a>
         </section>
+        <p><a href="https://policies.google.com/privacy">Google gizlilik politikası / Google privacy policy</a></p>
+        <a href="/">Oyuna dön / Back to game</a>
     </div>
 </body>
 </html>

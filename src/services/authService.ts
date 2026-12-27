@@ -10,7 +10,9 @@ import {
 import { doc, deleteDoc } from 'firebase/firestore';
 import { auth, db } from '../api/firebase';
 import { UserManager } from '../store/userState';
-import { sanitizeUsername } from '../utils/sanitize';
+import { AnalyticsService } from './analyticsService';
+import { stopPushNotifications } from './pushNotifications';
+import { LocalNotificationService } from './localNotifications';
 
 export function validateAuthInput(
   email: string,
@@ -62,7 +64,7 @@ export async function registerOrLinkWithEmail(
     }
 
     if (!UserManager.getUsername()) {
-      const fallbackName = sanitizeUsername(cleanEmail.split('@')[0]) || 'Oyuncu';
+      const fallbackName = 'Player_' + crypto.randomUUID().slice(0, 8);
       if (typeof localStorage !== 'undefined') {
         localStorage.setItem('sudoku_username', fallbackName);
       }
@@ -114,6 +116,7 @@ export async function sendPasswordReset(
 
 export async function logoutAccount(): Promise<{ ok: boolean; code?: string }> {
   try {
+    await stopPushNotifications().catch(() => {});
     await signOut(auth);
     return { ok: true };
   } catch (e: any) {
@@ -125,18 +128,23 @@ export async function deleteAccountPermanently(): Promise<{ ok: boolean; code?: 
   if (!auth.currentUser) return { ok: false, code: 'no_user' };
 
   try {
-    const uid = auth.currentUser.uid;
-    try {
-      await deleteDoc(doc(db, 'leaderboard', uid));
-    } catch {
-      // ignore doc deletion error if missing
+    const user = auth.currentUser;
+    // Avoid removing the profile before discovering a stale login.
+    if (!user.isAnonymous) {
+      const {authTime} = await user.getIdTokenResult(true);
+      const age = Date.now() - Date.parse(authTime);
+      if (!Number.isFinite(age) || age < -60000 || age > 240000) {
+        return { ok: false, code: 'auth/requires-recent-login' };
+      }
     }
-
-    await deleteUser(auth.currentUser);
-
-    if (typeof localStorage !== 'undefined') {
-      localStorage.clear();
-    }
+    if (auth.currentUser?.uid !== user.uid) return {ok:false,code:'no_user'};
+    await deleteDoc(doc(db, 'leaderboard', user.uid));
+    await stopPushNotifications().catch(() => {});
+    await deleteUser(user);
+    if (typeof localStorage !== 'undefined') localStorage.clear();
+    if (typeof sessionStorage !== 'undefined') sessionStorage.clear();
+    await AnalyticsService.init();
+    await LocalNotificationService.cancelDailyReminder();
 
     return { ok: true };
   } catch (e: any) {

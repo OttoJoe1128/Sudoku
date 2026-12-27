@@ -123,6 +123,7 @@ export const profileModalTemplate = `
 
                     <section class="spatial-inner-panel flex flex-col gap-2 text-xs leading-relaxed">
                         <h4 class="font-black" data-i18n="privacy_title"></h4>
+                        <a class="flex items-center underline min-h-[44px]" href="/privacy.html" data-i18n="privacy_link"></a>
                         <label class="flex items-center gap-3 min-h-[44px]"><input class="w-5 h-5 shrink-0" type="checkbox" data-pref="metrics"><span data-i18n="metrics_consent"></span></label>
                         <label id="privacy-diagnostics" class="hidden items-center gap-3 min-h-[44px]"><input class="w-5 h-5 shrink-0" type="checkbox" data-pref="diagnostics"><span data-i18n="diagnostics_consent"></span></label>
                         <button id="privacy-ads" class="hidden min-h-[44px] font-bold" data-i18n="ads_privacy"></button>
@@ -162,7 +163,7 @@ export const profileModalTemplate = `
                             <span data-i18n="auth_btn_logout">Çıkış Yap</span>
                         </button>
 
-                        <button id="btn-profile-delete-account" class="hidden w-full min-h-[42px] bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-500/50 font-black py-2 rounded-xl text-xs active:scale-95 transition-all cursor-pointer flex items-center justify-center">
+                        <button id="btn-profile-delete-account" class="hidden w-full min-h-[44px] bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-500/50 font-black py-2 rounded-xl text-xs active:scale-95 transition-all cursor-pointer flex items-center justify-center">
                             <span data-i18n="auth_btn_delete">Hesabı Kalıcı Olarak Sil</span>
                         </button>
                     </div>
