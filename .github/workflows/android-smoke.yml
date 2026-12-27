@@ -39,11 +39,11 @@ jobs:
           adb start-server
           # Only the temporary emulator process needs access to KVM.
           emulator_args=(-avd sudoku -no-boot-anim -no-audio -no-window -no-snapshot -gpu swiftshader_indirect -cores 2 -memory 2048 -camera-back none)
-          if [[ -w /dev/kvm ]]; then
-            emulator "${emulator_args[@]}" >"$RUNNER_TEMP/emulator.log" 2>&1 &
-          else
-            sudo -u "$USER" -g "$(stat -c %G /dev/kvm)" env HOME="$HOME" ANDROID_HOME="$ANDROID_HOME" "$ANDROID_HOME/emulator/emulator" "${emulator_args[@]}" >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          if [[ ! -w /dev/kvm ]]; then
+            sudo chown "$(id -u)" /dev/kvm
           fi
+          test -r /dev/kvm && test -w /dev/kvm
+          emulator "${emulator_args[@]}" >"$RUNNER_TEMP/emulator.log" 2>&1 &
           trap 'adb emu kill >/dev/null 2>&1 || true' EXIT
           if ! timeout 240 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done'; then
             tail -50 "$RUNNER_TEMP/emulator.log"
