@@ -1,7 +1,29 @@
 import { Capacitor } from '@capacitor/core';
 import { AdMob, RewardAdPluginEvents, InterstitialAdPluginEvents, type AdMobRevenueData } from '@capacitor-community/admob';
+import { auth } from '../api/firebase';
 import { SoundManager } from '../engine/soundManager';
 import { AnalyticsService, adInterval } from './analyticsService';
+
+export function getAdSsvOptions(placement?: string): { userId: string; customData: string } {
+  let uid = '';
+  try {
+    if (auth && auth.currentUser?.uid) {
+      uid = auth.currentUser.uid;
+    }
+  } catch {
+    // ignore
+  }
+  if (!uid && typeof localStorage !== 'undefined') {
+    uid = localStorage.getItem('sudoku_local_uid') || '';
+    if (!uid) {
+      uid = 'anon_' + Math.random().toString(36).substring(2, 10);
+      try { localStorage.setItem('sudoku_local_uid', uid); } catch {}
+    }
+  }
+  if (!uid) uid = 'anonymous_player';
+  const customData = placement ? placement.slice(0, 64) : 'rewarded';
+  return { userId: uid, customData };
+}
 
 export const AD_CONFIG = {
   USE_TEST_ADS: false,
@@ -190,7 +212,8 @@ export const AdService = {
 
       await AdMob.prepareRewardVideoAd({
         adId,
-        isTesting: AD_CONFIG.USE_TEST_ADS
+        isTesting: AD_CONFIG.USE_TEST_ADS,
+        ssv: getAdSsvOptions('preload')
       });
       isAdReady = true;
     } catch (e) {
@@ -360,7 +383,8 @@ async function playRewarded(): Promise<{ rewarded:boolean; reason?:string }> {
 
         const preparePromise = AdMob.prepareRewardVideoAd({
           adId,
-          isTesting: AD_CONFIG.USE_TEST_ADS
+          isTesting: AD_CONFIG.USE_TEST_ADS,
+          ssv: getAdSsvOptions(activePlacement || 'rewarded')
         });
 
         const loadTimeoutPromise = new Promise<{ loadFailed: boolean }>((resolve) => {

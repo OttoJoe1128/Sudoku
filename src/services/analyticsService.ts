@@ -9,9 +9,63 @@ interface MetricsPlugin {
   configure(options: {enabled: boolean; diagnostics: boolean}): Promise<void>;
   event(event: Event): Promise<void>;
   experiment(): Promise<{interval: number}>;
+  recordException(options: {name: string; message: string; stack?: string}): Promise<void>;
 }
 const native = registerPlugin<MetricsPlugin>('GameMetrics');
 const android = () => Capacitor.getPlatform() === 'android';
+
+const reportedErrors = new Set<string>();
+const MAX_SESSION_ERRORS = 10;
+
+export function recordJsError(error: unknown, context = 'window'): void {
+  if (!preference('diagnostics')) return;
+  if (reportedErrors.size >= MAX_SESSION_ERRORS) return;
+
+  let name = 'Error';
+  let message = 'Unknown error';
+  let stack = '';
+
+  if (error instanceof Error) {
+    name = error.name || 'Error';
+    message = error.message || 'Error with no message';
+    stack = (error.stack || '').split('\n').slice(0, 5).join('\n');
+  } else if (typeof error === 'string') {
+    message = error;
+  } else if (error && typeof error === 'object') {
+    try {
+      message = JSON.stringify(error);
+    } catch {
+      message = String(error);
+    }
+  }
+
+  message = message
+    .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[email]')
+    .replace(/(token|auth|key|secret|password)=[^&\s]+/gi, '$1=[redacted]')
+    .slice(0, 200);
+
+  stack = stack
+    .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[email]')
+    .slice(0, 500);
+
+  const key = `${name}:${message.slice(0, 50)}`;
+  if (reportedErrors.has(key)) return;
+  reportedErrors.add(key);
+
+  if (android()) {
+    void native.recordException({ name: `${context}:${name}`, message, stack });
+  }
+}
+
+export function initErrorTracking(): void {
+  if (typeof window === 'undefined') return;
+  window.onerror = (message, source, lineno, colno, error) => {
+    recordJsError(error || `${message} at ${source}:${lineno}:${colno}`, 'onerror');
+  };
+  window.onunhandledrejection = (event: PromiseRejectionEvent) => {
+    recordJsError(event.reason, 'unhandledrejection');
+  };
+}
 const fields = new Set(('mode level variant difficulty time_sec errors hints_used reward_gold ' +
   'placement total_completed stage gold crystals ability_id new_level is_bot result day milestone ' +
   'screen previous active_ms reason source currency delta technique lesson auto timer_sec ' +
@@ -92,6 +146,7 @@ export const AnalyticsService = {
     }
   },
   leaveGame() { if (attempt) this.trackEvent('level_leave'); },
+  recordError: recordJsError,
   getAnalyticsInstance: () => web,
   resetForTests: clearState
 };
@@ -101,6 +156,7 @@ function clearState() {
     ready = enabled = false;
     attempt = undefined;
     interval = 2;
+    reportedErrors.clear();
     try { if (web) setAnalyticsCollectionEnabled(web, false); } catch { /* already offline */ }
     web = null;
   }

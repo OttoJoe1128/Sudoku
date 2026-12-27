@@ -25,7 +25,7 @@ import { initModalsController, getSelectedCustomVariant, openPlayerProfile } fro
 import { initGameController, startGame, handleBotMatchProgress, handleExitGameRequest, getGameRuntimeState, refreshGameLanguageUI, pauseGameTimer, resumeGameTimer, startColyseusDuelMatch, cancelColyseusDuel, persistCurrentGameImmediate } from './controllers/gameController';
 import { AdService } from './services/adService';
 import { observeUsage } from './services/usage';
-import { AnalyticsService, preference } from './services/analyticsService';
+import { AnalyticsService, preference, initErrorTracking } from './services/analyticsService';
 import { LocalNotificationService } from './services/localNotifications';
 import { syncNotificationControls } from './services/notificationPreference';
 import { initPushNotifications } from './services/pushNotifications';
@@ -46,6 +46,7 @@ import { AbilityId } from './engine/abilities';
 // UI Binişi & Öz-Teşhis
 UIManager.mountUI();
 if (!isTestRuntime()) {
+  initErrorTracking();
   void AnalyticsService.init();
   observeUsage();
   void AdService.init();

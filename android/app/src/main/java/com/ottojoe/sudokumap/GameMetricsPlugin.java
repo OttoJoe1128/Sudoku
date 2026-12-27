@@ -14,6 +14,7 @@ import java.util.Iterator;
 @CapacitorPlugin(name = "GameMetrics")
 public class GameMetricsPlugin extends Plugin {
     private boolean enabled;
+    private boolean diagnosticsEnabled;
 
     @PluginMethod
     public void configure(PluginCall call) {
@@ -27,10 +28,31 @@ public class GameMetricsPlugin extends Plugin {
         FirebaseCrashlytics crashes = FirebaseCrashlytics.getInstance();
         // Upload only reports produced during an opted-in session.
         boolean diagnostics = call.getBoolean("diagnostics", false);
+        diagnosticsEnabled = diagnostics;
         boolean previous = getContext().getSharedPreferences("privacy", 0).getBoolean("diagnostics", false);
         if (diagnostics && previous) crashes.sendUnsentReports();
         else crashes.deleteUnsentReports();
         getContext().getSharedPreferences("privacy", 0).edit().putBoolean("diagnostics", diagnostics).apply();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void recordException(PluginCall call) {
+        boolean isDiagnosticsAllowed = diagnosticsEnabled || getContext().getSharedPreferences("privacy", 0).getBoolean("diagnostics", false);
+        if (!isDiagnosticsAllowed) {
+            call.resolve();
+            return;
+        }
+        String name = call.getString("name", "Error");
+        String message = call.getString("message", "JavaScript Error");
+        String stack = call.getString("stack", "");
+
+        FirebaseCrashlytics crashes = FirebaseCrashlytics.getInstance();
+        crashes.setCustomKey("js_error_name", name.length() > 100 ? name.substring(0, 100) : name);
+        if (!stack.isEmpty()) {
+            crashes.setCustomKey("js_stack", stack.length() > 500 ? stack.substring(0, 500) : stack);
+        }
+        crashes.recordException(new Exception("[JS:" + name + "] " + (message.length() > 200 ? message.substring(0, 200) : message)));
         call.resolve();
     }
 

@@ -4,16 +4,17 @@ const fake = vi.hoisted(() => ({
   event:vi.fn(async (_event:unknown)=>{}),
   configure:vi.fn(async (_opts:unknown)=>{}),
   experiment:vi.fn(async()=>({interval:3})),
+  recordException:vi.fn(async (_opts:unknown)=>{}),
   requestConsentInfo:vi.fn(),
   initialize:vi.fn(), prepareRewardVideoAd:vi.fn(), showConsentForm:vi.fn(), addListener:vi.fn()
 }));
-vi.mock('../api/firebase',()=>({app:{}}));
+vi.mock('../api/firebase',()=>({app:{}, auth:{currentUser:{uid:'test_user_ssv_123'}}}));
 vi.mock('../store/userTypes',()=>({isTestRuntime:()=>false}));
 vi.mock('@capacitor/core',()=>({Capacitor:{getPlatform:()=> 'android',isNativePlatform:()=>true},registerPlugin:()=>fake}));
 vi.mock('@capacitor-community/admob',()=>({AdMob:fake,RewardAdPluginEvents:{},InterstitialAdPluginEvents:{}}));
-import {AnalyticsService as service, sanitizeEvent, adInterval} from '../services/analyticsService';
+import {AnalyticsService as service, sanitizeEvent, adInterval, recordJsError} from '../services/analyticsService';
 import {ActiveClock} from '../services/usage';
-import {AdService,recordAdValue} from '../services/adService';
+import {AdService,recordAdValue,getAdSsvOptions} from '../services/adService';
 
 describe('Consent and analytics transport',()=>{
   beforeEach(()=>{localStorage.clear();service.resetForTests();vi.clearAllMocks();});
@@ -78,5 +79,40 @@ describe('Consent and analytics transport',()=>{
     clock.update(95000,true);
     expect(clock.drain()).toBe(62000);
     expect(clock.drain()).toBe(0);
+  });
+  it('includes ssv userId and customData placement options in rewarded ad requests',async()=>{
+    const ssv = getAdSsvOptions('double_reward');
+    expect(ssv.userId).toBe('test_user_ssv_123');
+    expect(ssv.customData).toBe('double_reward');
+
+    fake.requestConsentInfo.mockResolvedValue({status:'OBTAINED',canRequestAds:true});
+    fake.showConsentForm.mockResolvedValue({canRequestAds:true});
+    await AdService.init();
+    await AdService.preloadRewardedAd();
+    expect(fake.prepareRewardVideoAd).toHaveBeenCalledWith(expect.objectContaining({
+      ssv: expect.objectContaining({ userId: expect.any(String), customData: expect.any(String) })
+    }));
+  });
+  it('routes JS errors to Crashlytics only when diagnostics opt-in is enabled with sanitization and rate-limit',()=>{
+    // Diagnostics kapalıyken hiçbir hata iletilmez
+    recordJsError(new Error('uncaught leak'));
+    expect(fake.recordException).not.toHaveBeenCalled();
+
+    // Diagnostics açıldığında hata iletilir
+    localStorage.setItem('sudoku_diagnostics_v1','1');
+    const sensitiveErr = new Error('Database failed for user player@example.com with token=xyz123secret');
+    recordJsError(sensitiveErr, 'onerror');
+
+    expect(fake.recordException).toHaveBeenCalledTimes(1);
+    const callArg = fake.recordException.mock.calls[0][0] as { name: string; message: string; stack?: string };
+    expect(callArg.name).toBe('onerror:Error');
+    expect(callArg.message).toContain('[email]');
+    expect(callArg.message).toContain('token=[redacted]');
+    expect(callArg.message).not.toContain('player@example.com');
+    expect(callArg.message).not.toContain('xyz123secret');
+
+    // Aynı hata mükerrer gönderilmez (deduplication)
+    recordJsError(sensitiveErr, 'onerror');
+    expect(fake.recordException).toHaveBeenCalledTimes(1);
   });
 });
