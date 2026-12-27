@@ -1,3 +1,4 @@
+import { AnalyticsService as metrics } from '../services/analyticsService';
 import { pools } from '../engine/tiers';
 import { DIFFICULTY_MULTIPLIERS } from '../engine/core/seedProtocol';
 import { signInAnonymously } from 'firebase/auth';
@@ -1131,6 +1132,7 @@ export const UserManager = {
     const newTotal = this.getCrystals() + amount;
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem('sudoku_crystals', newTotal.toString());
+      metrics.trackEvent('currency_change',{currency:'crystal',delta:amount});
     }
     if (isTestRuntime()) return newTotal;
     try {
@@ -1153,6 +1155,7 @@ export const UserManager = {
     const newTotal = current - amount;
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem('sudoku_crystals', newTotal.toString());
+      metrics.trackEvent('currency_change',{currency:'crystal',delta:-amount});
     }
     if (isTestRuntime()) return true;
 

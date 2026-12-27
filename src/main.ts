@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { refreshTiers } from './controllers/modalsController';
 import type { Tier } from './engine/tiers';
 import './design/tokens.css';
@@ -23,7 +24,8 @@ import { initArenaController, getSelectedArenaVariant, handleIncomingChallenge, 
 import { initModalsController, getSelectedCustomVariant, openPlayerProfile } from './controllers/modalsController';
 import { initGameController, startGame, handleBotMatchProgress, handleExitGameRequest, getGameRuntimeState, refreshGameLanguageUI, pauseGameTimer, resumeGameTimer, startColyseusDuelMatch, cancelColyseusDuel, persistCurrentGameImmediate } from './controllers/gameController';
 import { AdService } from './services/adService';
-import { AnalyticsService } from './services/analyticsService';
+import { observeUsage } from './services/usage';
+import { AnalyticsService, preference } from './services/analyticsService';
 import { LocalNotificationService } from './services/localNotifications';
 import { syncNotificationControls } from './services/notificationPreference';
 import { initPushNotifications } from './services/pushNotifications';
@@ -43,8 +45,35 @@ import { AbilityId } from './engine/abilities';
 
 // UI Binişi & Öz-Teşhis
 UIManager.mountUI();
-AdService.init();
-AnalyticsService.init();
+if (!isTestRuntime()) {
+  void AnalyticsService.init();
+  observeUsage();
+  void AdService.init();
+  const syncPrivacy = () => {
+    document.querySelectorAll<HTMLInputElement>('[data-pref]').forEach(el => {
+      el.checked = preference(el.dataset.pref === 'metrics' ? 'metrics' : 'diagnostics');
+    });
+    document.getElementById('feedback-area')?.classList.toggle('hidden', !preference('metrics') ||
+      Date.now() - Number(localStorage.getItem('feedback_at') || 0) < 7 * 86400000);
+  };
+  syncPrivacy();
+  if (Capacitor.getPlatform() === 'android') document.getElementById('privacy-diagnostics')?.classList.replace('hidden','flex');
+  document.querySelectorAll<HTMLInputElement>('[data-pref]').forEach(el => el.onchange = () => {
+    localStorage.setItem('sudoku_' + el.dataset.pref + '_v1', el.checked ? '1' : '0');
+    void AnalyticsService.init();
+    syncPrivacy();
+    window.dispatchEvent(new Event('metrics-state'));
+  });
+  document.getElementById('privacy-ads')?.addEventListener('click', () => void AdService.init(true));
+  document.querySelectorAll<HTMLElement>('[data-feedback]').forEach(el => el.onclick = () => {
+    if (!preference('metrics')) return;
+    AnalyticsService.trackEvent('ux_feedback',{choice:el.dataset.feedback!});
+    localStorage.setItem('feedback_at',String(Date.now()));
+    syncPrivacy();
+    UIManager.showToast(t('feedback_thanks'),'success');
+  });
+  requestAnimationFrame(() => AnalyticsService.trackEvent('app_timing',{metric:'mount',value_ms:Math.round(performance.now())}));
+}
 LocalNotificationService.rescheduleDailyReminder();
 
 if (import.meta.env.DEV) {
@@ -58,6 +87,7 @@ if (!isAppStateListenerBound) {
   isAppStateListenerBound = true;
   try {
     App.addListener('appStateChange', ({ isActive }) => {
+      window.dispatchEvent(new CustomEvent('metrics-background',{detail:!isActive}));
       if (isActive) {
         SoundManager.resumeFromBackground();
         resumeGameTimer();

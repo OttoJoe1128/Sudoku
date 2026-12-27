@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
-import { AdMob, RewardAdPluginEvents } from '@capacitor-community/admob';
+import { AdMob, RewardAdPluginEvents, InterstitialAdPluginEvents, type AdMobRevenueData } from '@capacitor-community/admob';
 import { SoundManager } from '../engine/soundManager';
-import { AnalyticsService } from './analyticsService';
+import { AnalyticsService, adInterval } from './analyticsService';
 
 export const AD_CONFIG = {
   USE_TEST_ADS: false,
@@ -32,6 +32,25 @@ export function tryGoldRevive(currentGold: number, cost: number = AD_CONFIG.REVI
   return { success: false, newGold: currentGold, newErrors: 3 };
 }
 
+let adsAllowed = false;
+let sdkReady = false;
+let activePlacement = '';
+let showing = false;
+const paidIds = new Set<string>();
+export function recordAdValue(data: AdMobRevenueData, format: 'rewarded' | 'interstitial', placement: string) {
+  if (!Number.isSafeInteger(data.valueMicros) || data.valueMicros < 0 || !/^[A-Z]{3}$/.test(data.currencyCode)) return;
+  if (data.impressionId) {
+    if (paidIds.has(data.impressionId)) return;
+    if (paidIds.size >= 256) paidIds.delete(paidIds.values().next().value!);
+    paidIds.add(data.impressionId);
+  }
+  AnalyticsService.trackEvent('placement_value', {
+    format, placement, currency:data.currencyCode, micros:data.valueMicros, precision:data.precision
+  });
+}
+function adState(value: boolean) {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('metrics-ad',{detail:value}));
+}
 let isAdReady = false;
 let isPreloading = false;
 let lastRewardedAdShownAtMs = 0;
@@ -68,6 +87,7 @@ export function evaluateInterstitialEligibility(opts: {
   lastInterstitialShownAtMs: number;
   isNativePlatform: boolean;
   isOnline: boolean;
+  interval?: number;
   isInterstitialReady: boolean;
   nowMs: number;
 }): InterstitialEligibilityCheck {
@@ -80,7 +100,7 @@ export function evaluateInterstitialEligibility(opts: {
   if (opts.lastRewardedAdShownAtMs > 0 && opts.nowMs - opts.lastRewardedAdShownAtMs < AD_CONFIG.INTERSTITIAL_REWARDED_GRACE_MS) {
     return { eligible: false, reason: 'rewarded_grace_period' };
   }
-  if (opts.gamesSinceLastInterstitial < AD_CONFIG.INTERSTITIAL_GAMES_INTERVAL) {
+  if (opts.gamesSinceLastInterstitial < (opts.interval ?? AD_CONFIG.INTERSTITIAL_GAMES_INTERVAL)) {
     return { eligible: false, reason: 'frequency_cap' };
   }
   if (opts.lastInterstitialShownAtMs > 0 && opts.nowMs - opts.lastInterstitialShownAtMs < AD_CONFIG.INTERSTITIAL_COOLDOWN_MS) {
@@ -152,7 +172,7 @@ export const AdService = {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       return;
     }
-    if (!Capacitor.isNativePlatform()) {
+    if (!adsAllowed || !Capacitor.isNativePlatform()) {
       return;
     }
     if (isAdReady || isPreloading) {
@@ -186,7 +206,7 @@ export const AdService = {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       return;
     }
-    if (!Capacitor.isNativePlatform()) {
+    if (!adsAllowed || !Capacitor.isNativePlatform()) {
       return;
     }
     if (isAdsRemoved()) {
@@ -222,18 +242,99 @@ export const AdService = {
     }
   },
 
-  async init(): Promise<void> {
+  async init(edit = false): Promise<void> {
+    if (!Capacitor.isNativePlatform()) return;
+    adsAllowed = false;
+    isAdReady = isInterstitialReady = false;
     try {
-      if (Capacitor.isNativePlatform()) {
-        await AdMob.initialize({ initializeForTesting: AD_CONFIG.USE_TEST_ADS });
-        await this.preloadRewardedAd();
+      if (edit) await AdMob.showPrivacyOptionsForm();
+      let info = await AdMob.requestConsentInfo();
+      if (info.status === 'REQUIRED' && info.isConsentFormAvailable) {
+        document.getElementById('privacy-ads')?.classList.remove('hidden');
+        info = await AdMob.showConsentForm();
       }
-    } catch (e) {
-      console.warn("AdMob init uyarisi:", e);
+      document.getElementById('privacy-ads')?.classList.toggle('hidden',info.privacyOptionsRequirementStatus !== 'REQUIRED');
+      if (!info.canRequestAds) return;
+      if (!sdkReady) {
+        await AdMob.initialize({initializeForTesting: AD_CONFIG.USE_TEST_ADS});
+        sdkReady = true;
+        await AdMob.addListener(RewardAdPluginEvents.AdImpression, d => recordAdValue(d,'rewarded',activePlacement || 'unknown'));
+        await AdMob.addListener(InterstitialAdPluginEvents.AdImpression, d => recordAdValue(d,'interstitial','game_end'));
+        await AdMob.addListener(RewardAdPluginEvents.Showed, () => AnalyticsService.trackEvent('ad_visible',{placement:activePlacement,format:'rewarded'}));
+        await AdMob.addListener(InterstitialAdPluginEvents.Showed, () => AnalyticsService.trackEvent('ad_visible',{placement:'game_end',format:'interstitial'}));
+      }
+      adsAllowed = true;
+      await this.preloadRewardedAd();
+    } catch { console.warn('Ad consent or initialization unavailable'); }
+  },
+
+  async showRewardedReviveAd(placement = 'unknown'): Promise<{ rewarded: boolean; reason?: string }> {
+    if (showing) return {rewarded:false,reason:'busy'};
+    showing = true;
+    activePlacement = placement;
+    const start = performance.now();
+    AnalyticsService.trackEvent('ad_request',{placement,format:'rewarded'});
+    try {
+      const result = await playRewarded();
+      AnalyticsService.trackEvent('ad_result',{placement,format:'rewarded',
+        status: result.rewarded ? 'earned' : result.reason || 'dismissed', value_ms:Math.round(performance.now()-start)});
+      return result;
+    } finally {
+      adState(false);
+      showing = false;
     }
   },
 
-  async showRewardedReviveAd(): Promise<{ rewarded: boolean; reason?: string }> {
+  async tryShowInterstitialIfEligible(totalCompleted: number, nowMs: number = Date.now()): Promise<{ shown: boolean; reason?: string }> {
+    const isOnline = typeof navigator === 'undefined' || navigator.onLine !== false;
+    const check = evaluateInterstitialEligibility({
+      isAdsRemoved: isAdsRemoved(),
+      totalCompleted,
+      lastRewardedAdShownAtMs,
+      gamesSinceLastInterstitial,
+      lastInterstitialShownAtMs,
+      isNativePlatform: Capacitor.isNativePlatform(),
+      isOnline,
+      interval:adInterval(),
+      isInterstitialReady,
+      nowMs
+    });
+
+    if (!check.eligible) {
+      if (check.reason === 'not_ready') {
+        this.preloadInterstitialIfEligible(totalCompleted).catch(() => {});
+      }
+      return { shown: false, reason: check.reason };
+    }
+
+    if (!adsAllowed || showing) return {shown:false,reason:'unavailable'};
+    showing = true;
+    AnalyticsService.trackEvent('ad_request',{format:'interstitial',placement:'game_end'});
+    try {
+      adState(true);
+      SoundManager.pauseForBackground();
+      await AdMob.showInterstitial();
+      AnalyticsService.trackEvent('ad_interstitial_shown', { total_completed: totalCompleted });
+      return { shown: true };
+    } catch (e) {
+      AnalyticsService.trackEvent('ad_result',{format:'interstitial',placement:'game_end',status:'show_failed'});
+      console.warn("Interstitial ad show error:", e);
+      return { shown: false, reason: 'show_failed' };
+    } finally {
+      showing = false;
+      adState(false);
+      isInterstitialReady = false;
+      lastInterstitialShownAtMs = Date.now();
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('sudoku_last_interstitial_ms', lastInterstitialShownAtMs.toString());
+      }
+      gamesSinceLastInterstitial = 0;
+      SoundManager.resumeFromBackground();
+    }
+  }
+};
+
+async function playRewarded(): Promise<{ rewarded:boolean; reason?:string }> {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       return { rewarded: false, reason: 'offline' };
     }
@@ -242,6 +343,7 @@ export const AdService = {
       return { rewarded: false, reason: 'web_unsupported' };
     }
 
+    if (!adsAllowed) return {rewarded:false,reason:'privacy_or_init'};
     let isRewarded = false;
     let listener: any = null;
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
@@ -273,6 +375,7 @@ export const AdService = {
       }
 
       SoundManager.pauseForBackground();
+      adState(true);
       await AdMob.showRewardVideoAd();
 
       if (isRewarded) {
@@ -295,48 +398,7 @@ export const AdService = {
       isAdReady = false;
       SoundManager.resumeFromBackground();
       setTimeout(() => {
-        this.preloadRewardedAd().catch(() => {});
+        AdService.preloadRewardedAd().catch(() => {});
       }, 1000);
     }
-  },
-
-  async tryShowInterstitialIfEligible(totalCompleted: number, nowMs: number = Date.now()): Promise<{ shown: boolean; reason?: string }> {
-    const isOnline = typeof navigator === 'undefined' || navigator.onLine !== false;
-    const check = evaluateInterstitialEligibility({
-      isAdsRemoved: isAdsRemoved(),
-      totalCompleted,
-      lastRewardedAdShownAtMs,
-      gamesSinceLastInterstitial,
-      lastInterstitialShownAtMs,
-      isNativePlatform: Capacitor.isNativePlatform(),
-      isOnline,
-      isInterstitialReady,
-      nowMs
-    });
-
-    if (!check.eligible) {
-      if (check.reason === 'not_ready') {
-        this.preloadInterstitialIfEligible(totalCompleted).catch(() => {});
-      }
-      return { shown: false, reason: check.reason };
-    }
-
-    try {
-      SoundManager.pauseForBackground();
-      await AdMob.showInterstitial();
-      AnalyticsService.trackEvent('ad_interstitial_shown', { total_completed: totalCompleted });
-      return { shown: true };
-    } catch (e) {
-      console.warn("Interstitial ad show error:", e);
-      return { shown: false, reason: 'show_failed' };
-    } finally {
-      isInterstitialReady = false;
-      lastInterstitialShownAtMs = Date.now();
-      if (typeof localStorage !== 'undefined') {
-        localStorage.setItem('sudoku_last_interstitial_ms', lastInterstitialShownAtMs.toString());
-      }
-      gamesSinceLastInterstitial = 0;
-      SoundManager.resumeFromBackground();
-    }
   }
-};

@@ -414,7 +414,7 @@ export const modalsUI = {
         return;
       }
 
-      const res = await AdService.showRewardedReviveAd();
+      const res = await AdService.showRewardedReviveAd('gold_modal');
       if (res.rewarded) {
         AnalyticsService.trackEvent('ad_rewarded_complete', { placement: 'gold_modal' });
         const newCount = currentUsed + 1;

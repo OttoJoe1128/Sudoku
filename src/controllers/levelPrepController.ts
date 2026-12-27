@@ -1,3 +1,4 @@
+import { AnalyticsService as metrics } from '../services/analyticsService';
 import { starts } from '../engine/tiers';
 import type { Tier } from '../engine/tiers';
 import { UIManager } from '../ui';
@@ -430,6 +431,8 @@ export function initLevelPrepController(): void {
   document.getElementById('btn-prep-start-game')?.addEventListener('click', () => {
     closeLevelPrepModal();
     if (currentPrepParams) {
+      metrics.trackEvent('prep_confirm',{level:currentPrepParams.level,count:selectedLoadout.length,relic_id:UserManager.getEquippedRelic() || 'none'});
+      for (const ability_id of selectedLoadout) metrics.trackEvent('prep_ability',{ability_id,level:currentPrepParams.level});
       currentPrepParams.onConfirmStart([...selectedLoadout]);
     }
   });

@@ -1,3 +1,6 @@
+import { getDoc as readPrivateStats, doc as privateDoc } from 'firebase/firestore';
+import { db as privateDb } from '../api/firebase';
+import { isTestRuntime } from '../store/userTypes';
 import { getLeagueByRating } from '../engine/leagueSystem';
 import { tiers, timedBest, starts, freeReward } from '../engine/tiers';
 import type { Tier } from '../engine/tiers';
@@ -65,6 +68,7 @@ export async function openPlayerProfile(targetData?: any): Promise<void> {
   if (zorEl) zorEl.innerText = '--:--';
 
   const request = ++profileRequest;
+  document.getElementById('profile-live-record')?.classList.add('hidden');
   const currentUsername = UserManager.getUsername();
   const currentUid = auth.currentUser ? auth.currentUser.uid : undefined;
 
@@ -90,6 +94,16 @@ export async function openPlayerProfile(targetData?: any): Promise<void> {
     stats = await UserManager.getUserProfileStats(undefined, true);
     if (request !== profileRequest) return;
     show();
+    const liveRecord = document.getElementById('profile-live-record');
+    if (liveRecord && currentUid && import.meta.env.VITE_SERVER_RECORDS === 'true' && !isTestRuntime()) {
+      void readPrivateStats(privateDoc(privateDb,'users',currentUid)).then(snapshot => {
+        if (request !== profileRequest || !snapshot.exists()) return;
+        const record = snapshot.data();
+        if (typeof record.duelWins !== 'number' || typeof record.duelLosses !== 'number') return;
+        liveRecord.textContent = t('metrics_live_record') + ' · ' + t('duel_wl',{w:record.duelWins,l:record.duelLosses});
+        liveRecord.classList.remove('hidden');
+      }).catch(() => {});
+    }
     void UserManager.getUserProfileStats().then(fresh => {
       if (request !== profileRequest || document.getElementById('view-profile')?.classList.contains('hidden')) return;
       stats = fresh;
@@ -648,7 +662,7 @@ export function initModalsController(callbacks: {
         }
       } else {
         const currentNextStage = state.nextStage;
-        const adRes = await AdService.showRewardedReviveAd();
+        const adRes = await AdService.showRewardedReviveAd('daily_chest');
         if (adRes.rewarded === true) {
           const res = await Rewards.claimAdStage(currentNextStage);
           if (res.success) {

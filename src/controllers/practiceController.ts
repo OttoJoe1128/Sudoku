@@ -1,3 +1,4 @@
+import { AnalyticsService as metrics } from '../services/analyticsService';
 import { coordinate, lessons, practice, techniques, type Technique } from '../engine/practice';
 import { t } from '../i18n/translations';
 import { auth } from '../api/firebase';
@@ -45,6 +46,7 @@ export function practiceMenu(container: HTMLElement) {
 export function openPractice(tech: Technique, onClose?: () => void) {
   if (document.getElementById('tech-practice')) return;
   const dialog = document.createElement('dialog');
+  metrics.trackEvent('lesson_practice',{technique:lessons[tech]});
   dialog.id = 'tech-practice';
   dialog.className = 'spatial-modal-shell rounded-3xl text-[var(--text-primary)]';
   dialog.style.cssText = 'width:min(94vw,440px);max-height:90dvh;overflow:auto;margin:auto;padding:14px;background:var(--bg-elevated);color:var(--text-primary)';
@@ -122,6 +124,7 @@ export function openPractice(tech: Technique, onClose?: () => void) {
     options.splice((action.cell + index) % 3,0,action.cell);
     for (const i of options) {
       const b = button(coordinate(i), () => {
+        metrics.trackEvent('practice_result',{technique:lessons[tech],result:i === action.cell ? 'correct' : 'retry'});
         reveal();
         if (i !== action.cell) {
           b.disabled = true;

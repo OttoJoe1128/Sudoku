@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { receiveReward } from "./services/rewardAudit.js";
 import http from "http";
 import express from "express";
 import cors from "cors";
@@ -15,6 +16,7 @@ initFirebase();
 const app = express();
 app.use(cors());
 app.use(express.json());
+if (process.env.ADMOB_REWARDED_UNIT) app.get("/admob/ssv", receiveReward);
 
 app.get("/health", (_req, res) => {
   res.json({

@@ -70,6 +70,7 @@ export const profileModalTemplate = `
                         </div>
                     </div>
 
+                    <p id="profile-live-record" class="hidden text-xs text-center font-bold"></p>
                     <!-- Rekor Süreler Grid -->
                     <div class="grid grid-cols-3 gap-1.5">
                         <div class="bg-[var(--diff-easy-bg)] border border-[var(--diff-easy-border)] rounded-xl p-1.5 text-center">
@@ -120,6 +121,21 @@ export const profileModalTemplate = `
                         </label>
                     </div>
 
+                    <section class="spatial-inner-panel flex flex-col gap-2 text-xs leading-relaxed">
+                        <h4 class="font-black" data-i18n="privacy_title"></h4>
+                        <label class="flex items-center gap-3 min-h-[44px]"><input class="w-5 h-5 shrink-0" type="checkbox" data-pref="metrics"><span data-i18n="metrics_consent"></span></label>
+                        <label id="privacy-diagnostics" class="hidden items-center gap-3 min-h-[44px]"><input class="w-5 h-5 shrink-0" type="checkbox" data-pref="diagnostics"><span data-i18n="diagnostics_consent"></span></label>
+                        <button id="privacy-ads" class="hidden min-h-[44px] font-bold" data-i18n="ads_privacy"></button>
+                        <div id="feedback-area" class="hidden">
+                            <p class="font-bold" data-i18n="feedback_question"></p>
+                            <div class="grid grid-cols-2 gap-1">
+                                <button class="rounded-xl spatial-inner-panel" data-feedback="difficulty" data-i18n="feedback_difficulty"></button>
+                                <button class="rounded-xl spatial-inner-panel" data-feedback="controls" data-i18n="feedback_controls"></button>
+                                <button class="rounded-xl spatial-inner-panel" data-feedback="ads" data-i18n="feedback_ads"></button>
+                                <button class="rounded-xl spatial-inner-panel" data-feedback="performance" data-i18n="feedback_performance"></button>
+                            </div>
+                        </div>
+                    </section>
                     <!-- Avatar Seçici -->
                     <div class="spatial-inner-panel rounded-2xl p-2.5 text-left">
                         <div class="flex justify-between items-center mb-1.5">

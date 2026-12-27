@@ -543,6 +543,9 @@ const applyPendingSmartHint = async (hint: SmartHint) => {
       }
     };
 
+    const analyticLesson = hint.lesson ?? (hint.technique === 'naked_single' ? 'Naked Single' :
+      hint.technique.startsWith('hidden_single') ? 'Hidden Single' : undefined);
+    AnalyticsService.trackEvent('hint_view',{technique:analyticLesson ? lessons[analyticLesson] : hint.technique});
     pendingSmartHint = hint;
     if (activeRefreshFn) activeRefreshFn();
     updateHintStepUI();
@@ -833,6 +836,7 @@ function showTechniqueBadge(titleId: string) {
   badge.textContent = t('practice_badge') + ' · ' + t('tech_' + lessons[tech]) + ' →';
   badge.onclick = () => openPractice(tech);
   title.after(badge);
+  return tech;
 }
 
 export const showMatchResult = (isWin: boolean | 'draw', rewardGold: number, enemyName: string) => {
@@ -918,7 +922,9 @@ export const showSingleVictoryModal = (
   lastSingleVictoryRewardGold = earnedGold;
   pendingSingleVictoryOnContinue = onContinue;
 
+  const technique = showTechniqueBadge('single-victory-title');
   AnalyticsService.trackEvent('level_complete', {
+    technique:technique ? lessons[technique] : 'unknown',
     mode: isCustomGameMode ? 'custom' : 'map',
     variant: currentVariant,
     level: currentLevelNumber,
@@ -929,7 +935,6 @@ export const showSingleVictoryModal = (
     reward_gold: earnedGold
   });
 
-  showTechniqueBadge('single-victory-title');
   const timeEl = document.getElementById('single-victory-time');
   const errorsEl = document.getElementById('single-victory-errors');
   const rewardEl = document.getElementById('single-victory-reward');
@@ -1230,12 +1235,6 @@ export function startGame(
     AdService.preloadInterstitialIfEligible(UserManager.getTotalCompleted()).catch(() => {});
   }
 
-  AnalyticsService.trackEvent('level_start', {
-    mode: matchData ? 'match' : (isCustom ? 'custom' : 'map'),
-    variant,
-    level,
-    difficulty: diff
-  });
   if (matchData) {
     if ((matchData.matchId && settledMatchIds.has(matchData.matchId)) || matchData.status === 'completed') {
       return;
@@ -1311,6 +1310,12 @@ export function startGame(
     Array.isArray(resolvedRestoredState.initialBoard) && resolvedRestoredState.initialBoard.length === 9 &&
     Array.isArray(resolvedRestoredState.currentSolution) && resolvedRestoredState.currentSolution.length === 9
   );
+
+  AnalyticsService.trackEvent(isValidRestored ? 'level_resume' : 'level_start', {
+    mode: isMatchMode ? 'duel' : isCustomGameMode ? 'custom' : 'map',
+    level, difficulty:diff, variant, timer_sec:currentTimeLimitSec,
+    is_bot:!!activeMatch?.player2?.isBot
+  });
 
   if (isValidRestored) {
     if (Array.isArray(resolvedRestoredState.equippedAbilities) && resolvedRestoredState.equippedAbilities.length > 0) {
@@ -2160,7 +2165,7 @@ export function startGame(
                 btnAd.innerHTML = `<span class="animate-pulse">${t('sc_ad_loading')}</span>`;
                 (btnAd as HTMLButtonElement).disabled = true;
 
-                const res = await AdService.showRewardedReviveAd();
+                const res = await AdService.showRewardedReviveAd('revive');
 
                 btnAd.innerHTML = originalText;
                 (btnAd as HTMLButtonElement).disabled = false;
@@ -2581,7 +2586,7 @@ export function initGameController(callbacks?: {
     if (adBtnSpan) adBtnSpan.textContent = '⏳ ...';
 
     try {
-      const adRes = await AdService.showRewardedReviveAd();
+      const adRes = await AdService.showRewardedReviveAd('smart_hint');
       if (adRes.rewarded === true) {
         AnalyticsService.trackEvent('ad_rewarded_complete', { placement: 'smart_hint' });
         const hint = pendingConfirmHint;
@@ -2623,7 +2628,7 @@ export function initGameController(callbacks?: {
     if (doubleRewardBtnSpan) doubleRewardBtnSpan.textContent = '⏳ ...';
 
     try {
-      const adRes = await AdService.showRewardedReviveAd();
+      const adRes = await AdService.showRewardedReviveAd('double_reward_match');
       if (adRes.rewarded === true) {
         AnalyticsService.trackEvent('ad_rewarded_complete', { placement: 'double_reward_match' });
         hasClaimedMatchDoubleReward = true;
@@ -2673,7 +2678,7 @@ export function initGameController(callbacks?: {
     if (doubleBtnSpan) doubleBtnSpan.textContent = '⏳ ...';
 
     try {
-      const adRes = await AdService.showRewardedReviveAd();
+      const adRes = await AdService.showRewardedReviveAd('double_reward_single');
       if (adRes.rewarded === true) {
         AnalyticsService.trackEvent('ad_rewarded_complete', { placement: 'double_reward_single' });
         hasClaimedSingleDoubleReward = true;
@@ -2799,7 +2804,7 @@ export function initGameController(callbacks?: {
   });
 
   document.getElementById('btn-repair-crystal-ad')?.addEventListener('click', async () => {
-    const res = await AdService.showRewardedReviveAd();
+    const res = await AdService.showRewardedReviveAd('crystal_repair');
     if (res.rewarded) {
       repairActiveCrystalWithAd();
       UIManager.toggleModal('crystal-repair-modal', false);

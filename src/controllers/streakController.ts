@@ -279,7 +279,7 @@ export function initStreakController(callbacks?: { onUpdateGoldDisplay?: () => v
       return;
     }
 
-    const adRes = await AdService.showRewardedReviveAd();
+    const adRes = await AdService.showRewardedReviveAd('streak_repair');
     if (adRes.rewarded) {
       AnalyticsService.trackEvent('ad_rewarded_complete', { placement: 'streak_repair' });
       if (isBroken) {

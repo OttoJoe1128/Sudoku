@@ -1,3 +1,4 @@
+import { AnalyticsService as metrics } from '../services/analyticsService';
 import { openPractice, practiceMenu } from './practiceController';
 import { lessons, techniques } from '../engine/practice';
 import { UIManager } from '../ui';
@@ -34,6 +35,7 @@ export function closeAcademyModal(): void {
 
 export function openAcademyLesson(regionId: number, isAutoIntro: boolean = false): void {
   stopAcademyDemo();
+  metrics.trackEvent('lesson_open',{lesson:regionId,auto:isAutoIntro});
   currentLessonRegionId = regionId;
   const lesson = getAcademyLessonForRegion(regionId);
   const region = REGIONS.find(r => r.id === lesson.regionId) || REGIONS[0];
@@ -274,6 +276,7 @@ export function initAcademyController(): void {
   });
 
   document.getElementById('btn-academy-got-it')?.addEventListener('click', () => {
+    if (currentLessonRegionId) metrics.trackEvent('lesson_ack',{lesson:currentLessonRegionId});
     SoundManager.playNumber();
     closeAcademyModal();
   });

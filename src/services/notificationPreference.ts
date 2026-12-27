@@ -1,3 +1,4 @@
+import { AnalyticsService } from './analyticsService';
 import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { LocalNotificationService } from './localNotifications';
@@ -37,6 +38,7 @@ async function applyPreference(enable: boolean) {
       await LocalNotificationService.cancelDailyReminder();
       if (native && !enable) await stopPushNotifications();
     }
+    AnalyticsService.trackEvent('notification_choice',{choice:allowed ? 'on' : enable ? 'denied' : 'off'});
     return allowed;
   } catch (error) {
     console.warn('Notification preference', error);

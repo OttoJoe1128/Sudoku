@@ -393,7 +393,7 @@ function renderAbilitiesList(nowMs: number = Date.now()): void {
       const id = (e.currentTarget as HTMLElement).getAttribute('data-recharge-ad') as AbilityId;
       if (!id) return;
 
-      const adRes = await AdService.showRewardedReviveAd();
+      const adRes = await AdService.showRewardedReviveAd('ability_recharge');
       if (adRes.rewarded) {
         AnalyticsService.trackEvent('ad_rewarded_complete', { placement: 'ability_recharge' });
         const res = await UserManager.rechargeAbilityWithAd(id);
@@ -456,7 +456,7 @@ export function initAbilitiesController(): void {
       return;
     }
 
-    const res = await AdService.showRewardedReviveAd();
+    const res = await AdService.showRewardedReviveAd('crystal_vault');
     if (res.rewarded === true) {
       AnalyticsService.trackEvent('ad_rewarded_complete', { placement: 'crystal_vault' });
       await UserManager.addCrystals(5);

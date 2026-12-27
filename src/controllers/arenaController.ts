@@ -1,3 +1,4 @@
+import { AnalyticsService as metrics } from '../services/analyticsService';
 import { SudokuVariant, SudokuGen } from '../engine/sudoku';
 import { UIManager } from '../ui';
 import { UserManager } from '../store/userState';
@@ -29,6 +30,12 @@ let cachedLobbyPlayers: Player[] = [];
 let lastLobbyRenderKey = '';
 let activeQuickMatchTimer: ReturnType<typeof setInterval> | null = null;
 let quickMatchFallbackTimeout: ReturnType<typeof setTimeout> | null = null;
+let queueStart = 0;
+function queueEnd(result: string) {
+  if (!queueStart) return;
+  metrics.trackEvent('arena_result',{result,value_ms:Math.round(performance.now()-queueStart)});
+  queueStart = 0;
+}
 let isQuickMatching = false;
 let quickMatchUnsubFound: (() => void) | null = null;
 
@@ -47,6 +54,7 @@ export function cancelQuickMatchmaking(): void {
   }
 
   if (isQuickMatching) {
+    queueEnd('cancelled');
     isQuickMatching = false;
     duelSocketClient.leaveMatchmaking();
     const box = document.getElementById('match-search-status-box');
@@ -531,6 +539,8 @@ export function startMatchWithDiff(
   const textEl = document.getElementById('match-search-status-text');
 
   if (box) box.classList.remove('hidden');
+  queueStart = performance.now();
+  metrics.trackEvent('arena_queue',{timer_sec:selectedMatchTimeSec});
   isQuickMatching = true;
 
   let remainingSec = 8;
@@ -553,6 +563,7 @@ export function startMatchWithDiff(
   }, 1000);
 
   const executeBotFallback = (reason?: string) => {
+    queueEnd('bot');
     cancelQuickMatchmaking();
     if (box) box.classList.add('hidden');
     UIManager.showToast(
@@ -581,6 +592,7 @@ export function startMatchWithDiff(
     });
 
     quickMatchUnsubFound = duelSocketClient.onMatchmakingMatchFound(async (readyData) => {
+      queueEnd('live');
       cancelQuickMatchmaking();
       if (box) box.classList.add('hidden');
       UIManager.toggleModal('match-search-modal', false);
