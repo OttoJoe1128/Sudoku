@@ -62,10 +62,7 @@ export const LocalNotificationService = {
 
       const chosen = messages[Math.floor(Math.random() * messages.length)];
 
-      let permStatus = await LocalNotifications.checkPermissions();
-      if (permStatus.display !== 'granted') {
-        permStatus = await LocalNotifications.requestPermissions();
-      }
+      const permStatus = await LocalNotifications.checkPermissions();
 
       if (permStatus.display === 'granted') {
         await LocalNotifications.schedule({

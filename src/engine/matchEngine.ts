@@ -18,7 +18,8 @@ export interface MatchPlayer {
 
 export interface MatchState {
   matchId: string;
-  difficulty: 'basit' | 'orta' | 'zor' | 'uzman';
+  difficulty: 'basit' | 'orta' | 'zor' | 'uzman' | 'usta';
+  botSamurai?: import('./sudoku').GeneratedSudoku;
   variant?: SudokuVariant;
   durationSec?: number;
   puzzle: number[][];
@@ -54,7 +55,7 @@ export const calculateEloChange = (
   ratingA: number,
   ratingB: number,
   isWinA: boolean,
-  difficulty: 'basit' | 'orta' | 'zor' | 'uzman' = 'basit',
+  difficulty: 'basit' | 'orta' | 'zor' | 'uzman' | 'usta' = 'basit',
   errorsA: number = 0,
   timeDiffSec: number = 0
 ): { newRatingA: number; mmrChangeA: number } => {
@@ -880,6 +881,10 @@ export function computeAdaptiveBotTick(opts: AdaptiveBotTickOpts): { delayMs: nu
     baseMs = 3000;
   } else if (opts.difficulty === 'zor') {
     baseMs = 2100;
+  } else if (opts.difficulty === 'uzman') {
+    baseMs = 1850;
+  } else if (opts.difficulty === 'usta') {
+    baseMs = 1650;
   }
 
   let multiplier = 1.0;

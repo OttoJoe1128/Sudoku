@@ -1,3 +1,4 @@
+import { countMatchSpaces } from './game/gameCalculations';
 import { hardest, lessons } from '../engine/practice';
 import { openPractice } from './practiceController';
 import { freeReward, timedBest } from '../engine/tiers';
@@ -1367,7 +1368,7 @@ export function startGame(
     paceMetrics = createInitialPaceMetrics();
 
 
-    if (isMatchMode && matchData) {
+    if (isMatchMode && matchData && !matchData.botSamurai) {
       currentVariant = matchData.variant || variant;
       currentDifficulty = matchData.difficulty || diff;
       currentRegionMap = matchData.regionMap;
@@ -1379,9 +1380,9 @@ export function startGame(
       samuraiBoards = [];
     } else {
       const isJourneyMode = !isMatchMode && !isCustomGameMode;
-      const generated = isJourneyMode
+      const generated = matchData?.botSamurai ?? (isJourneyMode
         ? SudokuGen.generateForLevel(currentLevelNumber, currentVariant)
-        : SudokuGen.generateVariant(diff, currentVariant);
+        : SudokuGen.generateVariant(diff, currentVariant));
 
       activeGeneratedSudoku = generated;
       currentRegionMap = generated.regionMap;
@@ -1506,12 +1507,8 @@ export function startGame(
   if (isMatchMode && activeMatch) {
     matchUserFilled = 0;
     matchEnemyFilled = 0;
-    matchTotalEmpty = 0;
-    initialBoard.forEach(row => {
-      row.forEach(val => {
-        if (val === 0) matchTotalEmpty++;
-      });
-    });
+    matchTotalEmpty = countMatchSpaces(samuraiBoards.length === 5
+      ? samuraiBoards.map(board => board.initialBoard) : [initialBoard]);
 
     const enemyName = getMatchEnemyName(activeMatch);
     UIManager.renderMatchProgress(0, 0, enemyName, matchTotalEmpty);

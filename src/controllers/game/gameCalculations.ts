@@ -81,3 +81,13 @@ export function syncSamuraiCell(
     }
   });
 }
+
+// Samurai wings already include all four shared corners of the centre grid.
+export function countMatchSpaces(boards: number[][][]): number {
+  let empty = 0;
+  boards.forEach((board, index) => board.forEach((row, r) => row.forEach((value, c) => {
+    const shared = boards.length === 5 && index === 0 && (r < 3 || r >= 6) && (c < 3 || c >= 6);
+    if (!shared && value === 0) empty++;
+  })));
+  return empty;
+}

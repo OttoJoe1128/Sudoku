@@ -31,7 +31,7 @@ export async function initPushNotifications(uid: string): Promise<void> {
     return;
   }
 
-  if (currentFcmToken && activeUid) {
+  if (enabled() && currentFcmToken && activeUid) {
     saveTokenToFirestore(activeUid, currentFcmToken);
   }
 
@@ -49,6 +49,7 @@ export async function initPushNotifications(uid: string): Promise<void> {
     });
 
     await PushNotifications.addListener('registration', (token) => {
+      if (!enabled()) return;
       currentFcmToken = token.value;
       if (activeUid) {
         saveTokenToFirestore(activeUid, currentFcmToken);
@@ -67,12 +68,9 @@ export async function initPushNotifications(uid: string): Promise<void> {
       }
     });
 
-    let permStatus = await PushNotifications.checkPermissions();
-    if (permStatus.receive !== 'granted') {
-      permStatus = await PushNotifications.requestPermissions();
-    }
+    const permStatus = await PushNotifications.checkPermissions();
 
-    if (permStatus.receive === 'granted') {
+    if (enabled() && permStatus.receive === 'granted') {
       await PushNotifications.register();
     }
   } catch (e) {
@@ -94,4 +92,13 @@ export function onDuelInviteTap(cb: (inviteId: string) => void): () => void {
       duelInviteCallbacks.splice(idx, 1);
     }
   };
+}
+
+function enabled() {
+  return localStorage.getItem('sudoku_notifications_enabled') === 'true';
+}
+
+export async function stopPushNotifications() {
+  currentFcmToken = null;
+  await PushNotifications.unregister();
 }

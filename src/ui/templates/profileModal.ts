@@ -105,6 +105,21 @@ export const profileModalTemplate = `
             <!-- Sekme 2: Avatar Seçici + Bildirimler + Hesap İşlemleri (Kendi profilimiz) -->
             <div id="profile-panel-settings" class="hidden flex-col gap-2.5 w-full">
                 <div id="profile-own-controls" class="flex flex-col gap-2.5">
+                    <!-- Bildirim Toggle -->
+                    <div class="spatial-inner-panel rounded-2xl p-2.5 flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm text-[var(--accent-gold)]">${Icons.bell}</span>
+                            <div class="text-left">
+                                <p class="text-xs font-black text-[var(--text-primary)]" id="profile-alerts-label" data-i18n="profile_live_alerts">Canlı Düello Bildirimleri</p>
+                                <p class="text-[10px] text-[var(--text-secondary)] font-medium" data-i18n="profile_live_alerts_desc">Anlık meydan okuma istekleri al</p>
+                            </div>
+                        </div>
+                        <label class="inline-flex items-center justify-center cursor-pointer min-w-[44px] min-h-[44px] shrink-0">
+                            <input type="checkbox" aria-labelledby="profile-alerts-label" id="toggle-notifications" class="sr-only peer">
+                            <div class="relative w-10 h-6 bg-[var(--text-secondary)] border border-[var(--border-subtle)] peer-focus:outline-none rounded-full peer transition-colors peer-checked:bg-[var(--accent-gold)] peer-checked:border-[var(--accent-gold-bright)] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-[18px] after:w-[18px] after:shadow-sm after:transition-transform peer-checked:after:translate-x-4"></div>
+                        </label>
+                    </div>
+
                     <!-- Avatar Seçici -->
                     <div class="spatial-inner-panel rounded-2xl p-2.5 text-left">
                         <div class="flex justify-between items-center mb-1.5">
@@ -116,21 +131,6 @@ export const profileModalTemplate = `
                         <div id="profile-avatar-selector" class="grid grid-cols-4 gap-2">
                             <!-- 8 İllüstrasyonlu Önizleme Avatarları -->
                         </div>
-                    </div>
-
-                    <!-- Bildirim Toggle -->
-                    <div class="spatial-inner-panel rounded-2xl p-2.5 flex justify-between items-center">
-                        <div class="flex items-center gap-2">
-                            <span class="text-sm text-[var(--accent-gold)]">${Icons.bell}</span>
-                            <div class="text-left">
-                                <p class="text-xs font-black text-[var(--text-primary)]" data-i18n="profile_live_alerts">Canlı Düello Bildirimleri</p>
-                                <p class="text-[10px] text-[var(--text-secondary)] font-medium" data-i18n="profile_live_alerts_desc">Anlık meydan okuma istekleri al</p>
-                            </div>
-                        </div>
-                        <label class="inline-flex items-center justify-center cursor-pointer min-w-[44px] min-h-[40px] shrink-0">
-                            <input type="checkbox" id="toggle-notifications" class="sr-only peer">
-                            <div class="relative w-10 h-6 bg-slate-600/80 border border-[var(--border-subtle)] peer-focus:outline-none rounded-full peer transition-colors peer-checked:bg-[var(--accent-gold)] peer-checked:border-[var(--accent-gold-bright)] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-[18px] after:w-[18px] after:shadow-sm after:transition-transform peer-checked:after:translate-x-4"></div>
-                        </label>
                     </div>
 
                     <!-- Hesap & Bulut Yedekleme Bölümü -->

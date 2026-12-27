@@ -52,6 +52,12 @@ export const modalsUI = {
     if (typeof document === 'undefined') return;
     const el = document.getElementById(id);
     if (!el) return;
+    if (show && el.classList.contains('spatial-modal-backdrop')) {
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-modal', 'true');
+      const body = el.querySelector('.modal-fixed-body');
+      if (body && el.classList.contains('hidden')) body.scrollTop = 0;
+    }
     el.classList.toggle('hidden', !show);
     el.classList.toggle('flex', show);
   },
@@ -92,10 +98,11 @@ export const modalsUI = {
     ];
     allModals.forEach(mId => this.toggleModal(mId, false));
     document.getElementById('challenge-popup')?.remove();
+    document.getElementById('btn-notify-cancel')?.click();
     document.getElementById('notify-permission-modal')?.remove();
   },
 
-  renderProfileModal(stats: ProfileStats, badges: BadgeStatus[], isOwnProfile: boolean = true) {
+  renderProfileModal(stats: ProfileStats, badges: BadgeStatus[], isOwnProfile: boolean = true, refresh = false) {
     const nameEl = document.getElementById('profile-username');
     const editNameBtn = document.getElementById('btn-profile-edit-name');
     const levelEl = document.getElementById('profile-level-badge');
@@ -144,14 +151,14 @@ export const modalsUI = {
       else tabsBar.classList.add('hidden');
     }
 
-    if (panelOverview && panelSettings) {
+    if (!refresh && panelOverview && panelSettings) {
       panelOverview.classList.remove('hidden');
       panelOverview.classList.add('flex');
       panelSettings.classList.add('hidden');
       panelSettings.classList.remove('flex');
     }
 
-    if (tabOverview && tabSettings) {
+    if (!refresh && tabOverview && tabSettings) {
       tabOverview.className = "min-h-[38px] py-1.5 rounded-xl font-black text-xs transition-all bg-[var(--bg-card)] text-[var(--accent-gold-text)] shadow-sm cursor-pointer flex items-center justify-center";
       tabSettings.className = "min-h-[38px] py-1.5 rounded-xl font-bold text-xs transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer flex items-center justify-center";
     }
@@ -163,7 +170,7 @@ export const modalsUI = {
         if (notifyToggle) notifyToggle.checked = stats.notificationsEnabled;
 
         const avatarSelector = document.getElementById('profile-avatar-selector');
-        if (avatarSelector) {
+        if (avatarSelector && !refresh) {
           const isEn = getLang() === 'en';
           avatarSelector.innerHTML = AVATAR_LIST.slice(0, 8).map(a => {
             const name = isEn && a.nameEn ? a.nameEn : a.name;
@@ -265,33 +272,19 @@ export const modalsUI = {
     if (existing) existing.remove();
 
     const isArena = mode === 'arena';
-    const title = isArena ? t('rules_scoring_title_arena') : t('rules_scoring_title_custom');
+    const title = isArena ? t('arena_guide') : t('rules_scoring_title_custom');
 
     const contentHTML = isArena ? `
-      <div class="text-left text-xs space-y-3 font-medium text-[var(--text-secondary)] leading-relaxed">
-        <div class="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-2xl p-3">
-          <p class="font-black text-[var(--accent-gold-text)] text-sm mb-1">${t('gold_rewards')}</p>
-          <p>• <span class="w-2 h-2 rounded-full inline-block bg-emerald-500 mr-1"></span>${t('diff_basit')}: <strong class="text-[var(--text-primary)]">+50 ${t('label_gold')}</strong></p>
-          <p>• <span class="w-2 h-2 rounded-full inline-block bg-amber-500 mr-1"></span>${t('diff_orta')}: <strong class="text-[var(--text-primary)]">+100 ${t('label_gold')}</strong></p>
-          <p>• <span class="w-2 h-2 rounded-full inline-block bg-rose-500 mr-1"></span>${t('diff_zor')}: <strong class="text-[var(--text-primary)]">+200 ${t('label_gold')}</strong></p>
-        </div>
-
-        <div class="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-2xl p-3">
-          <p class="font-black text-[var(--accent-gold-text)] text-sm mb-1">${t('mmr_rank_pts')}</p>
-          <p>• PvP: <strong class="text-[var(--accent-cyan)]">+25 MMR</strong> (Flawless: <strong class="text-[var(--accent-cyan)]">+30 MMR</strong>)</p>
-          <p>• Bot: <strong class="text-[var(--accent-cyan)]">+15 ${t('lb_tab_bot')} MMR</strong></p>
-        </div>
-
-        <div class="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-2xl p-3">
-          <p class="font-black text-[var(--accent-gold-text)] text-sm mb-1">${t('discipline_mults')}</p>
-          <p>• ${t('var_classic')}: <strong>1.0x</strong> | ${t('var_wordoku')}: <strong>1.2x</strong> | ${t('var_irregular')}: <strong>1.5x</strong></p>
-          <p>• ${t('var_killer')}: <strong>1.8x</strong> | ${t('var_samurai')}: <strong>2.5x</strong></p>
-        </div>
-
-        <div class="bg-[var(--bg-elevated)] border border-rose-500/40 rounded-2xl p-3">
-          <p class="font-black text-rose-400 text-sm mb-1">${t('forfeit_rule_title')}</p>
-          <p>• <strong class="text-rose-500">-50 ${t('label_gold')} & -30 MMR</strong></p>
-        </div>
+      <div class="flex flex-col gap-3 text-left text-sm leading-relaxed">
+        <section class="spatial-inner-panel rounded-2xl p-3">
+          <h4 class="font-black">${t('tab_player_lobby')}</h4>
+          <p class="my-2 font-bold text-[var(--accent-gold-text)]">${t('arena_league_hint')}</p>
+          <p>${t('arena_live_help')}</p>
+        </section>
+        <section class="spatial-inner-panel rounded-2xl p-3">
+          <h4 class="font-black mb-2">${t('tab_ai_rivals')}</h4>
+          <p>${t('arena_bot_help')}</p>
+        </section>
       </div>
     ` : `
       <div class="text-left text-xs space-y-3 font-medium text-[var(--text-secondary)] leading-relaxed">
@@ -315,6 +308,9 @@ export const modalsUI = {
 
     const modal = document.createElement('div');
     modal.id = 'rules-scoring-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', title);
     modal.className = "fixed inset-0 spatial-modal-backdrop z-[96] flex items-center justify-center p-3 sm:p-4 font-sans";
 
     modal.innerHTML = `

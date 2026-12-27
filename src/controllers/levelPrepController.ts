@@ -199,10 +199,10 @@ function renderLevelPrepModal(nowMs: number = Date.now()): void {
     if (abilityId) {
       const def = getAbilityDef(abilityId);
       container.innerHTML = `
-        <div class="flex items-center gap-1.5 w-full min-w-0 overflow-hidden bg-[var(--bg-elevated)] border border-[var(--accent-gold)] p-1.5 rounded-lg text-xs font-black text-[var(--accent-gold)] cursor-pointer shadow-sm active:scale-95 transition-all" data-remove-slot="${slotIdx}">
+        <button class="flex items-center gap-1.5 w-full min-w-0 bg-[var(--bg-elevated)] border border-[var(--accent-gold)] p-1.5 rounded-lg text-xs font-black text-[var(--accent-gold)] cursor-pointer shadow-sm active:scale-95 transition-all" data-remove-slot="${slotIdx}">
           <span class="w-6 h-6 inline-flex items-center justify-center shrink-0 overflow-hidden">${def.icon}</span>
-          <span class="truncate text-[10px] text-[var(--text-primary)]">${t('ability_name_' + abilityId)}</span>
-        </div>
+          <span class="text-[11px] text-[var(--text-primary)]">${t('ability_name_' + abilityId)}</span>
+        </button>
       `;
     } else {
       container.innerHTML = `<span class="text-[10px] font-bold text-[var(--text-secondary)] opacity-60">${t('prep_slot_empty')}</span>`;
@@ -222,8 +222,10 @@ function renderLevelPrepModal(nowMs: number = Date.now()): void {
       const ready = isAbilityReady(prog, def.id, nowMs);
       const selected = selectedLoadout.includes(def.id);
 
-      const cell = document.createElement('div');
-      let boxClasses = 'w-11 h-11 rounded-xl relative overflow-hidden flex items-center justify-center text-lg cursor-pointer border shadow-sm transition-all active:scale-95 ';
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.setAttribute('aria-pressed', String(selected));
+      let boxClasses = 'min-h-[66px] p-1 flex-col rounded-xl relative overflow-hidden flex items-center justify-center text-lg cursor-pointer border shadow-sm transition-all active:scale-95 ';
 
       if (selected) {
         boxClasses += 'border-2 border-[var(--accent-gold)] bg-[var(--accent-gold)]/20 shadow-md ring-2 ring-[var(--accent-gold)] z-10';
@@ -246,6 +248,7 @@ function renderLevelPrepModal(nowMs: number = Date.now()): void {
 
       cell.innerHTML = `
         <span class="w-8 h-8 inline-flex items-center justify-center shrink-0 overflow-hidden">${def.icon}</span>
+        <span class="text-[11px] leading-tight font-bold">${t('ability_name_' + def.id)}</span>
         ${cdOverlayHTML}
       `;
 
@@ -307,7 +310,7 @@ function renderLevelPrepModal(nowMs: number = Date.now()): void {
       relicStatus.innerText = `✓ ${t(def.nameKey)}`;
       relicStatus.className = 'text-[9px] font-bold text-[var(--accent-gold)]';
     } else {
-      relicStatus.innerText = t('relic_toast_unequipped');
+      relicStatus.innerText = t('relic_empty');
       relicStatus.className = 'text-[9px] font-bold text-[var(--text-secondary)]';
     }
   }
@@ -333,7 +336,7 @@ function renderLevelPrepModal(nowMs: number = Date.now()): void {
       relicBtn.setAttribute('title', `${t(relic.nameKey)} - ${t(relic.descKey)}`);
       relicBtn.innerHTML = `
         <span class="text-base mb-0.5">${relic.icon}</span>
-        <span class="text-[8px] font-black truncate max-w-full leading-none">${isUnlocked ? (isEquipped ? '✓' : t(relic.nameKey).slice(0, 5)) : `🔒${relic.unlockLevel}`}</span>
+        <span class="text-[11px] font-bold leading-tight">${isUnlocked ? (isEquipped ? '✓ ' : '') : `🔒 ${relic.unlockLevel} · `}${t(relic.nameKey)}</span>
       `;
 
       if (isUnlocked) {

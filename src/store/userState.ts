@@ -948,7 +948,7 @@ export const UserManager = {
     }
   },
 
-  async getUserProfileStats(targetUid?: string): Promise<ProfileStats> {
+  async getUserProfileStats(targetUid?: string, localOnly = false): Promise<ProfileStats> {
     const isSelf = !targetUid || (auth.currentUser && targetUid === auth.currentUser.uid);
 
     if (isSelf) {
@@ -984,7 +984,7 @@ export const UserManager = {
       };
 
       const uid = auth.currentUser ? auth.currentUser.uid : undefined;
-      if (uid && !isTestRuntime()) {
+      if (!localOnly && uid && !isTestRuntime()) {
         try {
           const snap = await getDoc(doc(db, 'leaderboard', uid));
           if (snap.exists()) {

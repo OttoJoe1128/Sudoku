@@ -2,6 +2,7 @@ import { refreshTiers } from './controllers/modalsController';
 import type { Tier } from './engine/tiers';
 import './design/tokens.css';
 import './design/navigation.css';
+import './design/dialogs.css';
 import { UIManager } from './ui';
 import { renderAvatarSVG, renderRankBadgeSVG, Icons } from './design/icons';
 import { getLang, setLang, t, applyStaticTranslations, translateRankName, initDefaultLang } from './i18n/translations';
@@ -24,6 +25,7 @@ import { initGameController, startGame, handleBotMatchProgress, handleExitGameRe
 import { AdService } from './services/adService';
 import { AnalyticsService } from './services/analyticsService';
 import { LocalNotificationService } from './services/localNotifications';
+import { syncNotificationControls } from './services/notificationPreference';
 import { initPushNotifications } from './services/pushNotifications';
 import { duelSocketClient } from './services/duelSocketClient';
 import { openOnboardingModal, isOnboardingDone } from './controllers/onboardingController';
@@ -141,6 +143,7 @@ const getRuleDescription = (variant: SudokuVariant): string => {
 
 // Canlı Dil Değişimi Arayüz Güncelleme
 const updateLanguageUI = () => {
+  syncNotificationControls();
   const currentLang = getLang();
   if (typeof document !== 'undefined' && document.documentElement) {
     document.documentElement.lang = currentLang;
@@ -505,11 +508,6 @@ const checkUser = async () => {
       console.warn("Bulut senkronizasyonu hatası:", e);
     });
 
-    setTimeout(() => {
-      if (!UserManager.getNotificationsEnabled() && localStorage.getItem('sudoku_notify_prompted') !== '1') {
-        UIManager.promptNotificationPermission('startup');
-      }
-    }, 1200);
   } else {
     const user = await UserManager.initUser();
     refreshAuthProfileUI();
@@ -523,17 +521,13 @@ const checkUser = async () => {
 
       startChallengeListeners();
 
-      setTimeout(() => {
-        if (!UserManager.getNotificationsEnabled() && localStorage.getItem('sudoku_notify_prompted') !== '1') {
-          UIManager.promptNotificationPermission('startup');
-        }
-      }, 1200);
     }
   }
 };
 
 document.getElementById('save-username')?.addEventListener('click', async () => {
   const input = document.getElementById('username-input') as HTMLInputElement;
+  const firstName = !UserManager.getUsername();
   const newName = sanitizeUsername(input?.value || '');
   if (newName.length >= 3) {
     const check = await UserManager.checkUsernameAvailability(newName);
@@ -552,13 +546,12 @@ document.getElementById('save-username')?.addEventListener('click', async () => 
     UIManager.toggleModal('username-modal', false);
     UIManager.showToast(t('toast_username_updated', { username: user.username }), 'success');
 
+    if (firstName) await UIManager.promptNotificationPermission('startup');
     setTimeout(() => {
       if (!isAppTourDone()) {
         startAppTour();
       } else if (!isOnboardingDone()) {
         openOnboardingModal();
-      } else if (!UserManager.getNotificationsEnabled() && localStorage.getItem('sudoku_notify_prompted') !== '1') {
-        UIManager.promptNotificationPermission('startup');
       }
     }, 1200);
   } else {
@@ -587,6 +580,8 @@ checkUser();
 
 // Android Donanım Geri Tuşu Mantığı (Capacitor)
 App.addListener('backButton', async () => {
+  const topDismiss = document.querySelector<HTMLElement>('#btn-notify-cancel, #close-rules-scoring-modal');
+  if (topDismiss) { topDismiss.click(); return; }
   const detailModal = document.getElementById('ability-detail-modal');
   if (detailModal && !detailModal.classList.contains('hidden')) {
     closeAbilityDetailModal();
