@@ -33,9 +33,12 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/sudoku-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           image="system-images;android-35;google_apis;x86_64"
           sdkmanager "emulator" "$image" >/dev/null
           echo no | avdmanager create avd --force --name sudoku --package "$image"
+          test -s "$ANDROID_AVD_HOME/sudoku.ini"
           adb start-server
           # Only the temporary emulator process needs access to KVM.
           emulator_args=(-avd sudoku -no-boot-anim -no-audio -no-window -no-snapshot -gpu swiftshader_indirect -cores 2 -memory 2048 -camera-back none)
