@@ -162,3 +162,12 @@ body > .spatial-modal-backdrop { z-index: 10000; }
   .editing-account .modal-fixed-header { margin-bottom: 4px; padding-bottom: 0; }
   #username-modal.editing-account .modal-fixed-body > .spatial-inner-panel:first-child { display: none; }
 }
+
+/* WebViews without dynamic viewport units still need a definite flex height. */
+@supports not (height: 100dvh) {
+  #app, #container { height: 100vh; }
+}
+#auth-tab-register, #auth-tab-login, #welcome-lang-tr, #welcome-lang-en {
+  min-width: 44px;
+  min-height: 44px;
+}

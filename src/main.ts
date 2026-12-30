@@ -28,7 +28,7 @@ import { AdService } from './services/adService';
 import { observeUsage } from './services/usage';
 import { AnalyticsService, preference, initErrorTracking } from './services/analyticsService';
 import { LocalNotificationService } from './services/localNotifications';
-import { syncNotificationControls } from './services/notificationPreference';
+import { reconcileNotificationPermission, syncNotificationControls } from './services/notificationPreference';
 import { initPushNotifications } from './services/pushNotifications';
 import { duelSocketClient } from './services/duelSocketClient';
 import { openOnboardingModal, isOnboardingDone } from './controllers/onboardingController';
@@ -94,7 +94,7 @@ if (!isAppStateListenerBound) {
       if (isActive) {
         SoundManager.resumeFromBackground();
         resumeGameTimer();
-        LocalNotificationService.rescheduleDailyReminder();
+        void reconcileNotificationPermission().then(() => LocalNotificationService.rescheduleDailyReminder());
         const runtimeState = getGameRuntimeState();
         duelSocketClient.setLobbyStatus(runtimeState.isMatchMode ? 'in_duel' : 'online');
       } else {
@@ -521,6 +521,7 @@ if (!isTestRuntime()) {
 // Serialize native consent and notification dialogs. Keep the IME usable until login.
 async function entryPreferences() {
   if (isTestRuntime()) return;
+  await reconcileNotificationPermission();
   await AdService.init();
   await UIManager.promptNotificationPermission('startup');
 }

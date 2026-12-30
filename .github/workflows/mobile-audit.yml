@@ -17,9 +17,22 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --legacy-peer-deps
-      - run: npm run release:check
+      - run: npm run build
       - run: |
           npm install --no-save --legacy-peer-deps playwright@1.56.1
-          ./node_modules/.bin/playwright install chromium
+          export CHROME_BIN="$(command -v google-chrome)"
+          "$CHROME_BIN" --version
           python3 -m http.server 4173 --bind 127.0.0.1 --directory dist >/dev/null 2>&1 &
           node scripts/mobile-audit.mjs
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --legacy-peer-deps
+      - run: npm run release:check

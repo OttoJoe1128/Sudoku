@@ -46,3 +46,15 @@ async function applyPreference(enable: boolean) {
     return false;
   }
 }
+
+// Android settings can revoke permission while the app is in the background.
+// Never re-prompt or turn notifications on merely because permission is granted.
+export async function reconcileNotificationPermission() {
+  if (!Capacitor.isNativePlatform() || pending || !UserManager.getNotificationsEnabled()) return;
+  try {
+    const permission = await PushNotifications.checkPermissions();
+    if (permission.receive !== 'granted' && !pending && UserManager.getNotificationsEnabled()) {
+      await changeNotifications(false);
+    }
+  } catch { /* Preserve the user's choice on a transient bridge failure. */ }
+}

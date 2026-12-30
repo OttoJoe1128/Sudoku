@@ -52,4 +52,60 @@ public class ExampleInstrumentedTest {
             fail("First screen did not render, last result: " + result);
         }
     }
+    private static String js(ActivityScenario<MainActivity> scenario, String expression) throws Exception {
+        var result = new ArrayBlockingQueue<String>(1);
+        scenario.onActivity(a -> a.getBridge().getWebView().evaluateJavascript(expression, result::offer));
+        return result.poll(3, TimeUnit.SECONDS);
+    }
+
+    private static void awaitDom(ActivityScenario<MainActivity> scenario, String condition) throws Exception {
+        long limit = SystemClock.elapsedRealtime() + 30000;
+        do {
+            if ("true".equals(js(scenario, condition))) return;
+            SystemClock.sleep(200);
+        } while (SystemClock.elapsedRealtime() < limit);
+        fail("WebView condition failed: " + condition);
+    }
+
+    @Test
+    public void offlineAccountKeyboardKeepsFocusAndAcceptsText() throws Exception {
+        var instrumentation = InstrumentationRegistry.getInstrumentation();
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            for (String id : new String[] {"username-input", "auth-email-input", "auth-password-input"}) {
+                String field = "document.getElementById('" + id + "')";
+                awaitDom(scenario, field + "?.offsetHeight > 0");
+                js(scenario, field + ".scrollIntoView({block:'center'})");
+                instrumentation.waitForIdleSync();
+                String point = js(scenario, "(()=>{let b=" + field + ".getBoundingClientRect();return [Math.round((b.x+b.width/2)*devicePixelRatio), Math.round((b.y+b.height/2)*devicePixelRatio)]})()");
+                var xy = new org.json.JSONArray(point);
+                int x = xy.getInt(0), y = xy.getInt(1);
+                scenario.onActivity(a -> {
+                    var web = a.getBridge().getWebView();
+                    long now = SystemClock.uptimeMillis();
+                    for (int action : new int[] {android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP}) {
+                        var ev = android.view.MotionEvent.obtain(now, SystemClock.uptimeMillis(), action, x, y, 0);
+                        web.dispatchTouchEvent(ev);
+                        ev.recycle();
+                    }
+                });
+                awaitDom(scenario, "document.activeElement===" + field);
+                long limit = SystemClock.elapsedRealtime() + 8000;
+                var visible = new java.util.concurrent.atomic.AtomicBoolean();
+                do {
+                    SystemClock.sleep(180);
+                    scenario.onActivity(a -> {
+                        var insets = androidx.core.view.ViewCompat.getRootWindowInsets(a.getWindow().getDecorView());
+                        visible.set(insets != null && insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()));
+                    });
+                } while (!visible.get() && SystemClock.elapsedRealtime() < limit);
+                assertTrue("IME did not open for " + id, visible.get());
+                instrumentation.sendStringSync("abcd42");
+                awaitDom(scenario, "(()=>{let e="+field+", b=e.getBoundingClientRect();return e===document.activeElement && e.value==='abcd42' && b.top>=0 && b.bottom<=innerHeight && document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)===e})()");
+                js(scenario, field + ".blur()");
+                if (id.equals("username-input")) {
+                    js(scenario, "document.getElementById('btn-welcome-open-auth').click()");
+                }
+            }
+        }
+    }
 }

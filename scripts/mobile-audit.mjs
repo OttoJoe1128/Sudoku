@@ -1,6 +1,6 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-const browser = await chromium.launch();
+const browser = await chromium.launch({executablePath:process.env.CHROME_BIN});
 let failures = 0;
 try {
   for (const [width,height,short,lang] of [[320,568,230,'tr'],[360,800,310,'en'],[412,915,355,'tr'],[768,1024,500,'en']]) {
@@ -33,6 +33,39 @@ try {
       await page.locator('#btn-close-auth').tap();
       await page.locator('#username-input').waitFor();
       assert.equal(await page.locator('#username-input').inputValue(),'Çağrı42');
+      await page.evaluate(()=>{
+        localStorage.setItem('sudoku_username','TestGuest');
+        for(const k of ['sudoku_notify_prompted','sudoku_app_tour_done','sudoku_onboarding_done']) localStorage.setItem(k,'1');
+      });
+      await page.reload({waitUntil:'domcontentloaded'});
+      const tap = async id=>page.locator('#'+id).tap({timeout:5000});
+      const check = async id=>page.locator('#'+id).waitFor({state:'visible',timeout:5000});
+      await check('btn-new-game');
+      await tap('btn-new-game');
+      await check('btn-custom-usta');
+      for(const v of ['samurai','irregular','wordoku','killer','classic']) {
+        await tap('btn-variant-'+v);
+        assert.equal(await page.locator('#btn-variant-'+v).getAttribute('aria-pressed'),'true');
+      }
+      await tap('btn-custom-time-3m');
+      assert.equal(await page.locator('#btn-custom-usta').isVisible(),false);
+      await tap('btn-custom-time-no-limit');
+      await check('btn-custom-usta');
+      console.log('tiers',width,await page.locator('#view-custom').evaluate(e=>[e.scrollHeight,e.clientHeight]));
+      await tap('btn-back-custom');
+      await tap('btn-open-profile');
+      await tap('profile-tab-settings');
+      await check('profile-panel-settings');
+      await tap('close-profile');
+      await tap('btn-open-map');
+      await tap('btn-map-start-current');
+      await check('btn-prep-start-game');
+      console.log('prep',width,await page.locator('#prep-crystal-progress').evaluate(e=>[e.scrollWidth,e.clientWidth]));
+      await tap('btn-prep-start-game');
+      await check('btn-toggle-notes');
+      await tap('btn-toggle-notes');
+      await tap('btn-erase');
+      console.log('game',width,'ok');
       assert.deepEqual(errors,[]);
     } catch(e) { failures++; console.error(width,e.message,errors); }
     finally {await page.close();}
