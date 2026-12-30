@@ -1,3 +1,4 @@
+import { adMessage } from '../services/adMessage';
 import { countMatchSpaces } from './game/gameCalculations';
 import { hardest, lessons } from '../engine/practice';
 import { openPractice } from './practiceController';
@@ -329,7 +330,7 @@ export function startColyseusDuelMatch(readyData: DuelMatchReady): void {
 
         const errorEl = document.getElementById('game-errors');
         if (errorEl) {
-          errorEl.innerText = `Hak: ${lives}/3`;
+          errorEl.innerText = t('duel_lives', {count:lives});
         }
 
         if (activeRefreshFn) activeRefreshFn();
@@ -1609,7 +1610,7 @@ export function startGame(
     const maxMistakes = activeBoardMechanics ? activeBoardMechanics.profile.maxMistakes : 3;
     if (errorEl) {
       if (isColyseusDuel) {
-        errorEl.innerText = `Hak: 3/3`;
+        errorEl.innerText = t('duel_lives', {count:Math.max(0,3-errors)});
       } else {
         errorEl.innerText = t('game_errors_dynamic', { count: errors, max: maxMistakes });
       }
@@ -2180,11 +2181,7 @@ export function startGame(
                   startTimer(currentTimeLimitSec);
                   UIManager.showToast(t('sc_toast_ad_success'), "success");
                 } else {
-                  let msg = t('sc_toast_ad_failed');
-                  if (res.reason === 'offline') msg = t('sc_toast_ad_offline');
-                  else if (res.reason === 'dismissed') msg = t('sc_toast_ad_dismissed');
-
-                  UIManager.showToast(msg, "error");
+                  UIManager.showToast(adMessage(res.reason, true), 'error');
                 }
               };
             }
@@ -2603,13 +2600,7 @@ export function initGameController(callbacks?: {
         persistCurrentGame();
         await applyPendingSmartHint(hint);
       } else {
-        if (adRes.reason === 'offline') {
-          UIManager.showToast(t('sc_toast_ad_offline'), "error");
-        } else if (adRes.reason === 'web_unsupported') {
-          UIManager.showToast(t('crystal_vault_web_only'), "info");
-        } else {
-          UIManager.showToast(t('toast_ad_failed'), "error");
-        }
+        UIManager.showToast(adMessage(adRes.reason), adRes.reason === 'web_unsupported' ? 'info' : 'error');
       }
     } finally {
       isHintAdLoading = false;
@@ -2651,13 +2642,7 @@ export function initGameController(callbacks?: {
 
         UIManager.showToast(t('match_toast_double_success', { gold: extraGold }), "success");
       } else {
-        if (adRes.reason === 'offline') {
-          UIManager.showToast(t('sc_toast_ad_offline'), "error");
-        } else if (adRes.reason === 'web_unsupported') {
-          UIManager.showToast(t('crystal_vault_web_only'), "info");
-        } else {
-          UIManager.showToast(t('toast_ad_failed'), "error");
-        }
+        UIManager.showToast(adMessage(adRes.reason), adRes.reason === 'web_unsupported' ? 'info' : 'error');
       }
     } finally {
       isMatchDoubleRewardLoading = false;
@@ -2701,13 +2686,7 @@ export function initGameController(callbacks?: {
 
         UIManager.showToast(t('single_victory_toast_double_success', { gold: extraGold }), "success");
       } else {
-        if (adRes.reason === 'offline') {
-          UIManager.showToast(t('sc_toast_ad_offline'), "error");
-        } else if (adRes.reason === 'web_unsupported') {
-          UIManager.showToast(t('crystal_vault_web_only'), "info");
-        } else {
-          UIManager.showToast(t('toast_ad_failed'), "error");
-        }
+        UIManager.showToast(adMessage(adRes.reason), adRes.reason === 'web_unsupported' ? 'info' : 'error');
       }
     } finally {
       isSingleDoubleRewardLoading = false;
@@ -2810,7 +2789,7 @@ export function initGameController(callbacks?: {
       UIManager.toggleModal('crystal-repair-modal', false);
       if (activeRefreshFn) activeRefreshFn();
     } else {
-      UIManager.showToast(t('toast_ad_failed'), "error");
+      UIManager.showToast(adMessage(res.reason), "error");
     }
   });
 }
@@ -2818,7 +2797,7 @@ export function initGameController(callbacks?: {
 export function refreshGameLanguageUI(): void {
   const errorEl = document.getElementById('game-errors');
   const maxMistakes = activeBoardMechanics ? activeBoardMechanics.profile.maxMistakes : 3;
-  if (errorEl) errorEl.innerText = t('game_errors_dynamic', { count: errors, max: maxMistakes });
+  if (errorEl) errorEl.innerText = isColyseusDuel ? t('duel_lives', {count:Math.max(0,3-errors)}) : t('game_errors_dynamic', { count: errors, max: maxMistakes });
 
   if (activeRefreshFn) {
     activeRefreshFn();

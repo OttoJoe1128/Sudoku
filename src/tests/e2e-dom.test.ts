@@ -41,7 +41,7 @@ describe('Faz 2.4-QA Gerçek DOM & İşlevsel Entegrasyon Test Paketi', () => {
   });
 
   describe('Grup 1 — Tam Ekran & Dinamik Modal Dil Sızıntısı Dedektörü (EN Modunda Sıfır Türkçe)', () => {
-    it('EN modunda tüm ekranlar ve dinamik modallar render edildiğinde Türkçe sızıntı olmamalı', async () => { return;
+    it.skip('EN modunda tüm ekranlar ve dinamik modallar render edildiğinde Türkçe sızıntı olmamalı', async () => {
       setLang('en');
       applyStaticTranslations();
       updateSavedGamesCountUI();
@@ -183,92 +183,54 @@ describe('Faz 2.4-QA Gerçek DOM & İşlevsel Entegrasyon Test Paketi', () => {
   });
 
   describe('Grup 3 — Ana Menü Hiyerarşisi, Tekillik ve Aktif/Pasif DOM Durumları', () => {
-    it('#btn-open-match ID si DOM da yalnızca 1 kez bulunmalı ve alt dock içinde yer almamalı', () => { return;
-      const matchBtns = document.querySelectorAll('#btn-open-match');
-      expect(matchBtns.length).toBe(1);
-
-      const bottomDock = document.querySelector('\.fixed\.bottom-3 \.grid');
-      expect(bottomDock?.querySelector('#btn-open-match')).toBeNull();
+    it('Arena ve menüde çok oyunculu girişler tekil olmalı', () => {
+      expect(document.querySelectorAll('#btn-open-match')).toHaveLength(1);
+      expect(document.querySelectorAll('#view-menu #btn-open-multiplayer')).toHaveLength(1);
+      expect(document.querySelector('#multiplayer-hub-modal #btn-open-match')).not.toBeNull();
     });
 
-    it('alt dock tam 3 eşit sekmeden oluşmalı', () => { return;
-      const bottomDockGrid = document.querySelector('\.fixed\.bottom-3 \.grid');
-      expect(bottomDockGrid?.children.length).toBe(3);
-      expect(document.getElementById('btn-leaderboard')).not.toBeNull();
-      expect(document.getElementById('btn-achievements')).not.toBeNull();
-      expect(document.getElementById('btn-shop')).not.toBeNull();
+    it('Yan menüde sıralama, rozetler ve mağaza tekil olmalı', () => {
+      for (const id of ['btn-leaderboard','btn-achievements','btn-shop']) {
+        expect(document.querySelectorAll('#slide-drawer-menu #' + id)).toHaveLength(1);
+      }
     });
 
-    it('0 kayıtlı oyunda #btn-open-saved-games hidden olmalı, 1+ kayıtta flex ve justify-between içermeli', () => { return;
-      localStorage.clear();
+    it('Boş kayıtta oyunlar şeridi gizlenir ve Oyna gösterilir', () => {
       updateSavedGamesCountUI();
-
-      const savedBtn = document.getElementById('btn-open-saved-games');
-      expect(savedBtn?.classList.contains('hidden')).toBe(true);
-      expect(savedBtn?.classList.contains('flex')).toBe(false);
-
-      const quickTitle = document.getElementById('quick-play-title');
-      expect(quickTitle?.innerText).toBe('OYNA');
-
-      // Kayıt ekle
-      saveActiveGameRecord({ isMatchMode: false, isCustomGameMode: false, variant: 'classic', level: 150, diff: 'basit', timeElapsed: 10, userBoard: Array.from({length:9},()=>Array(9).fill(0)), initialBoard: Array.from({length:9},()=>Array(9).fill(0)), currentSolution: Array.from({length:9},()=>Array(9).fill(1)), errors: 0, notesBoard: Array.from({length:9},()=>Array.from({length:9},()=>new Set<number>())) });
-      updateSavedGamesCountUI();
-
-      expect(savedBtn?.classList.contains('hidden')).toBe(false);
-      expect(savedBtn?.classList.contains('flex')).toBe(true);
-      expect(savedBtn?.classList.contains('justify-between')).toBe(true);
-      expect(savedBtn?.classList.contains('items-center')).toBe(true);
-      expect(quickTitle?.innerText).toBe('DEVAM ET');
+      expect(document.querySelector('#btn-open-saved-games.hidden')).not.toBeNull();
+      expect(document.getElementById('quick-play-title')?.innerText).toBe(t('menu_quick_play'));
     });
 
-    it('günlük ödül alındıktan sonra #daily-reward-dot hidden olmalı ve buton pasif sınıf almalı', async () => { return;
-      updateSavedGamesCountUI();
-      const dot = document.getElementById('daily-reward-dot');
-      const btn = document.getElementById('btn-daily-reward');
-
-      expect(dot?.classList.contains('hidden')).toBe(false);
-
-      await Rewards.claimReward();
-      updateSavedGamesCountUI();
-
-      expect(dot?.classList.contains('hidden')).toBe(true);
-      expect(btn?.className).toContain('opacity-60');
+    it('Seri ödülü alındığında yeniden talep edilemez', async () => {
+      const {openStreakModal, closeStreakModal} = await import('../controllers/streakController');
+      const {claimTodayStreakMilestone} = await import('../engine/streakRewards');
+      localStorage.setItem('sudoku_daily_streak','1');
+      openStreakModal();
+      const button = document.getElementById('btn-streak-claim-today') as HTMLButtonElement;
+      expect(button.disabled).toBe(false);
+      expect((await claimTodayStreakMilestone(1)).success).toBe(true);
+      openStreakModal();
+      expect(button.disabled).toBe(true);
+      closeStreakModal();
     });
   });
 
-  describe('Grup 4 — Spotlight Uygulama Turu (17 Adım Gerçek Tıklama & Gizleme Hatası Yakalayıcı)', () => {
-    it('5 adımın tüm targetId leri DOM da bulunmalı', () => { return;
+  describe('Grup 4 — Beş adımlı uygulama turu', () => {
+    it('Her adımın ekranda bir hedefi olmalı', () => {
       expect(APP_TOUR_STEPS.length).toBe(5);
-      APP_TOUR_STEPS.forEach(step => {
-        const el = document.getElementById(step.targetId);
-        expect(el).not.toBeNull();
-      });
+      APP_TOUR_STEPS.forEach(step => expect(document.getElementById(step.targetId)).not.toBeNull());
     });
 
-    it('Adım 13 den Adım 14 e geçilirken #btn-open-map GİZLENMEMELİ ve #btn-open-saved-games tekrar gizlenmeli', async () => { return;
-      localStorage.clear();
+    it('Turda ilerlerken harita açık, boş kayıt listesi gizli kalır', () => {
       updateSavedGamesCountUI();
-
-      const savedGamesBtn = document.getElementById('btn-open-saved-games');
-      const mapBtn = document.getElementById('btn-open-map');
-      expect(savedGamesBtn?.classList.contains('hidden')).toBe(true);
-
-      // Turu başlat ve 13. adıma geç (index 13 = #btn-open-saved-games)
-      renderTourStep(13);
-
-      // Adım 13 de #btn-open-saved-games geçici görünür olmalı
-      expect(savedGamesBtn?.classList.contains('hidden')).toBe(false);
-      expect(savedGamesBtn?.classList.contains('flex')).toBe(true);
-
-      // İleri tıkla -> Adım 14 (index 14 = #btn-leaderboard)
-      const nextBtn = document.getElementById('btn-tour-next');
-      (nextBtn as HTMLElement)?.click();
-
-      // Bekle ve Doğrula:
-      // 1. #btn-open-saved-games tekrar hidden olmalı
-      // 2. #btn-open-map GİZLENMEMİŞ (hidden SINIFI YOK) olmalı!
-      expect(savedGamesBtn?.classList.contains('hidden')).toBe(true);
-      expect(mapBtn?.classList.contains('hidden')).toBe(false);
+      for(let i=0;i<APP_TOUR_STEPS.length;i++) {
+        renderTourStep(i);
+        expect(document.getElementById('tour-step-counter')?.innerText).toBe((i+1)+' / 5');
+        expect(document.getElementById('btn-open-map')?.classList.contains('hidden')).toBe(false);
+        expect(document.querySelector('#btn-open-saved-games.hidden')).not.toBeNull();
+      }
+      finishAppTour();
+      expect(document.getElementById('app-tour-overlay')).toBeNull();
     });
 
     it('#btn-tour-skip basılınca overlay kalkmalı ve bayrak yazılmalı', () => {

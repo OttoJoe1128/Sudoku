@@ -41,6 +41,23 @@ try {
       const tap = async id=>page.locator('#'+id).tap({timeout:5000});
       const check = async id=>page.locator('#'+id).waitFor({state:'visible',timeout:5000});
       await check('btn-new-game');
+      const audit = async screen=>console.log('layout', width, screen, await page.evaluate(()=>{
+        const visible = [...document.querySelectorAll('button[id],input[id],[role=button][id]')].filter(el=>{
+          const r=el.getBoundingClientRect();
+          return r.width&&r.height&&r.left<innerWidth&&r.right>0&&r.top<innerHeight&&r.bottom>0&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('[id]')?.closest('#'+el.id);
+        });
+        return JSON.stringify({controls:visible.length,small:visible.filter(el=>el.offsetWidth<44||el.offsetHeight<44).map(el=>el.id),nodes:document.querySelectorAll('*').length});
+      }));
+      await audit('menu');
+      await page.evaluate(()=>{
+        window.taps=[];
+        document.addEventListener('click',ev=>{
+          const id=ev.target.closest('button')?.id;
+          if(!id?.match(/^btn-(variant-|custom-time)/))return;
+          const now=performance.now();
+          requestAnimationFrame(()=>requestAnimationFrame(()=>window.taps.push([id,Math.round(performance.now()-now)])));
+        },true);
+      });
       await tap('btn-new-game');
       await check('btn-custom-usta');
       for(const v of ['samurai','irregular','wordoku','killer','classic']) {
@@ -52,22 +69,27 @@ try {
       await tap('btn-custom-time-no-limit');
       await check('btn-custom-usta');
       console.log('tiers',width,await page.locator('#view-custom').evaluate(e=>[e.scrollHeight,e.clientHeight]));
+      await audit('custom');
       await tap('btn-back-custom');
+      console.log('frames',width,await page.evaluate(()=>JSON.stringify(window.taps)));
       await tap('btn-open-profile');
       await tap('profile-tab-settings');
       await check('profile-panel-settings');
+      await audit('profile');
       await tap('close-profile');
       await tap('btn-open-multiplayer');
       await tap('btn-open-match');
       await tap('tab-arena-bots');
       await tap('btn-diff-uzman');
       await tap('btn-diff-usta');
+      await audit('arena');
       await tap('close-match-search');
       if(await page.locator('#btn-close-multiplayer').isVisible()) await tap('btn-close-multiplayer');
       await tap('btn-open-map');
       await tap('btn-map-start-current');
       await check('btn-prep-start-game');
       console.log('prep',width,await page.locator('#prep-crystal-progress').evaluate(e=>[e.scrollWidth,e.clientWidth]));
+      await audit('prep');
       await tap('btn-prep-start-game');
       await check('btn-toggle-notes');
       await tap('btn-academy-got-it');
@@ -76,6 +98,7 @@ try {
       await tap('btn-toggle-notes');
       assert.notEqual(await page.locator('#notes-status-text').innerText(),before);
       await tap('btn-erase');
+      await audit('game');
       console.log('game',width,'ok');
       assert.deepEqual(errors,[]);
     } catch(e) { failures++; console.error(width,e.message,errors); }

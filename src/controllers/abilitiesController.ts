@@ -1,3 +1,4 @@
+import { adMessage } from '../services/adMessage';
 import { UIManager } from '../ui';
 import { UserManager } from '../store/userState';
 import { SoundManager } from '../engine/soundManager';
@@ -402,7 +403,7 @@ function renderAbilitiesList(nowMs: number = Date.now()): void {
           renderAbilitiesList(Date.now());
         }
       } else {
-        UIManager.showToast(t('toast_ad_failed'), "error");
+        UIManager.showToast(adMessage(adRes.reason), "error");
       }
     });
   });
@@ -475,12 +476,8 @@ export function initAbilitiesController(): void {
         renderAbilityDetailModal(currentDetailAbilityId);
       }
       UIManager.showToast(t('crystal_vault_reward_toast'), "success");
-    } else if (res.reason === 'web_unsupported') {
-      UIManager.showToast(t('crystal_vault_web_only'), "info");
-    } else if (res.reason === 'offline') {
-      UIManager.showToast(t('sc_toast_ad_offline'), "error");
     } else {
-      UIManager.showToast(t('crystal_vault_ad_failed'), "error");
+      UIManager.showToast(adMessage(res.reason), res.reason === 'web_unsupported' ? 'info' : 'error');
     }
   });
 }

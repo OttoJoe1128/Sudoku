@@ -1,3 +1,4 @@
+import { adMessage } from '../services/adMessage';
 import { getDoc as readPrivateStats, doc as privateDoc } from 'firebase/firestore';
 import { db as privateDb } from '../api/firebase';
 import { isTestRuntime } from '../store/userTypes';
@@ -677,13 +678,7 @@ export function initModalsController(callbacks: {
             UIManager.showToast(res.message, "error");
           }
         } else {
-          if (adRes.reason === 'offline') {
-            UIManager.showToast(t('sc_toast_ad_offline'), "error");
-          } else if (adRes.reason === 'web_unsupported') {
-            UIManager.showToast(t('crystal_vault_web_only'), "info");
-          } else {
-            UIManager.showToast(t('toast_ad_failed'), "error");
-          }
+          UIManager.showToast(adMessage(adRes.reason), adRes.reason === 'web_unsupported' ? 'info' : 'error');
         }
       }
     } finally {

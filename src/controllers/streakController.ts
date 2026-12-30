@@ -1,3 +1,4 @@
+import { adMessage } from '../services/adMessage';
 import { UIManager } from '../ui';
 import { UserManager } from '../store/userState';
 import { SoundManager } from '../engine/soundManager';
@@ -302,13 +303,7 @@ export function initStreakController(callbacks?: { onUpdateGoldDisplay?: () => v
       UIManager.showToast(t('streak_toast_repaired', { count: UserManager.getDailyStreak() }), 'success');
       renderStreakModalUI();
     } else {
-      if (adRes.reason === 'web_unsupported') {
-        UIManager.showToast(t('crystal_vault_web_only'), 'info');
-      } else if (adRes.reason === 'offline') {
-        UIManager.showToast(t('sc_toast_ad_offline'), 'error');
-      } else {
-        UIManager.showToast(t('toast_ad_failed'), 'error');
-      }
+      UIManager.showToast(adMessage(adRes.reason), adRes.reason === 'web_unsupported' ? 'info' : 'error');
     }
   });
 }

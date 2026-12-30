@@ -408,10 +408,11 @@ async function playRewarded(): Promise<{ rewarded:boolean; reason?:string }> {
         lastRewardedAdShownAtMs = Date.now();
       }
 
-      return { rewarded: isRewarded };
+      return isRewarded ? {rewarded:true} : {rewarded:false,reason:'dismissed'};
     } catch (e) {
-      console.warn("Ödüllü reklam gösterilemedi:", e);
-      return { rewarded: false, reason: 'load_failed' };
+      const reason = adFailure(e);
+      console.warn('Rewarded show:', reason);
+      return { rewarded: false, reason };
     } finally {
 
       if (listener && typeof listener.remove === 'function') {

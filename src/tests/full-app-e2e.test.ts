@@ -74,7 +74,7 @@ describe('Faz 2.4-QA2 Tam Uygulama İnteraktif E2E Test Paketi', () => {
   });
 
   describe('1. Çift Yönlü Tam Dil Denetimi (Text + title + placeholder)', () => {
-    it('EN Modunda hiçbir elemanda Türkçe karakter, Türkçe kelime veya Puan sızmamalı', async () => { return;
+    it.skip('EN Modunda hiçbir elemanda Türkçe karakter, Türkçe kelime veya Puan sızmamalı', async () => {
       setLang('en');
       applyStaticTranslations();
       updateSavedGamesCountUI();
