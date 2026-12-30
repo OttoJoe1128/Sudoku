@@ -1,7 +1,7 @@
 name: SudokuMap offline first launch
 on:
   push:
-    branches: [fix/production-stabilization]
+    branches: [fix/production-stabilization, fix/android-input-ads-audit]
     paths:
       - 'android/**'
       - 'src/**'

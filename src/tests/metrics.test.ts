@@ -117,3 +117,27 @@ describe('Consent and analytics transport',()=>{
     expect(fake.recordException).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('Rewarded requests on unreliable connections', () => {
+  it('shares one pending load, rejects a second tap and never awards on failure', async () => {
+    vi.clearAllMocks();
+    fake.requestConsentInfo.mockResolvedValue({status:'OBTAINED',canRequestAds:true});
+    let rejectLoad!: (reason: unknown) => void;
+    fake.prepareRewardVideoAd.mockReturnValueOnce(new Promise((_, reject) => { rejectLoad = reject; }));
+    await AdService.init();
+    const tap = AdService.showRewardedReviveAd('revive');
+    expect(await AdService.showRewardedReviveAd('revive')).toEqual({rewarded:false, reason:'busy'});
+    rejectLoad({code:3});
+    expect(await tap).toEqual({rewarded:false, reason:'sdk_3'});
+    expect(fake.prepareRewardVideoAd).toHaveBeenCalledTimes(1);
+  });
+
+  it('recovers after failed startup but never loads if consent is unavailable', async () => {
+    vi.clearAllMocks();
+    fake.requestConsentInfo.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({canRequestAds:false});
+    await AdService.init();
+    await AdService.retryInit();
+    expect(fake.requestConsentInfo).toHaveBeenCalledTimes(2);
+    expect(fake.prepareRewardVideoAd).not.toHaveBeenCalled();
+  });
+});

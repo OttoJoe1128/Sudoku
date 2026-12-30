@@ -1,0 +1,25 @@
+name: SudokuMap mobile audit
+on:
+  push:
+    branches: [fix/android-input-ads-audit]
+    paths: ['src/**','index.html','scripts/mobile-audit.mjs','.github/workflows/mobile-audit.yml']
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --legacy-peer-deps
+      - run: npm run release:check
+      - run: |
+          npm install --no-save --legacy-peer-deps playwright@1.56.1
+          ./node_modules/.bin/playwright install chromium
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist >/dev/null 2>&1 &
+          node scripts/mobile-audit.mjs

@@ -23,7 +23,7 @@ export const usernameModalTemplate = `
             <p class="text-[11px] sm:text-xs text-[var(--text-secondary)] font-medium leading-snug shrink-0 box-border px-1" data-i18n="welcome_desc">Oyuncu profilini oluştur veya eski kullanıcı adını girerek tüm ilerlemeni anında geri getir.</p>
 
             <div class="relative w-full my-0.5 shrink-0 box-border">
-                <input type="text" id="username-input" class="w-full min-h-[46px] spatial-inner-panel border-2 border-[var(--border-strong)] rounded-2xl px-3.5 py-2.5 text-center text-sm sm:text-base font-black text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent-gold-bright)] transition-all box-border" placeholder="Kullanıcı adını yaz..." data-i18n-ph="ph_enter_username" maxlength="12">
+                <input type="text" id="username-input" autocomplete="nickname" autocapitalize="none" spellcheck="false" enterkeyhint="done" class="w-full min-h-[46px] spatial-inner-panel border-2 border-[var(--border-strong)] rounded-2xl px-3.5 py-2.5 text-center text-sm sm:text-base font-black text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent-gold-bright)] transition-all box-border" placeholder="Kullanıcı adını yaz..." data-i18n-ph="ph_enter_username" maxlength="12">
             </div>
 
             <label class="flex items-center gap-3 min-h-[44px] text-xs leading-relaxed text-left">

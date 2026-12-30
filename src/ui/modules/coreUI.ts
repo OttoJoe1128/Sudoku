@@ -486,7 +486,8 @@ export const coreUI = {
 
     return new Promise((resolve) => {
       const existing = document.getElementById('notify-permission-modal');
-      if (existing) existing.remove();
+      if (existing && !existing.classList.contains('opacity-0')) { resolve(false); return; }
+      existing?.remove();
 
       const modal = document.createElement('div');
       modal.id = 'notify-permission-modal';
@@ -505,7 +506,7 @@ export const coreUI = {
             ${Icons.bell}
           </div>
           <h3 class="text-[var(--text-primary)] font-black text-base sm:text-lg mb-1.5 z-10 shrink-0">${title}</h3>
-          <p class="text-[var(--text-secondary)] text-[11px] font-medium leading-relaxed mb-5 z-10 shrink-0">${desc}</p>
+          <p class="text-[var(--text-secondary)] text-sm font-medium leading-relaxed mb-4 z-10 shrink-0">${desc}</p>
           <div class="w-full flex flex-col gap-2 z-10 shrink-0">
             <button id="btn-notify-allow" class="w-full min-h-[44px] btn-3d-gold font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs cursor-pointer flex items-center justify-center">
               ${isEn ? 'Allow' : 'İzin Ver'}

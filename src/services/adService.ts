@@ -1,3 +1,4 @@
+import { requestId } from './requestId';
 import { Capacitor } from '@capacitor/core';
 import { AdMob, RewardAdPluginEvents, InterstitialAdPluginEvents, type AdMobRevenueData } from '@capacitor-community/admob';
 import { SoundManager } from '../engine/soundManager';
@@ -5,7 +6,7 @@ import { AnalyticsService, adInterval } from './analyticsService';
 
 export function getAdSsvOptions(placement?: string): { userId: string; customData: string } {
   // Receipts are audited by transaction_id. Never send a Firebase or device UID.
-  const userId = crypto.randomUUID();
+  const userId = requestId();
   const customData = placement && /^[a-z0-9_]{1,64}$/.test(placement) ? placement : 'rewarded';
   return {userId, customData};
 }
@@ -59,7 +60,46 @@ function adState(value: boolean) {
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('metrics-ad',{detail:value}));
 }
 let isAdReady = false;
-let isPreloading = false;
+let pendingInit: Promise<void> | undefined;
+let retryable = false;
+let pendingLoad: Promise<void> | undefined;
+let loadError = 'load_failed';
+let loadedAt = 0;
+let generation = 0;
+function adFailure(error: unknown): string {
+  const code = (error as {code?:unknown} | null)?.code;
+  return typeof code === 'number' && Number.isInteger(code) && code >= 0 && code <= 999
+    ? 'sdk_' + code : 'load_failed';
+}
+function loadReward(placement: string): Promise<void> {
+  if (pendingLoad) return pendingLoad;
+  const epoch = generation;
+  let timer: ReturnType<typeof setTimeout>;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject('timeout'), 15000);
+  });
+  const prepare = Promise.resolve().then(() => AdMob.prepareRewardVideoAd({
+    adId: AD_CONFIG.USE_TEST_ADS ? AD_CONFIG.TEST_REWARDED_ANDROID_ID : AD_CONFIG.PROD_REWARDED_ANDROID_ID,
+    isTesting: AD_CONFIG.USE_TEST_ADS, ssv: getAdSsvOptions(placement)
+  }));
+  const job = Promise.race([prepare, timeout]).then(() => {
+    if (epoch !== generation || !adsAllowed) return;
+    loadedAt = Date.now();
+    isAdReady = true;
+    lastRewardedAdErrorAtMs = 0;
+  }).catch(error => {
+    if (epoch !== generation) return;
+    isAdReady = false;
+    lastRewardedAdErrorAtMs = Date.now();
+    loadError = error === 'timeout' ? 'timeout' : adFailure(error);
+    console.warn('Rewarded preparation:', loadError);
+  }).finally(() => {
+    clearTimeout(timer);
+    if (pendingLoad === job) pendingLoad = undefined;
+  });
+  pendingLoad = job;
+  return job;
+}
 let lastRewardedAdShownAtMs = 0;
 let lastRewardedAdErrorAtMs = 0;
 
@@ -152,7 +192,8 @@ export const AdService = {
 
   resetInterstitialStateForTests(): void {
     isAdReady = false;
-    isPreloading = false;
+    pendingLoad = undefined;
+    generation++;
     lastRewardedAdShownAtMs = 0;
     lastRewardedAdErrorAtMs = 0;
 
@@ -182,32 +223,8 @@ export const AdService = {
     if (!adsAllowed || !Capacitor.isNativePlatform()) {
       return;
     }
-    if (isAdReady || isPreloading) {
-      return;
-    }
-    if (Date.now() - lastRewardedAdErrorAtMs < 30_000) {
-      return;
-    }
-
-    isPreloading = true;
-    try {
-      const adId = AD_CONFIG.USE_TEST_ADS
-        ? AD_CONFIG.TEST_REWARDED_ANDROID_ID
-        : AD_CONFIG.PROD_REWARDED_ANDROID_ID;
-
-      await AdMob.prepareRewardVideoAd({
-        adId,
-        isTesting: AD_CONFIG.USE_TEST_ADS,
-        ssv: getAdSsvOptions('preload')
-      });
-      isAdReady = true;
-    } catch (e) {
-      isAdReady = false;
-      lastRewardedAdErrorAtMs = Date.now();
-      console.warn("Rewarded ad preload error:", e);
-    } finally {
-      isPreloading = false;
-    }
+    if (isAdReady || Date.now() - lastRewardedAdErrorAtMs < 30_000) return;
+    await loadReward('preload');
   },
 
   async preloadInterstitialIfEligible(totalCompleted: number): Promise<void> {
@@ -250,8 +267,22 @@ export const AdService = {
     }
   },
 
-  async init(edit = false): Promise<void> {
+  retryInit(): Promise<void> {
+    if (pendingInit) return pendingInit;
+    return retryable ? this.init() : Promise.resolve();
+  },
+
+  init(edit = false): Promise<void> {
+    if (pendingInit) return pendingInit;
+    pendingInit = this.configureAds(edit).finally(() => { pendingInit = undefined; });
+    return pendingInit;
+  },
+
+  async configureAds(edit: boolean): Promise<void> {
     if (!Capacitor.isNativePlatform()) return;
+    retryable = false;
+    generation++;
+    pendingLoad = undefined;
     adsAllowed = false;
     isAdReady = isInterstitialReady = false;
     try {
@@ -272,8 +303,11 @@ export const AdService = {
         await AdMob.addListener(InterstitialAdPluginEvents.Showed, () => AnalyticsService.trackEvent('ad_visible',{placement:'game_end',format:'interstitial'}));
       }
       adsAllowed = true;
-      await this.preloadRewardedAd();
-    } catch { console.warn('Ad consent or initialization unavailable'); }
+      void this.preloadRewardedAd();
+    } catch (error) {
+      retryable = true;
+      console.warn('Ad consent or initialization unavailable', adFailure(error));
+    }
   },
 
   async showRewardedReviveAd(placement = 'unknown'): Promise<{ rewarded: boolean; reason?: string }> {
@@ -351,38 +385,21 @@ async function playRewarded(): Promise<{ rewarded:boolean; reason?:string }> {
       return { rewarded: false, reason: 'web_unsupported' };
     }
 
-    if (!adsAllowed) return {rewarded:false,reason:'privacy_or_init'};
+    await AdService.retryInit();
+    if (!adsAllowed) return {rewarded:false,reason:retryable ? 'init_failed' : 'privacy_or_init'};
+    const epoch = generation;
     let isRewarded = false;
-    let listener: any = null;
-    let timeoutId: ReturnType<typeof setTimeout> | undefined;
-
+    let listener: {remove(): Promise<void>} | undefined;
+    let paused = false;
     try {
+      if (Date.now() - loadedAt >= 55 * 60_000) isAdReady = false;
+      if (!isAdReady) await loadReward(activePlacement || 'rewarded');
+      if (!adsAllowed || epoch !== generation || !isAdReady) return {rewarded:false,reason:loadError};
       listener = await AdMob.addListener(RewardAdPluginEvents.Rewarded, () => {
         isRewarded = true;
       });
-
-      if (!isAdReady) {
-        const adId = AD_CONFIG.USE_TEST_ADS
-          ? AD_CONFIG.TEST_REWARDED_ANDROID_ID
-          : AD_CONFIG.PROD_REWARDED_ANDROID_ID;
-
-        const preparePromise = AdMob.prepareRewardVideoAd({
-          adId,
-          isTesting: AD_CONFIG.USE_TEST_ADS,
-          ssv: getAdSsvOptions(activePlacement || 'rewarded')
-        });
-
-        const loadTimeoutPromise = new Promise<{ loadFailed: boolean }>((resolve) => {
-          timeoutId = setTimeout(() => resolve({ loadFailed: true }), 15000);
-        });
-
-        const prepResult = await Promise.race([preparePromise, loadTimeoutPromise]);
-        if (prepResult && (prepResult as any).loadFailed) {
-          return { rewarded: false, reason: 'timeout' };
-        }
-        if (timeoutId) clearTimeout(timeoutId);
-      }
-
+      if (!adsAllowed || epoch !== generation) return {rewarded:false,reason:'privacy_or_init'};
+      paused = true;
       SoundManager.pauseForBackground();
       adState(true);
       await AdMob.showRewardVideoAd();
@@ -396,16 +413,16 @@ async function playRewarded(): Promise<{ rewarded:boolean; reason?:string }> {
       console.warn("Ödüllü reklam gösterilemedi:", e);
       return { rewarded: false, reason: 'load_failed' };
     } finally {
-      if (timeoutId) clearTimeout(timeoutId);
+
       if (listener && typeof listener.remove === 'function') {
         try {
-          listener.remove();
+          await listener.remove();
         } catch {
           // ignore
         }
       }
       isAdReady = false;
-      SoundManager.resumeFromBackground();
+      if (paused) SoundManager.resumeFromBackground();
       setTimeout(() => {
         AdService.preloadRewardedAd().catch(() => {});
       }, 1000);

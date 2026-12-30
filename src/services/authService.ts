@@ -1,3 +1,4 @@
+import { requestId } from './requestId';
 import {
   EmailAuthProvider,
   createUserWithEmailAndPassword,
@@ -64,7 +65,7 @@ export async function registerOrLinkWithEmail(
     }
 
     if (!UserManager.getUsername()) {
-      const fallbackName = 'Player_' + crypto.randomUUID().slice(0, 8);
+      const fallbackName = 'Player_' + requestId().slice(0, 8);
       if (typeof localStorage !== 'undefined') {
         localStorage.setItem('sudoku_username', fallbackName);
       }

@@ -17,8 +17,8 @@ export const authModalTemplate = `
 
             <!-- Form Inputlar -->
             <div class="flex flex-col gap-2.5 shrink-0">
-                <input type="email" id="auth-email-input" class="w-full min-h-[44px] spatial-inner-panel border-[var(--border-strong)] rounded-2xl px-3.5 py-2.5 text-xs font-bold text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent-gold-bright)] transition-all" placeholder="E-posta adresin" data-i18n-ph="auth_email_placeholder">
-                <input type="password" id="auth-password-input" class="w-full min-h-[44px] spatial-inner-panel border-[var(--border-strong)] rounded-2xl px-3.5 py-2.5 text-xs font-bold text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent-gold-bright)] transition-all" placeholder="Şifre (en az 6 karakter)" data-i18n-ph="auth_password_placeholder">
+                <input type="email" id="auth-email-input" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" class="w-full min-h-[44px] spatial-inner-panel border-[var(--border-strong)] rounded-2xl px-3.5 py-2.5 text-xs font-bold text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent-gold-bright)] transition-all" placeholder="E-posta adresin" data-i18n-ph="auth_email_placeholder">
+                <input type="password" id="auth-password-input" enterkeyhint="done" class="w-full min-h-[44px] spatial-inner-panel border-[var(--border-strong)] rounded-2xl px-3.5 py-2.5 text-xs font-bold text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent-gold-bright)] transition-all" placeholder="Şifre (en az 6 karakter)" data-i18n-ph="auth_password_placeholder">
             </div>
 
             <button id="btn-auth-submit" class="w-full min-h-[46px] btn-3d-gold font-black py-2.5 rounded-2xl active:scale-95 transition-all text-xs tracking-wide cursor-pointer flex items-center justify-center shrink-0">

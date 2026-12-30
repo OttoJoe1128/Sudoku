@@ -64,6 +64,7 @@ export function refreshAuthProfileUI(): void {
 }
 
 function updateAuthModalUI(): void {
+  document.getElementById('auth-password-input')?.setAttribute('autocomplete', activeAuthMode === 'login' ? 'current-password' : 'new-password');
   const tabLogin = document.getElementById('auth-tab-login');
   const tabRegister = document.getElementById('auth-tab-register');
   const submitBtn = document.getElementById('btn-auth-submit');
@@ -82,7 +83,7 @@ function updateAuthModalUI(): void {
   }
 }
 
-export function initAuthController(callbacks?: { onAuthSynced?: () => void }): void {
+export function initAuthController(callbacks?: { onFirstLogin?: () => Promise<void>; onAuthSynced?: () => void }): void {
   if (callbacks?.onAuthSynced) {
     onAuthSyncedCallback = callbacks.onAuthSynced;
   }
@@ -128,6 +129,7 @@ export function initAuthController(callbacks?: { onAuthSynced?: () => void }): v
     const passEl = document.getElementById('auth-password-input') as HTMLInputElement;
     const email = emailEl?.value || '';
     const pass = passEl?.value || '';
+    const firstLogin = !UserManager.getUsername();
 
     if (activeAuthMode === 'login') {
       const res = await loginWithEmail(email, pass);
@@ -141,6 +143,7 @@ export function initAuthController(callbacks?: { onAuthSynced?: () => void }): v
         closeAuthModal();
         refreshAuthProfileUI();
         if (onAuthSyncedCallback) onAuthSyncedCallback();
+        if (firstLogin) await callbacks?.onFirstLogin?.();
       } else if (res.code === 'invalid_email') {
         UIManager.showToast(t('auth_err_invalid_email'), 'error');
       } else if (res.code === 'weak_password') {
@@ -160,6 +163,7 @@ export function initAuthController(callbacks?: { onAuthSynced?: () => void }): v
         closeAuthModal();
         refreshAuthProfileUI();
         if (onAuthSyncedCallback) onAuthSyncedCallback();
+        if (firstLogin) await callbacks?.onFirstLogin?.();
       } else if (res.code === 'invalid_email') {
         UIManager.showToast(t('auth_err_invalid_email'), 'error');
       } else if (res.code === 'weak_password') {

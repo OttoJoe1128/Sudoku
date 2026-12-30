@@ -1,3 +1,4 @@
+import { bindInputViewport } from './services/inputViewport';
 import { Capacitor } from '@capacitor/core';
 import { refreshTiers } from './controllers/modalsController';
 import type { Tier } from './engine/tiers';
@@ -45,11 +46,12 @@ import { AbilityId } from './engine/abilities';
 
 // UI Binişi & Öz-Teşhis
 UIManager.mountUI();
+if (!isTestRuntime()) bindInputViewport();
 if (!isTestRuntime()) {
   initErrorTracking();
   void AnalyticsService.init();
   observeUsage();
-  void AdService.init();
+  window.addEventListener('online', () => { if (UserManager.getUsername()) void AdService.retryInit(); });
   const syncPrivacy = () => {
     document.querySelectorAll<HTMLInputElement>('[data-pref]').forEach(el => {
       el.checked = preference(el.dataset.pref === 'metrics' ? 'metrics' : 'diagnostics');
@@ -318,6 +320,7 @@ initPostcardController();
 initClanController();
 initLeagueController();
 initAuthController({
+  onFirstLogin: entryPreferences,
   onAuthSynced: () => {
     updateGoldDisplay();
     updateSavedGamesCountUI();
@@ -515,6 +518,13 @@ if (!isTestRuntime()) {
   });
 }
 
+// Serialize native consent and notification dialogs. Keep the IME usable until login.
+async function entryPreferences() {
+  if (isTestRuntime()) return;
+  await AdService.init();
+  await UIManager.promptNotificationPermission('startup');
+}
+
 // Kullanıcı Profil Giriş Akışı (Optimistic Local Boot)
 const checkUser = async () => {
   const existingUsername = UserManager.getUsername();
@@ -528,6 +538,7 @@ const checkUser = async () => {
       UIManager.navigate('menu');
     }
 
+    void entryPreferences();
     UserManager.initUser().then(syncedUser => {
       refreshAuthProfileUI();
       if (syncedUser) {
@@ -551,7 +562,7 @@ const checkUser = async () => {
       UIManager.navigate('menu');
 
       startChallengeListeners();
-
+      void entryPreferences();
     }
   }
 };
@@ -577,7 +588,7 @@ document.getElementById('save-username')?.addEventListener('click', async () => 
     UIManager.toggleModal('username-modal', false);
     UIManager.showToast(t('toast_username_updated', { username: user.username }), 'success');
 
-    if (firstName) await UIManager.promptNotificationPermission('startup');
+    if (firstName) await entryPreferences();
     setTimeout(() => {
       if (!isAppTourDone()) {
         startAppTour();

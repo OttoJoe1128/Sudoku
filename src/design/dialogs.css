@@ -142,3 +142,23 @@ body > .spatial-modal-backdrop { z-index: 10000; }
 #profile-tab-overview, #profile-tab-settings {transition:none;}
 #view-profile .modal-fixed-header, #match-search-modal .modal-fixed-header {background:var(--bg-card);}
 #view-profile .modal-fixed-body {scroll-padding-block:12px;}
+
+#username-modal.editing-account, #auth-modal.editing-account {
+  top: var(--visible-top, 0px);
+  bottom: auto;
+  height: var(--visible-height, 100vh);
+  box-sizing: border-box;
+  padding-block: 6px;
+}
+.editing-account.spatial-modal-backdrop > .modal-fixed-shell {
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.editing-account .modal-fixed-body { overflow-y: auto; }
+#auth-modal input, #username-input { font-size: 16px; }
+@media (max-height: 420px) {
+  .editing-account .modal-fixed-shell { padding: 8px; }
+  .editing-account .modal-fixed-header { margin-bottom: 4px; padding-bottom: 0; }
+  #username-modal.editing-account .modal-fixed-body > .spatial-inner-panel:first-child { display: none; }
+}
