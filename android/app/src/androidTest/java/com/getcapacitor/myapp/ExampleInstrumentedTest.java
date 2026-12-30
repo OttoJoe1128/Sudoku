@@ -74,9 +74,22 @@ public class ExampleInstrumentedTest {
             for (String id : new String[] {"username-input", "auth-email-input", "auth-password-input"}) {
                 String field = "document.getElementById('" + id + "')";
                 awaitDom(scenario, field + "?.offsetHeight > 0");
+                // WebView relayout continues on the renderer after the Android queue goes idle.
+                // Only dispatch a real tap once the unobscured field has stopped moving.
                 js(scenario, field + ".scrollIntoView({block:'center'})");
-                instrumentation.waitForIdleSync();
-                String point = js(scenario, "(()=>{let b=" + field + ".getBoundingClientRect();return [Math.round((b.x+b.width/2)*devicePixelRatio), Math.round((b.y+b.height/2)*devicePixelRatio)]})()");
+                String point = null;
+                int stable = 0;
+                long settle = SystemClock.elapsedRealtime() + 8000;
+                while (stable < 3 && SystemClock.elapsedRealtime() < settle) {
+                    SystemClock.sleep(125);
+                    String next = js(scenario, "(()=>{let e=" + field + ", b=e.getBoundingClientRect();" +
+                        "let x=b.x+b.width/2,y=b.y+b.height/2;" +
+                        "if(document.elementFromPoint(x,y)!==e)return null;" +
+                        "return [Math.round(x*devicePixelRatio),Math.round(y*devicePixelRatio),innerHeight]})()");
+                    stable = next != null && next.startsWith("[") && next.equals(point) ? stable+1 : 0;
+                    point = next;
+                }
+                assertEquals("Field covered or moving: " + id + " " + point, 3, stable);
                 var xy = new org.json.JSONArray(point);
                 int x = xy.getInt(0), y = xy.getInt(1);
                 scenario.onActivity(a -> {
@@ -101,8 +114,10 @@ public class ExampleInstrumentedTest {
                 assertTrue("IME did not open for " + id, visible.get());
                 instrumentation.sendStringSync("abcd42");
                 awaitDom(scenario, "(()=>{let e="+field+", b=e.getBoundingClientRect();return e===document.activeElement && e.value==='abcd42' && b.top>=0 && b.bottom<=innerHeight && document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)===e})()");
-                js(scenario, field + ".blur()");
+                // The user taps password directly while the email keyboard is open.
                 if (id.equals("username-input")) {
+                    js(scenario, field + ".blur()");
+                    awaitDom(scenario, "!document.querySelector('#username-modal.editing-account')");
                     js(scenario, "document.getElementById('btn-welcome-open-auth').click()");
                 }
             }
